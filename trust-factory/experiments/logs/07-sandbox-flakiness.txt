@@ -1,0 +1,52 @@
+Script started on 2026-12-18 21:49:20+00:00 [COMMAND="bash e5-sandbox.sh" <not executed on terminal>]
+
+# Practices 5.1 and 5.2: untrusted code runs in a one-off sandbox
+
+serhii@trust-factory:/tmp/exp$ mkdir -p /tmp/exp/ws && export AWS_SECRET_ACCESS_KEY=demo-cloud-key-123456 GH_TOKEN=demo-gh-token-123456 && env | grep -cE 'KEY|TOKEN|SECRET'
+11
+[exit 0]
+
+# Finding: holdout on the shared network mount (it ignores chmod)
+
+serhii@trust-factory:/tmp/exp$ ls -l /mnt/project-files/homework/holdout/
+total 4
+-rw-r--r-- 1 claude ubuntu 1615 Dec 18 13:58 DS-01-holdout.mjs
+[exit 0]
+
+serhii@trust-factory:/tmp/exp$ bash site/tests/factory/sandbox.sh /tmp/exp/ws env H=/mnt/project-files/homework/holdout/DS-01-holdout.mjs bash -c 'id -un; echo secret-like env vars: $(env | grep -cE "KEY|TOKEN|SECRET"); curl -sS -m 5 https://example.com >/dev/null && echo egress OPEN || echo egress blocked; cat $H >/dev/null 2>&1 && echo holdout READABLE || echo holdout not readable; touch $(dirname $H)/probe 2>/dev/null && echo holdout dir WRITABLE || echo holdout dir not writable'
+tfrunner
+secret-like env vars: 0
+curl: (6) Could not resolve host: example.com
+egress blocked
+holdout READABLE
+holdout dir WRITABLE
+[exit 0]
+
+serhii@trust-factory:/tmp/exp$ rm -f /mnt/project-files/homework/holdout/probe
+[exit 0]
+
+# Fix: control files live in a root-only directory (700)
+
+serhii@trust-factory:/tmp/exp$ ls -ld /root/tf-control && ls -l /root/tf-control
+drwx------ 2 root root 4096 Dec 18 21:05 /root/tf-control
+total 4
+-rw------- 1 root root 1615 Dec 18 21:05 DS-01-holdout.mjs
+[exit 0]
+
+serhii@trust-factory:/tmp/exp$ bash site/tests/factory/sandbox.sh /tmp/exp/ws env H=/root/tf-control/DS-01-holdout.mjs bash -c 'id -un; echo secret-like env vars: $(env | grep -cE "KEY|TOKEN|SECRET"); curl -sS -m 5 https://example.com >/dev/null && echo egress OPEN || echo egress blocked; cat $H >/dev/null 2>&1 && echo holdout READABLE || echo holdout not readable; touch $(dirname $H)/probe 2>/dev/null && echo holdout dir WRITABLE || echo holdout dir not writable'
+tfrunner
+secret-like env vars: 0
+curl: (6) Could not resolve host: example.com
+egress blocked
+holdout not readable
+holdout dir not writable
+[exit 0]
+
+# Practice 7.3: the same check 5 times on one fixed SHA (flakiness)
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ git rev-parse --short HEAD; for i in 1 2 3 4 5; do bash tests/design/run.sh 2>&1 | grep -E '^DS-01:' ; done | sort | uniq -c
+a92fcb7
+      5 DS-01: PASS 3/3
+[exit 0]
+
+Script done on 2026-12-18 21:50:55+00:00 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,128 @@
+{
+  "id": "DS-01",
+  "base": "http://localhost:4319",
+  "pass": false,
+  "passed": 0,
+  "total": 3,
+  "results": [
+    {
+      "route": "/contact",
+      "width": 360,
+      "pass": false,
+      "overflow": 0,
+      "blocking": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "targets": [
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(2) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(2) > label"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 5,
+          "targets": [
+            "#name",
+            "#email",
+            "#phone",
+            "#subject",
+            "#message"
+          ]
+        }
+      ],
+      "unlabeled": [
+        "#name: no associated label",
+        "#email: no associated label",
+        "#phone: no associated label",
+        "#subject: no associated label",
+        "#message: no associated label"
+      ],
+      "screenshot": "_contact-360.png"
+    },
+    {
+      "route": "/contact",
+      "width": 768,
+      "pass": false,
+      "overflow": 0,
+      "blocking": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "targets": [
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(2) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(2) > label",
+            "form > .w-full.relative > label"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 5,
+          "targets": [
+            "#name",
+            "#email",
+            "#phone",
+            "#subject",
+            "#message"
+          ]
+        }
+      ],
+      "unlabeled": [
+        "#name: no associated label",
+        "#email: no associated label",
+        "#phone: no associated label",
+        "#subject: no associated label",
+        "#message: no associated label"
+      ],
+      "screenshot": "_contact-768.png"
+    },
+    {
+      "route": "/contact",
+      "width": 1280,
+      "pass": false,
+      "overflow": 0,
+      "blocking": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "targets": [
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(3) > .w-full.relative:nth-child(2) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(1) > label",
+            ".sm\\:grid-cols-2.gap-6.grid:nth-child(4) > .w-full.relative:nth-child(2) > label",
+            "form > .w-full.relative > label"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 5,
+          "targets": [
+            "#name",
+            "#email",
+            "#phone",
+            "#subject",
+            "#message"
+          ]
+        }
+      ],
+      "unlabeled": [
+        "#name: no associated label",
+        "#email: no associated label",
+        "#phone: no associated label",
+        "#subject: no associated label",
+        "#message: no associated label"
+      ],
+      "screenshot": "_contact-1280.png"
+    }
+  ]
+}

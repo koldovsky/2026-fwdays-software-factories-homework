@@ -1,0 +1,105 @@
+$ git rev-parse HEAD
+7d804143bc208374757dd338a238d87b42e5a1eb
+$ bun .trust-factory/bin/tf.js gate --base-ref origin/main
+== checks (.trust-factory/env.json)
++ npm ci
+
+added 321 packages, and audited 322 packages in 6s
+
+58 packages are looking for funding
+  run `npm fund` for details
+
+31 vulnerabilities (2 low, 11 moderate, 15 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+::group::stop: bash tests/factory/stop.sh
+no STOP file
+::endgroup::
+OK    stop
+::group::scope: bash tests/factory/scope.sh
+scope: every change is inside DS-01.allowed
+::endgroup::
+OK    scope
+::group::build: npm run build
+
+> copy-of-sr-consulting@0.0.0 build
+> vite build
+
+vite v6.4.1 building for production...
+transforming...
+✓ 2227 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              2.01 kB │ gzip:   1.03 kB
+dist/assets/AdminPage-CP00zwgT.css          22.04 kB │ gzip:   3.50 kB
+dist/assets/index-CrC-3jXO.css              62.83 kB │ gzip:  10.99 kB
+dist/assets/FadeInUp-40n_QACj.js             0.38 kB │ gzip:   0.28 kB
+dist/assets/postsLoader-CdT7e6hW.js          0.52 kB │ gzip:   0.39 kB
+dist/assets/StaggerContainer-PU_m76JR.js     0.96 kB │ gzip:   0.57 kB
+dist/assets/BlogIndex-BXZt3_ho.js            2.11 kB │ gzip:   0.96 kB
+dist/assets/ImpressumPage-C5HvGkOS.js        3.62 kB │ gzip:   0.89 kB
+dist/assets/BlogPost-BsfMtJ96.js             3.89 kB │ gzip:   1.50 kB
+dist/assets/TestimonialsPage-CWsdBl5G.js     4.60 kB │ gzip:   1.86 kB
+dist/assets/PrivacyPolicyPage-DuZv8R6d.js    5.67 kB │ gzip:   1.13 kB
+dist/assets/ServicesPage-Bbce7oFN.js         7.31 kB │ gzip:   2.12 kB
+dist/assets/AboutPage-Cvg5YkQ1.js           22.48 kB │ gzip:   5.26 kB
+dist/assets/blogStorage-CORUgIwf.js         27.06 kB │ gzip:   8.93 kB
+dist/assets/ContactPage-Cix8M0iz.js         45.66 kB │ gzip:  16.09 kB
+dist/assets/AdminPage-xoaa-18l.js          270.40 kB │ gzip:  72.57 kB
+dist/assets/index-c0WHC_qr.js              504.05 kB │ gzip: 158.03 kB
+✓ built in 4.12s
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+::endgroup::
+OK    build
+::group::design: bash tests/design/run.sh tests/design/DS-01.json
+FAIL  /contact @360px  axe-blocking=2 overflow=0px unlabeled=5
+      serious color-contrast x4
+      critical label x5
+      label #name: no associated label
+      label #email: no associated label
+      label #phone: no associated label
+      label #subject: no associated label
+      label #message: no associated label
+FAIL  /contact @768px  axe-blocking=2 overflow=0px unlabeled=5
+      serious color-contrast x5
+      critical label x5
+      label #name: no associated label
+      label #email: no associated label
+      label #phone: no associated label
+      label #subject: no associated label
+      label #message: no associated label
+FAIL  /contact @1280px  axe-blocking=2 overflow=0px unlabeled=5
+      serious color-contrast x5
+      critical label x5
+      label #name: no associated label
+      label #email: no associated label
+      label #phone: no associated label
+      label #subject: no associated label
+      label #message: no associated label
+DS-01: FAIL 0/3
+evidence: /mnt/project-files/homework/runs/DS-01/run1-baseline/design (commit 7d80414)
+::endgroup::
+FAIL  design
+== ratchet
+OK    typescript: 10 = baseline 10
+== protected paths
+OK    no protected file changed
+== human gate
+
+tf-gate: FAIL check:design
+human-gate: no
+exit=1

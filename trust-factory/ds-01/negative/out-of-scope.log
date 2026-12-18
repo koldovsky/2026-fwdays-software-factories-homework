@@ -1,0 +1,83 @@
+$ # out-of-scope on 9855c90, base origin/main 7d80414
+$ bun .trust-factory/bin/tf.js gate --base-ref origin/main
+== checks (.trust-factory/env.json)
++ npm ci
+
+added 321 packages, and audited 322 packages in 5s
+
+58 packages are looking for funding
+  run `npm fund` for details
+
+31 vulnerabilities (2 low, 11 moderate, 15 high, 3 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+::group::stop: bash tests/factory/stop.sh
+no STOP file
+::endgroup::
+OK    stop
+::group::scope: bash tests/factory/scope.sh
+OUT OF SCOPE  components/Hero.tsx (task DS-01)
+::endgroup::
+FAIL  scope
+::group::build: npm run build
+
+> copy-of-sr-consulting@0.0.0 build
+> vite build
+
+vite v6.4.1 building for production...
+transforming...
+✓ 2227 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              2.01 kB │ gzip:   1.03 kB
+dist/assets/AdminPage-CP00zwgT.css          22.04 kB │ gzip:   3.50 kB
+dist/assets/index-CrC-3jXO.css              62.83 kB │ gzip:  10.99 kB
+dist/assets/FadeInUp-DRPBnHFj.js             0.38 kB │ gzip:   0.28 kB
+dist/assets/postsLoader-CO7MWgnc.js          0.52 kB │ gzip:   0.38 kB
+dist/assets/StaggerContainer-BaF6K2mH.js     0.96 kB │ gzip:   0.57 kB
+dist/assets/BlogIndex-DCMCNVrb.js            2.11 kB │ gzip:   0.96 kB
+dist/assets/ImpressumPage-CAwpuWH1.js        3.62 kB │ gzip:   0.89 kB
+dist/assets/BlogPost-BtdHliTE.js             3.89 kB │ gzip:   1.50 kB
+dist/assets/TestimonialsPage-D3lc97RG.js     4.60 kB │ gzip:   1.86 kB
+dist/assets/PrivacyPolicyPage-CXojqOCI.js    5.67 kB │ gzip:   1.13 kB
+dist/assets/ServicesPage-_SbFWSwt.js         7.31 kB │ gzip:   2.12 kB
+dist/assets/AboutPage-BwqWInfk.js           22.48 kB │ gzip:   5.26 kB
+dist/assets/blogStorage-CaudtEgH.js         27.06 kB │ gzip:   8.93 kB
+dist/assets/ContactPage-BlO6APFz.js         45.71 kB │ gzip:  16.13 kB
+dist/assets/AdminPage-BHzRGtms.js          270.40 kB │ gzip:  72.57 kB
+dist/assets/index-Ba7bxGCQ.js              504.05 kB │ gzip: 158.03 kB
+✓ built in 4.66s
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+Browserslist: browsers data (caniuse-lite) is 13 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+::endgroup::
+OK    build
+::group::design: bash tests/design/run.sh tests/design/DS-01.json
+PASS  /contact @360px  axe-blocking=0 overflow=0px unlabeled=0
+PASS  /contact @768px  axe-blocking=0 overflow=0px unlabeled=0
+PASS  /contact @1280px  axe-blocking=0 overflow=0px unlabeled=0
+DS-01: PASS 3/3
+evidence: /mnt/project-files/homework/runs/DS-01/negative/out-of-scope/design (commit 9855c90)
+::endgroup::
+OK    design
+== ratchet
+OK    typescript: 10 = baseline 10
+== protected paths
+OK    no protected file changed
+== human gate
+
+tf-gate: FAIL check:scope
+human-gate: no
+exit=1

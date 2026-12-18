@@ -1,0 +1,4 @@
+# two attempt records exist (attempt-1.json, attempt-2.json simulated)
+$ bash .trust-factory/run-task.sh prepare DS-01
+attempt limit reached (2/2) for DS-01: a human decides
+exit=4

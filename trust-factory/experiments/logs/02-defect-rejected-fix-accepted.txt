@@ -1,0 +1,73 @@
+Script started on 2026-12-18 21:45:10+00:00 [COMMAND="bash e2-gate.sh" <not executed on terminal>]
+
+# Practices 3.1 and 7.2: put the known defect back (revert the fix of PR 63) and run the same gate
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ git log --oneline -1
+128d5c2 (HEAD -> agent/DS-01-a1-12182145, origin/main, origin/HEAD, main) Merge  pull request #72 from eresemai/tf/cost-ledger
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ git revert --no-edit -m 1 eb723c1 >/dev/null && git log --oneline -1 && git diff --stat HEAD~1
+67ae8e8 (HEAD -> agent/DS-01-a1-12182145) Revert "Merge pull request #63 from er esemai/agent/DS-01-a1"
+ components/ui/Input.tsx | 11 +++--------
+ 1 file changed, 3 insertions(+), 8 deletions(-)
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ bash ../site/.trust-factory/run-task.sh check DS-01 .
+REJECTED  DS-01 attempt 1/2 on 67ae8e8  tf-gate: FAIL check:design  DS-01: FAIL 0/3
+record: /tmp/exp/tf-runs/DS-01/attempt-1.json
+[exit 1]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ grep -E '^(OK|FAIL|NOTE|DS-01|tf-gate)' $TF_RUNS_DIR/DS-01/a1-*/gate.log | head -20
+OK    stop
+OK    scope
+OK    build
+OK    structure
+FAIL  /contact @360px  axe-blocking=2 overflow=0px unlabeled=5
+FAIL  /contact @768px  axe-blocking=2 overflow=0px unlabeled=5
+FAIL  /contact @1280px  axe-blocking=2 overflow=0px unlabeled=5
+DS-01: FAIL 0/3
+FAIL  design
+OK    typescript: 0 = baseline 0
+OK    no protected file changed
+tf-gate: FAIL check:design
+[exit 0]
+
+# Practice 3.2: the paid verifier is not admitted for a rejected SHA
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ bash ../site/.trust-factory/run-task.sh review DS-01 $(git rev-parse HEAD)
+REFUSED  review: no gate acceptance for 67ae8e8a5a81eb200ae81c9849a8b251168044da: the paid verifier does not start
+[exit 5]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ cat $TF_RUNS_DIR/DS-01/paid-reviews.count 2>/dev/null || echo 'paid verifier calls: 0'
+paid verifier calls: 0
+[exit 0]
+
+# Attempt 2: restore the fix, the same rules accept it
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ git revert --no-edit HEAD >/dev/null && git log --oneline -1
+a92fcb7 (HEAD -> agent/DS-01-a1-12182145) Reapply "Merge pull request #63 from e resemai/agent/DS-01-a1"
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ bash ../site/.trust-factory/run-task.sh check DS-01 .
+ACCEPTED_BY_GATE  DS-01 attempt 2/2 on a92fcb7  tf-gate: PASS  DS-01: PASS 3/3
+record: /tmp/exp/tf-runs/DS-01/attempt-2.json
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ jq '{attempt,candidate_sha,verdict,design,exit_code,model_cost_usd}' $TF_RUNS_DIR/DS-01/attempt-2.json
+{
+  "attempt": 2,
+  "candidate_sha": "a92fcb70328b8fc1765c41a2987073fbc052a23a",
+  "verdict": "ACCEPTED_BY_GATE",
+  "design": "DS-01: PASS 3/3",
+  "exit_code": 0,
+  "model_cost_usd": null
+}
+[exit 0]
+
+# Practice 3.3: attempt limit (2 of 2 used) -> a human decides
+
+serhii@trust-factory:/tmp/exp/site-DS-01-a1-12182145$ bash ../site/.trust-factory/run-task.sh check DS-01 .
+REFUSED  check: attempt limit reached (2/2): a human decides
+[exit 4]
+
+Script done on 2026-12-18 21:46:41+00:00 [COMMAND_EXIT_CODE="0"]

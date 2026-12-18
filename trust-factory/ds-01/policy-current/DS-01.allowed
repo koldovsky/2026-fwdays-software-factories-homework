@@ -1,0 +1,3 @@
+# DS-01: the agent may change only these files
+components/ui/Input.tsx
+components/CTA.tsx

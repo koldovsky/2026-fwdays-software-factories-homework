@@ -1,0 +1,72 @@
+Script started on 2026-12-18 21:52:07+00:00 [COMMAND="bash e9-csv.sh" <not executed on terminal>]
+
+# Course stand CSV-01 (starter repository, main 6dbfbfc): tests and the scripted demo
+
+serhii@trust-factory:/tmp/csv$ node --test factory.test.mjs 2>&1 | grep -E '^# (pass|fail)'
+# pass 4
+# fail 0
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ node target/public.test.mjs
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ (node factory.mjs demo > /tmp/o; rc=$?; head -2 /tmp/o; exit $rc)
+REJECTED public 2/2 · holdout 0/3 WAIT_FOR_HUMAN
+ACCEPTED public 2/2 · holdout 3/3 WAIT_FOR_HUMAN
+[exit 0]
+
+# Baseline: the starting target/parse.mjs is broken, check must exit 1
+
+serhii@trust-factory:/tmp/csv$ (node factory.mjs check 0 > /tmp/o; rc=$?; head -1 /tmp/o; exit $rc)
+REJECTED public 2/2 · holdout 0/3 WAIT_FOR_HUMAN
+[exit 1]
+
+# Experiment 1: STOP file -> the next stage does not start, status NOT_EARNED
+
+serhii@trust-factory:/tmp/csv$ touch STOP
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ (node factory.mjs check 0 > /tmp/o; rc=$?; head -1 /tmp/o; exit $rc)
+NOT_EARNED  WAIT_FOR_HUMAN
+[exit 1]
+
+serhii@trust-factory:/tmp/csv$ rm STOP
+[exit 0]
+
+# Experiment 2: broken.mjs vs fixed.mjs
+
+serhii@trust-factory:/tmp/csv$ diff <(sed -n 1,3p control/broken.mjs) <(sed -n 1,3p control/fixed.mjs); wc -l control/broken.mjs control/fixed.mjs | head -2
+2,3c2,3
+<   return line.split(',');
+< }
+---
+>   const fields = [];
+>   let field = '';
+  3 control/broken.mjs
+ 20 control/fixed.mjs
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ node -e "import('./control/broken.mjs').then(m=>{for (const l of ['\"A\"\"B\",,', '\"0012\",\"\",UA']) {const r=m.parse(l); console.log(JSON.stringify(l),'->',JSON.stringify(r),'fields:',r.length)}})"
+"\"A\"\"B\",," -> ["\"A\"\"B\"","",""] fields: 3
+"\"0012\",\"\",UA" -> ["\"0012\"","\"\"","UA"] fields: 3
+[exit 0]
+
+# A row-count check sees 3 fields where 3 are expected and passes; only exact values catch the bug
+
+# Own example (new series): "0012","",UA -> ["0012","","UA"] (quoted leading zeros + empty quoted field)
+
+serhii@trust-factory:/tmp/csv$ node -e "const f='control/cases.json',fs=require('fs');const c=JSON.parse(fs.readFileSync(f));c.push(['\"0012\",\"\",UA',['0012','','UA']]);fs.writeFileSync(f,JSON.stringify(c,null,2)+'\n');console.log('cases:',c.length)"
+cases: 6
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ node factory.mjs demo
+REJECTED public 2/2 · holdout 0/4 WAIT_FOR_HUMAN
+ACCEPTED public 2/2 · holdout 4/4 WAIT_FOR_HUMAN
+/tmp/csv/runs/demo/7348d7d48f7f-bcc73a00aea7/index.html
+[exit 0]
+
+serhii@trust-factory:/tmp/csv$ ls runs/demo/
+7348d7d48f7f-6d1866672beb  7348d7d48f7f-bcc73a00aea7
+[exit 0]
+
+Script done on 2026-12-18 21:52:58+00:00 [COMMAND_EXIT_CODE="0"]

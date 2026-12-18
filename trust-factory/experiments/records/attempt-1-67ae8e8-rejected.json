@@ -1,0 +1,23 @@
+{
+  "task": "DS-01",
+  "run": "DS-01-20261218T214520Z",
+  "attempt": 1,
+  "max_attempts": 2,
+  "candidate_sha": "67ae8e8a5a81eb200ae81c9849a8b251168044da",
+  "base_ref": "origin/main",
+  "base_sha": "128d5c2cf66bdd1545d0a87ba0d5bbd10227381e",
+  "command": "bun .trust-factory/bin/tf.js gate --base-ref origin/main",
+  "exit_code": 1,
+  "gate": "tf-gate: FAIL check:design",
+  "design": "DS-01: FAIL 0/3",
+  "verdict": "REJECTED",
+  "reason": "tf-gate: FAIL check:design",
+  "evidence": "/tmp/exp/tf-runs/DS-01/a1-67ae8e8",
+  "started": "2026-12-18T21:45:20Z",
+  "finished": "2026-12-18T21:45:46Z",
+  "gate_seconds": 26,
+  "model_cost_usd": null,
+  "model_cost_source": "unknown",
+  "review_cost_usd": null,
+  "human_minutes": null
+}

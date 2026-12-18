@@ -1,0 +1,10 @@
+{
+  "id": "DS-01",
+  "title": "Contact form is accessible: every field has a programmatic label and readable label text",
+  "routes": ["/contact"],
+  "viewports": [360, 768, 1280],
+  "axe_tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "fail_impacts": ["serious", "critical"],
+  "max_horizontal_overflow_px": 0,
+  "form_fields": ["#name", "#email", "#phone", "#subject", "#message"]
+}

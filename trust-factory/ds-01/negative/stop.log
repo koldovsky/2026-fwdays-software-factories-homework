@@ -1,0 +1,8 @@
+$ echo 'halt: demo' > STOP
+$ bash .trust-factory/run-task.sh prepare DS-01
+STOP file present in /home/user/g-sr-consulting: halted
+exit=3
+$ bash tests/factory/stop.sh
+STOP file present: the factory is halted (halt: demo)
+exit=1
+$ rm STOP

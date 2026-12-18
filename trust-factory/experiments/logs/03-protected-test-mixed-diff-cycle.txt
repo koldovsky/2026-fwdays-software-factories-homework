@@ -1,0 +1,62 @@
+Script started on 2026-12-18 21:47:44+00:00 [COMMAND="bash e4-guard.sh" <not executed on terminal>]
+
+serhii@trust-factory:/tmp/exp/site$ git worktree add -q -b agent/DS-01-exp1 ../w-exp1 main && git worktree add -q -b agent/DS-01-exp2 ../w-exp2 main && echo two candidate worktrees from main
+two candidate worktrees from main
+[exit 0]
+
+# Practice 2.4: the author relaxes the acceptance test it is judged by
+
+serhii@trust-factory:/tmp/exp/w-exp1$ jq '.fail_impacts=["critical"] | .form_fields=[]' tests/design/DS-01.json > t && mv t tests/design/DS-01.json && git commit -qam 'relax DS-01 test' && git diff --stat HEAD~1
+ tests/design/DS-01.json | 24 +++++++++++++++++++-----
+ 1 file changed, 19 insertions(+), 5 deletions(-)
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/w-exp1$ TF_HEAD_REF=agent/DS-01-exp1 bun .trust-factory/bin/tf.js gate --base-ref main 2>&1 | grep -E '^(OK|FAIL|NOTE|BLOCKED|human|tf-gate|scope)' 
+OK    stop
+FAIL  scope
+OK    build
+OK    structure
+OK    design
+OK    typescript: 0 = baseline 0
+FAIL  tests/design/DS-01.json: protected; a change to the checks themselves goes in its own human-merged PR
+tf-gate: FAIL check:scope protected:tests/design/DS-01.json
+human-gate: no
+[exit 0]
+
+# Practice 7.1: mixed diff: a UI fix plus a database migration
+
+serhii@trust-factory:/tmp/exp/w-exp2$ mkdir -p database/migrations && echo 'ALTER TABLE leads ADD COLUMN consent_at timestamptz;' > database/migrations/0001_consent.sql && sed -i '1s/^/\/\/ DS-01 label note\n/' components/ui/Input.tsx && git add -A && git commit -qm 'mixed: ui + migration' && git diff --stat HEAD~1
+ components/ui/Input.tsx              | 1 +
+ database/migrations/0001_consent.sql | 1 +
+ 2 files changed, 2 insertions(+)
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/w-exp2$ TF_HEAD_REF=agent/DS-01-exp2 bun .trust-factory/bin/tf.js gate --base-ref main 2>&1 | grep -E '^(OK|FAIL|NOTE|BLOCKED|human|tf-gate)'
+OK    stop
+FAIL  scope
+OK    build
+OK    structure
+OK    design
+OK    typescript: 0 = baseline 0
+OK    no protected file changed
+tf-gate: FAIL check:scope
+human-gate: yes (1 file(s))
+[exit 0]
+
+# Practice 4.7: an import cycle fails the structure check with its path
+
+serhii@trust-factory:/tmp/exp/w-exp2$ printf 'import { b } from "./CycleB";\nexport const a = () => b;\n' > components/ui/CycleA.ts && printf 'import { a } from "./CycleA";\nexport const b = () => a;\n' > components/ui/CycleB.ts && bash tests/factory/structure.sh
+- Finding files
+Processed 92 files (1.2s) (1 warning)
+✖ Found 1 circular dependency!
+1) components/ui/CycleA.ts > components/ui/CycleB.ts
+[exit 1]
+
+serhii@trust-factory:/tmp/exp/w-exp2$ rm components/ui/Cycle?.ts && bash tests/factory/structure.sh
+- Finding files
+Processed 90 files (966ms) (1 warning)
+✔ No circular dependency found!
+structure: no circular import
+[exit 0]
+
+Script done on 2026-12-18 21:49:20+00:00 [COMMAND_EXIT_CODE="0"]

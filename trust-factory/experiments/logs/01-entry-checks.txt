@@ -1,0 +1,68 @@
+Script started on 2026-12-18 21:44:22+00:00 [COMMAND="bash e1-entry.sh" <not executed on terminal>]
+
+# Practice 1.1: requirement changed after approval -> run refused
+
+serhii@trust-factory:/tmp/exp/site$ git log --oneline -1 exp/approved-edit
+af2ee7b (exp/approved-edit) exp 1.1: edit the requirement after approval
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site$ git diff --stat main exp/approved-edit
+ .trust-factory/tasks/DS-01.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site$ TF_BASE_REF=exp/approved-edit bash .trust-factory/run-task.sh prepare DS-01
+REFUSED  prepare: requirement DS-01 changed after approval (approved 56aecec31e45, now 46dcc2c1e49f)
+[exit 5]
+
+# Practice 1.2: requirement without a test -> run refused
+
+serhii@trust-factory:/tmp/exp/site$ git diff --stat main exp/no-test
+ tests/design/DS-01.json | 10 ----------
+ 1 file changed, 10 deletions(-)
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site$ TF_BASE_REF=exp/no-test bash .trust-factory/run-task.sh prepare DS-01
+REFUSED  prepare: requirement DS-01 has no test (tests/design/DS-01.json) on exp/no-test
+[exit 5]
+
+# Practice 1.3: task touches a human-gate path (package.json) without Risk: high
+
+serhii@trust-factory:/tmp/exp/site$ git diff main exp/risky -- .trust-factory/tasks/DS-01.allowed | tail -3
+ components/ui/Input.tsx
+ components/CTA.tsx
++package.json
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site$ TF_BASE_REF=exp/risky bash .trust-factory/run-task.sh prepare DS-01
+REFUSED  prepare: task DS-01 touches human-gate paths but is not marked Risk: high
+[exit 5]
+
+# Practice 8.1: review queue full (3 of 3 open agent PRs)
+
+serhii@trust-factory:/tmp/exp/site$ TF_OPEN_REVIEWS=3 TF_BASE_REF=main bash .trust-factory/run-task.sh prepare DS-01
+REFUSED  prepare: review queue full (3/3 open agent PRs): wait for a review to close
+[exit 6]
+
+# Practice 3.3: STOP file halts the controller
+
+serhii@trust-factory:/tmp/exp/site$ touch STOP
+[exit 0]
+
+serhii@trust-factory:/tmp/exp/site$ TF_BASE_REF=main bash .trust-factory/run-task.sh prepare DS-01
+REFUSED  prepare: STOP file present: halted
+[exit 3]
+
+serhii@trust-factory:/tmp/exp/site$ rm STOP
+[exit 0]
+
+# Control: the approved requirement on main passes the entry checks
+
+serhii@trust-factory:/tmp/exp/site$ TF_BASE_REF=main bash .trust-factory/run-task.sh prepare DS-01
+OK       requirement DS-01 approved (56aecec31e45), test present, risk ok, queue 0/3, attempt 1/2
+worktree: /tmp/exp/site/../site-DS-01-a1-12182145
+branch:   agent/DS-01-a1-12182145 (from 128d5c2)
+brief:    /tmp/exp/tf-runs/DS-01/brief-a1-12182145.md
+[exit 0]
+
+Script done on 2026-12-18 21:45:10+00:00 [COMMAND_EXIT_CODE="0"]
