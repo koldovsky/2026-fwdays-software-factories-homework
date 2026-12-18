@@ -1,0 +1,9 @@
+{
+  "name": "agent-patch",
+  "candidate": "target/server.mjs",
+  "usd": 0.1206563,
+  "reviewer_verdict": "APPROVE",
+  "summary": "Статичний перегляд не виявив відтворюваних відхилень від вимог task.md, але код не запускався, бо виконання скрипта було заборонене.",
+  "repro": null,
+  "outcome": "APPROVED_NO_FINDINGS"
+}

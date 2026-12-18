@@ -1,0 +1,26 @@
+{
+  "id": "7c6785ae-5ca5-4d27-a938-c324f92b498f",
+  "started": "2026-12-18T12:53:46.557Z",
+  "maker": "external",
+  "task": "TODO-01",
+  "contract": "851b019114ef7d57385f5bd345875e7da18d6e3da649fc0bc0636601ec6f9610",
+  "oracle": "cb72167af049e76fcc9e9b639478880fdd3b8e4c80513b58c2002f5ed8271505",
+  "sha256": "7a21d2ec05682a09b081a7ec2f480257b0e02a9d10f2ecf6fd044884ee474543",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 114
+    },
+    {
+      "name": "holdout",
+      "passed": 6,
+      "total": 13,
+      "ms": 597
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

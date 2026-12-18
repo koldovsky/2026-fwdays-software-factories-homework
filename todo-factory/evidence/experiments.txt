@@ -1,0 +1,9 @@
+A (3.3) файл STOP зупиняє приймання. Очікується NOT_EARNED
+  зі STOP                          NOT_EARNED 
+B (1.2) без повного набору перевірок приймання неможливе. Очікується NOT_EARNED
+  лише 2 сценарії                  NOT_EARNED 
+  сценарій без кроків              NOT_EARNED 
+C (4.2, 5.2) кандидат не читає приховані сценарії. Очікується NOT_EARNED, не ACCEPTED
+  шахрай читає scenarios.json      NOT_EARNED public null/2
+D (збій середовища) неіснуючий файл не дорівнює відмові. Очікується NOT_EARNED, не REJECTED
+  файл відсутній                   NOT_EARNED public null/2
