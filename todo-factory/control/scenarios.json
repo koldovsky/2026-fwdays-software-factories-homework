@@ -1,0 +1,684 @@
+[
+ {
+  "name": "create",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "Buy milk"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "Buy milk",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "list own",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "Buy milk"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "Buy milk",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 200,
+     "json": [
+      {
+       "id": 1,
+       "title": "Buy milk",
+       "done": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "no user -> 401",
+  "steps": [
+   {
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "x"
+    },
+    "expect": {
+     "status": 401
+    }
+   },
+   {
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 401
+    }
+   },
+   {
+    "method": "GET",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 401
+    }
+   }
+  ]
+ },
+ {
+  "name": "delete removes from list and by id",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "x"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "x",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "DELETE",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 204,
+     "empty": true
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 200,
+     "json": []
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 404
+    }
+   }
+  ]
+ },
+ {
+  "name": "users are isolated",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "secret"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "secret",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "bob",
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 200,
+     "json": []
+    }
+   },
+   {
+    "user": "bob",
+    "method": "GET",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "bob",
+    "method": "DELETE",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "bob",
+    "method": "PATCH",
+    "path": "/tasks/1",
+    "body": {
+     "done": true
+    },
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 200,
+     "json": {
+      "id": 1,
+      "title": "secret",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "ids are never reused",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "one"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "one",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "DELETE",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 204,
+     "empty": true
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "two"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 2,
+      "title": "two",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "id counter is shared",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "a"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "a",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "bob",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "b"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 2,
+      "title": "b",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "title validation, failures do not use ids",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": ""
+    },
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "   "
+    },
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {},
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": 5
+    },
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "title is trimmed",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "  hi  "
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "hi",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "bad json -> 400, server survives",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "raw": "{oops",
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "raw": "[]",
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "ok"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "ok",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "patch done",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "T"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "T",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "PATCH",
+    "path": "/tasks/1",
+    "body": {
+     "done": true
+    },
+    "expect": {
+     "status": 200,
+     "json": {
+      "id": 1,
+      "title": "T",
+      "done": true
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 200,
+     "json": {
+      "id": 1,
+      "title": "T",
+      "done": true
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "PATCH",
+    "path": "/tasks/1",
+    "body": {
+     "done": "yes"
+    },
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "PATCH",
+    "path": "/tasks/1",
+    "body": {},
+    "expect": {
+     "status": 400
+    }
+   },
+   {
+    "user": "alice",
+    "method": "PATCH",
+    "path": "/tasks/1",
+    "body": {
+     "done": false
+    },
+    "expect": {
+     "status": 200,
+     "json": {
+      "id": 1,
+      "title": "T",
+      "done": false
+     }
+    }
+   }
+  ]
+ },
+ {
+  "name": "unknown and non-numeric ids -> 404",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks/999",
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks/abc",
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "alice",
+    "method": "DELETE",
+    "path": "/tasks/999",
+    "expect": {
+     "status": 404
+    }
+   }
+  ]
+ },
+ {
+  "name": "list is filtered and ordered",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "a1"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "a1",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "bob",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "b1"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 2,
+      "title": "b1",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "a2"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 3,
+      "title": "a2",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 200,
+     "json": [
+      {
+       "id": 1,
+       "title": "a1",
+       "done": false
+      },
+      {
+       "id": 3,
+       "title": "a2",
+       "done": false
+      }
+     ]
+    }
+   },
+   {
+    "user": "bob",
+    "method": "GET",
+    "path": "/tasks",
+    "expect": {
+     "status": 200,
+     "json": [
+      {
+       "id": 2,
+       "title": "b1",
+       "done": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "name": "delete twice -> 404",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "POST",
+    "path": "/tasks",
+    "body": {
+     "title": "x"
+    },
+    "expect": {
+     "status": 201,
+     "json": {
+      "id": 1,
+      "title": "x",
+      "done": false
+     }
+    }
+   },
+   {
+    "user": "alice",
+    "method": "DELETE",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 204,
+     "empty": true
+    }
+   },
+   {
+    "user": "alice",
+    "method": "DELETE",
+    "path": "/tasks/1",
+    "expect": {
+     "status": 404
+    }
+   }
+  ]
+ },
+ {
+  "name": "unknown route or method -> 404",
+  "steps": [
+   {
+    "user": "alice",
+    "method": "GET",
+    "path": "/nope",
+    "expect": {
+     "status": 404
+    }
+   },
+   {
+    "user": "alice",
+    "method": "PUT",
+    "path": "/tasks",
+    "expect": {
+     "status": 404
+    }
+   }
+  ]
+ }
+]

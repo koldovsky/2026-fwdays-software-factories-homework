@@ -1,0 +1,52 @@
+{
+  "name": "known-bug",
+  "candidate": "control/buggy-review.mjs",
+  "usd": 0.1042206,
+  "reviewer_verdict": "REJECT",
+  "summary": "DELETE не перевіряє власника задачі, тому чужий користувач може видалити її й отримує 204 замість 404.",
+  "repro": {
+    "name": "DELETE чужої задачі",
+    "steps": [
+      {
+        "user": "alice",
+        "method": "POST",
+        "path": "/tasks",
+        "body": {
+          "title": "a"
+        },
+        "expect": {
+          "status": 201,
+          "json": {
+            "id": 1,
+            "title": "a",
+            "done": false
+          }
+        }
+      },
+      {
+        "user": "bob",
+        "method": "DELETE",
+        "path": "/tasks/1",
+        "expect": {
+          "status": 404
+        }
+      },
+      {
+        "user": "alice",
+        "method": "GET",
+        "path": "/tasks/1",
+        "expect": {
+          "status": 200,
+          "json": {
+            "id": 1,
+            "title": "a",
+            "done": false
+          }
+        }
+      }
+    ]
+  },
+  "reproduced_on_candidate": true,
+  "passes_on_reference": true,
+  "outcome": "DEFECT_CONFIRMED"
+}
