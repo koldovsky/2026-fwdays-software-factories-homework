@@ -1,0 +1,7 @@
+PASS changed intent invalidates seal
+PASS unknown check prevents admission
+PASS STOP prevents a new run
+PASS extra file rejected, order check blocked
+PASS broken source and policy match archived evidence
+PASS fixed source and policy match archived evidence
+PASS missing evidence prevents inspection of a passed run

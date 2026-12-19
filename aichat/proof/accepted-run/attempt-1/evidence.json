@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "runId": "files-fixed-1797702227244",
+  "attempt": 1,
+  "taskId": "FILES-01",
+  "policyDigest": "7bc3bc7913002688a210489312d59b03c83fba17da16331e7a729faeb5447f1c",
+  "candidateDigest": "804daa8efa2abd2034f464ea6a7948091c728f33fe6a3f39ace13ad7092ef55a",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "sourceInputDigest": "804daa8efa2abd2034f464ea6a7948091c728f33fe6a3f39ace13ad7092ef55a",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "candidate-files"
+  },
+  "node": "v22.23.2",
+  "platform": "win32",
+  "completedAt": "2026-12-19T17:43:48.343Z",
+  "status": "passed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "scope",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "one-module",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 58,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "833e25b50bae5f993dfcc8ee7f7c656cdddd266b45e0a147f25cc24db6970862"
+      }
+    },
+    {
+      "id": "order",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "newest",
+          "status": "passed"
+        },
+        {
+          "id": "largest",
+          "status": "passed"
+        },
+        {
+          "id": "smallest",
+          "status": "passed"
+        },
+        {
+          "id": "stable",
+          "status": "passed"
+        },
+        {
+          "id": "empty",
+          "status": "passed"
+        },
+        {
+          "id": "filtered",
+          "status": "passed"
+        },
+        {
+          "id": "unchanged",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 556,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0db19cfcd3aac8298b016f7271d83741e8029d62ac9b54e5bbac0fa6e9eacfb9"
+      }
+    }
+  ]
+}

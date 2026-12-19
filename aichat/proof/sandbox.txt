@@ -1,0 +1,1 @@
+{"uid":1000,"readControl":"ENOENT","write":"EROFS","network":["lo"],"socket":false}

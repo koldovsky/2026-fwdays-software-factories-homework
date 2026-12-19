@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "runId": "files-broken-1797702220234",
+  "attempt": 1,
+  "taskId": "FILES-01",
+  "policyDigest": "7bc3bc7913002688a210489312d59b03c83fba17da16331e7a729faeb5447f1c",
+  "candidateDigest": "de2be31d16d1510c0e6d53afd64f5cb5d6dab9dcdc8d3a44f35ac33aa8aeffc1",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "sourceInputDigest": "de2be31d16d1510c0e6d53afd64f5cb5d6dab9dcdc8d3a44f35ac33aa8aeffc1",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "candidate-files"
+  },
+  "node": "v22.23.2",
+  "platform": "win32",
+  "completedAt": "2026-12-19T17:43:41.382Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "scope",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "one-module",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 59,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "833e25b50bae5f993dfcc8ee7f7c656cdddd266b45e0a147f25cc24db6970862"
+      }
+    },
+    {
+      "id": "order",
+      "status": "failed",
+      "cases": [
+        {
+          "id": "newest",
+          "status": "passed"
+        },
+        {
+          "id": "largest",
+          "status": "failed",
+          "details": "bytes expected [1000, 200, 90] got [90, 200, 1000]"
+        },
+        {
+          "id": "smallest",
+          "status": "failed",
+          "details": "bytes expected [90, 200, 1000] got [1000, 200, 90]"
+        },
+        {
+          "id": "stable",
+          "status": "passed"
+        },
+        {
+          "id": "empty",
+          "status": "passed"
+        },
+        {
+          "id": "filtered",
+          "status": "passed"
+        },
+        {
+          "id": "unchanged",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 599,
+      "exitCode": 1,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "6f2caf72982858e88ffce16bc424ae4979aa2190219746dd5441b6d35c3865dd"
+      }
+    }
+  ]
+}

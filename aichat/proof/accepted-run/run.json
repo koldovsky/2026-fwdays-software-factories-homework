@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "files-fixed-1797702227244",
+  "policyDigest": "7bc3bc7913002688a210489312d59b03c83fba17da16331e7a729faeb5447f1c",
+  "candidateDir": "aichat/fixed",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": null,
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-19T17:43:47.709Z",
+      "state": "created",
+      "details": {
+        "taskId": "FILES-01",
+        "profile": "aichat-files",
+        "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc"
+      },
+      "previous": null,
+      "digest": "21800b13f83e07fd508f83458ad36af229c63910f8f3168ba84ecce2db73f10d"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-19T17:43:47.712Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "21800b13f83e07fd508f83458ad36af229c63910f8f3168ba84ecce2db73f10d",
+      "digest": "6f35dd4ed50cab628baf549c084e807c17b5225b3c0d5413cb6f3affb0931fde"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-19T17:43:47.717Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "804daa8efa2abd2034f464ea6a7948091c728f33fe6a3f39ace13ad7092ef55a"
+      },
+      "previous": "6f35dd4ed50cab628baf549c084e807c17b5225b3c0d5413cb6f3affb0931fde",
+      "digest": "0eb939ab62fb2143eb6f7560d9c1c8ede77a8588677f2705ca401e8464e0829e"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-19T17:43:48.348Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "0eb939ab62fb2143eb6f7560d9c1c8ede77a8588677f2705ca401e8464e0829e",
+      "digest": "67494d23b13af585ea55b3df2c642c4577151aeb3f857b6b26d0fdc3330dea35"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "804daa8efa2abd2034f464ea6a7948091c728f33fe6a3f39ace13ad7092ef55a",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "6bffb422444ca94cae7c59c70efb7f6a26439dc30e2de4f3dad7e3fa8fd9fb3c",
+  "attemptManifest": {
+    "files": {
+      "evidence.json": "6bffb422444ca94cae7c59c70efb7f6a26439dc30e2de4f3dad7e3fa8fd9fb3c",
+      "order/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "order/stdout.log": "0db19cfcd3aac8298b016f7271d83741e8029d62ac9b54e5bbac0fa6e9eacfb9",
+      "scope/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "scope/stdout.log": "833e25b50bae5f993dfcc8ee7f7c656cdddd266b45e0a147f25cc24db6970862"
+    },
+    "digest": "5c888a4dde56aaa3dab010a115f8e08f4ce2c2c3ecd63bf3899520eb576e2ac4"
+  }
+}
