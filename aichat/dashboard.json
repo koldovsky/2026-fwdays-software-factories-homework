@@ -1,0 +1,10 @@
+{
+  "sources": [
+    {
+      "name": "AiChat",
+      "kind": "next-store",
+      "path": "../../runs",
+      "control": ["./control"]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 1 | aichat/proof/guards.txt — зміна вимоги ламає seal. Підпису погодження немає.
+- 1.2 | 2 | aichat/verify.mjs та aichat/proof/guards.txt — невідомий checkId блокує вхід.
+- 1.3 | 0 |
+- 2.1 | 1 | aichat/README.md і відео 00:16–00:44 — повтор із чистої копії.
+- 2.2 | 1 | aichat/TASK.md та control/sandbox.mjs — один модуль і синтетичні входи.
+- 2.3 | 1 | aichat/proof/accepted-run/run.json — стан на диску, відновлення не тестував.
+- 2.4 | 0 |
+- 3.1 | 2 | aichat/verify.mjs — extra.txt з done отримав failed, наступний етап blocked.
+- 3.2 | 2 | aichat/proof/guards.txt — зайвий файл зупинив перевірку до Docker.
+- 3.3 | 1 | aichat/control/task.json та proof/guards.txt — 1 спроба, STOP, без API у PFN.
+- 4.1 | 2 | aichat/proof/broken.json — largest і smallest відхилені за точними значеннями.
+- 4.2 | 1 | aichat/control/sandbox.mjs — контейнер без еталонів. Прихованих тестів немає.
+- 4.3 | 2 | aichat/verify.mjs і proof/guards.txt — без evidence.json inspect завершується помилкою.
+- 4.4 | 0 |
+- 4.5 | 0 |
+- 4.6 | 0 |
+- 4.7 | 0 |
+- 5.1 | 1 | aichat/control/sandbox.mjs — синтетичні дані, контейнер без мережі.
+- 5.2 | 2 | aichat/probe.mjs і proof/sandbox.txt — ENOENT, EROFS, тільки lo у контейнері.
+- 5.3 | 1 | aichat/proof/fixed.json — releaseAuthorized=false, механізму релізу немає.
+- 5.4 | 0 |
+- 6.1 | 1 | aichat/proof/accepted-run/run.json — ID, час, статус, manual. Ролі часткові.
+- 6.2 | 1 | aichat/README.md — від FILES-01 до diff і звітів. Немає незалежного рев’ю.
+- 6.3 | 1 | aichat/README.md — облік двох версій і повторів, повна ціна невідома.
+- 6.4 | 1 | aichat/proof/monitor.png і proof/broken.json — ID та причина збігаються. Без відкатів.
+- 7.1 | 1 | aichat/control/scope.mjs — додаткові файли блокуються. Один клас змін.
+- 7.2 | 0 |
+- 7.3 | 0 |
+- 8.1 | 0 |
+- 8.2 | 0 |
+- 8.3 | 1 | aichat/TASK.md — критерії та відповідальні, власник контролює реліз.
+- 9.1 | 0 |
+- 9.2 | 1 | aichat/control/order.mjs — числовий порядок закріплено регресійними прикладами.
+- 9.3 | 0 |
+- 9.4 | 1 | aichat/control/task.json — контракт окремий від адаптера, один стек.
