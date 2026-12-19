@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "aichat-files",
+  "description": "Single pure TypeScript module on synthetic attachments.",
+  "instructions": [
+    "Supply only sortFiles.ts. No imports, network, filesystem, configuration, release or repository operations."
+  ],
+  "requiredCheckKinds": [
+    "command"
+  ],
+  "defaults": {
+    "maxAttempts": 1
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "FILES-01",
+  "profile": "aichat-files",
+  "title": "Сортування файлів AiChat за розміром",
+  "intent": "Вибір порядку після фільтрації. Вхід уже від найновішого. Порівнюємо байти, зберігаємо записи та порядок однакових розмірів.",
+  "context": [],
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Один автономний модуль sortFiles.ts",
+      "checkIds": [
+        "scope"
+      ]
+    },
+    {
+      "id": "R2",
+      "description": "Новіші спочатку, більші спочатку, менші спочатку. Точний порядок без мутацій.",
+      "checkIds": [
+        "order"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "scope",
+      "kind": "command",
+      "dependsOn": [],
+      "expectedCases": [
+        "one-module"
+      ],
+      "timeoutMs": 3000,
+      "argv": [
+        "node",
+        "{control}/scope.mjs"
+      ]
+    },
+    {
+      "id": "order",
+      "kind": "command",
+      "dependsOn": [
+        "scope"
+      ],
+      "expectedCases": [
+        "newest",
+        "largest",
+        "smallest",
+        "stable",
+        "empty",
+        "filtered",
+        "unchanged"
+      ],
+      "timeoutMs": 25000,
+      "argv": [
+        "node",
+        "{control}/order.mjs"
+      ]
+    }
+  ],
+  "budget": {
+    "maxAttempts": 1,
+    "agentTimeoutMs": 30000
+  }
+}

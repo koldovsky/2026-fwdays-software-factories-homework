@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "order.mjs": "50e8a95f42de1b43f4a426b0b21de325d500f6e6a93d8abe6ee2fe9325df4731",
+    "profile.json": "f3c3bfea71738202b4b10a396b7cefc375a58107c15f5b5ddb5d3160ab403f93",
+    "sandbox.mjs": "62b26c5d926977fcfcc22c76dc37e5648d6d3d1253740632c1f5f03fcb310ba7",
+    "scope.mjs": "093d94c4a3478b3b00b047c58abfc7861e0d2edff722a8d7aced611e9d74cdc1",
+    "task.json": "4ea208a335d87013fa1f95b68fca2806aba5da9aee75bbe04437b13f2fe5b5c9"
+  },
+  "digest": "7bc3bc7913002688a210489312d59b03c83fba17da16331e7a729faeb5447f1c"
+}
