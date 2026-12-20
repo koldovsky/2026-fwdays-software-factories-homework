@@ -1,0 +1,37 @@
+{
+  "chrome": "159.0.8154.108",
+  "results": [
+    {
+      "candidateHash": "f8c9dba3b2ccb15961c23d50edf4aa609632f0ff014299e28de885761803c389",
+      "unit": "PASSED",
+      "keys": [
+        "Enter",
+        "Space"
+      ],
+      "expected": "Спочатку більші",
+      "actual": "Спочатку більші",
+      "order": [
+        "b.txt",
+        "a.txt",
+        "c.txt"
+      ],
+      "status": "PASSED"
+    },
+    {
+      "candidateHash": "d22dcf22e7bdfa2bc7e801f91fb72bffb97895bdde5f42c16b33fa702b550a62",
+      "unit": "PASSED",
+      "keys": [
+        "Enter",
+        "Space"
+      ],
+      "expected": "Спочатку більші",
+      "actual": "Спочатку менші",
+      "order": [
+        "a.txt",
+        "c.txt",
+        "b.txt"
+      ],
+      "status": "FAILED"
+    }
+  ]
+}

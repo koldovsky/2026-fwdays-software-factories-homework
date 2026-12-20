@@ -1,0 +1,14 @@
+{
+  "roles": {
+    "analyst": "claude",
+    "architect": "claude",
+    "qa-before": "codex",
+    "developer": "codex",
+    "qa-after": "claude",
+    "reviewer": "claude"
+  },
+  "models": { "codex": "gpt-6-luna", "claude": "sonnet" },
+  "timeoutMs": 120000,
+  "maxOutputBytes": 1048576,
+  "claudeMaxUsd": 0.75
+}

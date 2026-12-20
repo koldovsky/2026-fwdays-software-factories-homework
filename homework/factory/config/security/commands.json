@@ -1,0 +1,5 @@
+{
+  "agentCommands": [],
+  "controllerChecks": [["--check", "search.mjs"], ["regression.mjs"]],
+  "integrations": { "gitAuth": false, "hooks": false, "projectSettings": false, "globalSkills": false, "mcp": false, "childProcess": false }
+}

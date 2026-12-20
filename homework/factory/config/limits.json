@@ -1,0 +1,10 @@
+{
+  "parallelRuns": 2,
+  "runsPerTask": 3,
+  "attempts": 3,
+  "runMs": 3600000,
+  "agentMs": 1200000,
+  "checkMs": 600000,
+  "reviewRetries": 3,
+  "technicalRetries": 2
+}

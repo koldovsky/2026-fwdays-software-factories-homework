@@ -1,0 +1,31 @@
+{
+  "lab": "Space ignored",
+  "baseline": {
+    "candidateHash": "f8c9dba3b2ccb15961c23d50edf4aa609632f0ff014299e28de885761803c389",
+    "unit": "PASSED",
+    "g4": "PASSED",
+    "decision": "WOULD_PASS",
+    "controlHash": "132ce9b96824f041fc865bb7bf06a989d9ad314c4ddcd97a7946a833783b49c2",
+    "passed": 6,
+    "total": 6,
+    "failed": []
+  },
+  "enabled": {
+    "candidateHash": "d22dcf22e7bdfa2bc7e801f91fb72bffb97895bdde5f42c16b33fa702b550a62",
+    "unit": "PASSED",
+    "g4": "FAILED",
+    "decision": "REJECTED",
+    "controlHash": "132ce9b96824f041fc865bb7bf06a989d9ad314c4ddcd97a7946a833783b49c2",
+    "passed": 5,
+    "total": 6,
+    "failed": [
+      "keyboard"
+    ]
+  },
+  "disabled": {
+    "candidateHash": "d22dcf22e7bdfa2bc7e801f91fb72bffb97895bdde5f42c16b33fa702b550a62",
+    "unit": "PASSED",
+    "g4": "NOT_RUN",
+    "decision": "WOULD_PASS"
+  }
+}

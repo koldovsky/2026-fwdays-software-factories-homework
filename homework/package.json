@@ -1,0 +1,17 @@
+{
+  "name": "aichat-files-factory-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "demo:fail": "node demo.mjs fail",
+    "demo:pass": "node demo.mjs pass",
+    "check:fail": "node demo.mjs check-fail",
+    "test": "node --test tests/demo.test.mjs tests/boundaries.test.mjs tests/lab.test.mjs",
+    "verify": "node --test tests/demo.test.mjs tests/boundaries.test.mjs tests/lab.test.mjs",
+    "experiment": "node lab/keyboard.mjs",
+    "isolation": "node lab/isolation.mjs",
+    "preview": "node preview.mjs"
+  }
+}
