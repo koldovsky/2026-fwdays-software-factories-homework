@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Сортування файлів · AiChat Factory</title>
+  <link rel="stylesheet" href="/view/style.css">
+  <script type="module" src="/view/page.mjs"></script>
+</head>
+<body>
+  <header><div><strong><i aria-hidden="true"></i>AiChat Factory</strong><span>TASK-002 &nbsp; / &nbsp; AC-002</span></div></header>
+  <main>
+    <p class="eyebrow">G4 &nbsp;·&nbsp; ПЕРЕВІРКА ПОРЯДКУ ФАЙЛІВ</p>
+    <h1>Що менше, 90 чи 1000 байтів?</h1>
+    <p class="lead">Перемикайте порядок обох списків однією кнопкою. За однакового розміру a.txt має залишатися перед c.txt.</p>
+    <section aria-label="Керування">
+      <button id="cycle" type="button"><span aria-hidden="true">⇅</span> <b>Спочатку нові</b></button>
+      <button id="reset" type="button">Скинути</button>
+      <span id="hint"></span>
+    </section>
+    <div class="pair" aria-live="polite"></div>
+    <p id="reason"></p>
+    <footer>Автономна модель на синтетичних даних. Лічильники G4 показують підсумок усіх шести сценаріїв при запуску. Тут можна повторити сценарій bytes.</footer>
+  </main>
+  <template id="panel">
+    <article>
+      <div class="top"><h2></h2><strong class="score"></strong></div>
+      <p class="method"></p>
+      <ol></ol>
+      <small></small>
+    </article>
+  </template>
+</body>
+</html>

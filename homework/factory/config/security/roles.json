@@ -1,0 +1,8 @@
+{
+  "analyst":   { "read": ["request", "docs", "base"], "write": ["output/analyst"] },
+  "architect": { "read": ["requirements", "decisions", "base"], "write": ["output/architect"] },
+  "qa-before": { "read": ["requirements", "plan", "base"], "write": ["output/qa-before"] },
+  "developer": { "read": ["requirements", "plan", "public", "feedback", "source"], "write": ["source", "output/developer"] },
+  "qa-after":  { "read": ["public", "test-app"], "write": ["output/qa-after"] },
+  "reviewer":  { "read": ["requirements", "plan", "base", "diff", "results"], "write": ["output/reviewer"] }
+}

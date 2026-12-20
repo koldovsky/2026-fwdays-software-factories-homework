@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+:root{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#1b2d39;background:#f3f6f7}
+body,p,h1,h2,ol{margin:0}
+header{background:#132735;color:white}
+header div,main{width:min(1060px,92%);margin:auto}
+header div,header strong,.top,section,li,.score,button{display:flex;align-items:center}
+header div,.top{justify-content:space-between;gap:12px;flex-wrap:wrap}
+header div{padding:18px 0}
+header strong{font-size:18px;gap:12px;letter-spacing:-.4px}
+header span,.eyebrow,small,.score{font:600 13px/1.5 ui-monospace,Consolas,monospace}
+header span{color:#c5d6e0}
+i{display:block;width:7px;height:22px;background:#65dac9;box-shadow:10px 0 #ecb765;transform:skewY(-20deg);margin-right:10px}
+main{padding:clamp(20px,5vh,60px) 0}
+.eyebrow{color:#046659;letter-spacing:1.6px}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.16;letter-spacing:-.04em;margin:10px 0 15px}
+.lead{font-size:18px;color:#405561;max-width:760px}
+section{gap:12px;margin:26px 0;flex-wrap:wrap}
+button{background:#17394e;color:white;padding:12px 20px;gap:10px;border:1px solid #17394e;border-radius:9px;font:inherit;cursor:pointer}
+button:hover{background:#23506d}
+button:focus-visible{outline:3px solid #5177ea;outline-offset:3px}
+#reset{color:#273f50;background:transparent;border-color:#bac7ce}
+#reset:hover{background:#fff}
+#hint,footer,small,.method{font-size:14px;color:#506473}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article{padding:22px;border:1px solid #dae2e6;border-radius:14px;background:#fff;border-top:4px solid var(--accent)}
+.accepted{--accent:#007161;--tone:#e0f6ef}
+.rejected{--accent:#aa351e;--tone:#ffece6}
+.score{font-size:12px;padding:4px 9px;border-radius:6px}
+.score,.different{color:var(--accent);background:var(--tone)}
+h2{font-size:20px;letter-spacing:-.5px}
+.method{margin-top:5px}
+ol{list-style:none;padding:0;margin:18px 0 14px;counter-reset:position}
+li{margin-top:5px;padding:11px 14px;gap:16px;border-radius:7px;background:#f3f6f8;font-size:18px}
+li:before{counter-increment:position;content:counter(position,decimal-leading-zero);font:14px Consolas,monospace;opacity:.75}
+li span{margin-left:auto;font-variant-numeric:tabular-nums}
+small{font-weight:400}
+#reason{margin:20px 0 26px;font-weight:600}
+footer{border-top:1px solid #ccd7de;padding-top:14px}
+@media(max-width:820px){.pair{grid-template-columns:1fr}article{padding:16px}.lead{font-size:16px}#hint{width:100%}button{padding:10px 13px}}

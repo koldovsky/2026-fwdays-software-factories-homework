@@ -1,0 +1,298 @@
+{
+  "taskId": "TASK-002",
+  "runId": "RUN-002",
+  "attempt": 1,
+  "base": "ff7649d6c5dde2d703e61f22a7722b73ddf51a59",
+  "control": {
+    "version": 2,
+    "sha256": "2f9d5071b6b9f7fddc582e4bb7af43f99b8b1abd49bf7948a12e7383e6f7372f"
+  },
+  "candidate": "b9ffa667211230e61af8b9ea933c9ddaad0cc6f47bf9c8449fc122dd798cda64",
+  "negative": "f015d1b8e246f026a67b143d7a2d8364bd396289b2b522c62561fade4e234aca",
+  "patchHash": "cf216bc713129c5da2860154f00190873e03ee931298122473edd6a8f276092b",
+  "negativePatchHash": "bf172aaed4af13741e5ff269c7b5dd01ec872a9fca2085228403d41caf4a5759",
+  "proofHash": "250512286e76b194d3eb8e568fc748d427f2cc714977b9c163e75952796dae51",
+  "evidenceHash": "12433dda60c91d334aa2fd367846a5cc44c211b9bcbf65d1d2a8e8df93b4e153",
+  "requirementHash": "fd7345ac67b37ccc1866664662d278cc7648501e4539008575ce97d69904c259",
+  "runHash": "3a8850d5f35b1e01bc7ae6bc9f5301fdc33b909b25961ac9bbf1930cf503c55b",
+  "taskHash": "5061cc0df9f00e8516a704529ea57dbc636acb11c30cc5261a36836fa73bedcf",
+  "taskEvents": [
+    {
+      "revision": 1,
+      "type": "TASK_CREATED",
+      "timestamp": "2026-12-20T13:58:22.016Z",
+      "to": "DRAFT"
+    },
+    {
+      "revision": 2,
+      "type": "START_ANALYSIS",
+      "timestamp": "2026-12-20T13:59:53.157Z",
+      "to": "ANALYZING"
+    },
+    {
+      "revision": 3,
+      "type": "REQUEST_CLARIFICATION",
+      "timestamp": "2026-12-20T14:00:08.656Z",
+      "to": "CLARIFYING"
+    },
+    {
+      "revision": 4,
+      "type": "ANSWER",
+      "timestamp": "2026-12-20T14:00:39.548Z",
+      "to": "ANALYZING"
+    },
+    {
+      "revision": 5,
+      "type": "SUBMIT_REQUIREMENTS",
+      "timestamp": "2026-12-20T14:01:04.009Z",
+      "to": "REQUIREMENTS_REVIEW"
+    },
+    {
+      "revision": 6,
+      "type": "APPROVE_REQUIREMENTS",
+      "timestamp": "2026-12-20T14:02:23.150Z",
+      "to": "PLANNING"
+    },
+    {
+      "revision": 7,
+      "type": "SUBMIT_PLAN",
+      "timestamp": "2026-12-20T14:03:50.527Z",
+      "to": "PLAN_REVIEW"
+    },
+    {
+      "revision": 8,
+      "type": "APPROVE_PLAN",
+      "timestamp": "2026-12-20T14:04:37.985Z",
+      "to": "PREPARING_CHECKS"
+    },
+    {
+      "revision": 9,
+      "type": "SEAL_CHECKS",
+      "timestamp": "2026-12-20T14:08:22.779Z",
+      "to": "READY"
+    },
+    {
+      "revision": 10,
+      "type": "SEAL_CHECKS",
+      "timestamp": "2026-12-20T14:33:11.675Z",
+      "to": "READY"
+    },
+    {
+      "revision": 11,
+      "type": "START_RUN",
+      "timestamp": "2026-12-20T14:47:44.324Z",
+      "to": "IN_PROGRESS"
+    },
+    {
+      "revision": 12,
+      "type": "RUN_PASSED",
+      "timestamp": "2026-12-20T14:51:43.473Z",
+      "to": "ACCEPTANCE_REVIEW"
+    },
+    {
+      "revision": 13,
+      "type": "ACCEPT_RESULT",
+      "timestamp": "2026-12-20T15:47:48.723Z",
+      "to": "ACCEPTED"
+    },
+    {
+      "revision": 14,
+      "type": "START_INTEGRATION",
+      "timestamp": "2026-12-20T16:07:40.150Z",
+      "to": "INTEGRATING"
+    },
+    {
+      "revision": 15,
+      "type": "OBSERVE_PR",
+      "timestamp": "2026-12-20T16:07:40.294Z",
+      "to": "INTEGRATING"
+    },
+    {
+      "revision": 16,
+      "type": "CONFIRM_MERGE",
+      "timestamp": "2026-12-20T16:19:08.776Z",
+      "to": "COMPLETED"
+    }
+  ],
+  "runEvents": [
+    {
+      "type": "RUN_CREATED",
+      "timestamp": "2026-12-20T14:47:44.313Z",
+      "to": "CREATED",
+      "attempt": 0
+    },
+    {
+      "type": "PREPARE",
+      "timestamp": "2026-12-20T14:47:45.130Z",
+      "to": "PREPARING",
+      "attempt": 0
+    },
+    {
+      "type": "START_ATTEMPT",
+      "timestamp": "2026-12-20T14:47:50.153Z",
+      "to": "IMPLEMENTING",
+      "attempt": 1
+    },
+    {
+      "type": "PAUSE",
+      "timestamp": "2026-12-20T14:47:56.416Z",
+      "to": "PAUSED",
+      "attempt": 1
+    },
+    {
+      "type": "RESUME",
+      "timestamp": "2026-12-20T14:48:13.872Z",
+      "to": "IMPLEMENTING",
+      "attempt": 1
+    },
+    {
+      "type": "CAPTURE_CANDIDATE",
+      "timestamp": "2026-12-20T14:49:28.987Z",
+      "to": "VERIFYING",
+      "attempt": 1
+    },
+    {
+      "type": "CHECKS_PASSED",
+      "timestamp": "2026-12-20T14:51:32.429Z",
+      "to": "REVIEWING",
+      "attempt": 1
+    },
+    {
+      "type": "REVIEW_PASSED",
+      "timestamp": "2026-12-20T14:51:42.527Z",
+      "to": "PASSED",
+      "attempt": 1
+    }
+  ],
+  "activeMs": 220758,
+  "agents": [
+    {
+      "role": "Developer",
+      "provider": "codex",
+      "model": "gpt-6-luna",
+      "durationMs": 69207,
+      "tokens": {
+        "input": 9793,
+        "output": 3666,
+        "cacheRead": 6400,
+        "cacheWrite": 0
+      },
+      "reportedUsd": null,
+      "tools": {
+        "shell": 0,
+        "mcp": 0,
+        "files": 0,
+        "denied": 0
+      }
+    },
+    {
+      "role": "QA",
+      "provider": "claude",
+      "model": "claude-sonnet-5-5",
+      "durationMs": 2624,
+      "tokens": {
+        "input": 2,
+        "output": 182,
+        "cacheRead": 1450,
+        "cacheWrite": 1985
+      },
+      "reportedUsd": 0.009909,
+      "tools": {
+        "shell": 0,
+        "mcp": 0,
+        "files": 0,
+        "denied": 0
+      }
+    },
+    {
+      "role": "Reviewer",
+      "provider": "claude",
+      "model": "claude-sonnet-5-5",
+      "durationMs": 7490,
+      "tokens": {
+        "input": 2,
+        "output": 758,
+        "cacheRead": 1450,
+        "cacheWrite": 9067
+      },
+      "reportedUsd": 0.043997,
+      "tools": {
+        "shell": 0,
+        "mcp": 0,
+        "files": 0,
+        "denied": 0
+      }
+    }
+  ],
+  "publicScenarios": {
+    "keyboard": "AC-001",
+    "bytes": "AC-002",
+    "qa-open": "AC-002",
+    "filters": "AC-003",
+    "empty": "AC-004",
+    "zero-one": "AC-004"
+  },
+  "reportHashes": {
+    "candidate": "05994176c0d4276ca5cf1ec96d0f8e5866f1d1a81ed004541f241d851ae10437",
+    "negative": "fcb48703b9d574b6b6daa1fa8afb381b945fb2aee4232af63a3dc9f2d998f6ae"
+  },
+  "gates": {
+    "G0": "PASSED",
+    "G1": "PASSED",
+    "G2": "PASSED",
+    "G3": {
+      "status": "PASSED",
+      "comparison": "docker-relative",
+      "counts": {
+        "shared": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "server": {
+          "passed": 719,
+          "failed": 2,
+          "skipped": 1
+        },
+        "web": {
+          "passed": 265,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "newTests": 5,
+      "knownFailures": 2,
+      "e2e": 6
+    },
+    "G4": {
+      "status": "PASSED",
+      "passed": 6,
+      "total": 6
+    },
+    "G5": {
+      "status": "PASSED",
+      "passed": 2,
+      "total": 2
+    },
+    "G6": {
+      "status": "PASSED",
+      "passed": 1,
+      "total": 1
+    },
+    "G7": "PASSED",
+    "G8": "APPROVED"
+  },
+  "integration": {
+    "productPR": 1,
+    "head": "f6bd7fcddb6522a814bbfbf963d836e93bd041e3",
+    "merge": "2100c7dc5105684a04cf4753e62fcf2fcda36949",
+    "tree": "748db7358b0555facf9f4792c667c19c926bd329",
+    "parents": [
+      "ff7649d6c5dde2d703e61f22a7722b73ddf51a59",
+      "f6bd7fcddb6522a814bbfbf963d836e93bd041e3"
+    ],
+    "mergedAt": "2026-12-20T16:17:24Z",
+    "status": "MERGED"
+  },
+  "publishedFactorySourceHash": "01f597e2407eb4b1f62deed3009a245751825ab607f48956167c9e541dbca669"
+}

@@ -1,0 +1,59 @@
+{
+  "CREATED": {
+    "PREPARE": "PREPARING",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "PREPARING": {
+    "START_ATTEMPT": "IMPLEMENTING",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "IMPLEMENTING": {
+    "CAPTURE_CANDIDATE": "VERIFYING",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "VERIFYING": {
+    "CHECKS_PASSED": "REVIEWING",
+    "DEFECT": "REWORK",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "REVIEWING": {
+    "REVIEW_PASSED": "PASSED",
+    "DEFECT": "REWORK",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "REWORK": {
+    "RETRY": "IMPLEMENTING",
+    "PAUSE": "PAUSED",
+    "BLOCK": "BLOCKED",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "PAUSED": {
+    "RESUME": "$interrupted",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "BLOCKED": {
+    "UNBLOCK": "$interrupted",
+    "EXHAUST_LIMIT": "FAILED",
+    "CANCEL": "CANCELLED"
+  },
+  "PASSED": {},
+  "FAILED": {},
+  "CANCELLED": {}
+}

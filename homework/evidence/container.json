@@ -1,0 +1,11 @@
+{
+  "node": "v26.13.0",
+  "files": {
+    "public": "public",
+    "read": "ERR_ACCESS_DENIED",
+    "write": "ERR_ACCESS_DENIED",
+    "child": "ERR_ACCESS_DENIED"
+  },
+  "network": "ENETUNREACH",
+  "image": "sha256:79b1997fc3008556fa9f5899322cdc8d115446373a040abebc82425e5eb97052"
+}

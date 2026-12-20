@@ -1,0 +1,185 @@
+[
+  {
+    "id": "keyboard",
+    "criterion": "AC-001",
+    "input": {
+      "files": [
+        {
+          "name": "a.txt",
+          "author": "moderator",
+          "size": 90
+        },
+        {
+          "name": "b.txt",
+          "author": "p1",
+          "size": 1000
+        },
+        {
+          "name": "c.txt",
+          "author": "p1",
+          "size": 90
+        }
+      ],
+      "actions": [
+        "Enter",
+        "Space",
+        "Enter",
+        "Space",
+        "reopen"
+      ]
+    }
+  },
+  {
+    "id": "bytes",
+    "criterion": "AC-002",
+    "input": {
+      "files": [
+        {
+          "name": "a.txt",
+          "author": "moderator",
+          "size": 90
+        },
+        {
+          "name": "b.txt",
+          "author": "p1",
+          "size": 1000
+        },
+        {
+          "name": "c.txt",
+          "author": "p1",
+          "size": 90
+        }
+      ],
+      "actions": [
+        "click",
+        "click",
+        "click"
+      ]
+    }
+  },
+  {
+    "id": "qa-open",
+    "criterion": "AC-002",
+    "input": {
+      "files": [
+        {
+          "name": "a.txt",
+          "author": "moderator",
+          "size": 1
+        },
+        {
+          "name": "b.txt",
+          "author": "p1",
+          "size": 10
+        },
+        {
+          "name": "c.txt",
+          "author": "p1",
+          "size": 2
+        },
+        {
+          "name": "d.md",
+          "author": "p1",
+          "size": 10
+        },
+        {
+          "name": "e.txt",
+          "author": "moderator",
+          "size": 100
+        },
+        {
+          "name": "f.txt",
+          "author": "moderator",
+          "size": 2
+        }
+      ],
+      "actions": [
+        "click",
+        "click",
+        "click"
+      ]
+    }
+  },
+  {
+    "id": "filters",
+    "criterion": "AC-003",
+    "input": {
+      "files": [
+        {
+          "name": "a.txt",
+          "author": "moderator",
+          "size": 90
+        },
+        {
+          "name": "b.txt",
+          "author": "p1",
+          "size": 1000
+        },
+        {
+          "name": "c.txt",
+          "author": "p1",
+          "size": 90
+        },
+        {
+          "name": "d.md",
+          "author": "p1",
+          "size": 500
+        },
+        {
+          "name": "e.txt",
+          "author": "moderator",
+          "size": 10
+        }
+      ],
+      "actions": [
+        "query=txt",
+        "author=p1",
+        "click",
+        "click",
+        "query=",
+        "author="
+      ]
+    }
+  },
+  {
+    "id": "empty",
+    "criterion": "AC-004",
+    "input": {
+      "files": [],
+      "actions": []
+    }
+  },
+  {
+    "id": "zero-one",
+    "criterion": "AC-004",
+    "input": {
+      "files": [
+        {
+          "name": "a.txt",
+          "author": "moderator",
+          "size": 90
+        },
+        {
+          "name": "b.txt",
+          "author": "p1",
+          "size": 1000
+        },
+        {
+          "name": "c.txt",
+          "author": "p1",
+          "size": 90
+        }
+      ],
+      "actions": [
+        "query=missing",
+        "click",
+        "click",
+        "click",
+        "query=b.txt",
+        "click",
+        "click",
+        "click"
+      ]
+    }
+  }
+]

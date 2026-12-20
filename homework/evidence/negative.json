@@ -1,0 +1,368 @@
+{
+  "candidateHash": "f015d1b8e246f026a67b143d7a2d8364bd396289b2b522c62561fade4e234aca",
+  "controlHash": "2f9d5071b6b9f7fddc582e4bb7af43f99b8b1abd49bf7948a12e7383e6f7372f",
+  "origin": "RUN-002/attempt-1/negative/G4.json",
+  "originalFileSHA256": "9c8d92dda2ed7d6888be84862174bb79a9a492521c4c116e7abe632620ae2c7b",
+  "status": "FAILED",
+  "passed": 2,
+  "total": 6,
+  "results": [
+    {
+      "id": "keyboard",
+      "actual": [
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt",
+            "a.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "c.txt",
+            "b.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt",
+            "a.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        }
+      ]
+    },
+    {
+      "id": "bytes",
+      "actual": [
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt",
+            "a.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "c.txt",
+            "b.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        }
+      ]
+    },
+    {
+      "id": "qa-open",
+      "actual": [
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt",
+            "d.md",
+            "e.txt",
+            "f.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "d.md",
+            "e.txt",
+            "c.txt",
+            "f.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "c.txt",
+            "f.txt",
+            "e.txt",
+            "b.txt",
+            "d.md",
+            "a.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt",
+            "d.md",
+            "e.txt",
+            "f.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "actual": [
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt",
+            "d.md",
+            "e.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt",
+            "e.txt"
+          ],
+          "query": "txt",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "txt",
+          "author": "p1",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "txt",
+          "author": "p1",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "c.txt",
+            "b.txt"
+          ],
+          "query": "txt",
+          "author": "p1",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "c.txt",
+            "d.md",
+            "b.txt"
+          ],
+          "query": "",
+          "author": "p1",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "a.txt",
+            "c.txt",
+            "d.md",
+            "b.txt",
+            "e.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": null
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "actual": [
+        {
+          "names": [],
+          "query": "",
+          "author": "",
+          "label": null,
+          "message": "У чаті поки немає файлів"
+        }
+      ]
+    },
+    {
+      "id": "zero-one",
+      "actual": [
+        {
+          "names": [
+            "a.txt",
+            "b.txt",
+            "c.txt"
+          ],
+          "query": "",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [],
+          "query": "missing",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": "Нічого не знайдено."
+        },
+        {
+          "names": [],
+          "query": "missing",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": "Нічого не знайдено."
+        },
+        {
+          "names": [],
+          "query": "missing",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": "Нічого не знайдено."
+        },
+        {
+          "names": [],
+          "query": "missing",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": "Нічого не знайдено."
+        },
+        {
+          "names": [
+            "b.txt"
+          ],
+          "query": "b.txt",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt"
+          ],
+          "query": "b.txt",
+          "author": "",
+          "label": "Спочатку менші",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt"
+          ],
+          "query": "b.txt",
+          "author": "",
+          "label": "Спочатку більші",
+          "message": null
+        },
+        {
+          "names": [
+            "b.txt"
+          ],
+          "query": "b.txt",
+          "author": "",
+          "label": "Спочатку нові",
+          "message": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "source": "01f597e2407eb4b1f62deed3009a245751825ab607f48956167c9e541dbca669",
+  "node": "v22.23.2",
+  "checks": {
+    "1.1": "approved content accepted, edited content with the same approval rejected",
+    "1.3": [
+      {
+        "level": "LOW",
+        "profile": "simple",
+        "humanBefore": false
+      },
+      {
+        "level": "CRITICAL",
+        "profile": "explicit",
+        "humanBefore": true
+      }
+    ],
+    "2.2": "oversized context rejected",
+    "2.4": "separate feedback channel denied to reviewer",
+    "3.1": "done and self-approval refused",
+    "3.2": {
+      "calls": [
+        "G0",
+        "G1"
+      ],
+      "status": "BLOCKED",
+      "review": "BLOCKED",
+      "reviewCalls": 0
+    },
+    "4.2": "holdout channel denied by promptFor, no OS-level probe",
+    "5.3": "same binding refused for negative candidate, state simulation only",
+    "5.4 / 7.1": {
+      "blocked": [
+        ".github/workflows/ci.yml",
+        ".husky/pre-commit",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "risk": "HIGH",
+      "human": true
+    },
+    "6.3": {
+      "syntheticTotalPerOneAccepted": 3,
+      "perZeroAccepted": null,
+      "conflictingDuplicate": "rejected"
+    }
+  }
+}

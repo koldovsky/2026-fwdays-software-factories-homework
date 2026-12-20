@@ -1,0 +1,6 @@
+{
+  "LOW":      { "profile": "simple", "actions": ["text"], "humanBefore": false },
+  "MEDIUM":   { "profile": "standard", "actions": ["feature"], "humanBefore": false },
+  "HIGH":     { "profile": "extended", "actions": ["api", "dependency", "file-processing"], "humanBefore": true },
+  "CRITICAL": { "profile": "explicit", "actions": ["migration", "permissions", "delete-data"], "humanBefore": true }
+}

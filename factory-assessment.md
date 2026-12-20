@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 2 | AiChat. Змінену вимогу зі старим SHA відхилено. [Проба](homework/lab/decisions.mjs) перевіряє передачу погодженого тексту архітектору. Клас зміни — сортування файлів у вкладці «Файли». [Результат 1.1](homework/evidence/decisions.json).
+- 1.2 | 2 | Без перевірок AC-002 підготовка зупинилась. [Тест](homework/tests/lab.test.mjs) і [перевірка покриття](homework/factory/src/verification/coverage.mjs) пов’язують 3 вимоги, 4 критерії та 6 відкритих сценаріїв.
+- 1.3 | 1 | Текст має ризик LOW, міграція — CRITICAL. [Проба](homework/evidence/decisions.json) показує різні умови погодження. Різницю в глибині [планів](homework/factory/src/documents/templates/plan.md) не перевірено.
+- 2.1 | 1 | З чистої копії відтворено G4 для двох версій. [Запуск](homework/README.md) з теки `homework` командами `npm ci`, `npm run demo:fail`, `npm run demo:pass`. Для повного Run потрібне приватне середовище AiChat.
+- 2.2 | 2 | Контекст понад 65 536 байтів відхилено. [Проба](homework/lab/decisions.mjs). [Коротка карта](homework/factory/workflows/resume-task.md) веде до потрібних документів, [роль](homework/factory/config/security/roles.json) обмежує входи.
+- 2.3 | 1 | RUN-002 після PAUSE та RESUME продовжив спробу 1. [Події](homework/evidence/run.json). Стан збережено поза чатом. Відновлення після розгортання без повторного релізу не перевіряли.
+- 2.4 | 2 | Канал feedback для Reviewer відхилено. [Проба](homework/lab/decisions.mjs). [Рев’юер](homework/factory/src/runs/live-agents.mjs) отримує вимоги, план, базу, diff і результати. Окремого пояснення автора немає.
+- 3.1 | 2 | Контролер відкинув `done` і самопогодження. [Проба](homework/lab/decisions.mjs). [Розбір відповіді](homework/factory/src/agents/planning.mjs) допускає пропозицію, а зміна стану потребує окремої події.
+- 3.2 | 2 | Помилка на G1 заблокувала G7, викликів — 0. [Запис](homework/evidence/decisions.json). У [тестовому графі](homework/lab/decisions.mjs) коректний вхід досяг G7. Платних викликів у цій пробі немає.
+- 3.3 | 1 | На Run є 3 спроби й 60 активних хвилин. [Ліміти](homework/factory/config/limits.json) і [ручний STOP](homework/factory/src/runs/budget.mjs). Спільного ліміту витрат у доларах для обох CLI немає.
+- 4.1 | 2 | G4 відхилила 1000, 90, 90 Б. Прийнято 90, 90, 1000 Б. [Доказ](homework/proof-pack.md). За тим самим Control v2 пройшли 2/6 і 6/6 сценаріїв відповідно. [Оцінювач](homework/factory/src/verification/gates.mjs) звіряє всі стани до рев’ю моделлю.
+- 4.2 | 1 | Маркер G5 не потрапив у повтор і експорт. [Тест](homework/tests/boundaries.test.mjs). Канал holdout заблоковано. [Фільтр](homework/factory/src/security/retry.mjs) залишає сталу підказку. Повне охоплення логів і файлову ізоляцію CLI не доведено.
+- 4.3 | 2 | Без звіту оцінювач повернув NOT_EARNED. [Тест](homework/tests/demo.test.mjs). Вилучення `evidence/negative.json` у копії демо дає BLOCKED, код 2. Це не зараховується як відмова за правилом сортування.
+- 4.4 | 1 | Окремий Reviewer дав PASS робочому патчу. [Підсумок](homework/completion.md). Дефектну копію перевіряв G4. [Рев’юеру](homework/factory/src/runs/live-agents.mjs) її окремо для відтворення не передавали.
+- 4.5 | 2 | Дефект Space пройшов тест кліків, G4 — 5/6. [Запис](homework/evidence/keyboard.json). На моделі d22dcf22… [Chrome](homework/evidence/chrome.json) після Enter і пробілу показав «Спочатку менші» замість «Спочатку більші».
+- 4.6 | 1 | QA задає дії для Chromium. [G6](homework/factory/src/runs/live-agents.mjs). Контролер виконує сценарій. У RUN-002 пройдено [1/1](homework/evidence/run.json). Самостійний огляд продукту агентом не підтверджено.
+- 4.7 | 2 | Цикл та імпорт Control із Target відхилено. [Тест](homework/tests/lab.test.mjs). [Правило](homework/factory/src/verification/imports.mjs) охоплює статичні імпорти фабрики й демо. Дев’ять наявних зв’язків зафіксовано як винятки.
+- 5.1 | 1 | Спроби виклику інструментів відхилено. [Тест](homework/tests/boundaries.test.mjs) використовує синтетичні події Codex і Claude Code. [Текстовий канал](homework/factory/src/projects/aichat/proposals.mjs) обмежує дії. Мережеві обмеження CLI на хості не підтверджено.
+- 5.2 | 1 | Поза текою — відмова, Docker — ENETUNREACH. [Запис](homework/evidence/container.json). [Процес](homework/lab/isolation.mjs) перевіряє читання, запис і запуск підпроцесів. Для мережі реальних CLI у Windows статус UNKNOWN.
+- 5.3 | 2 | G8 відхилив старий дозвіл для іншого SHA. [Проба](homework/lab/decisions.mjs) моделює перехід у пам’яті. [Власник](homework/completion.md) погодив кандидата b9ffa667… і злив продуктовий PR №1. Розгортання не підтверджено.
+- 5.4 | 1 | Зміни CI, hooks і залежностей заблоковано. [Запис](homework/evidence/decisions.json). [Політика](homework/factory/src/verification/pipeline.mjs) вимагає участі людини. Окремий процес рев’ю таких змін не підтверджено.
+- 6.1 | 1 | Записано 16 подій Task і 8 подій Run. [Журнал](homework/evidence/run.json) містить ID, час, стани та метрики ролей. У відкритому звіті бракує окремого часу й виконавця для кожної перевірки.
+- 6.2 | 1 | FR-002 → AC-002 → bytes → G4 → G7 → G8. [Докази](homework/proof-pack.md) пов’язують [код](homework/target/numeric.mjs), [тест](homework/tests/demo.test.mjs) і [рішення](homework/completion.md). Повний приватний diff не включено. Зв’язки простежуються вручну.
+- 6.3 | 1 | Враховано 2 спроби, за 0 приймань — null. [Проба](homework/evidence/decisions.json). [CLI повідомили](homework/completion.md) 0.139515 USD за 3 із 5 викликів. Повна вартість прийнятої зміни невідома.
+- 6.4 | 1 | RUN-002 тривав 3 хв 58 с. [Панель](homework/evidence/dashboard.png) збігається з [подіями](homework/evidence/run.json). [Контрольну відмову](homework/evidence/negative.json) записано окремо. Продуктових відкатів не було.
+- 7.1 | 2 | Змішаний diff отримав HIGH і BLOCKED. [Проба](homework/lab/decisions.mjs). До дозволеної правки компонента додали чутливий файл. [Контролер](homework/factory/src/verification/pipeline.mjs) зажадав участі людини.
+- 7.2 | 1 | Є [план відкату](homework/completion.md) через зворотний коміт і повторну регресію. Відкат саме цього SHA AiChat не репетирували. Власника післярелізних сигналів не призначено.
+- 7.3 | 0 | Частоту нестабільних тестів на незмінному коді не вимірювали. Два відомі падіння в Docker не дають такої оцінки.
+- 8.1 | 0 | Межу черги людського рев’ю не встановлено. Ліміт двох паралельних Run обмежує лише виконання.
+- 8.2 | 0 | Інший інженер ще не пояснював зміну, прогалину в доказах і спосіб відкату.
+- 8.3 | 1 | Є [права ролей](homework/factory/config/security/roles.json) і [механізм перевірки](homework/factory/src/security/policy.mjs). Для частини обмежень не вказано відповідальну людину й порядок реагування.
+- 9.1 | 1 | Control v2 погоджено до старту Run. [Події](homework/evidence/run.json) фіксують ревізії 9–11. Дві версії фабрики на тому самому наборі різних задач не порівнювали.
+- 9.2 | 1 | [Тести](homework/tests/demo.test.mjs) фіксують числове сортування і стабільність. Додано [сценарій Space](homework/tests/lab.test.mjs). Дефекти створені для перевірки, їх повторюваність у продукті не встановлена.
+- 9.3 | 2 | G4 зупинила d22dcf22…, без G4 — WOULD_PASS. [Запис](homework/evidence/keyboard.json). Відтворення через `npm run experiment` у теці `homework`. Пропуск існує лише на [стенді](homework/lab/keyboard.mjs).
+- 9.4 | 1 | [Оцінювач](homework/factory/src/verification/gates.mjs) спільний для пошуку й AiChat. Він звіряє версію, отримані й очікувані стани. Однаковий набір контрактних тестів для двох адаптерів цього класу змін не підтверджено.
