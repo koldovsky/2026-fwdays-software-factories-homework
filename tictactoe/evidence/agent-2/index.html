@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<title>Хрестики-нулики</title>
+<style>
+  .board { display: grid; grid-template-columns: repeat(3, 80px); gap: 4px; }
+  .board button { width: 80px; height: 80px; font-size: 40px; }
+</style>
+<h1>Хрестики-нулики</h1>
+<p data-status></p>
+<div class="board">
+  <button data-cell="0"></button><button data-cell="1"></button><button data-cell="2"></button>
+  <button data-cell="3"></button><button data-cell="4"></button><button data-cell="5"></button>
+  <button data-cell="6"></button><button data-cell="7"></button><button data-cell="8"></button>
+</div>
+<p><button data-new-game>Нова гра</button></p>
+<script type="module" src="app.js"></script>
+</html>

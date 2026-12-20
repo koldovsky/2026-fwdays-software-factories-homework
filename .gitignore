@@ -1,2 +1,4 @@
 runs/
 STOP
+node_modules/
+.env

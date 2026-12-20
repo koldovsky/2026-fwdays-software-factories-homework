@@ -1,0 +1,52 @@
+{
+  "id": "358661ef-8750-411c-bfb2-d9048e3cdcdc",
+  "started": "2026-12-19T19:20:12.207Z",
+  "maker": "agent",
+  "task": "TTT-01",
+  "version": "v1",
+  "contract": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8",
+  "approval": {
+    "task.md": "8a3f21a379ca892148dea80b10390107e9c063d9c7b19f8da979763614d4541f",
+    "target/task.md": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8"
+  },
+  "sha256": "82a4f67278ab807499b3d4b8dede5410d6a6b57c73d87e376d57444339d85234",
+  "control": "a54924fa18686d1d830582c01e5b351653d327b9a901bed950ccf7c11db12a40",
+  "e2e": "94d6505993121f2622d275d867c59f814567f29b7cb414fdb9e66877d6af4de2",
+  "usd": null,
+  "attempts": 2,
+  "gates": [
+    {
+      "name": "scope",
+      "ms": 0,
+      "passed": 1,
+      "total": 1,
+      "failed": []
+    },
+    {
+      "name": "unit",
+      "ms": 72,
+      "timedOut": false,
+      "passed": 23,
+      "total": 23,
+      "failed": []
+    },
+    {
+      "name": "boundaries",
+      "ms": 25,
+      "timedOut": false,
+      "passed": 1,
+      "total": 1,
+      "failed": []
+    },
+    {
+      "name": "e2e",
+      "ms": 2337,
+      "timedOut": false,
+      "passed": 8,
+      "total": 8,
+      "failed": []
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "release": "очікує рішення людини"
+}

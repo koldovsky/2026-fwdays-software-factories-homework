@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хрестики-нулики</title>
+<style>
+  body { font-family: sans-serif; text-align: center; }
+  .board { display: grid; grid-template-columns: repeat(3, 5rem); gap: 4px; justify-content: center; margin: 1rem auto; }
+  .board button { width: 5rem; height: 5rem; font-size: 2.5rem; cursor: pointer; }
+</style>
+<h1>Хрестики-нулики</h1>
+<p data-status role="status" aria-live="polite"></p>
+<div class="board">
+  <button type="button" data-cell="0"></button>
+  <button type="button" data-cell="1"></button>
+  <button type="button" data-cell="2"></button>
+  <button type="button" data-cell="3"></button>
+  <button type="button" data-cell="4"></button>
+  <button type="button" data-cell="5"></button>
+  <button type="button" data-cell="6"></button>
+  <button type="button" data-cell="7"></button>
+  <button type="button" data-cell="8"></button>
+</div>
+<button type="button" data-new-game>Нова гра</button>
+<script type="module" src="app.js"></script>
+</html>

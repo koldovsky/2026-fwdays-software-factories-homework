@@ -1,0 +1,23 @@
+{
+  "name": "ttt-factory",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "browsers": "playwright install chromium",
+    "demo": "node factory.mjs demo",
+    "check": "node factory.mjs check",
+    "workspace": "node factory.mjs workspace",
+    "test:unit": "node --test control/game.test.mjs",
+    "test:boundaries": "node control/boundaries.mjs",
+    "test:e2e": "playwright test -c e2e/playwright.config.mjs",
+    "evidence": "node scripts/record-evidence.mjs",
+    "critic": "node scripts/critic.mjs",
+    "test:isolation": "node --test control/isolation.test.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "f3f1d134-f9ec-45f5-816f-490547b7f069",
+  "started": "2026-12-19T21:12:06.842Z",
+  "maker": "agent",
+  "task": "TTT-01",
+  "version": "v1",
+  "contract": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8",
+  "approval": {
+    "task.md": "8a3f21a379ca892148dea80b10390107e9c063d9c7b19f8da979763614d4541f",
+    "target/task.md": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8"
+  },
+  "sha256": "84a97765ed3f7349abfb3e9cbd95e4f36d3b7c2cfcaddc16fe2439463c4a0f38",
+  "control": "1c2dc12589c002e6c2cfb1df2fae7b8f0cb79fd19672afbb85cc2928c8609c85",
+  "e2e": "94d6505993121f2622d275d867c59f814567f29b7cb414fdb9e66877d6af4de2",
+  "usd": null,
+  "attempts": 4,
+  "gates": [
+    {
+      "name": "attempts",
+      "passed": null,
+      "total": null,
+      "ms": 0,
+      "failed": [
+        "ліміт 2 спроби вичерпано"
+      ]
+    }
+  ],
+  "verdict": "NOT_EARNED",
+  "release": "очікує рішення людини"
+}

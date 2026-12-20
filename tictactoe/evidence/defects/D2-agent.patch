@@ -1,0 +1,10 @@
+--- evidence/agent/app.js	2026-12-19 20:55:47
++++ /private/tmp/claude-501/s/519391871449/scratchpad/agent-d2/app.js	2026-12-19 21:13:58
+@@ -8,7 +8,6 @@
+ const newGameBtn = document.querySelector('[data-new-game]');
+ 
+ function statusText(s) {
+-  if (s.winner) return `Переміг ${s.winner}`;
+   if (s.draw) return 'Нічия';
+   return `Хід ${s.turn}`;
+ }

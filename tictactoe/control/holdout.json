@@ -1,0 +1,280 @@
+[
+ {
+  "id": "R3.x0",
+  "name": "X виграє по лінії 0-1-2",
+  "moves": [
+   0,
+   3,
+   1,
+   4,
+   2
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x1",
+  "name": "X виграє по лінії 3-4-5",
+  "moves": [
+   3,
+   0,
+   4,
+   1,
+   5
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x2",
+  "name": "X виграє по лінії 6-7-8",
+  "moves": [
+   6,
+   0,
+   7,
+   1,
+   8
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x3",
+  "name": "X виграє по лінії 0-3-6",
+  "moves": [
+   0,
+   1,
+   3,
+   2,
+   6
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x4",
+  "name": "X виграє по лінії 1-4-7",
+  "moves": [
+   1,
+   0,
+   4,
+   2,
+   7
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x5",
+  "name": "X виграє по лінії 2-5-8",
+  "moves": [
+   2,
+   0,
+   5,
+   1,
+   8
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x6",
+  "name": "X виграє по лінії 0-4-8",
+  "moves": [
+   0,
+   1,
+   4,
+   2,
+   8
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.x7",
+  "name": "X виграє по лінії 2-4-6",
+  "moves": [
+   2,
+   0,
+   4,
+   1,
+   6
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R3.o1",
+  "name": "O виграє по рядку 3-4-5",
+  "moves": [
+   0,
+   3,
+   1,
+   4,
+   8,
+   5
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "O",
+  "draw": false
+ },
+ {
+  "id": "R3.o2",
+  "name": "O виграє по діагоналі 2-4-6",
+  "moves": [
+   0,
+   2,
+   1,
+   4,
+   8,
+   6
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "O",
+  "draw": false
+ },
+ {
+  "id": "R3.last",
+  "name": "перемога дев'ятим ходом перемагає нічию",
+  "moves": [
+   0,
+   1,
+   2,
+   4,
+   3,
+   5,
+   7,
+   8,
+   6
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "winner": "X",
+  "draw": false
+ },
+ {
+  "id": "R5.1",
+  "name": "після перемоги O ходи відхиляються",
+  "moves": [
+   0,
+   3,
+   1,
+   4,
+   8,
+   5,
+   2,
+   6
+  ],
+  "oks": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false
+  ],
+  "winner": "O",
+  "draw": false
+ },
+ {
+  "id": "R2.1",
+  "name": "повторні кліки по тій самій клітинці",
+  "moves": [
+   4,
+   4,
+   4,
+   0,
+   0
+  ],
+  "oks": [
+   true,
+   false,
+   false,
+   true,
+   false
+  ],
+  "winner": null,
+  "draw": false
+ }
+]

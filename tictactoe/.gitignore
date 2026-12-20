@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+evidence/video/
+evidence/**/*.webm
+evidence/**/*.mp4
+evidence/**/*.mov

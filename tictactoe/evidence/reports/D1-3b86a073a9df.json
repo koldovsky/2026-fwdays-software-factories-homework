@@ -1,0 +1,39 @@
+{
+  "id": "76a844fa-69ce-4be7-84cb-1a369472b713",
+  "started": "2026-12-19T18:46:51.613Z",
+  "maker": "scripted:D1",
+  "task": "TTT-01",
+  "version": "v1",
+  "contract": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8",
+  "approval": {
+    "task.md": "8a3f21a379ca892148dea80b10390107e9c063d9c7b19f8da979763614d4541f",
+    "target/task.md": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8"
+  },
+  "sha256": "3b86a073a9dfe110ec1338cc8cdd74ad0cff817ae1bf385f2f3b1d34f528568a",
+  "control": "a54924fa18686d1d830582c01e5b351653d327b9a901bed950ccf7c11db12a40",
+  "e2e": "94d6505993121f2622d275d867c59f814567f29b7cb414fdb9e66877d6af4de2",
+  "usd": 0,
+  "gates": [
+    {
+      "name": "scope",
+      "ms": 0,
+      "passed": 1,
+      "total": 1,
+      "failed": []
+    },
+    {
+      "name": "unit",
+      "ms": 73,
+      "timedOut": false,
+      "passed": 20,
+      "total": 23,
+      "failed": [
+        "R2 хід у зайняту клітинку відхиляється, поле й черга без змін",
+        "R2 зайнята клітинка не перезаписується суперником",
+        "R2.1 повторні кліки по тій самій клітинці"
+      ]
+    }
+  ],
+  "verdict": "REJECTED",
+  "release": "очікує рішення людини"
+}

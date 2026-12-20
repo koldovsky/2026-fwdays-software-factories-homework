@@ -1,0 +1,38 @@
+--- a/index.html	2026-12-19 20:55:47
++++ b/index.html	2026-12-19 22:06:27
+@@ -7,23 +7,24 @@
+ <style>
+   body { font-family: system-ui, sans-serif; text-align: center; margin: 2rem; }
+   .board { display: grid; grid-template-columns: repeat(3, 6rem); gap: 4px; justify-content: center; margin: 1rem 0; }
+-  .board button { width: 6rem; height: 6rem; font-size: 2.5rem; cursor: pointer; }
++  .board div { width: 6rem; height: 6rem; font-size: 2.5rem; cursor: pointer; display:flex; align-items:center; justify-content:center; background:#fff; color:#ccc; border:1px solid #ddd; }
++  * { outline: none; }
+   [data-status] { font-size: 1.25rem; min-height: 1.5em; }
+ </style>
+ </head>
+ <body>
+ <h1>Хрестики-нулики</h1>
+-<p data-status role="status" aria-live="polite"></p>
++<p data-status></p>
+ <div class="board">
+-  <button type="button" data-cell="0"></button>
+-  <button type="button" data-cell="1"></button>
+-  <button type="button" data-cell="2"></button>
+-  <button type="button" data-cell="3"></button>
+-  <button type="button" data-cell="4"></button>
+-  <button type="button" data-cell="5"></button>
+-  <button type="button" data-cell="6"></button>
+-  <button type="button" data-cell="7"></button>
+-  <button type="button" data-cell="8"></button>
++  <div data-cell="0"></div>
++  <div data-cell="1"></div>
++  <div data-cell="2"></div>
++  <div data-cell="3"></div>
++  <div data-cell="4"></div>
++  <div data-cell="5"></div>
++  <div data-cell="6"></div>
++  <div data-cell="7"></div>
++  <div data-cell="8"></div>
+ </div>
+ <button type="button" data-new-game>Нова гра</button>
+ <script type="module" src="app.js"></script>

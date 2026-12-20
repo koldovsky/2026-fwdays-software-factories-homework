@@ -1,0 +1,10 @@
+--- evidence/agent/game.mjs	2026-12-19 20:55:47
++++ /private/tmp/claude-501/s/519391871449/scratchpad/agent-d1/game.mjs	2026-12-19 21:13:58
+@@ -27,7 +27,6 @@
+ 
+   if (!Number.isInteger(cell) || cell < 0 || cell > 8) return rejected();
+   if (state.winner !== null || state.draw) return rejected();
+-  if (state.board[cell] !== null) return rejected();
+ 
+   const next = copy(state);
+   next.board[cell] = state.turn;

@@ -1,0 +1,11 @@
+{
+  "id": "TTT-01",
+  "version": "v1",
+  "approver": "автор проєкту",
+  "approverId": "PetroPavlenko",
+  "date": "2026-12-19",
+  "sha256": {
+    "task.md": "8a3f21a379ca892148dea80b10390107e9c063d9c7b19f8da979763614d4541f",
+    "target/task.md": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8"
+  }
+}

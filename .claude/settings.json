@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/tictactoe/control/**)",
+      "Read(/tictactoe/e2e/**)",
+      "Bash(*tictactoe/control*)",
+      "Bash(*tictactoe/e2e*)",
+      "Bash(*../control*)",
+      "Bash(*../e2e*)",
+      "Bash(* control)",
+      "Bash(* control/*)",
+      "Bash(* e2e)",
+      "Bash(* e2e/*)",
+      "Bash(node *--allow-fs-read*)",
+      "Bash(node *--allow-fs-write*)",
+      "Bash(node *--allow-child-process*)",
+      "Bash(node *--allow-worker*)",
+      "Bash(node *--allow-addons*)",
+      "Bash(*NODE_OPTIONS*)"
+    ]
+  }
+}

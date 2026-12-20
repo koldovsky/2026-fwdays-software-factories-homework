@@ -1,0 +1,29 @@
+{
+  "id": "71333748-02b4-4162-a982-d7a9d392bc5f",
+  "started": "2026-12-19T20:10:50.353Z",
+  "maker": "agent-stop",
+  "task": "TTT-01",
+  "version": "v1",
+  "contract": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8",
+  "approval": {
+    "task.md": "8a3f21a379ca892148dea80b10390107e9c063d9c7b19f8da979763614d4541f",
+    "target/task.md": "867e3a536b6fbb9a2404c8154877c1bae6d5d3e2e6ef7c0580e5aca16fe008f8"
+  },
+  "sha256": "051db30db48f8e65197da0b53908a7534db4300224510018edb33dbe68ecdebf",
+  "control": "a54924fa18686d1d830582c01e5b351653d327b9a901bed950ccf7c11db12a40",
+  "e2e": "94d6505993121f2622d275d867c59f814567f29b7cb414fdb9e66877d6af4de2",
+  "usd": 0,
+  "gates": [
+    {
+      "name": "STOP",
+      "passed": null,
+      "total": null,
+      "ms": 0,
+      "failed": [
+        "STOP"
+      ]
+    }
+  ],
+  "verdict": "NOT_EARNED",
+  "release": "очікує рішення людини"
+}
