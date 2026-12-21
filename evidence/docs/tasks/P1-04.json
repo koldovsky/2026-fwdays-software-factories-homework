@@ -1,0 +1,17 @@
+{
+  "id": "P1-04",
+  "title": "U3 check catalogue and remediation builder",
+  "phase": "P1",
+  "requirements": [
+    "UX-18"
+  ],
+  "acceptance": [
+    "У каждой находки «Why it matters» в 1–2 предложения и ссылка на контроль CIS/FSBP"
+  ],
+  "depends_on": [
+    "P1-03"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_04_catalogue.py"
+  ]
+}

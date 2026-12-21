@@ -1,0 +1,30 @@
+{
+  "id": "P1-15",
+  "title": "P1 acceptance (owner run): live run on the lab account, baseline run on the test environment, release candidate",
+  "phase": "P1",
+  "requirements": [
+    "R-01",
+    "R-02",
+    "R-07",
+    "R-08",
+    "R-10",
+    "R-12"
+  ],
+  "acceptance": [
+    "Запуск под профилем `sec-audit-ro` (IAM-роль `sec-audit-readonly` = SecurityAudit + ViewOnlyAccess) проходит без AccessDenied на операциях, которые нужны продукту",
+    "в коде нет вызовов API с префиксами `Create/Put/Delete/Update/Attach/Modify/Tag` (статическая проверка)",
+    "CloudTrail **Event History** (`LookupEvents`, работает без trail) за окно запуска не содержит write-событий от сессии аудитора, кроме одного задокументированного: `GenerateCredentialReport` (его вызывает IAM-сервис Prowler; создаёт отчёт, ресурсы не меняет). Подготовка со стороны владельца: см. раздел 11",
+    "Все включённые регионы аккаунта (17) присутствуют в разделе Coverage",
+    "регион с ошибкой показан со статусом и причиной, а не пропущен",
+    "На тестовом окружении (`control/holdouts/testenv/`, раздел 8): **все Critical и High** из эталона присутствуют со статусом `confirmed` или `needs-human` (needs-human не больше 10%). Каждое расхождение приведено в списке «Baseline diff». Устаревший baseline `lab-m5d` в этой проверке не используется",
+    "Ресурсы из negative-control (holdout) не помечены как уязвимые",
+    "Детерминированная формула, описанная в отчёте; два прогона на одном состоянии дают одинаковый score и одинаковый набор `id`",
+    "Одна команда CLI",
+    "время полного аудита ≤ 30 мин на lab-аккаунте",
+    "в конце печатаются путь к отчёту и сводка"
+  ],
+  "depends_on": [
+    "P1-14"
+  ],
+  "acceptance_tests": []
+}

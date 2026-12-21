@@ -1,0 +1,20 @@
+{
+  "id": "P1-03",
+  "title": "U2 safety core: read-only AwsReader, Redactor with canaries, Evidence",
+  "phase": "P1",
+  "requirements": [
+    "R-01",
+    "R-11"
+  ],
+  "acceptance": [
+    "в коде нет вызовов API с префиксами `Create/Put/Delete/Update/Attach/Modify/Tag` (статическая проверка)",
+    "Access key ID показываются как `AKIA…XXXX` (последние 4)",
+    "секреты не собираются вообще"
+  ],
+  "depends_on": [
+    "P1-02"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_03_safety.py"
+  ]
+}

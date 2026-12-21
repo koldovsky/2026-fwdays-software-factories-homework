@@ -1,0 +1,26 @@
+{
+  "id": "P1-09",
+  "title": "U8 scoring, severity re-rating, correlation rules, work plan",
+  "phase": "P1",
+  "requirements": [
+    "R-09",
+    "R-10",
+    "UX-08"
+  ],
+  "acceptance": [
+    "Повышение или понижение severity относительно сканера помечено (например «Raised from High») и объяснено одной фразой",
+    "Детерминированная формула, описанная в отчёте",
+    "Группировка по «что чинить вместе»: одна remediation на один или несколько ресурсов (внутри — группы «один ресурс, одна remediation») с суммарным effort"
+  ],
+  "depends_on": [
+    "P1-02",
+    "P1-04",
+    "P1-05",
+    "P1-07",
+    "P1-08"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_09_scoring.py",
+    "product/tests/acceptance/test_p1_09_report_app.py"
+  ]
+}

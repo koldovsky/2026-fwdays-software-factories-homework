@@ -1,0 +1,21 @@
+{
+  "id": "P1-07",
+  "title": "U6 findings: grouping into issues, verification with evidence",
+  "phase": "P1",
+  "requirements": [
+    "R-04",
+    "R-06",
+    "R-08"
+  ],
+  "acceptance": [
+    "Каждая находка: `id`, `check_id`, `title`, `severity`, `status` (confirmed / cleared / needs-human / info), `resources[]` (arn, region, type), `evidence[]` (API-вызов + выдержка ответа + ID), `remediation` (CLI и/или Terraform), `effort` (S/M/L), `compliance[]`",
+    "Сырые находки сканеров группируются в issues",
+    "Ресурсы из negative-control (holdout) не помечены как уязвимые"
+  ],
+  "depends_on": [
+    "P1-06"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_07_findings.py"
+  ]
+}

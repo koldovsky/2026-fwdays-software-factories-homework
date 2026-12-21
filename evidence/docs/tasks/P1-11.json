@@ -1,0 +1,28 @@
+{
+  "id": "P1-11",
+  "title": "U9 report app: summary, executive mode, baseline-parity sections, work plan",
+  "phase": "P1",
+  "requirements": [
+    "UX-06",
+    "UX-07",
+    "UX-08",
+    "UX-15"
+  ],
+  "acceptance": [
+    "Score, счётчики по severity (кликабельны и применяют фильтр), Top-5 «чинить первым», compliance",
+    "Сохранены: executive summary, attack paths, internal escalations, coverage, method, compliance",
+    "Группировка по «что чинить вместе»: одна remediation на один или несколько ресурсов (внутри — группы «один ресурс, одна remediation») с суммарным effort",
+    "«Engineer» (таблица, фильтры, evidence) и «Executive» (score, тренд, top risks, compliance) + print-стиль для PDF без обрезанных таблиц"
+  ],
+  "depends_on": [
+    "P1-10"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_ux06_summary.py",
+    "product/tests/acceptance/test_ux07_coverage_banner.py",
+    "product/tests/acceptance/test_ux07_parity.py",
+    "product/tests/acceptance/test_ux08_work_plan.py",
+    "product/tests/acceptance/test_ux15_modes_print.py",
+    "product/tests/acceptance/test_p1_release_fixes_report.py"
+  ]
+}

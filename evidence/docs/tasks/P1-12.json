@@ -1,0 +1,30 @@
+{
+  "id": "P1-12",
+  "title": "U9 report app: triage, export, history badges, tags, fix bundle",
+  "phase": "P1",
+  "requirements": [
+    "UX-05",
+    "UX-10",
+    "UX-11",
+    "UX-12",
+    "UX-13"
+  ],
+  "acceptance": [
+    "CSV текущей отфильтрованной выборки, число строк = число видимых находок",
+    "Пометить находку: accepted risk / false positive / in progress, с комментарием и сроком; состояние сохраняется (localStorage) и выгружается в `triage.json`, который следующий запуск импортирует (suppressions с причиной и сроком истечения). Истёкшая suppression снова показывает находку",
+    "При передаче предыдущего отчёта: бейджи new / fixed / still open / regressed и фильтр по ним; счётчики совпадают с diff по `id`",
+    "Фильтр по тегам ресурсов (Owner, Environment, Project и любые найденные ключи); «без тега Owner» как отдельный фильтр",
+    "Для выбранных находок скачать один файл с remediation (CLI-скрипт и/или Terraform-фрагменты), каждый блок с комментарием `# F-xxx`"
+  ],
+  "depends_on": [
+    "P1-10"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_ux04_card_facts.py",
+    "product/tests/acceptance/test_ux05_csv.py",
+    "product/tests/acceptance/test_ux10_triage.py",
+    "product/tests/acceptance/test_ux11_history.py",
+    "product/tests/acceptance/test_ux12_tags.py",
+    "product/tests/acceptance/test_ux13_fix_bundle.py"
+  ]
+}

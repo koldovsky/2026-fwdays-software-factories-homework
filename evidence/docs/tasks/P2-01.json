@@ -1,0 +1,20 @@
+{
+  "id": "P2-01",
+  "title": "P2 resource graph and attack paths with break-the-chain findings (after the owner releases P1)",
+  "phase": "P2",
+  "requirements": [
+    "G-01",
+    "G-02",
+    "G-04",
+    "G-06"
+  ],
+  "acceptance": [
+    "Узлы: principal, role, policy, resource, network entry; рёбра: can-assume, can-pass, attached, exposes, reads",
+    "Путь от точки входа (internet, leaked key, user без MFA) до impact; severity пути ≥ max severity звеньев",
+    "Для каждого пути указаны находки, исправление любой из которых разрывает путь",
+    "Ни одного пути через negative-control ресурсы"
+  ],
+  "depends_on": [
+    "P1-15"
+  ]
+}

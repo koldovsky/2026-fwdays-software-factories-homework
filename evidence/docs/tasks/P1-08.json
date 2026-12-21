@@ -1,0 +1,24 @@
+{
+  "id": "P1-08",
+  "title": "U7 triage import, previous-run comparison, baseline diff",
+  "phase": "P1",
+  "requirements": [
+    "UX-10",
+    "UX-11",
+    "R-07"
+  ],
+  "acceptance": [
+    "который следующий запуск импортирует (suppressions с причиной и сроком истечения)",
+    "Истёкшая suppression снова показывает находку",
+    "счётчики совпадают с diff по `id`",
+    "Каждое расхождение приведено в списке «Baseline diff»"
+  ],
+  "depends_on": [
+    "P1-02",
+    "P1-05",
+    "P1-07"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_08_triage_history.py"
+  ]
+}
