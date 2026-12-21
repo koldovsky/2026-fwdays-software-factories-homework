@@ -1,0 +1,48 @@
+# Адаптер проєкту feedback-site для AI Factory.
+# Живе у фабриці, а не в проєкті: виконавець не має до нього доступу.
+# Зміна адаптера після `freeze` робить перевірку недійсною (потрібне нове `freeze`).
+
+name = "feedback-site"
+path = "../feedback-site"   # відносно теки фабрики
+
+# Шляхи в проєкті, які виконавець не має права змінювати. Їхні git-хеші фіксуються командою `freeze`.
+protected = [
+    "tests",
+    "phpunit.xml",
+    "composer.json",
+    "composer.lock",
+]
+
+# Куди виконавцю дозволено писати (використає агент-виконавець; checker не залежить від цього).
+writable = ["app", "routes/web.php", "resources/views", "database/migrations"]
+
+# Змінні середовища для контейнерів. "@random-base64-32" — контролер генерує свіжий ключ на кожен
+# запуск, тож ключ шифрування Laravel ніде не зберігається (ні тут, ні в git, ні в журналах).
+[env]
+APP_KEY = "@random-base64-32"
+
+# Встановлення залежностей: єдиний крок з мережею.
+# --no-scripts --no-plugins: код проєкту в цей момент не виконується.
+[install]
+cmd = "composer install --no-interaction --no-progress --no-scripts --no-plugins --prefer-dist"
+
+# Ворота без мережі, від дешевих до дорогих.
+[[gates]]
+name = "syntax"
+cmd = "find app bootstrap config database routes -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
+
+# Супроводжуваність (4.7): стиль Laravel Pint лише для PHP-файлів, змінених кандидатом
+# (FACTORY_CHANGED задає контролер), щоб старий код проєкту не блокував нові задачі.
+[[gates]]
+name = "style"
+cmd = 'if [ -n "$FACTORY_CHANGED" ]; then php vendor/bin/pint --test $FACTORY_CHANGED; fi'
+
+[[gates]]
+name = "tests"
+cmd = "php vendor/bin/phpunit --log-junit /out/junit.xml"
+junit = "junit.xml"
+
+# Приховані тести: фабрика монтує їх у /holdout лише для читання.
+[holdout]
+cmd = "php vendor/bin/phpunit --log-junit /out/junit.xml /holdout"
+junit = "junit.xml"

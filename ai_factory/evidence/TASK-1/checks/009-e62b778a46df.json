@@ -1,0 +1,52 @@
+{
+  "task": "TASK-1",
+  "check_no": 9,
+  "attempt": 9,
+  "candidate_sha": "e62b778a46df60c1ab1ccde9129621a1145ecb23",
+  "base_sha": "59ab876893f513049225d71cefa718a86c62ddbb",
+  "frozen_sha": "a0416b9497ff8ba9d4351157c500526d2310f219",
+  "ticket_sha": "33e4d1eed15ee240878f8c584c0de92e7b1fbdbce6869032bc2dedfb1b17c022",
+  "adapter_sha": "fa448f1b470798aabe28d490c608666da7177b9f046446e913c5d56df18f6ccc",
+  "holdout_sha": "d40473618d7bb8c67b23b6f28bb6bc33ca790608956726efa3c09ae3c63b3aac",
+  "evaluator_version": 1,
+  "revision": 2,
+  "checker_version": "checker-v2",
+  "checker_image": "sha256:8b01c4577a06e3388e6af31e89f78feea816d7df61a10ee84db62582dc462626",
+  "started": "2026-12-20T01:39:23+00:00",
+  "cost_usd": null,
+  "cost_source": "unknown",
+  "gates": [
+    {
+      "name": "integrity",
+      "status": "pass"
+    },
+    {
+      "name": "install",
+      "status": "pass"
+    },
+    {
+      "name": "syntax",
+      "status": "pass",
+      "tests": null
+    },
+    {
+      "name": "tests",
+      "status": "pass",
+      "tests": {
+        "passed": 9,
+        "total": 9
+      }
+    },
+    {
+      "name": "holdout",
+      "status": "pass",
+      "tests": {
+        "passed": 22,
+        "total": 22
+      }
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "finished": "2026-12-20T01:39:33+00:00",
+  "release": "awaiting_human"
+}

@@ -1,0 +1,23 @@
+# Holdout-тести не публікуються: їх бачить лише checker.
+/vault/
+# Журнали запусків і кеш — локальні; потрібні докази додаються до PR окремо.
+/runs/
+/.cache/
+# Файл ручної зупинки
+/STOP
+__pycache__/
+
+# IDE та редактори
+/.idea/
+/.vscode/
+/.fleet/
+/.zed/
+/.cursor/
+*.code-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Робочі копії проєктів для агентів (git worktree)
+/.work/
