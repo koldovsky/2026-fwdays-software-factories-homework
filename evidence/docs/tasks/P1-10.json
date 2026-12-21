@@ -1,0 +1,33 @@
+{
+  "id": "P1-10",
+  "title": "U9 report app: findings view, filters, search, card, deep links, resource view",
+  "phase": "P1",
+  "requirements": [
+    "UX-02",
+    "UX-03",
+    "UX-04",
+    "UX-09",
+    "UX-14",
+    "UX-18"
+  ],
+  "acceptance": [
+    "severity, сервис, регион, статус, attack path; комбинируются; счётчики и URL-hash обновляются (фильтр можно отправить ссылкой)",
+    "Поиск по ARN, имени ресурса или check_id; сортировка по любой колонке",
+    "Раскрытие показывает evidence, remediation (copy-кнопка), ссылку в консоль AWS на ресурс, compliance",
+    "Переключатель «по находкам / по ресурсам»: у ресурса видны все его issues; число ресурсов в виде = числу уникальных ARN в выборке",
+    "У каждой находки постоянный якорь (`#F-001`); открытие ссылки раскрывает карточку и прокручивает к ней",
+    "У каждой находки «Why it matters» в 1–2 предложения и ссылка на контроль CIS/FSBP; informational скрыты по умолчанию"
+  ],
+  "depends_on": [
+    "P1-02"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_ux02_filters.py",
+    "product/tests/acceptance/test_ux03_search_sort.py",
+    "product/tests/acceptance/test_ux04_card.py",
+    "product/tests/acceptance/test_ux09_resources.py",
+    "product/tests/acceptance/test_ux14_deep_link.py",
+    "product/tests/acceptance/test_ux18_why_it_matters.py",
+    "product/tests/acceptance/test_nfr7_hostile.py"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "P1-14",
+  "title": "U10 CLI and report writer: run pipeline, coverage, sources, final scan, safe write, determinism",
+  "phase": "P1",
+  "requirements": [
+    "R-12",
+    "R-02",
+    "R-03",
+    "R-01",
+    "R-05",
+    "R-06",
+    "R-10",
+    "R-11"
+  ],
+  "acceptance": [
+    "Одна команда CLI",
+    "в конце печатаются путь к отчёту и сводка",
+    "Все включённые регионы аккаунта (17) присутствуют в разделе Coverage",
+    "регион с ошибкой показан со статусом и причиной, а не пропущен",
+    "Выбираются на P0 (IN-01). У каждого источника в отчёте есть статус: complete / partial / failed, версия и число ошибок",
+    "в коде нет вызовов API с префиксами `Create/Put/Delete/Update/Attach/Modify/Tag` (статическая проверка)",
+    "100% находок со статусом confirmed или cleared имеют ≥1 evidence с ID, который есть в приложении Evidence. Находка без evidence даёт вердикт **NOT_EARNED** для всего отчёта",
+    "Сырые находки сканеров группируются в issues; в отчёте показано «N raw → M issues»",
+    "Детерминированная формула, описанная в отчёте; два прогона на одном состоянии дают одинаковый score и одинаковый набор `id`",
+    "Access key ID показываются как `AKIA…XXXX` (последние 4)",
+    "секреты не собираются вообще"
+  ],
+  "depends_on": [
+    "P1-03",
+    "P1-05",
+    "P1-06",
+    "P1-07",
+    "P1-08",
+    "P1-09",
+    "P1-13"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_14_cli.py",
+    "product/tests/acceptance/test_p1_14_compliance_app.py",
+    "product/tests/acceptance/test_p1_14_large_report.py",
+    "product/tests/acceptance/test_p1_release_fixes_report.py"
+  ]
+}

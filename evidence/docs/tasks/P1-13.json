@@ -1,0 +1,25 @@
+{
+  "id": "P1-13",
+  "title": "U9 report app: offline, performance and accessibility",
+  "phase": "P1",
+  "requirements": [
+    "UX-01",
+    "UX-16",
+    "UX-17"
+  ],
+  "acceptance": [
+    "Открывается через `file://`; единственные внешние запросы — 4 файла шрифтов с `cdn.jsdelivr.net` (закреплённые версии), без referrer и без данных отчёта; CSP разрешает внешний хост только в `font-src`; без сети отчёт открывается и читается системными шрифтами",
+    "Отчёт на 2 000 находок открывается и фильтруется < 1 с (замер Playwright)",
+    "размер HTML ≤ 3 МБ (baseline 0,6 МБ из-за встроенных шрифтов)",
+    "Контраст WCAG AA в светлой и тёмной теме (axe-core: 0 serious/critical), вся навигация с клавиатуры, severity различима не только цветом"
+  ],
+  "depends_on": [
+    "P1-11",
+    "P1-12"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_ux01_offline_app.py",
+    "product/tests/acceptance/test_ux16_performance.py",
+    "product/tests/acceptance/test_ux17_accessibility.py"
+  ]
+}

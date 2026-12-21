@@ -1,0 +1,22 @@
+{
+  "id": "P1-02",
+  "title": "U1 report contracts: report schema, triage.json, identifier and score vectors",
+  "phase": "P1",
+  "requirements": [
+    "R-04",
+    "R-10"
+  ],
+  "acceptance": [
+    "Каждая находка: `id`, `check_id`, `title`, `severity`, `status` (confirmed / cleared / needs-human / info), `resources[]` (arn, region, type), `evidence[]` (API-вызов + выдержка ответа + ID), `remediation` (CLI и/или Terraform), `effort` (S/M/L), `compliance[]`",
+    "Ресурсы и связи хранятся как узлы и рёбра (задел под P2)",
+    "Валидация по JSON Schema",
+    "Детерминированная формула, описанная в отчёте"
+  ],
+  "depends_on": [
+    "P1-01"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_02_contracts.py",
+    "product/tests/acceptance/test_p1_02_schema_1_2.py"
+  ]
+}

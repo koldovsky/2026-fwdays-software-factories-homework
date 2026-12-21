@@ -1,0 +1,14 @@
+{
+  "id": "P2-02",
+  "title": "P2 path parity with the baseline",
+  "phase": "P2",
+  "requirements": [
+    "G-03"
+  ],
+  "acceptance": [
+    "Найдены пути, эквивалентные AP-01, AP-02, IE-01…IE-04 baseline (holdout)"
+  ],
+  "depends_on": [
+    "P2-01"
+  ]
+}

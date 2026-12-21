@@ -1,0 +1,21 @@
+{
+  "id": "P1-06",
+  "title": "U5 sources: generic scanner adapter with Prowler 5.55.0, own checks",
+  "phase": "P1",
+  "requirements": [
+    "R-03",
+    "R-11"
+  ],
+  "acceptance": [
+    "статус: complete / partial / failed, версия и число ошибок",
+    "секреты не собираются вообще"
+  ],
+  "depends_on": [
+    "P1-03",
+    "P1-04",
+    "P1-05"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_06_sources.py"
+  ]
+}

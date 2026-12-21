@@ -1,0 +1,16 @@
+# Secret scan for the candidate (product/**). Owned by the human: agents cannot change it.
+# Default gitleaks rules, plus narrow allowlists. Prefer generating canaries at test time; if a fixture
+# must be committed, it goes here.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "redaction-test canaries (FR11.5)"
+paths = ['''(^|/)product/tests/fixtures/canaries/''']
+
+[[allowlists]]
+description = "Prowler 5.55.0 risk text of mq_broker_not_publicly_accessible: generic-api-key reads 'publish/consume' as a secret"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)product/sec_audit/catalogue/prowler-5\.55\.0\.metadata\.json$''']
+regexes = ['''^publish/consume$''']

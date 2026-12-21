@@ -1,0 +1,28 @@
+{
+  "id": "P1-01",
+  "title": "Walking skeleton: one CLI command, one source, a finding with evidence, score, offline HTML",
+  "phase": "P1",
+  "requirements": [
+    "R-12",
+    "R-05",
+    "R-04",
+    "UX-01",
+    "R-01",
+    "R-11"
+  ],
+  "acceptance": [
+    "Одна команда CLI",
+    "в конце печатаются путь к отчёту и сводка",
+    "100% находок со статусом confirmed или cleared имеют ≥1 evidence с ID, который есть в приложении Evidence",
+    "Валидация по JSON Schema",
+    "Открывается через `file://`; единственные внешние запросы — 4 файла шрифтов с `cdn.jsdelivr.net` (закреплённые версии), без referrer и без данных отчёта; CSP разрешает внешний хост только в `font-src`; без сети отчёт открывается и читается системными шрифтами",
+    "в коде нет вызовов API с префиксами `Create/Put/Delete/Update/Attach/Modify/Tag` (статическая проверка)",
+    "Access key ID показываются как `AKIA…XXXX` (последние 4)",
+    "секреты не собираются вообще"
+  ],
+  "depends_on": [],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_01_skeleton.py",
+    "product/tests/acceptance/test_ux01_offline.py"
+  ]
+}

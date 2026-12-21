@@ -1,0 +1,31 @@
+{
+  "id": "P1-16",
+  "title": "Report UX",
+  "phase": "P1",
+  "requirements": [
+    "R-08",
+    "UX-01",
+    "UX-08",
+    "UX-10",
+    "UX-17"
+  ],
+  "acceptance": [
+    "Ресурсы из negative-control (holdout) не помечены как уязвимые",
+    "Открывается через `file://`; единственные внешние запросы — 4 файла шрифтов с `cdn.jsdelivr.net` (закреплённые версии), без referrer и без данных отчёта; CSP разрешает внешний хост только в `font-src`; без сети отчёт открывается и читается системными шрифтами",
+    "Группировка по «что чинить вместе»: одна remediation на один или несколько ресурсов (внутри — группы «один ресурс, одна remediation») с суммарным effort",
+    "Пометить находку: accepted risk / false positive / in progress, с комментарием и сроком; состояние сохраняется (localStorage) и выгружается в `triage.json`, который следующий запуск импортирует (suppressions с причиной и сроком истечения). Истёкшая suppression снова показывает находку",
+    "Контраст WCAG AA в светлой и тёмной теме (axe-core: 0 serious/critical), вся навигация с клавиатуры, severity различима не только цветом"
+  ],
+  "depends_on": [
+    "P1-15"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_report_ux_status.py",
+    "product/tests/acceptance/test_report_ux_card.py",
+    "product/tests/acceptance/test_report_ux_work_plan.py",
+    "product/tests/acceptance/test_report_ux_rules.py",
+    "product/tests/acceptance/test_report_ux_paths.py",
+    "product/tests/acceptance/test_report_ux_look.py",
+    "product/tests/acceptance/test_report_ux_fonts.py"
+  ]
+}

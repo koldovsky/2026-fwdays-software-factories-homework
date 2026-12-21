@@ -1,0 +1,18 @@
+{
+  "id": "P1-05",
+  "title": "U4 inventory graph: regions, nodes and edges, tags",
+  "phase": "P1",
+  "requirements": [
+    "R-04"
+  ],
+  "acceptance": [
+    "Ресурсы и связи хранятся как узлы и рёбра (задел под P2)"
+  ],
+  "depends_on": [
+    "P1-03"
+  ],
+  "acceptance_tests": [
+    "product/tests/acceptance/test_p1_05_inventory.py",
+    "product/tests/acceptance/test_p1_05_regressions.py"
+  ]
+}
