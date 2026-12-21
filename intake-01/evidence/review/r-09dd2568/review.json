@@ -1,0 +1,17 @@
+{
+  "id": "r-09dd2568",
+  "role": "reviewer",
+  "model": "sonnet",
+  "started": "2026-12-21T21:11:00.917Z",
+  "finished": "2026-12-21T21:11:30.871Z",
+  "reviewed_sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "accepted": "63d2f2ce-3c66-4d95-809a-f0217c963228",
+  "rejected": "7b0b5c9f-ed40-49d8-a191-ca94b5074af4",
+  "checker": "a8ec2397c2c673ede580488e901473ffd5968b87c7ff47340187e2e3e3701aaf",
+  "exit": 0,
+  "subtype": "success",
+  "num_turns": 8,
+  "usd": 0.0650266,
+  "verdict": "NOT_REFUTED",
+  "denials": []
+}
