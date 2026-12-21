@@ -1,0 +1,51 @@
+{
+  "id": "c4982a27-433b-444f-a58c-5680ea90a7cc",
+  "task": "INTAKE-01",
+  "started": "2026-12-21T21:30:31.964Z",
+  "finished": "2026-12-21T21:30:36.644Z",
+  "maker": "claude-sonnet:a1-e1dfebb7",
+  "role": "controller",
+  "node": "v24.24.0",
+  "sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "contract": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+  "publicCases": "ed5cd6a02be7f5fa346a92b3569cc0489227f27cb73e09cef4ad286b19eb6652",
+  "oracle": "8c09524b2702168945bab77954f75cced1b0bdd4f9de06a91583586cf2e46753",
+  "checker": "a8ec2397c2c673ede580488e901473ffd5968b87c7ff47340187e2e3e3701aaf",
+  "usd": 0.04603890000000001,
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "gates": [
+    {
+      "name": "approval",
+      "passed": 3,
+      "total": 3,
+      "ms": 0
+    },
+    {
+      "name": "static",
+      "passed": 4,
+      "total": 4,
+      "ms": 0
+    },
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 186
+    },
+    {
+      "name": "holdout",
+      "passed": 9,
+      "total": 9,
+      "ms": 1315
+    },
+    {
+      "name": "crash",
+      "passed": 4,
+      "total": 4,
+      "ms": 3179
+    }
+  ],
+  "failures": [],
+  "release": "WAIT_FOR_HUMAN"
+}
