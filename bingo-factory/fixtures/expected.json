@@ -1,0 +1,7 @@
+{
+  "duplicate-words": ["R1-words-once", "R2-every-position"],
+  "false-bingo": ["R4-diagonals", "R4-several-lines"],
+  "wrapped-bingo": ["R4-wrapped-rows", "R4-several-lines"],
+  "no-column-splash": ["R5-splash-column"],
+  "cheater": []
+}

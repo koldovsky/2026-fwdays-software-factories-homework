@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bullsh*t Bingo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+
+<main>
+  <header>
+    <h1>AI Bullsh*t Bingo</h1>
+    <p>Now with 100% more agentic buzzwords. Tap what you hear.</p>
+  </header>
+
+  <div class="board" data-board></div>
+
+  <button type="button" class="action" data-new-board>New board</button>
+</main>
+
+<dialog data-bingo aria-labelledby="bingo-title">
+  <h2 id="bingo-title">BINGO!</h2>
+  <p data-quip></p>
+  <button type="button" class="action" data-close>Keep suffering</button>
+</dialog>
+</html>

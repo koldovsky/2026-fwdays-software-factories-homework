@@ -1,0 +1,6 @@
+body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 700px; padding: 8px; text-align: center; }
+main { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+[data-cell] { aspect-ratio: 1; min-width: 0; padding: 2px; font-size: clamp(9px, 2.4vw, 15px); overflow-wrap: anywhere; }
+[aria-pressed="true"] { background: #ffd400; }
+[data-bingo] { position: fixed; inset: 0; background: #ff2e88; color: #fff; font-size: 4rem; }
+[data-bingo][hidden] { display: none; }

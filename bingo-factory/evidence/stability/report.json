@@ -1,0 +1,117 @@
+{
+  "id": "daec324b",
+  "finished": "2026-12-22T20:32:32.178Z",
+  "stable": true,
+  "results": [
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    },
+    {
+      "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+      "passed": 22,
+      "total": 22,
+      "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+      "verdict": "ACCEPTED",
+      "gate": "browser",
+      "failed": [],
+      "errors": {},
+      "candidateError": null
+    }
+  ]
+}

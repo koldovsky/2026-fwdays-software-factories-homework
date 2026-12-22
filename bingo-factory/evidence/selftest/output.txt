@@ -1,0 +1,16 @@
+PASS agent can write its source folder 
+PASS agent cannot change the task or public test 
+PASS agent cannot write anywhere else in /work 
+PASS agent sees only src and task: no hidden checks, no Docker access 
+PASS agent has no direct internet access 
+PASS proxy refuses other hosts 
+PASS proxy reaches api.anthropic.com 
+PASS STOP kills a running container 
+PASS the time limit kills a running container 
+PASS correct version is accepted, 22/22 
+PASS known defect "duplicate-words" is rejected in the rules gate: R1-words-once, R2-every-position 
+PASS known defect "false-bingo" is rejected in the rules gate: R4-diagonals, R4-several-lines 
+PASS known defect "wrapped-bingo" is rejected in the rules gate: R4-wrapped-rows, R4-several-lines 
+PASS known defect "no-column-splash" is rejected in the browser gate: R5-splash-column 
+PASS code under test cannot read the hidden checks 
+All passed
