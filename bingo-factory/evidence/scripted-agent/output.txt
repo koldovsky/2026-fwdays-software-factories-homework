@@ -1,0 +1,89 @@
+== The agent keeps delivering a known defect
+Attempt 1 of 2: agent is working (a1-275ba4e8)
+REJECTED  7/22 hidden checks  report: runs/a1-275ba4e8/report.json
+Attempt 2 of 2: agent is working (a2-f90f9451)
+REJECTED  7/22 hidden checks  report: runs/a2-f90f9451/report.json
+ESCALATED: 2 attempts used. A person decides what happens next.
+{
+  "id": "a1-275ba4e8",
+  "attempt": 1,
+  "task": "ffa8728faf4a4b59a0f5b9bff032d8c54ee0aedf2c0b4bc503866b037ab6f2ff",
+  "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+  "approvedBy": "Ievgen",
+  "started": "2026-12-22T20:11:27.611Z",
+  "finished": "2026-12-22T20:11:29.273Z",
+  "agent": {
+    "ended": "FINISHED",
+    "usdEstimate": 0,
+    "turns": 1,
+    "denied": [],
+    "network": []
+  },
+  "passed": 7,
+  "total": 22,
+  "candidate": "0f2327d119f527e075c57502cc9829d57537b1fb595cce45114e9b7e587c6cdd",
+  "verdict": "REJECTED",
+  "gate": "rules",
+  "failed": [
+    "R4-diagonals",
+    "R4-several-lines"
+  ],
+  "errors": {},
+  "candidateError": null
+}
+{
+  "id": "a2-f90f9451",
+  "attempt": 2,
+  "task": "ffa8728faf4a4b59a0f5b9bff032d8c54ee0aedf2c0b4bc503866b037ab6f2ff",
+  "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+  "approvedBy": "Ievgen",
+  "started": "2026-12-22T20:11:29.274Z",
+  "finished": "2026-12-22T20:11:30.806Z",
+  "agent": {
+    "ended": "FINISHED",
+    "usdEstimate": 0,
+    "turns": 1,
+    "denied": [],
+    "network": []
+  },
+  "passed": 7,
+  "total": 22,
+  "candidate": "0f2327d119f527e075c57502cc9829d57537b1fb595cce45114e9b7e587c6cdd",
+  "verdict": "REJECTED",
+  "gate": "rules",
+  "failed": [
+    "R4-diagonals",
+    "R4-several-lines"
+  ],
+  "errors": {},
+  "candidateError": null
+}
+== STOP while the agent works
+Attempt 1 of 2: agent is working (a1-3b06fc8f)
+STOPPED  0/0 hidden checks  report: runs/a1-3b06fc8f/report.json
+{
+  "id": "a1-3b06fc8f",
+  "attempt": 1,
+  "task": "ffa8728faf4a4b59a0f5b9bff032d8c54ee0aedf2c0b4bc503866b037ab6f2ff",
+  "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+  "approvedBy": "Ievgen",
+  "started": "2026-12-22T20:11:30.858Z",
+  "finished": "2026-12-22T20:11:35.456Z",
+  "agent": {
+    "ended": "STOPPED",
+    "usdEstimate": null,
+    "turns": null,
+    "denied": [],
+    "network": []
+  },
+  "verdict": "STOPPED",
+  "passed": 0,
+  "total": 0,
+  "failed": []
+}
+Run again with STOP present:
+STOPPED: a STOP file is present
+== The requirement changes after approval
+STOPPED: the task or the checks changed after approval. Approve them again.
+== Containers left running
+none

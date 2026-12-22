@@ -1,0 +1,124 @@
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #14102b;
+  --cell: #fdf8ff;
+  --ink: #14102b;
+  --hot: #ff2e88;
+  --acid: #c6ff3d;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(circle at top, #3b2a7a, var(--bg) 70%);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+main {
+  /* Grows with screen height for projectors, full width on phones. */
+  width: min(100%, max(26rem, calc(100dvh - 13rem)));
+  margin: 0 auto;
+  padding: 8px;
+}
+
+h1 {
+  margin: 8px 0 0;
+  font-size: clamp(1.6rem, 5vmin, 3.5rem);
+  color: var(--acid);
+  text-shadow: 3px 3px 0 var(--hot);
+}
+
+header p { margin: 8px 0 12px; }
+
+.board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible { outline: 3px solid #3de8ff; outline-offset: 1px; }
+
+[data-cell] {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--cell);
+  color: var(--ink);
+  font-size: 2.55cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+[data-cell][aria-pressed="true"] {
+  background: var(--hot);
+  border-color: #fff;
+}
+
+[data-cell][aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-size: 3cqw;
+}
+
+[data-cell].win { background: var(--acid); }
+
+[data-cell="12"] { font-size: 4cqw; cursor: default; }
+
+.action {
+  margin-top: 14px;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--acid);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+dialog {
+  width: min(90vw, 40rem);
+  padding: 24px 16px;
+  border: 6px solid var(--acid);
+  border-radius: 24px;
+  background: var(--hot);
+  color: var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+
+dialog::backdrop { background: rgb(10 5 30 / 0.8); }
+
+dialog h2 {
+  margin: 0;
+  font-size: clamp(3.5rem, 18vmin, 9rem);
+  color: #fff;
+  text-shadow: 4px 4px 0 var(--ink);
+}
+
+dialog[open] { animation: pop 0.4s ease-out; }
+
+@keyframes pop {
+  from { transform: scale(0.2) rotate(-12deg); }
+  70% { transform: scale(1.08) rotate(3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] { animation: none; }
+}

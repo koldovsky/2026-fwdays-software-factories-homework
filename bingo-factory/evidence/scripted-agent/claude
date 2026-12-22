@@ -1,0 +1,6 @@
+#!/bin/sh
+# Stands in for Claude Code to test the launcher without a model.
+# MODE=defect writes a version where a diagonal counts as a BINGO. MODE=slow never finishes.
+[ "$MODE" = slow ] && sleep 300
+cp /good/* /work/src/ && cp /defect/* /work/src/
+echo '{"type":"result","is_error":false,"total_cost_usd":0,"num_turns":1,"result":"done"}'

@@ -1,0 +1,26 @@
+{
+  "id": "a1-28d0a583",
+  "attempt": 1,
+  "task": "ffa8728faf4a4b59a0f5b9bff032d8c54ee0aedf2c0b4bc503866b037ab6f2ff",
+  "checks": "e69d338f3ba73382ec1e05113ba33b1662f9db6bec53028a1d75e6e373135f78",
+  "approvedBy": "Ievgen",
+  "started": "2026-12-22T16:57:12.813Z",
+  "finished": "2026-12-22T16:57:54.144Z",
+  "agent": {
+    "ended": "FINISHED",
+    "usdEstimate": 0.09575810000000001,
+    "turns": 13,
+    "denied": [],
+    "network": [
+      "ALLOWED api.anthropic.com"
+    ]
+  },
+  "passed": 22,
+  "total": 22,
+  "candidate": "70d2364a8a51d2126a174649e465f4dacc1bca9cc126caae2ec03cebdd96d3a3",
+  "verdict": "ACCEPTED",
+  "gate": "browser",
+  "failed": [],
+  "errors": {},
+  "candidateError": null
+}

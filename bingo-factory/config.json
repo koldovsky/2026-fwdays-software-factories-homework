@@ -1,0 +1,24 @@
+{
+  "images": {
+    "agent": "factory-agent",
+    "checker": "factory-checker",
+    "proxy": "factory-proxy"
+  },
+  "model": "sonnet",
+  "allowedFiles": [
+    "bingo.mjs",
+    "app.js",
+    "index.html",
+    "style.css"
+  ],
+  "allowedCommand": "node --test task/public.test.mjs",
+  "allowedHosts": [
+    "api.anthropic.com"
+  ],
+  "limits": {
+    "attempts": 2,
+    "agentMinutes": 10,
+    "budgetUsd": 1,
+    "checkerSeconds": 60
+  }
+}
