@@ -19,6 +19,8 @@
     "attempts": 2,
     "agentMinutes": 10,
     "budgetUsd": 1,
-    "checkerSeconds": 60
+    "checkerSeconds": 60,
+    "stabilityRuns": 10,
+    "stabilityParallel": 5
   }
 }

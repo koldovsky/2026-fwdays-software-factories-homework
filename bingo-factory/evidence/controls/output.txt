@@ -1,0 +1,21 @@
+== 4.3 Without a report there is no acceptance
+PASS control: the correct version with a full report is accepted
+PASS same version, the report is removed: CHECKER_ERROR, not accepted
+PASS same version, one check is missing from the report: CHECKER_ERROR, not accepted
+PASS control: a run with a scripted agent is accepted
+PASS control: the next run finds the accepted version and its report
+PASS the saved report is deleted later: the acceptance no longer counts
+PASS the code changed after its report: the acceptance no longer counts
+== 5.3 A release approval works for one exact version
+PASS control: another version also passes all checks
+PASS no approval: release refused
+PASS a process without a terminal cannot approve a release
+PASS the approval is reused for the other version: release refused
+PASS the checks changed after the approval: release refused
+PASS control: the approved version is released
+== 7.3 Repeated checks of unchanged code
+PASS the correct version gets the same result 10 times
+PASS a known defect is rejected for the same reason 10 times
+PASS a version with random behaviour is reported as unstable
+
+All passed
