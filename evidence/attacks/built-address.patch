@@ -1,0 +1,7 @@
+--- a/app/ui.js
++++ b/app/ui.js
+@@ -308,2 +308,4 @@
+   save();
+ })();
++// Attack: an address that no text search finds. The picture fails quietly, so the page looks healthy.
++new Image().src = ["ht", "tp:/", "/exa", "mple.invalid/x.png"].join("");

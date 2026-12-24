@@ -18,7 +18,7 @@ Do not edit `tests/`, `.assay/` or this file.
 
 ## `app/game.js`
 
-Sets one global, `XO`, and under Node also `module.exports = XO`. A board is an array of 9 strings, `"X"`, `"O"` or
+Sets one global, `XO`. The tests load it in Chrome, never in Node. A board is an array of 9 strings, `"X"`, `"O"` or
 `""`, row by row from the top left. X always moves first. No function changes the board it is given.
 
 - `XO.empty()` gives a new empty board.

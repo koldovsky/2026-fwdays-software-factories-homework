@@ -1,2 +1,2 @@
-$ assay flake --runs 20 --run r-000002 --repo $W/repo browser      # the accepted version of 01-two-decisions.md, unchanged code, 2026-12-24
-browser on line tic-tac-toe: 0 of 20 runs failed (0.0%) on candidate bc9e5fbe0166
+$ assay flake --runs 20 --run r-000002 --repo $W/repo browser      # the maker's version of 01-two-decisions.md, unchanged code
+browser on line tic-tac-toe: 0 of 20 runs failed (0.0%) on candidate 3872e991607b

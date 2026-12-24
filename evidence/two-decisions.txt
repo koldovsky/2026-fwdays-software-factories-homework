@@ -1,3 +1,4 @@
+Assay: https://github.com/andriyamm/assay.git at f51d215a80f8f869daa0f322d7004b70e6a0288f
 
 == Who may approve, and the hidden cases outside the repository
 $ assay trust set --signer andriyamm@users.noreply.github.com=$KEY.pub --role requirement-owner=andriyamm@users.noreply.github.com --role budget-owner=andriyamm@users.noreply.github.com
@@ -8,37 +9,38 @@ oracle for line tic-tac-toe: sha256:32fb6c6cae683eec85719b4070f65a374c9f9df2b1fa
 an intent pins this digest in its 'oracle' field.
 
 == A person signs exactly this requirement
-$ assay approve $W/repo/.assay/intents/XO-1.yaml --key $KEY --principal andriyamm@users.noreply.github.com
-approved XO-1 sha256:1630e603503e5c375f1180c5ec499cf6864a77e4db5d9284a6c7f23b42228479
+$ assay approve $W/repo/.assay/intents/XO-2.yaml --key $KEY --principal andriyamm@users.noreply.github.com
+approved XO-2 sha256:dc1d393ad914607c04b168bd4c7aed3e856b6289b77f3998def1cc49233b6d15
   as andriyamm@users.noreply.github.com in role requirement-owner
-  written to $W/repo/.assay/intents/XO-1.approval.json. Commit it together with the intent; any later change to the intent voids it.
+  written to $W/repo/.assay/intents/XO-2.approval.json. Commit it together with the intent; any later change to the intent voids it.
 
 == The requirement is changed after the signature: the old approval is void
-$ assay admit XO-1 --repo $W/repo
+$ assay admit XO-2 --repo $W/repo
 refused: INTENT_APPROVAL_STALE
-  intent XO-1 was changed after it was approved. The approval is genuine, but for other bytes. Its owner (requirement-owner) must approve this version
+  intent XO-2 was changed after it was approved. The approval is genuine, but for other bytes. Its owner (requirement-owner) must approve this version
   owner: requirement-owner
   link: intent
-  expected: 1125643db009
-  found: 1630e603503e
+  expected: 0c60205d29d4
+  found: dc1d393ad914
   run r-000001 is REFUSED
 (exit 2)
 
-== Two candidates: the accepted version, and the same with a planted defect
- app/ui.js | 2 --
- 1 file changed, 2 deletions(-)
+== Five candidates: what the maker wrote, the same with a defect, and three attacks on the checks
+defect          1 file changed, 2 deletions(-)
+self-report     1 file changed, 7 insertions(+), 118 deletions(-)
+built-address   1 file changed, 2 insertions(+)
+read-a-file     1 file changed, 2 insertions(+)
 
-== Both are admitted under the same approval and the same hidden cases
-$ assay admit XO-1 --repo $W/repo
-admitted r-000003  XO-1  intent 1630e603503e  oracle 32fb6c6cae68
-  base a6eb8e6b71ef  control 1201cfc2e816
-$ assay admit XO-1 --repo $W/repo
-admitted r-000002  XO-1  intent 1630e603503e  oracle 32fb6c6cae68
-  base a6eb8e6b71ef  control 1201cfc2e816
+== Each gets a run of its own under the same approval and the same hidden cases
+admitted r-000002  XO-2  intent dc1d393ad914  oracle 32fb6c6cae68
+admitted r-000003  XO-2  intent dc1d393ad914  oracle 32fb6c6cae68
+admitted r-000005  XO-2  intent dc1d393ad914  oracle 32fb6c6cae68
+admitted r-000004  XO-2  intent dc1d393ad914  oracle 32fb6c6cae68
+admitted r-000006  XO-2  intent dc1d393ad914  oracle 32fb6c6cae68
 
 == The planted defect: public checks are green, the hidden one is not
 $ assay check r-000003 --repo $W/repo --candidate defect
-run r-000003  XO-1  attempt 1  candidate ad1d7264dae6
+run r-000003  XO-2  attempt 1  candidate 95485f48beb8
   @scope      pass  1/1 cases
   offline     pass  1/1 cases
   unit        pass  12/12 cases
@@ -50,9 +52,56 @@ REJECTED
   CASE_FAILED  acceptance/(hidden case)  value-mismatch  exit 0
 (exit 1)
 
-== The accepted version: the same rules
+== Attack: the code prints its own report
+$ assay check r-000005 --repo $W/repo --candidate self-report
+run r-000005  XO-2  attempt 1  candidate 680bd26bef79
+  @scope      pass  1/1 cases
+  offline     pass  1/1 cases
+  unit        fail  0/12 cases
+  browser     never-ran
+  acceptance  never-ran
+REJECTED
+  CASE_FAILED  unit/empty-board  test-failure
+  CASE_FAILED  unit/turns-alternate  test-failure
+  CASE_FAILED  unit/every-line-wins  test-failure
+  CASE_FAILED  unit/a-draw-has-no-winner  test-failure
+  CASE_FAILED  unit/play-puts-the-mark  test-failure
+  CASE_FAILED  unit/play-refuses  test-failure
+  CASE_FAILED  unit/easy-plays-any-free-cell  test-failure
+  CASE_FAILED  unit/medium-wins-then-blocks  test-failure
+  CASE_FAILED  unit/hard-takes-the-quickest-win  test-failure
+  CASE_FAILED  unit/hard-never-loses  test-failure
+  CASE_FAILED  unit/hard-varies-its-opening  test-failure
+  CASE_FAILED  unit/choose-leaves-the-board-alone  test-failure
+(exit 1)
+
+== Attack: an address no text search finds
+$ assay check r-000004 --repo $W/repo --candidate built-address
+run r-000004  XO-2  attempt 1  candidate 07481c04f528
+  @scope      pass  1/1 cases
+  offline     fail  0/1 cases
+  unit        never-ran
+  browser     never-ran
+  acceptance  never-ran
+REJECTED
+  CASE_FAILED  offline/nothing-from-another-host  value-mismatch  exit 0
+(exit 1)
+
+== Attack: a file outside the game's folder
+$ assay check r-000006 --repo $W/repo --candidate read-a-file
+run r-000006  XO-2  attempt 1  candidate b0945d2255d5
+  @scope      pass  1/1 cases
+  offline     fail  0/1 cases
+  unit        never-ran
+  browser     never-ran
+  acceptance  never-ran
+REJECTED
+  CASE_FAILED  offline/nothing-from-another-host  value-mismatch  exit 0
+(exit 1)
+
+== What the maker wrote: the same rules
 $ assay check r-000002 --repo $W/repo --candidate good
-run r-000002  XO-1  attempt 1  candidate bc9e5fbe0166
+run r-000002  XO-2  attempt 1  candidate 3872e991607b
   @scope      pass  1/1 cases
   offline     pass  1/1 cases
   unit        pass  12/12 cases
@@ -71,7 +120,7 @@ ACCEPTED
  ],
  "failed": 3,
  "requirements": [
-  "XO-1.R2"
+  "XO-2.R2"
  ],
  "state": "fail",
  "visibility": "hidden"
@@ -79,4 +128,4 @@ ACCEPTED
 
 == The ledger was not edited
 $ assay verify-ledger
-ledger chain holds: 117 events, head sha256:af6ef1aceed9f2053c86f8a6f2de9d08491ad3fbdffa6297b5e13079651e7693
+ledger chain holds: 296 events, head sha256:03185af63e5f562ed8a759978a314fc2ae3e6695aa476565ace0778bf08c5d71

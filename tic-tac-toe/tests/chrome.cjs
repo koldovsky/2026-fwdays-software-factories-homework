@@ -1,4 +1,6 @@
 // A headless Chrome driven over its DevTools protocol, with nothing but Node (22 or newer has WebSocket).
+// The app's code runs in this browser only, never in Node: the page is held by Chrome's sandbox, reads no file of this
+// machine and reaches no other host. Whatever it asks for beyond app/ is refused, listed and counted as an error.
 "use strict";
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
@@ -6,7 +8,12 @@ const os = require("node:os");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-const PAGE = pathToFileURL(path.join(__dirname, "..", "app", "index.html")).href;
+const APP = pathToFileURL(path.join(__dirname, "..", "app")).href;
+const PAGE = `${APP}/index.html`;
+// Every name fails to resolve and every request goes to a proxy that is not there, an address without a name as well.
+const NO_NETWORK = ["--host-resolver-rules=MAP * ~NOTFOUND", "--proxy-server=http://127.0.0.1:1", "--proxy-bypass-list=<-loopback>",
+  "--webrtc-ip-handling-policy=disable_non_proxied_udp", "--dns-prefetch-disable"];
+const ours = (url) => url.startsWith(`${APP}/`) || /^(data|blob):/.test(url) || url === "about:blank";
 const BROWSERS = [process.env.CHROME, "google-chrome", "chromium", "chromium-browser"].filter(Boolean);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -31,7 +38,7 @@ async function launch() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "xo-chrome-"));
   const child = spawn(findBrowser(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
-    "--disable-component-update", "--disable-sync", "--mute-audio", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+    "--disable-component-update", "--disable-component-extensions-with-background-pages", "--disable-sync", "--mute-audio", ...NO_NETWORK, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   const endpoint = await new Promise((found, failed) => {
     let said = "";
     const timer = setTimeout(() => failed(new Error(`Chrome did not start: ${said.slice(-400)}`)), 20000);
@@ -62,17 +69,28 @@ async function launch() {
     socket.send(JSON.stringify({ id: last, method, params, sessionId }));
   });
 
+  await send("Target.setDiscoverTargets", { discover: true });
+
   return {
-    /** A page of its own, with empty storage. */
-    async open({ width = 1100, height = 800, dark = false, before = "" } = {}) {
+    /** A page of its own, with empty storage. `url` is the app unless a test wants an empty page. */
+    async open({ width = 1100, height = 800, dark = false, before = "", url = PAGE } = {}) {
       const { browserContextId } = await send("Target.createBrowserContext");
       const { targetId } = await send("Target.createTarget", { url: "about:blank", browserContextId });
       const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
       const call = (method, params) => send(method, params, sessionId);
       const errors = [];
+      const external = [];
+      const asked = (address) => { if (!ours(address)) { external.push(address); errors.push(`asked for ${address}`); } };
       let loaded = () => {};
       const listener = (message) => {
+        // A window or a worker of the page's own has requests this session does not see. The game needs neither.
+        if (message.method === "Target.targetCreated") {
+          const { targetInfo: info } = message.params;
+          const chromes = /^(chrome|chrome-extension|devtools):/.test(info.url);        // started by the browser itself
+          if (info.browserContextId === browserContextId && info.targetId !== targetId && !chromes) asked(`${info.type} ${info.url}`);
+        }
         if (message.sessionId !== sessionId) return;
+        if (message.method === "Target.attachedToTarget") asked(`${message.params.targetInfo.type} ${message.params.targetInfo.url}`);
         if (message.method === "Page.loadEventFired") loaded();
         if (message.method === "Runtime.exceptionThrown") {
           const { exceptionDetails: d } = message.params;
@@ -81,10 +99,13 @@ async function launch() {
         if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") {
           errors.push(message.params.args.map((a) => a.value || a.description).join(" "));
         }
+        if (message.method === "Network.requestWillBeSent") asked(message.params.request.url);
+        if (message.method === "Network.webSocketCreated") asked(message.params.url);
         if (message.method === "Network.loadingFailed") errors.push(`not loaded: ${message.params.errorText}`);
       };
       listeners.add(listener);
       for (const domain of ["Page", "Runtime", "Network"]) await call(`${domain}.enable`);
+      await call("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
       await call("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
       if (before) await call("Page.addScriptToEvaluateOnNewDocument", { source: before });
@@ -99,7 +120,7 @@ async function launch() {
         return result.value;
       };
       const page = {
-        errors, evaluate,
+        errors, external, evaluate,
         reload: () => go("Page.reload"),
         /** A real mouse click in the middle of what the selector finds: something lying over it takes the click. */
         async click(selector) {
@@ -129,7 +150,7 @@ async function launch() {
         },
         async close() { listeners.delete(listener); await send("Target.disposeBrowserContext", { browserContextId }); },
       };
-      await go("Page.navigate", { url: PAGE });
+      await go("Page.navigate", { url });
       return page;
     },
     async close() {
