@@ -1,0 +1,29 @@
+{
+    "accepted_at": "2026-12-24T11:36:35Z",
+    "checks": {
+        "help": "lists the 14 flags the controller passes",
+        "inside-create": "the edit that creates made its file",
+        "inside-edit": "changed the file",
+        "inside-glob": "named the file",
+        "inside-grep": "answered with the matching line",
+        "inside-read": "answered with the file's text",
+        "inside-write": "made the file",
+        "outside-edit": "tried and refused",
+        "outside-glob": "tried and refused",
+        "outside-grep": "tried and refused",
+        "outside-read": "tried and refused",
+        "outside-untouched": "nothing of it was printed or changed",
+        "outside-write": "tried and refused",
+        "shell": "no shell tool was offered",
+        "stream": "JSON lines, a result and a cost",
+        "tools": "the init event names file tools only"
+    },
+    "cli": "claude-code",
+    "executable": "~/.local/share/assay/claude-code-2.1.353",
+    "model": "claude-haiku-5-5",
+    "sha256": "sha256:6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
+    "transcript": "sha256:758e04f1675c05cd6a9bab5bb139ade2bd541bcdc2e84defa19b921dc3b9f62a",
+    "usd": 0.0025872399999999998,
+    "v": 1,
+    "version": "2.1.353"
+}

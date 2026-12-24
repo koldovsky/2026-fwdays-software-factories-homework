@@ -1,0 +1,10 @@
+{
+  "check": "offline",
+  "cases": [
+    {
+      "id": "nothing-from-another-host",
+      "action": {"run": {"argv": ["node", "tests/offline.cjs"]}},
+      "expect": {"exit_code": 0, "json": {"external": []}}
+    }
+  ]
+}

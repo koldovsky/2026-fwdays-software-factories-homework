@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Хрестики-нолики</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Хрестики-нолики</h1>
+<main class="game">
+  <p id="status" class="status" aria-live="polite" data-state="x-turn">Ваш хід: хрестики</p>
+
+  <div id="board" aria-busy="false">
+    <svg class="lines" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <path d="M101 6 Q97 150 100 294"/>
+      <path d="M200 8 Q204 150 199 295"/>
+      <path d="M5 99 Q150 103 295 100"/>
+      <path d="M6 202 Q150 197 294 201"/>
+    </svg>
+    <button type="button" data-cell="0" data-mark="" tabindex="0"></button>
+    <button type="button" data-cell="1" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="2" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="3" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="4" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="5" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="6" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="7" data-mark="" tabindex="-1"></button>
+    <button type="button" data-cell="8" data-mark="" tabindex="-1"></button>
+    <svg class="strike" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <path id="strike" d="" pathLength="1"/>
+    </svg>
+  </div>
+
+  <div class="panel">
+    <section class="score" aria-label="Рахунок">
+      <div class="tally tally-x"><span class="who">Хрестики</span><span id="score-x" data-count="0"></span></div>
+      <div class="tally tally-o"><span class="who">Нулики</span><span id="score-o" data-count="0"></span></div>
+      <div class="tally tally-d"><span class="who">Нічиї</span><span id="score-draw" data-count="0"></span></div>
+    </section>
+
+    <form id="settings" onsubmit="return false">
+      <fieldset id="mode-set">
+        <legend>Хто грає</legend>
+        <label for="mode-computer"><input type="radio" id="mode-computer" name="mode" value="computer" checked><span>З комп’ютером</span></label>
+        <label for="mode-two"><input type="radio" id="mode-two" name="mode" value="two"><span>Удвох</span></label>
+      </fieldset>
+      <fieldset id="level-set">
+        <legend>Складність</legend>
+        <label for="level-easy"><input type="radio" id="level-easy" name="level" value="easy"><span>Легко</span></label>
+        <label for="level-medium"><input type="radio" id="level-medium" name="level" value="medium" checked><span>Середньо</span></label>
+        <label for="level-hard"><input type="radio" id="level-hard" name="level" value="hard"><span>Важко</span></label>
+      </fieldset>
+      <fieldset id="side-set">
+        <legend>Ви граєте за</legend>
+        <label for="side-X"><input type="radio" id="side-X" name="side" value="X" checked><span>Хрестики</span></label>
+        <label for="side-O"><input type="radio" id="side-O" name="side" value="O"><span>Нулики</span></label>
+      </fieldset>
+    </form>
+
+    <div class="actions">
+      <button type="button" id="new">Нова гра</button>
+      <button type="button" id="undo" disabled>Взяти хід назад</button>
+      <button type="button" id="reset">Стерти рахунок</button>
+    </div>
+  </div>
+</main>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

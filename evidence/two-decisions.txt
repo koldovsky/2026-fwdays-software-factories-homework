@@ -1,0 +1,82 @@
+
+== Who may approve, and the hidden cases outside the repository
+$ assay trust set --signer andriyamm@users.noreply.github.com=$KEY.pub --role requirement-owner=andriyamm@users.noreply.github.com --role budget-owner=andriyamm@users.noreply.github.com
+trust root sha256:d0c28023393280528e401c03c76d65a861a9ba9ef4c95b33d3ce726cd76e878a
+runs admitted under another trust root must be admitted again before they are decided.
+$ assay vault install tic-tac-toe $VAULT
+oracle for line tic-tac-toe: sha256:32fb6c6cae683eec85719b4070f65a374c9f9df2b1fa6f8126d1c12271f7a82a
+an intent pins this digest in its 'oracle' field.
+
+== A person signs exactly this requirement
+$ assay approve $W/repo/.assay/intents/XO-1.yaml --key $KEY --principal andriyamm@users.noreply.github.com
+approved XO-1 sha256:1630e603503e5c375f1180c5ec499cf6864a77e4db5d9284a6c7f23b42228479
+  as andriyamm@users.noreply.github.com in role requirement-owner
+  written to $W/repo/.assay/intents/XO-1.approval.json. Commit it together with the intent; any later change to the intent voids it.
+
+== The requirement is changed after the signature: the old approval is void
+$ assay admit XO-1 --repo $W/repo
+refused: INTENT_APPROVAL_STALE
+  intent XO-1 was changed after it was approved. The approval is genuine, but for other bytes. Its owner (requirement-owner) must approve this version
+  owner: requirement-owner
+  link: intent
+  expected: 1125643db009
+  found: 1630e603503e
+  run r-000001 is REFUSED
+(exit 2)
+
+== Two candidates: the accepted version, and the same with a planted defect
+ app/ui.js | 2 --
+ 1 file changed, 2 deletions(-)
+
+== Both are admitted under the same approval and the same hidden cases
+$ assay admit XO-1 --repo $W/repo
+admitted r-000003  XO-1  intent 1630e603503e  oracle 32fb6c6cae68
+  base a6eb8e6b71ef  control 1201cfc2e816
+$ assay admit XO-1 --repo $W/repo
+admitted r-000002  XO-1  intent 1630e603503e  oracle 32fb6c6cae68
+  base a6eb8e6b71ef  control 1201cfc2e816
+
+== The planted defect: public checks are green, the hidden one is not
+$ assay check r-000003 --repo $W/repo --candidate defect
+run r-000003  XO-1  attempt 1  candidate ad1d7264dae6
+  @scope      pass  1/1 cases
+  offline     pass  1/1 cases
+  unit        pass  12/12 cases
+  browser     pass  14/14 cases
+  acceptance  fail  9/12 cases
+REJECTED
+  CASE_FAILED  acceptance/(hidden case)  value-mismatch  exit 0
+  CASE_FAILED  acceptance/(hidden case)  value-mismatch  exit 0
+  CASE_FAILED  acceptance/(hidden case)  value-mismatch  exit 0
+(exit 1)
+
+== The accepted version: the same rules
+$ assay check r-000002 --repo $W/repo --candidate good
+run r-000002  XO-1  attempt 1  candidate bc9e5fbe0166
+  @scope      pass  1/1 cases
+  offline     pass  1/1 cases
+  unit        pass  12/12 cases
+  browser     pass  14/14 cases
+  acceptance  pass  12/12 cases
+ACCEPTED
+
+== What a maker would be told about the defect: class and count, no case
+{
+ "check": "acceptance",
+ "classes": {
+  "value-mismatch": 3
+ },
+ "codes": [
+  "CASE_FAILED"
+ ],
+ "failed": 3,
+ "requirements": [
+  "XO-1.R2"
+ ],
+ "state": "fail",
+ "visibility": "hidden"
+}
+
+== The ledger was not edited
+$ assay verify-ledger
+ledger chain holds: 117 events, head sha256:af6ef1aceed9f2053c86f8a6f2de9d08491ad3fbdffa6297b5e13079651e7693

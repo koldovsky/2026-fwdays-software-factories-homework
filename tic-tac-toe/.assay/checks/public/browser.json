@@ -1,0 +1,19 @@
+{
+  "check": "browser",
+  "ids": [
+    "starts-ready",
+    "two-people-play-to-a-win",
+    "a-draw-is-counted",
+    "settings-follow-the-mode",
+    "the-computer-answers",
+    "the-computer-opens-for-o",
+    "undo-takes-back",
+    "new-game-keeps-the-score",
+    "a-reload-keeps-everything",
+    "broken-storage-is-survived",
+    "keys-play-too",
+    "fits-a-phone",
+    "fits-a-desktop",
+    "day-and-night"
+  ]
+}
