@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 2 | factory.test.mjs: вимогу змінили після перевірки, приймання відмовляє
+- 1.2 | 1 | factory.test.mjs: без прикладів NOT_EARNED; зв’язку вимога–приклад немає
+- 1.3 | 0 | 
+- 2.1 | 1 | README.md: demo і тести запускаються з чистої копії без пакетів
+- 2.2 | 1 | target/task.md: коротка вимога; builder читає лише target/
+- 2.3 | 1 | control/store.mjs: звіти й рев’ю у файлах; відновлення не перевіряли
+- 2.4 | 1 | .claude/skills/factory/SKILL.md: reviewer отримує diff без пояснень автора
+- 3.1 | 2 | control/evaluate.mjs: вердикт ставить скрипт; broken.mjs отримує REJECTED
+- 3.2 | 2 | factory.test.mjs: помилка у відкритих тестах, приховані не запускаються
+- 3.3 | 1 | .claude/hooks/dispatcher.mjs: STOP; 2 спроби за інструкцією, бюджету немає
+- 4.1 | 2 | control/evaluate.mjs: точне порівняння; broken.mjs 23/32, REJECTED
+- 4.2 | 2 | factory.test.mjs: читання control/cases.json заборонено всім трьом ролям
+- 4.3 | 2 | factory.test.mjs: без звіту або висновку reviewer приймання відмовляє
+- 4.4 | 2 | evidence.md: reviewer знайшов підкладений дефект, навів рядок і вхід
+- 4.5 | 2 | evidence.md: дефект проходить відкриті 2/2, приховані дають 23/32
+- 4.6 | 0 | 
+- 4.7 | 0 | 
+- 5.1 | 1 | .claude/agents/builder.md: лише Read і Edit, без термінала й мережі
+- 5.2 | 1 | .claude/hooks/only-target.mjs: control/ закрито; мережу не ізольовано
+- 5.3 | 2 | factory.test.mjs: інший SHA коду, старий дозвіл не діє
+- 5.4 | 1 | .claude/hooks/only-target.mjs: builder не змінює хуки; окремого рев’ю немає
+- 6.1 | 1 | factory.mjs: звіт має ID, час, SHA і вердикт; роль не для кожного етапу
+- 6.2 | 1 | control/page.mjs: код, тест, рев’ю та рішення пов’язані за SHA
+- 6.3 | 1 | control/page.mjs: рахує невдалі спроби; ціну /factory не передає, тому н/д
+- 6.4 | 1 | control/page.mjs: приймання, відмови й час; відкатів немає
+- 7.1 | 0 | 
+- 7.2 | 0 | 
+- 7.3 | 0 | 
+- 8.1 | н/з | Навчальний проєкт однієї людини: черги рев’ю немає
+- 8.2 | 0 | 
+- 8.3 | 0 | 
+- 9.1 | 1 | factory.test.mjs: сталі broken і fixed; задача лише одна
+- 9.2 | 2 | control/cases.json: дефект «той самий id з іншою адресою» став прикладом
+- 9.3 | 1 | .claude/skills/factory/SKILL.md: без хука зупинка GUARD OFF; перевірено вручну
+- 9.4 | 0 | 
