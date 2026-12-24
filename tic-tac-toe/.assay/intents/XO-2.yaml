@@ -1,0 +1,40 @@
+id: XO-2
+title: The game of XO-1, measured by checks that its own code cannot answer for
+owner: requirement-owner
+base: "e0ef5f7e07ca5b133cec8384e843ed5198576527"
+class_claim: code
+oracle: "sha256:32fb6c6cae683eec85719b4070f65a374c9f9df2b1fa6f8126d1c12271f7a82a"
+requirements:
+  - id: XO-2.R1
+    kind: change
+    text: >-
+      app/game.js holds the rules and the computer player as AGENTS.md describes them. On level hard the computer
+      never loses.
+    checks: [unit]
+  - id: XO-2.R2
+    kind: change
+    text: >-
+      app/index.html is the game: two modes, three levels, the choice of X or O, new game, take back, a score that
+      lasts over a reload, keyboard play, day and night. It behaves as "The page" in AGENTS.md says, also in a
+      hurry: fast clicks, a new game or a reload while the computer thinks, spoilt storage.
+    checks: [browser, acceptance]
+  - id: XO-2.R3
+    kind: guard
+    text: The page asks for nothing outside app/, neither another host nor another file, and opens from disk.
+    checks: [offline]
+out_of_scope:
+  - Playing over a network, accounts, sound, other board sizes.
+  - Packages, a build step, a server.
+  - Changing the tests, AGENTS.md or anything under .assay/.
+write_scope: [app/index.html, app/style.css, app/game.js, app/ui.js]
+read_scope: ["tests/**", package.json, app/fonts/OFL.txt]
+recovery:
+  rollback: Revert the commit. The page keeps no data outside the player's own browser (localStorage key xo-v1).
+checks:
+  offline: {tier: 0, kind: exact, visibility: public, cases: 1}
+  unit: {tier: 1, kind: suite, visibility: public, cases: 12}
+  browser: {tier: 2, kind: suite, visibility: public, cases: 14}
+  acceptance: {tier: 3, kind: exact, visibility: hidden, cases: 12}
+limits: {attempts: 3, wall_minutes: 60, usd: 5.00}
+on_limit: {ask: budget-owner, deadline_hours: 24, default: stop}
+release: {approver: release-owner, not: [author, requester]}

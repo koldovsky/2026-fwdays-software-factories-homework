@@ -1,0 +1,21 @@
+# How changes to this repository are checked. Needs Node 22+ and Google Chrome on this machine.
+line: tic-tac-toe
+adapter: generic
+toolchain: {kind: host}
+protected: ["tests/**"]
+levels: {unit: unit, browser: e2e, acceptance: e2e}
+checks:
+  # Nothing is loaded from another host.
+  offline:
+    cases: .assay/checks/public/offline.json
+    prepare: false
+  # The rules and the computer player.
+  unit:
+    argv: [node, tests/unit.cjs]
+    ids: .assay/checks/public/unit.json
+    timeout_s: 60
+  # The page in a real Chrome.
+  browser:
+    argv: [node, tests/browser.cjs]
+    ids: .assay/checks/public/browser.json
+    timeout_s: 180

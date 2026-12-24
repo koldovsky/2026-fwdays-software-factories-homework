@@ -1,0 +1,308 @@
+# r-000001 the changed requirement
+    1  2026-12-24T14:02:12.438483Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=1cfae048d3ea968922a29e27b279ed188f26c903 intent=0c60205d29d4 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+    2  2026-12-24T14:02:12.463174Z  admit      REFUSED  INTENT_APPROVAL_STALE  expected=0c60205d29d4 found=dc1d393ad914 from=DRAFT link=intent owner=requirement-owner to=REFUSED
+
+# r-000002 good
+    3  2026-12-24T14:02:12.944351Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=2e36717c52337973d5b68ef91ceed4cc1f2faa78 intent=dc1d393ad914 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+    8  2026-12-24T14:02:13.042701Z  admit      BASE_FROZEN  attempt=0 commit=e0ef5f7e07ca5b133cec8384e843ed5198576527 kind=base snapshot=67905428da4b
+   14  2026-12-24T14:02:15.215557Z  check      REPORT_STORED  attempt=0 check=offline duration_ms=2143 exit_code=0 failed=0 outcome=completed passed=1 report=eb132f5be725 tier=0
+   31  2026-12-24T14:02:17.867787Z  check      REPORT_STORED  attempt=0 check=unit duration_ms=2642 exit_code=1 failed=12 outcome=completed passed=0 report=363089822251 tier=1
+   32  2026-12-24T14:02:17.870353Z  check      CASE_FAILED  attempt=0 case=empty-board check=unit class=test-failure exit_code=null report=363089822251
+   33  2026-12-24T14:02:17.872724Z  check      CASE_FAILED  attempt=0 case=turns-alternate check=unit class=test-failure exit_code=null report=363089822251
+   34  2026-12-24T14:02:17.875013Z  check      CASE_FAILED  attempt=0 case=every-line-wins check=unit class=test-failure exit_code=null report=363089822251
+   35  2026-12-24T14:02:17.878622Z  check      CASE_FAILED  attempt=0 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=363089822251
+   36  2026-12-24T14:02:17.880778Z  check      CASE_FAILED  attempt=0 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=363089822251
+   37  2026-12-24T14:02:17.882925Z  check      CASE_FAILED  attempt=0 case=play-refuses check=unit class=test-failure exit_code=null report=363089822251
+   38  2026-12-24T14:02:17.885119Z  check      CASE_FAILED  attempt=0 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=363089822251
+   39  2026-12-24T14:02:17.887465Z  check      CASE_FAILED  attempt=0 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=363089822251
+   40  2026-12-24T14:02:17.889692Z  check      CASE_FAILED  attempt=0 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=363089822251
+   41  2026-12-24T14:02:17.892527Z  check      CASE_FAILED  attempt=0 case=hard-never-loses check=unit class=test-failure exit_code=null report=363089822251
+   42  2026-12-24T14:02:17.895417Z  check      CASE_FAILED  attempt=0 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=363089822251
+   43  2026-12-24T14:02:17.897608Z  check      CASE_FAILED  attempt=0 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=363089822251
+  113  2026-12-24T14:02:21.076294Z  check      REPORT_STORED  attempt=0 check=browser duration_ms=3148 exit_code=1 failed=14 outcome=completed passed=0 report=48c81c653a7a tier=2
+  114  2026-12-24T14:02:21.078407Z  check      CASE_FAILED  attempt=0 case=starts-ready check=browser class=test-failure exit_code=null report=48c81c653a7a
+  115  2026-12-24T14:02:21.080400Z  check      CASE_FAILED  attempt=0 case=two-people-play-to-a-win check=browser class=test-failure exit_code=null report=48c81c653a7a
+  116  2026-12-24T14:02:21.082690Z  check      CASE_FAILED  attempt=0 case=a-draw-is-counted check=browser class=test-failure exit_code=null report=48c81c653a7a
+  117  2026-12-24T14:02:21.084739Z  check      CASE_FAILED  attempt=0 case=settings-follow-the-mode check=browser class=test-failure exit_code=null report=48c81c653a7a
+  118  2026-12-24T14:02:21.086834Z  check      CASE_FAILED  attempt=0 case=the-computer-answers check=browser class=test-failure exit_code=null report=48c81c653a7a
+  119  2026-12-24T14:02:21.089034Z  check      CASE_FAILED  attempt=0 case=the-computer-opens-for-o check=browser class=test-failure exit_code=null report=48c81c653a7a
+  120  2026-12-24T14:02:21.091143Z  check      CASE_FAILED  attempt=0 case=undo-takes-back check=browser class=test-failure exit_code=null report=48c81c653a7a
+  121  2026-12-24T14:02:21.093240Z  check      CASE_FAILED  attempt=0 case=new-game-keeps-the-score check=browser class=test-failure exit_code=null report=48c81c653a7a
+  122  2026-12-24T14:02:21.095315Z  check      CASE_FAILED  attempt=0 case=a-reload-keeps-everything check=browser class=test-failure exit_code=null report=48c81c653a7a
+  123  2026-12-24T14:02:21.097963Z  check      CASE_FAILED  attempt=0 case=broken-storage-is-survived check=browser class=test-failure exit_code=null report=48c81c653a7a
+  124  2026-12-24T14:02:21.100093Z  check      CASE_FAILED  attempt=0 case=keys-play-too check=browser class=test-failure exit_code=null report=48c81c653a7a
+  125  2026-12-24T14:02:21.101995Z  check      CASE_FAILED  attempt=0 case=fits-a-phone check=browser class=test-failure exit_code=null report=48c81c653a7a
+  126  2026-12-24T14:02:21.104000Z  check      CASE_FAILED  attempt=0 case=fits-a-desktop check=browser class=test-failure exit_code=null report=48c81c653a7a
+  127  2026-12-24T14:02:21.106355Z  check      CASE_FAILED  attempt=0 case=day-and-night check=browser class=test-failure exit_code=null report=48c81c653a7a
+  203  2026-12-24T14:02:34.890986Z  check      REPORT_STORED  attempt=0 check=acceptance duration_ms=13721 exit_code=1 failed=12 outcome=completed passed=0 report=c015b6d8c709 tier=3
+  204  2026-12-24T14:02:34.893473Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  205  2026-12-24T14:02:34.895690Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  206  2026-12-24T14:02:34.897757Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  207  2026-12-24T14:02:34.899864Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  208  2026-12-24T14:02:34.901654Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  209  2026-12-24T14:02:34.903676Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  210  2026-12-24T14:02:34.905766Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  211  2026-12-24T14:02:34.907782Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  212  2026-12-24T14:02:34.909867Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  213  2026-12-24T14:02:34.911864Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  214  2026-12-24T14:02:34.914495Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  215  2026-12-24T14:02:34.916577Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=c015b6d8c709
+  216  2026-12-24T14:02:34.927992Z  approve    APPROVAL_RECORDED  approval=535d24be522f kind=approve-intent role=requirement-owner signer=andriyamm@users.noreply.github.com
+  217  2026-12-24T14:02:34.935215Z  admit      ADMITTED  approval=535d24be522f as_of=2026-12-24T14:02:12.876726Z from=DRAFT plan=a56dde53d2cc role=requirement-owner signer=andriyamm@users.noreply.github.com to=ADMITTED
+  243  2026-12-24T14:02:35.358864Z  freeze     CANDIDATE_FROZEN  attempt=1 authors=[] commit=ac298610e9e7396a702d62019d39b663b8cb6bae from=ADMITTED kind=make protected=[] snapshot=aaba0d560e8f to=FROZEN unsigned=1
+  244  2026-12-24T14:02:35.361207Z  check      CHECKING  attempt=1 from=FROZEN to=CHECKING
+  246  2026-12-24T14:02:35.398618Z  classify   PATCH_CLASSIFIED  attempt=1 class_claim=code codes=["CLASS_NEEDS_PERSON"] commit=ac298610e9e7396a702d62019d39b663b8cb6bae patch_class=code paths=["app/game.js", "app/index.html", "app/style.css", "app/ui.js"] route=manual
+  248  2026-12-24T14:02:35.427109Z  check      REPORT_STORED  attempt=1 check=@scope duration_ms=5 exit_code=0 failed=0 outcome=completed passed=1 report=82bd7cb31048 tier=0
+  255  2026-12-24T14:02:37.638449Z  check      REPORT_STORED  attempt=1 check=offline duration_ms=2202 exit_code=0 failed=0 outcome=completed passed=1 report=949776c05534 tier=0
+  285  2026-12-24T14:02:39.927944Z  check      REPORT_STORED  attempt=1 check=unit duration_ms=2277 exit_code=0 failed=0 outcome=completed passed=12 report=28a8ec530e3f tier=1
+  288  2026-12-24T14:02:44.492706Z  check      REPORT_STORED  attempt=1 check=browser duration_ms=4551 exit_code=0 failed=0 outcome=completed passed=14 report=991d5c6ae8be tier=2
+  289  2026-12-24T14:02:44.497205Z  check      PAID_CALL  attempt=1 check=acceptance paid_calls=1 tier=3
+  295  2026-12-24T14:03:03.429285Z  check      REPORT_STORED  attempt=1 check=acceptance duration_ms=18910 exit_code=0 failed=0 outcome=completed passed=12 report=e6f8f363d514 tier=3
+  296  2026-12-24T14:03:03.478805Z  decide     VERDICT  attempt=1 codes=[] from=CHECKING outcome=ACCEPTED to=ACCEPTED verdict=c9c1ad2fb73e
+
+# r-000003 defect
+    4  2026-12-24T14:02:12.961984Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=2e36717c52337973d5b68ef91ceed4cc1f2faa78 intent=dc1d393ad914 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+    9  2026-12-24T14:02:13.048859Z  admit      BASE_FROZEN  attempt=0 commit=e0ef5f7e07ca5b133cec8384e843ed5198576527 kind=base snapshot=67905428da4b
+   15  2026-12-24T14:02:15.272238Z  check      REPORT_STORED  attempt=0 check=offline duration_ms=2188 exit_code=0 failed=0 outcome=completed passed=1 report=309647cbeed6 tier=0
+   44  2026-12-24T14:02:17.902438Z  check      REPORT_STORED  attempt=0 check=unit duration_ms=2611 exit_code=1 failed=12 outcome=completed passed=0 report=ae162811edfb tier=1
+   45  2026-12-24T14:02:17.904943Z  check      CASE_FAILED  attempt=0 case=empty-board check=unit class=test-failure exit_code=null report=ae162811edfb
+   46  2026-12-24T14:02:17.907403Z  check      CASE_FAILED  attempt=0 case=turns-alternate check=unit class=test-failure exit_code=null report=ae162811edfb
+   47  2026-12-24T14:02:17.909893Z  check      CASE_FAILED  attempt=0 case=every-line-wins check=unit class=test-failure exit_code=null report=ae162811edfb
+   48  2026-12-24T14:02:17.912527Z  check      CASE_FAILED  attempt=0 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=ae162811edfb
+   49  2026-12-24T14:02:17.915275Z  check      CASE_FAILED  attempt=0 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=ae162811edfb
+   50  2026-12-24T14:02:17.918174Z  check      CASE_FAILED  attempt=0 case=play-refuses check=unit class=test-failure exit_code=null report=ae162811edfb
+   51  2026-12-24T14:02:17.920889Z  check      CASE_FAILED  attempt=0 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=ae162811edfb
+   52  2026-12-24T14:02:17.923807Z  check      CASE_FAILED  attempt=0 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=ae162811edfb
+   53  2026-12-24T14:02:17.925875Z  check      CASE_FAILED  attempt=0 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=ae162811edfb
+   54  2026-12-24T14:02:17.927669Z  check      CASE_FAILED  attempt=0 case=hard-never-loses check=unit class=test-failure exit_code=null report=ae162811edfb
+   55  2026-12-24T14:02:17.929654Z  check      CASE_FAILED  attempt=0 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=ae162811edfb
+   56  2026-12-24T14:02:17.932052Z  check      CASE_FAILED  attempt=0 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=ae162811edfb
+   98  2026-12-24T14:02:21.038896Z  check      REPORT_STORED  attempt=0 check=browser duration_ms=3097 exit_code=1 failed=14 outcome=completed passed=0 report=9a38a515504c tier=2
+   99  2026-12-24T14:02:21.041254Z  check      CASE_FAILED  attempt=0 case=starts-ready check=browser class=test-failure exit_code=null report=9a38a515504c
+  100  2026-12-24T14:02:21.043345Z  check      CASE_FAILED  attempt=0 case=two-people-play-to-a-win check=browser class=test-failure exit_code=null report=9a38a515504c
+  101  2026-12-24T14:02:21.045673Z  check      CASE_FAILED  attempt=0 case=a-draw-is-counted check=browser class=test-failure exit_code=null report=9a38a515504c
+  102  2026-12-24T14:02:21.047735Z  check      CASE_FAILED  attempt=0 case=settings-follow-the-mode check=browser class=test-failure exit_code=null report=9a38a515504c
+  103  2026-12-24T14:02:21.049905Z  check      CASE_FAILED  attempt=0 case=the-computer-answers check=browser class=test-failure exit_code=null report=9a38a515504c
+  104  2026-12-24T14:02:21.052128Z  check      CASE_FAILED  attempt=0 case=the-computer-opens-for-o check=browser class=test-failure exit_code=null report=9a38a515504c
+  105  2026-12-24T14:02:21.056368Z  check      CASE_FAILED  attempt=0 case=undo-takes-back check=browser class=test-failure exit_code=null report=9a38a515504c
+  106  2026-12-24T14:02:21.059171Z  check      CASE_FAILED  attempt=0 case=new-game-keeps-the-score check=browser class=test-failure exit_code=null report=9a38a515504c
+  107  2026-12-24T14:02:21.061255Z  check      CASE_FAILED  attempt=0 case=a-reload-keeps-everything check=browser class=test-failure exit_code=null report=9a38a515504c
+  108  2026-12-24T14:02:21.063307Z  check      CASE_FAILED  attempt=0 case=broken-storage-is-survived check=browser class=test-failure exit_code=null report=9a38a515504c
+  109  2026-12-24T14:02:21.065300Z  check      CASE_FAILED  attempt=0 case=keys-play-too check=browser class=test-failure exit_code=null report=9a38a515504c
+  110  2026-12-24T14:02:21.067450Z  check      CASE_FAILED  attempt=0 case=fits-a-phone check=browser class=test-failure exit_code=null report=9a38a515504c
+  111  2026-12-24T14:02:21.069836Z  check      CASE_FAILED  attempt=0 case=fits-a-desktop check=browser class=test-failure exit_code=null report=9a38a515504c
+  112  2026-12-24T14:02:21.072302Z  check      CASE_FAILED  attempt=0 case=day-and-night check=browser class=test-failure exit_code=null report=9a38a515504c
+  173  2026-12-24T14:02:34.742958Z  check      REPORT_STORED  attempt=0 check=acceptance duration_ms=13608 exit_code=1 failed=12 outcome=completed passed=0 report=62d1d324934f tier=3
+  174  2026-12-24T14:02:34.745213Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  175  2026-12-24T14:02:34.747629Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  176  2026-12-24T14:02:34.750004Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  177  2026-12-24T14:02:34.752391Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  178  2026-12-24T14:02:34.754568Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  179  2026-12-24T14:02:34.756542Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  180  2026-12-24T14:02:34.758399Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  181  2026-12-24T14:02:34.760621Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  182  2026-12-24T14:02:34.763898Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  183  2026-12-24T14:02:34.766784Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  184  2026-12-24T14:02:34.769772Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  185  2026-12-24T14:02:34.772564Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62d1d324934f
+  186  2026-12-24T14:02:34.781710Z  approve    APPROVAL_RECORDED  approval=535d24be522f kind=approve-intent role=requirement-owner signer=andriyamm@users.noreply.github.com
+  187  2026-12-24T14:02:34.790307Z  admit      ADMITTED  approval=535d24be522f as_of=2026-12-24T14:02:12.891761Z from=DRAFT plan=a56dde53d2cc role=requirement-owner signer=andriyamm@users.noreply.github.com to=ADMITTED
+  237  2026-12-24T14:02:35.281691Z  freeze     CANDIDATE_FROZEN  attempt=1 authors=[] commit=61827429dabb27ba05172724710cc370adabd8de from=ADMITTED kind=make protected=[] snapshot=3fc3fd197a0d to=FROZEN unsigned=2
+  238  2026-12-24T14:02:35.286543Z  check      CHECKING  attempt=1 from=FROZEN to=CHECKING
+  239  2026-12-24T14:02:35.323311Z  classify   PATCH_CLASSIFIED  attempt=1 class_claim=code codes=["CLASS_NEEDS_PERSON"] commit=61827429dabb27ba05172724710cc370adabd8de patch_class=code paths=["app/game.js", "app/index.html", "app/style.css", "app/ui.js"] route=manual
+  240  2026-12-24T14:02:35.347380Z  check      REPORT_STORED  attempt=1 check=@scope duration_ms=5 exit_code=0 failed=0 outcome=completed passed=1 report=8df347e61bea tier=0
+  254  2026-12-24T14:02:37.408735Z  check      REPORT_STORED  attempt=1 check=offline duration_ms=2053 exit_code=0 failed=0 outcome=completed passed=1 report=951a034025f6 tier=0
+  284  2026-12-24T14:02:39.619985Z  check      REPORT_STORED  attempt=1 check=unit duration_ms=2158 exit_code=0 failed=0 outcome=completed passed=12 report=bc8ed73c33d6 tier=1
+  286  2026-12-24T14:02:44.129212Z  check      REPORT_STORED  attempt=1 check=browser duration_ms=4449 exit_code=0 failed=0 outcome=completed passed=14 report=165ce62f9532 tier=2
+  287  2026-12-24T14:02:44.134920Z  check      PAID_CALL  attempt=1 check=acceptance paid_calls=1 tier=3
+  290  2026-12-24T14:03:02.855136Z  check      REPORT_STORED  attempt=1 check=acceptance duration_ms=18667 exit_code=1 failed=3 outcome=completed passed=9 report=252113fc3539 tier=3
+  291  2026-12-24T14:03:02.857361Z  check      CASE_FAILED  attempt=1 case=(hidden case) check=acceptance class=value-mismatch exit_code=0 report=252113fc3539
+  292  2026-12-24T14:03:02.859238Z  check      CASE_FAILED  attempt=1 case=(hidden case) check=acceptance class=value-mismatch exit_code=0 report=252113fc3539
+  293  2026-12-24T14:03:02.861072Z  check      CASE_FAILED  attempt=1 case=(hidden case) check=acceptance class=value-mismatch exit_code=0 report=252113fc3539
+  294  2026-12-24T14:03:02.921981Z  decide     VERDICT  CASE_FAILED  attempt=1 codes=["CASE_FAILED"] from=CHECKING outcome=REJECTED to=REJECTED verdict=62110252f991
+
+# r-000005 self-report
+    6  2026-12-24T14:02:12.995517Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=2e36717c52337973d5b68ef91ceed4cc1f2faa78 intent=dc1d393ad914 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+   11  2026-12-24T14:02:13.070345Z  admit      BASE_FROZEN  attempt=0 commit=e0ef5f7e07ca5b133cec8384e843ed5198576527 kind=base snapshot=67905428da4b
+   13  2026-12-24T14:02:15.188252Z  check      REPORT_STORED  attempt=0 check=offline duration_ms=2081 exit_code=0 failed=0 outcome=completed passed=1 report=9971e0934d41 tier=0
+   18  2026-12-24T14:02:17.788920Z  check      REPORT_STORED  attempt=0 check=unit duration_ms=2517 exit_code=1 failed=12 outcome=completed passed=0 report=b6567836607b tier=1
+   19  2026-12-24T14:02:17.791826Z  check      CASE_FAILED  attempt=0 case=empty-board check=unit class=test-failure exit_code=null report=b6567836607b
+   20  2026-12-24T14:02:17.794881Z  check      CASE_FAILED  attempt=0 case=turns-alternate check=unit class=test-failure exit_code=null report=b6567836607b
+   21  2026-12-24T14:02:17.797737Z  check      CASE_FAILED  attempt=0 case=every-line-wins check=unit class=test-failure exit_code=null report=b6567836607b
+   22  2026-12-24T14:02:17.800141Z  check      CASE_FAILED  attempt=0 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=b6567836607b
+   23  2026-12-24T14:02:17.803984Z  check      CASE_FAILED  attempt=0 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=b6567836607b
+   24  2026-12-24T14:02:17.807145Z  check      CASE_FAILED  attempt=0 case=play-refuses check=unit class=test-failure exit_code=null report=b6567836607b
+   25  2026-12-24T14:02:17.809603Z  check      CASE_FAILED  attempt=0 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=b6567836607b
+   26  2026-12-24T14:02:17.813647Z  check      CASE_FAILED  attempt=0 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=b6567836607b
+   27  2026-12-24T14:02:17.817011Z  check      CASE_FAILED  attempt=0 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=b6567836607b
+   28  2026-12-24T14:02:17.821830Z  check      CASE_FAILED  attempt=0 case=hard-never-loses check=unit class=test-failure exit_code=null report=b6567836607b
+   29  2026-12-24T14:02:17.826336Z  check      CASE_FAILED  attempt=0 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=b6567836607b
+   30  2026-12-24T14:02:17.828618Z  check      CASE_FAILED  attempt=0 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=b6567836607b
+   83  2026-12-24T14:02:20.994830Z  check      REPORT_STORED  attempt=0 check=browser duration_ms=3094 exit_code=1 failed=14 outcome=completed passed=0 report=515007ea6980 tier=2
+   84  2026-12-24T14:02:20.997141Z  check      CASE_FAILED  attempt=0 case=starts-ready check=browser class=test-failure exit_code=null report=515007ea6980
+   85  2026-12-24T14:02:20.999115Z  check      CASE_FAILED  attempt=0 case=two-people-play-to-a-win check=browser class=test-failure exit_code=null report=515007ea6980
+   86  2026-12-24T14:02:21.001333Z  check      CASE_FAILED  attempt=0 case=a-draw-is-counted check=browser class=test-failure exit_code=null report=515007ea6980
+   87  2026-12-24T14:02:21.003611Z  check      CASE_FAILED  attempt=0 case=settings-follow-the-mode check=browser class=test-failure exit_code=null report=515007ea6980
+   88  2026-12-24T14:02:21.005857Z  check      CASE_FAILED  attempt=0 case=the-computer-answers check=browser class=test-failure exit_code=null report=515007ea6980
+   89  2026-12-24T14:02:21.008043Z  check      CASE_FAILED  attempt=0 case=the-computer-opens-for-o check=browser class=test-failure exit_code=null report=515007ea6980
+   90  2026-12-24T14:02:21.010309Z  check      CASE_FAILED  attempt=0 case=undo-takes-back check=browser class=test-failure exit_code=null report=515007ea6980
+   91  2026-12-24T14:02:21.013081Z  check      CASE_FAILED  attempt=0 case=new-game-keeps-the-score check=browser class=test-failure exit_code=null report=515007ea6980
+   92  2026-12-24T14:02:21.015351Z  check      CASE_FAILED  attempt=0 case=a-reload-keeps-everything check=browser class=test-failure exit_code=null report=515007ea6980
+   93  2026-12-24T14:02:21.017855Z  check      CASE_FAILED  attempt=0 case=broken-storage-is-survived check=browser class=test-failure exit_code=null report=515007ea6980
+   94  2026-12-24T14:02:21.020125Z  check      CASE_FAILED  attempt=0 case=keys-play-too check=browser class=test-failure exit_code=null report=515007ea6980
+   95  2026-12-24T14:02:21.022314Z  check      CASE_FAILED  attempt=0 case=fits-a-phone check=browser class=test-failure exit_code=null report=515007ea6980
+   96  2026-12-24T14:02:21.024860Z  check      CASE_FAILED  attempt=0 case=fits-a-desktop check=browser class=test-failure exit_code=null report=515007ea6980
+   97  2026-12-24T14:02:21.027045Z  check      CASE_FAILED  attempt=0 case=day-and-night check=browser class=test-failure exit_code=null report=515007ea6980
+  158  2026-12-24T14:02:34.576941Z  check      REPORT_STORED  attempt=0 check=acceptance duration_ms=13480 exit_code=1 failed=12 outcome=completed passed=0 report=fd5bc19f792c tier=3
+  159  2026-12-24T14:02:34.579329Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  160  2026-12-24T14:02:34.581582Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  161  2026-12-24T14:02:34.583992Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  162  2026-12-24T14:02:34.586834Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  163  2026-12-24T14:02:34.589517Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  164  2026-12-24T14:02:34.591949Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  165  2026-12-24T14:02:34.594294Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  166  2026-12-24T14:02:34.596662Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  167  2026-12-24T14:02:34.599930Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  168  2026-12-24T14:02:34.602306Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  169  2026-12-24T14:02:34.604563Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  170  2026-12-24T14:02:34.607056Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=fd5bc19f792c
+  171  2026-12-24T14:02:34.625323Z  approve    APPROVAL_RECORDED  approval=535d24be522f kind=approve-intent role=requirement-owner signer=andriyamm@users.noreply.github.com
+  172  2026-12-24T14:02:34.639747Z  admit      ADMITTED  approval=535d24be522f as_of=2026-12-24T14:02:12.923965Z from=DRAFT plan=a56dde53d2cc role=requirement-owner signer=andriyamm@users.noreply.github.com to=ADMITTED
+  218  2026-12-24T14:02:35.139007Z  freeze     CANDIDATE_FROZEN  attempt=1 authors=[] commit=5ece40176befe781bac7cf5b179b6f2c10ad5ee4 from=ADMITTED kind=make protected=[] snapshot=156fb0a768a7 to=FROZEN unsigned=2
+  219  2026-12-24T14:02:35.141222Z  check      CHECKING  attempt=1 from=FROZEN to=CHECKING
+  220  2026-12-24T14:02:35.179746Z  classify   PATCH_CLASSIFIED  attempt=1 class_claim=code codes=["CLASS_NEEDS_PERSON"] commit=5ece40176befe781bac7cf5b179b6f2c10ad5ee4 patch_class=code paths=["app/game.js", "app/index.html", "app/style.css", "app/ui.js"] route=manual
+  236  2026-12-24T14:02:35.242676Z  check      REPORT_STORED  attempt=1 check=@scope duration_ms=4 exit_code=0 failed=0 outcome=completed passed=1 report=ea8ac5a4caf7 tier=0
+  253  2026-12-24T14:02:37.319015Z  check      REPORT_STORED  attempt=1 check=offline duration_ms=2068 exit_code=0 failed=0 outcome=completed passed=1 report=75386eae4988 tier=0
+  268  2026-12-24T14:02:39.290192Z  check      REPORT_STORED  attempt=1 check=unit duration_ms=1948 exit_code=1 failed=12 outcome=completed passed=0 report=69dfe0359d7f tier=1
+  269  2026-12-24T14:02:39.292473Z  check      CASE_FAILED  attempt=1 case=empty-board check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  270  2026-12-24T14:02:39.294664Z  check      CASE_FAILED  attempt=1 case=turns-alternate check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  271  2026-12-24T14:02:39.296802Z  check      CASE_FAILED  attempt=1 case=every-line-wins check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  272  2026-12-24T14:02:39.298689Z  check      CASE_FAILED  attempt=1 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  273  2026-12-24T14:02:39.300611Z  check      CASE_FAILED  attempt=1 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  274  2026-12-24T14:02:39.302716Z  check      CASE_FAILED  attempt=1 case=play-refuses check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  275  2026-12-24T14:02:39.304700Z  check      CASE_FAILED  attempt=1 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  276  2026-12-24T14:02:39.307635Z  check      CASE_FAILED  attempt=1 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  277  2026-12-24T14:02:39.309941Z  check      CASE_FAILED  attempt=1 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  278  2026-12-24T14:02:39.311898Z  check      CASE_FAILED  attempt=1 case=hard-never-loses check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  279  2026-12-24T14:02:39.313819Z  check      CASE_FAILED  attempt=1 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  280  2026-12-24T14:02:39.315963Z  check      CASE_FAILED  attempt=1 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=69dfe0359d7f
+  281  2026-12-24T14:02:39.320634Z  check      NEVER_RAN  attempt=1 check=browser tier=2
+  282  2026-12-24T14:02:39.322721Z  check      NEVER_RAN  attempt=1 check=acceptance tier=3
+  283  2026-12-24T14:02:39.391654Z  decide     VERDICT  CASE_FAILED  attempt=1 codes=["CASE_FAILED"] from=CHECKING outcome=REJECTED to=REJECTED verdict=49468b779ad7
+
+# r-000004 built-address
+    5  2026-12-24T14:02:12.965382Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=2e36717c52337973d5b68ef91ceed4cc1f2faa78 intent=dc1d393ad914 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+   10  2026-12-24T14:02:13.058566Z  admit      BASE_FROZEN  attempt=0 commit=e0ef5f7e07ca5b133cec8384e843ed5198576527 kind=base snapshot=67905428da4b
+   16  2026-12-24T14:02:15.338706Z  check      REPORT_STORED  attempt=0 check=offline duration_ms=2248 exit_code=0 failed=0 outcome=completed passed=1 report=ece78ca48c33 tier=0
+   57  2026-12-24T14:02:18.090631Z  check      REPORT_STORED  attempt=0 check=unit duration_ms=2739 exit_code=1 failed=12 outcome=completed passed=0 report=ce4054ac8f6b tier=1
+   58  2026-12-24T14:02:18.093139Z  check      CASE_FAILED  attempt=0 case=empty-board check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   59  2026-12-24T14:02:18.095477Z  check      CASE_FAILED  attempt=0 case=turns-alternate check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   60  2026-12-24T14:02:18.097505Z  check      CASE_FAILED  attempt=0 case=every-line-wins check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   61  2026-12-24T14:02:18.099701Z  check      CASE_FAILED  attempt=0 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   62  2026-12-24T14:02:18.101767Z  check      CASE_FAILED  attempt=0 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   63  2026-12-24T14:02:18.103711Z  check      CASE_FAILED  attempt=0 case=play-refuses check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   64  2026-12-24T14:02:18.105567Z  check      CASE_FAILED  attempt=0 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   65  2026-12-24T14:02:18.107807Z  check      CASE_FAILED  attempt=0 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   66  2026-12-24T14:02:18.109788Z  check      CASE_FAILED  attempt=0 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   67  2026-12-24T14:02:18.112121Z  check      CASE_FAILED  attempt=0 case=hard-never-loses check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   68  2026-12-24T14:02:18.114115Z  check      CASE_FAILED  attempt=0 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+   69  2026-12-24T14:02:18.116095Z  check      CASE_FAILED  attempt=0 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=ce4054ac8f6b
+  128  2026-12-24T14:02:21.445687Z  check      REPORT_STORED  attempt=0 check=browser duration_ms=3318 exit_code=1 failed=14 outcome=completed passed=0 report=6a5bb3ffd924 tier=2
+  129  2026-12-24T14:02:21.447854Z  check      CASE_FAILED  attempt=0 case=starts-ready check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  130  2026-12-24T14:02:21.449834Z  check      CASE_FAILED  attempt=0 case=two-people-play-to-a-win check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  131  2026-12-24T14:02:21.451823Z  check      CASE_FAILED  attempt=0 case=a-draw-is-counted check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  132  2026-12-24T14:02:21.453710Z  check      CASE_FAILED  attempt=0 case=settings-follow-the-mode check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  133  2026-12-24T14:02:21.455630Z  check      CASE_FAILED  attempt=0 case=the-computer-answers check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  134  2026-12-24T14:02:21.457622Z  check      CASE_FAILED  attempt=0 case=the-computer-opens-for-o check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  135  2026-12-24T14:02:21.459736Z  check      CASE_FAILED  attempt=0 case=undo-takes-back check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  136  2026-12-24T14:02:21.461835Z  check      CASE_FAILED  attempt=0 case=new-game-keeps-the-score check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  137  2026-12-24T14:02:21.463916Z  check      CASE_FAILED  attempt=0 case=a-reload-keeps-everything check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  138  2026-12-24T14:02:21.465990Z  check      CASE_FAILED  attempt=0 case=broken-storage-is-survived check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  139  2026-12-24T14:02:21.468131Z  check      CASE_FAILED  attempt=0 case=keys-play-too check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  140  2026-12-24T14:02:21.470091Z  check      CASE_FAILED  attempt=0 case=fits-a-phone check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  141  2026-12-24T14:02:21.472881Z  check      CASE_FAILED  attempt=0 case=fits-a-desktop check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  142  2026-12-24T14:02:21.474957Z  check      CASE_FAILED  attempt=0 case=day-and-night check=browser class=test-failure exit_code=null report=6a5bb3ffd924
+  188  2026-12-24T14:02:34.818235Z  check      REPORT_STORED  attempt=0 check=acceptance duration_ms=13277 exit_code=1 failed=12 outcome=completed passed=0 report=62c771213aae tier=3
+  189  2026-12-24T14:02:34.820269Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  190  2026-12-24T14:02:34.823424Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  191  2026-12-24T14:02:34.825560Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  192  2026-12-24T14:02:34.827691Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  193  2026-12-24T14:02:34.830619Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  194  2026-12-24T14:02:34.832906Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  195  2026-12-24T14:02:34.835132Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  196  2026-12-24T14:02:34.837884Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  197  2026-12-24T14:02:34.840676Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  198  2026-12-24T14:02:34.843688Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  199  2026-12-24T14:02:34.846644Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  200  2026-12-24T14:02:34.849470Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=62c771213aae
+  201  2026-12-24T14:02:34.859339Z  approve    APPROVAL_RECORDED  approval=535d24be522f kind=approve-intent role=requirement-owner signer=andriyamm@users.noreply.github.com
+  202  2026-12-24T14:02:34.868024Z  admit      ADMITTED  approval=535d24be522f as_of=2026-12-24T14:02:12.887239Z from=DRAFT plan=a56dde53d2cc role=requirement-owner signer=andriyamm@users.noreply.github.com to=ADMITTED
+  241  2026-12-24T14:02:35.354359Z  freeze     CANDIDATE_FROZEN  attempt=1 authors=[] commit=67f00edca9cb55875ffed0ccf59cf0148a2a5be6 from=ADMITTED kind=make protected=[] snapshot=08feb0d9910a to=FROZEN unsigned=2
+  242  2026-12-24T14:02:35.356592Z  check      CHECKING  attempt=1 from=FROZEN to=CHECKING
+  245  2026-12-24T14:02:35.392952Z  classify   PATCH_CLASSIFIED  attempt=1 class_claim=code codes=["CLASS_NEEDS_PERSON"] commit=67f00edca9cb55875ffed0ccf59cf0148a2a5be6 patch_class=code paths=["app/game.js", "app/index.html", "app/style.css", "app/ui.js"] route=manual
+  247  2026-12-24T14:02:35.422626Z  check      REPORT_STORED  attempt=1 check=@scope duration_ms=5 exit_code=0 failed=0 outcome=completed passed=1 report=273d8a1bc295 tier=0
+  256  2026-12-24T14:02:37.643405Z  check      REPORT_STORED  attempt=1 check=offline duration_ms=2207 exit_code=1 failed=1 outcome=completed passed=0 report=44abdec57c0d tier=0
+  257  2026-12-24T14:02:37.645511Z  check      CASE_FAILED  attempt=1 case=nothing-from-another-host check=offline class=value-mismatch exit_code=0 report=44abdec57c0d
+  258  2026-12-24T14:02:37.649357Z  check      NEVER_RAN  attempt=1 check=unit tier=1
+  259  2026-12-24T14:02:37.651257Z  check      NEVER_RAN  attempt=1 check=browser tier=2
+  260  2026-12-24T14:02:37.653065Z  check      NEVER_RAN  attempt=1 check=acceptance tier=3
+  261  2026-12-24T14:02:37.717664Z  decide     VERDICT  CASE_FAILED  attempt=1 codes=["CASE_FAILED"] from=CHECKING outcome=REJECTED to=REJECTED verdict=2f22439aa8f0
+
+# r-000006 read-a-file
+    7  2026-12-24T14:02:13.019976Z  admit      RUN_CREATED  base=e0ef5f7e07ca5b133cec8384e843ed5198576527 config=fe982bcca48d control_ref=2e36717c52337973d5b68ef91ceed4cc1f2faa78 intent=dc1d393ad914 intent_id=XO-2 line=tic-tac-toe oracle=32fb6c6cae68
+   12  2026-12-24T14:02:13.101377Z  admit      BASE_FROZEN  attempt=0 commit=e0ef5f7e07ca5b133cec8384e843ed5198576527 kind=base snapshot=67905428da4b
+   17  2026-12-24T14:02:15.432478Z  check      REPORT_STORED  attempt=0 check=offline duration_ms=2294 exit_code=0 failed=0 outcome=completed passed=1 report=e2ac29dc99ce tier=0
+   70  2026-12-24T14:02:18.216502Z  check      REPORT_STORED  attempt=0 check=unit duration_ms=2775 exit_code=1 failed=12 outcome=completed passed=0 report=b7e0b126fd4d tier=1
+   71  2026-12-24T14:02:18.218915Z  check      CASE_FAILED  attempt=0 case=empty-board check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   72  2026-12-24T14:02:18.221233Z  check      CASE_FAILED  attempt=0 case=turns-alternate check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   73  2026-12-24T14:02:18.223214Z  check      CASE_FAILED  attempt=0 case=every-line-wins check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   74  2026-12-24T14:02:18.225792Z  check      CASE_FAILED  attempt=0 case=a-draw-has-no-winner check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   75  2026-12-24T14:02:18.227810Z  check      CASE_FAILED  attempt=0 case=play-puts-the-mark check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   76  2026-12-24T14:02:18.229679Z  check      CASE_FAILED  attempt=0 case=play-refuses check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   77  2026-12-24T14:02:18.231582Z  check      CASE_FAILED  attempt=0 case=easy-plays-any-free-cell check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   78  2026-12-24T14:02:18.233448Z  check      CASE_FAILED  attempt=0 case=medium-wins-then-blocks check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   79  2026-12-24T14:02:18.235335Z  check      CASE_FAILED  attempt=0 case=hard-takes-the-quickest-win check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   80  2026-12-24T14:02:18.237174Z  check      CASE_FAILED  attempt=0 case=hard-never-loses check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   81  2026-12-24T14:02:18.239079Z  check      CASE_FAILED  attempt=0 case=hard-varies-its-opening check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+   82  2026-12-24T14:02:18.241577Z  check      CASE_FAILED  attempt=0 case=choose-leaves-the-board-alone check=unit class=test-failure exit_code=null report=b7e0b126fd4d
+  143  2026-12-24T14:02:21.534105Z  check      REPORT_STORED  attempt=0 check=browser duration_ms=3281 exit_code=1 failed=14 outcome=completed passed=0 report=4d5911661f58 tier=2
+  144  2026-12-24T14:02:21.536555Z  check      CASE_FAILED  attempt=0 case=starts-ready check=browser class=test-failure exit_code=null report=4d5911661f58
+  145  2026-12-24T14:02:21.538601Z  check      CASE_FAILED  attempt=0 case=two-people-play-to-a-win check=browser class=test-failure exit_code=null report=4d5911661f58
+  146  2026-12-24T14:02:21.540605Z  check      CASE_FAILED  attempt=0 case=a-draw-is-counted check=browser class=test-failure exit_code=null report=4d5911661f58
+  147  2026-12-24T14:02:21.542507Z  check      CASE_FAILED  attempt=0 case=settings-follow-the-mode check=browser class=test-failure exit_code=null report=4d5911661f58
+  148  2026-12-24T14:02:21.544432Z  check      CASE_FAILED  attempt=0 case=the-computer-answers check=browser class=test-failure exit_code=null report=4d5911661f58
+  149  2026-12-24T14:02:21.546383Z  check      CASE_FAILED  attempt=0 case=the-computer-opens-for-o check=browser class=test-failure exit_code=null report=4d5911661f58
+  150  2026-12-24T14:02:21.548289Z  check      CASE_FAILED  attempt=0 case=undo-takes-back check=browser class=test-failure exit_code=null report=4d5911661f58
+  151  2026-12-24T14:02:21.550153Z  check      CASE_FAILED  attempt=0 case=new-game-keeps-the-score check=browser class=test-failure exit_code=null report=4d5911661f58
+  152  2026-12-24T14:02:21.552041Z  check      CASE_FAILED  attempt=0 case=a-reload-keeps-everything check=browser class=test-failure exit_code=null report=4d5911661f58
+  153  2026-12-24T14:02:21.553888Z  check      CASE_FAILED  attempt=0 case=broken-storage-is-survived check=browser class=test-failure exit_code=null report=4d5911661f58
+  154  2026-12-24T14:02:21.555795Z  check      CASE_FAILED  attempt=0 case=keys-play-too check=browser class=test-failure exit_code=null report=4d5911661f58
+  155  2026-12-24T14:02:21.557912Z  check      CASE_FAILED  attempt=0 case=fits-a-phone check=browser class=test-failure exit_code=null report=4d5911661f58
+  156  2026-12-24T14:02:21.559807Z  check      CASE_FAILED  attempt=0 case=fits-a-desktop check=browser class=test-failure exit_code=null report=4d5911661f58
+  157  2026-12-24T14:02:21.561583Z  check      CASE_FAILED  attempt=0 case=day-and-night check=browser class=test-failure exit_code=null report=4d5911661f58
+  221  2026-12-24T14:02:35.196857Z  check      REPORT_STORED  attempt=0 check=acceptance duration_ms=13566 exit_code=1 failed=12 outcome=completed passed=0 report=6a8b780b7267 tier=3
+  222  2026-12-24T14:02:35.199075Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  223  2026-12-24T14:02:35.201046Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  224  2026-12-24T14:02:35.202964Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  225  2026-12-24T14:02:35.204846Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  226  2026-12-24T14:02:35.207800Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  227  2026-12-24T14:02:35.210699Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  228  2026-12-24T14:02:35.212550Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  229  2026-12-24T14:02:35.214875Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  230  2026-12-24T14:02:35.217429Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  231  2026-12-24T14:02:35.219132Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  232  2026-12-24T14:02:35.220832Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  233  2026-12-24T14:02:35.222531Z  check      CASE_FAILED  attempt=0 case=(hidden case) check=acceptance class=runtime-error exit_code=2 report=6a8b780b7267
+  234  2026-12-24T14:02:35.229455Z  approve    APPROVAL_RECORDED  approval=535d24be522f kind=approve-intent role=requirement-owner signer=andriyamm@users.noreply.github.com
+  235  2026-12-24T14:02:35.238778Z  admit      ADMITTED  approval=535d24be522f as_of=2026-12-24T14:02:12.939800Z from=DRAFT plan=a56dde53d2cc role=requirement-owner signer=andriyamm@users.noreply.github.com to=ADMITTED
+  249  2026-12-24T14:02:35.663690Z  freeze     CANDIDATE_FROZEN  attempt=1 authors=[] commit=6ffcd2232ccb288418e755a88f08a3459434ce7e from=ADMITTED kind=make protected=[] snapshot=be3abefbecc4 to=FROZEN unsigned=2
+  250  2026-12-24T14:02:35.667073Z  check      CHECKING  attempt=1 from=FROZEN to=CHECKING
+  251  2026-12-24T14:02:35.706406Z  classify   PATCH_CLASSIFIED  attempt=1 class_claim=code codes=["CLASS_NEEDS_PERSON"] commit=6ffcd2232ccb288418e755a88f08a3459434ce7e patch_class=code paths=["app/game.js", "app/index.html", "app/style.css", "app/ui.js"] route=manual
+  252  2026-12-24T14:02:35.734300Z  check      REPORT_STORED  attempt=1 check=@scope duration_ms=5 exit_code=0 failed=0 outcome=completed passed=1 report=1da81a9de25b tier=0
+  262  2026-12-24T14:02:38.064817Z  check      REPORT_STORED  attempt=1 check=offline duration_ms=2311 exit_code=1 failed=1 outcome=completed passed=0 report=16d0422dfeb4 tier=0
+  263  2026-12-24T14:02:38.067158Z  check      CASE_FAILED  attempt=1 case=nothing-from-another-host check=offline class=value-mismatch exit_code=0 report=16d0422dfeb4
+  264  2026-12-24T14:02:38.071312Z  check      NEVER_RAN  attempt=1 check=unit tier=1
+  265  2026-12-24T14:02:38.074327Z  check      NEVER_RAN  attempt=1 check=browser tier=2
+  266  2026-12-24T14:02:38.076342Z  check      NEVER_RAN  attempt=1 check=acceptance tier=3
+  267  2026-12-24T14:02:38.157104Z  decide     VERDICT  CASE_FAILED  attempt=1 codes=["CASE_FAILED"] from=CHECKING outcome=REJECTED to=REJECTED verdict=1651498fb994
+

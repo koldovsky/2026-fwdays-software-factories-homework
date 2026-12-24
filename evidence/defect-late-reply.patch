@@ -1,0 +1,14 @@
+diff --git a/app/ui.js b/app/ui.js
+index 4320cf4..9580108 100644
+--- a/app/ui.js
++++ b/app/ui.js
+@@ -81,9 +81,7 @@
+   }
+ 
+   function cancel() {
+-    if (timer !== null) clearTimeout(timer);
+     timer = null;
+-    token++;
+     busy = false;
+   }
+ 

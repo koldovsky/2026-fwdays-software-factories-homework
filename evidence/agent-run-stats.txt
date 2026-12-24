@@ -1,0 +1,7 @@
+run r-000001  XO-1  ACCEPTED
+  checks on the base       16s          offline 1/1 0.0s, unit 0/12 0.0s, browser 0/14 3.7s, acceptance 0/12 12s
+  attempt 1: maker       3m00s   $0.42  claude_code made, 9 turns, claude-sonnet-5-5, tokens 247.6k in (209.3k from cache), 24.1k out
+  attempt 1: checks       3.7s          @scope 1/1 0.0s, offline 1/1 0.0s, unit 12/12 0.1s, browser 13/14 3.2s -> REJECTED
+  attempt 2: maker       3m05s   $0.46  claude_code made, 11 turns, claude-sonnet-5-5, tokens 289.1k in (245.6k from cache), 25.7k out
+  attempt 2: checks        23s          @scope 1/1 0.0s, offline 1/1 0.0s, unit 12/12 0.1s, browser 14/14 4.1s, acceptance 12/12 18s -> ACCEPTED
+  total                  1h43m   $0.87  3 paid calls; dollars as recorded (for a subscription, an API-rate estimate)

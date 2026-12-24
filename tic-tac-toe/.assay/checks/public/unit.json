@@ -1,0 +1,17 @@
+{
+  "check": "unit",
+  "ids": [
+    "empty-board",
+    "turns-alternate",
+    "every-line-wins",
+    "a-draw-has-no-winner",
+    "play-puts-the-mark",
+    "play-refuses",
+    "easy-plays-any-free-cell",
+    "medium-wins-then-blocks",
+    "hard-takes-the-quickest-win",
+    "hard-never-loses",
+    "hard-varies-its-opening",
+    "choose-leaves-the-board-alone"
+  ]
+}
