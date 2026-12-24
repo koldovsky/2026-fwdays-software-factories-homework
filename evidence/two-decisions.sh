@@ -29,7 +29,7 @@ expect() {                                             # expect <exit code> <com
 }
 as_me() { git -C "$W/repo" -c user.name=homework -c user.email=homework@example.invalid -c commit.gpgsign=false "$@"; }
 
-echo "Assay: $(git -C "$ASSAY" remote get-url origin) at $(git -C "$ASSAY" rev-parse HEAD)"
+echo "Assay: $(git -C "$ASSAY" remote get-url origin | sed -E 's#://[^/@]*@#://#') at $(git -C "$ASSAY" rev-parse HEAD)"
 step "Who may approve, and the hidden cases outside the repository"
 assay init >/dev/null
 expect 0 assay trust set --signer "$PRINCIPAL=$KEY.pub" --role "requirement-owner=$PRINCIPAL" --role "budget-owner=$PRINCIPAL"
