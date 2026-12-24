@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
 import { parse } from './parse.mjs';
 
-assert.deepEqual(parse('7,Kyiv'), ['7', 'Kyiv']);
-assert.deepEqual(parse('001,,UA'), ['001', '', 'UA']);
+assert.deepEqual(parse('Na počátku bylo Slovo'), ['Na', 'počátku', 'bylo', 'Slovo']);
+assert.deepEqual(parse('To bylo na počátku u Boha.'), ['To', 'bylo', 'na', 'počátku', 'u', 'Boha']);
