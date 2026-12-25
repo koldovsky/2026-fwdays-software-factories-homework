@@ -1,0 +1,82 @@
+{
+  "library": "acme-ui",
+  "version": "1.0.0",
+  "stylesheet": "acme-ui/components.css",
+  "requires": ["tokens.css"],
+  "usage": [
+    "Link tokens.css, then acme-ui/components.css, then your own styles.css.",
+    "Every visual element of a form is an Acme UI component from this registry. Do not create look-alike components.",
+    "Your styles.css may only arrange components: it may use the properties listed in layoutPolicy.allowedProperties, with values from tokens where they are lengths. Colour, border, typography, radius, shadow, outline, transform, content and pseudo-elements are owned by the library.",
+    "You may add your own class names for layout wrappers; they must only be styled with layout properties.",
+    "Missing component or variant: do not improvise. Report it as a gap in your final message."
+  ],
+  "layoutPolicy": {
+    "allowedProperties": [
+      "display", "flex", "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
+      "grid", "grid-template-columns", "grid-template-rows", "grid-column", "grid-row", "grid-gap",
+      "gap", "row-gap", "column-gap",
+      "align-items", "align-self", "align-content", "justify-content", "justify-items", "justify-self", "place-items", "place-content",
+      "margin", "margin-top", "margin-right", "margin-bottom", "margin-left", "margin-block", "margin-inline",
+      "padding", "padding-top", "padding-right", "padding-bottom", "padding-left", "padding-block", "padding-inline",
+      "width", "min-width", "max-width", "height", "min-height", "max-height",
+      "position", "top", "right", "bottom", "left", "inset",
+      "box-sizing", "text-align"
+    ]
+  },
+  "components": [
+    {
+      "name": "Root",
+      "classes": ["acme-root"],
+      "html": "<body class=\"acme-root\">…</body>",
+      "notes": "Page background, text colour, font family, border-box sizing."
+    },
+    {
+      "name": "Title",
+      "classes": ["acme-title"],
+      "html": "<h1 class=\"acme-title\">Credit Card Details</h1>",
+      "notes": "Centred, title size, semibold, 24px line."
+    },
+    {
+      "name": "MethodPicker",
+      "classes": ["acme-methods", "acme-methods__label", "acme-chips", "acme-chip"],
+      "html": "<div class=\"acme-methods\"><span class=\"acme-methods__label\">Payment<br>Method</span><span class=\"acme-chips\" aria-hidden=\"true\"><span class=\"acme-chip\"></span><span class=\"acme-chip\"></span><span class=\"acme-chip\"></span><span class=\"acme-chip\"></span></span></div>",
+      "notes": "Dashed 64px box. Chips are decorative placeholders (32px circles, 8px apart)."
+    },
+    {
+      "name": "Field",
+      "classes": ["acme-field", "acme-field__label", "acme-field__error", "acme-field__row"],
+      "html": "<div class=\"acme-field\"><label class=\"acme-field__label\" for=\"ID\">Label</label>CONTROL<p class=\"acme-field__error\" id=\"ID-error\"></p></div>",
+      "notes": "Label line 20px with 8px below it. Error is hidden while empty and appears 4px below the control. Use acme-field__row to put two controls side by side (8px gap)."
+    },
+    {
+      "name": "Input",
+      "classes": ["acme-input"],
+      "html": "<input class=\"acme-input\" id=\"ID\" name=\"ID\" type=\"text\" placeholder=\"…\" aria-describedby=\"ID-error\">",
+      "notes": "48px high, full width, 16px inner padding. Styles aria-invalid=\"true\" with the danger border."
+    },
+    {
+      "name": "InputWithIcon",
+      "classes": ["acme-input-group", "acme-help"],
+      "html": "<span class=\"acme-input-group\"><input class=\"acme-input\" …><span class=\"acme-help\" aria-hidden=\"true\">?</span></span>",
+      "notes": "Decorative 20px circled icon 12px from the right edge."
+    },
+    {
+      "name": "Select",
+      "classes": ["acme-select", "acme-select__control"],
+      "html": "<span class=\"acme-select\"><select class=\"acme-input acme-select__control\" id=\"ID\" required><option value=\"\">Placeholder</option>…</select></span>",
+      "notes": "Native select with chevron. The empty placeholder option is shown in the placeholder colour when the select is required and empty. Put the form in novalidate mode so the native validation bubble does not appear."
+    },
+    {
+      "name": "Button",
+      "classes": ["acme-button"],
+      "html": "<button class=\"acme-button\" id=\"submit\" type=\"submit\">Continue</button>",
+      "notes": "Primary, 48px high, full width."
+    },
+    {
+      "name": "Status",
+      "classes": ["acme-status"],
+      "html": "<p class=\"acme-status\" id=\"status\" role=\"status\" hidden></p>",
+      "notes": "Centred polite status text."
+    }
+  ]
+}

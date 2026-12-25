@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "sealed-bad-custom-button",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDir": "<workspace>/acme-forms/calibration/bad-custom-button",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "failed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T11:27:55.015Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "95c159f7b598bd9eff0e207b5fe8d98cf11b3dbc3f6fdfac4d457f9a3ecc6ead"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T11:27:55.019Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "95c159f7b598bd9eff0e207b5fe8d98cf11b3dbc3f6fdfac4d457f9a3ecc6ead",
+      "digest": "06afba52f0bb781f0f6b6daad9cf5cf606d08555663e0594ab8999e8ed3df8b2"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T11:27:55.027Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af"
+      },
+      "previous": "06afba52f0bb781f0f6b6daad9cf5cf606d08555663e0594ab8999e8ed3df8b2",
+      "digest": "c3226f5cd35d1ec5ae7f30f17cb84d219122e946e573ba1d2e7349bdfafa8519"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T11:27:55.116Z",
+      "state": "attempt-failed",
+      "details": {
+        "attempt": 1,
+        "failedChecks": [
+          "ds-components",
+          "logic",
+          "ui",
+          "visual"
+        ]
+      },
+      "previous": "c3226f5cd35d1ec5ae7f30f17cb84d219122e946e573ba1d2e7349bdfafa8519",
+      "digest": "6d228250e7225ebf5226ce824512c664869199c0b9de22e626a6ac5577c27264"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-25T11:27:55.120Z",
+      "state": "failed",
+      "details": {
+        "reason": "No accepted candidate within the attempt budget"
+      },
+      "previous": "6d228250e7225ebf5226ce824512c664869199c0b9de22e626a6ac5577c27264",
+      "digest": "10ae332d2a98283121b8c8f737c7a9e49728f4617e09c47768dc143bcf1fbd8f"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "5e47a8f6c8e06f03fb150f96f4364e1a100c12b3244e62e1f7911d13218c4376",
+  "attemptManifest": {
+    "files": {
+      "ds-components/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-components/stdout.log": "6bb414bbd6ba7b3e5956d77760b8b25a73fba55f126b7ccdaa908e2a6c015f76",
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "5e47a8f6c8e06f03fb150f96f4364e1a100c12b3244e62e1f7911d13218c4376"
+    },
+    "digest": "5ecaedd82c53a007cc3aeb99e9e4838f6fc679e90107c123263520be954b026c"
+  }
+}

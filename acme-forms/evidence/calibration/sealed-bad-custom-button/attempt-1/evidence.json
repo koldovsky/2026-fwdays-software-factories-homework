@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "runId": "sealed-bad-custom-button",
+  "attempt": 1,
+  "taskId": "form-01-payment-card",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "sourceInputDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "managed-static",
+    "directory": "."
+  },
+  "node": "v24.24.0",
+  "platform": "darwin",
+  "completedAt": "2026-12-25T11:27:55.112Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "ds-lint",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "tokens-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "no-raw-colors",
+          "status": "passed"
+        },
+        {
+          "id": "spacing-grid",
+          "status": "passed"
+        },
+        {
+          "id": "no-inline-styles",
+          "status": "passed"
+        },
+        {
+          "id": "no-external-resources",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 37,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01"
+      }
+    },
+    {
+      "id": "ds-components",
+      "status": "failed",
+      "cases": [
+        {
+          "id": "library-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "layout-only-css",
+          "status": "failed",
+          "details": "styles.css: \"border\" in \".btn\" is not a layout property\nstyles.css: \"border-radius\" in \".btn\" is not a layout property\nstyles.css: \"background\" in \".btn\" is not a layout property\nstyles.css: \"color\" in \".btn\" is not a layout property\nstyles.css: \"font\" in \".btn\" is not a layout property\nstyles.css: \"font-size\" in \".btn\" is not a layout property"
+        },
+        {
+          "id": "required-components",
+          "status": "failed",
+          "details": "#submit: expected class acme-button, has \"btn submit\""
+        },
+        {
+          "id": "known-classes",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 39,
+      "exitCode": 1,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "6bb414bbd6ba7b3e5956d77760b8b25a73fba55f126b7ccdaa908e2a6c015f76"
+      }
+    },
+    {
+      "id": "logic",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "ui",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "visual",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    }
+  ]
+}

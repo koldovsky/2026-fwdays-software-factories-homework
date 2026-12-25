@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "sealed-good",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDir": "<workspace>/acme-forms/calibration/good",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T11:27:50.930Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "e28017ccd785df0601a505c788690b9cbd7f0bc4f8ef9174df8b9ca99e47ebf5"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T11:27:50.934Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "e28017ccd785df0601a505c788690b9cbd7f0bc4f8ef9174df8b9ca99e47ebf5",
+      "digest": "dda61c79d2c01091352dcd941c9d1144e6076a02f052d9484a3f7261cc074e80"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T11:27:50.942Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "a97f42a20f8aa4d8400e201660bd41112d088d1e87ae8eeff34ea90968b9b12f"
+      },
+      "previous": "dda61c79d2c01091352dcd941c9d1144e6076a02f052d9484a3f7261cc074e80",
+      "digest": "9cab76b27d9b0378bf34792b2b1b3252a4ce45112880df09d045a0d28f9877d3"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T11:27:54.365Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "9cab76b27d9b0378bf34792b2b1b3252a4ce45112880df09d045a0d28f9877d3",
+      "digest": "59a0256eac89ce8d179b52aea638bd39bf4398528a343edc0640f963d92e5476"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "a97f42a20f8aa4d8400e201660bd41112d088d1e87ae8eeff34ea90968b9b12f",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "e9168bbc1be13f29175b2352b80cf59edfc8d2f884fa8e6ab63daca330e7c696",
+  "attemptManifest": {
+    "files": {
+      "ds-components/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-components/stdout.log": "f2d7d2eddc2392d34152c2948a68752bca00457910c260d042d2303c9500a600",
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "e9168bbc1be13f29175b2352b80cf59edfc8d2f884fa8e6ab63daca330e7c696",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+      "ui/ui-invalid-card.png": "6d3dd4584a1e13c919cd9d75136d0a3d5f6adf8f0d418235244b14d40308fa8a",
+      "ui/ui-log.json": "9ca08bc6a62c38506973ae5e921819ebbbe3db23a6de2a1c06967a17f18bc0b8",
+      "ui/ui-valid-submit.png": "5a62b3db057cef9dc1b7cd29facd65db66c428f2c020ac505ac7d5035f99026d",
+      "visual/card--form.actual.png": "d765a7edd218f79dfb2d4ff550375fe6c2337411a740c1614b64f0165812aa10",
+      "visual/card--form.diff.png": "715b1f92405e8d0a60a46d1947b49a10c019e71378018cc69dc32dab2a322855",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "f6afa796e8034afeef06c823cdec75b019c2f4a1187db09de03eba9a5fb8b0c9",
+      "visual/visual-report.json": "25558fdd09c0d669849bf27e2c0c301cf718db24931e3639e636dcef94fbd59f"
+    },
+    "digest": "9903da4f5b1980bb74cf3b1f316794a347508466f1b82554e015a640e59abd54"
+  }
+}

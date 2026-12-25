@@ -1,0 +1,106 @@
+{
+  "status": "failed",
+  "expectedCases": [
+    "card--form"
+  ],
+  "cases": [
+    {
+      "id": "card--form",
+      "status": "failed",
+      "details": {
+        "failures": [
+          "submit.y: 568 vs 548",
+          "Pixel difference ratio 0.08990460267505901 exceeds 0.04"
+        ],
+        "diffPixels": 18283,
+        "diffRatio": 0.08990460267505901,
+        "landmarks": {
+          "payment-methods": {
+            "x": 24,
+            "y": 88,
+            "width": 280,
+            "height": 64,
+            "text": "Payment Method"
+          },
+          "payment-chips": {
+            "x": 135,
+            "y": 104,
+            "width": 152,
+            "height": 32,
+            "text": ""
+          },
+          "name": {
+            "x": 24,
+            "y": 204,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "card-number": {
+            "x": 24,
+            "y": 292,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "cvc": {
+            "x": 24,
+            "y": 468,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "submit": {
+            "x": 24,
+            "y": 568,
+            "width": 280,
+            "height": 48,
+            "text": "Continue"
+          }
+        },
+        "accessibility": {
+          "enabled": true,
+          "violations": []
+        },
+        "assertions": 5,
+        "steps": 0,
+        "issues": {
+          "overflow": 0,
+          "brokenImages": [],
+          "failedFonts": []
+        },
+        "observedURL": "http://127.0.0.1:58063/"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "card--form.actual.png",
+      "type": "image/png",
+      "sha256": "530bc7b1265023313d77f12ef1afd661b5f1071beed54b89d15922e47b8e494a"
+    },
+    {
+      "path": "card--form.diff.png",
+      "type": "image/png",
+      "sha256": "028474eb07a8de27e00e59c2cc6b9292cf9fc47cb2f71d109b88a73213248d9c"
+    }
+  ],
+  "environment": {
+    "browser": "chromium",
+    "browserVersion": "153.0.8010.12",
+    "playwrightVersion": "1.63.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "osRelease": "25.6.0",
+    "nodeVersion": "v24.24.0",
+    "headless": true,
+    "reducedMotion": "reduce",
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light",
+    "deviceScaleFactor": 1,
+    "fixedTime": "2026-12-15T12:00:00Z"
+  },
+  "referenceKind": "design-export",
+  "configHash": "10f42e36fbe5f39f6d922a6e9715b83ef8f2d9850c3d42f1298b093110f5e892"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "evaluators/ds-components.mjs": "b4e478aecdcc9bf806a3959e7cfee6c7d705588c40d2f9b05cc5860796e09ca0",
+    "evaluators/ds-lint.mjs": "6a4d4f2cfc4118266592f779ba5ed526366109d1b0e1f17b8c9885694c4617df",
+    "evaluators/logic.mjs": "03d84d1b4ffbda6856bf2307084cee8e4ca7a8e0969317d6877a09224d724dcc",
+    "evaluators/ui.mjs": "324d724bd9bd5c5bb6296e2742b72d43e2b8386f9b76d64a1b1d0a69cdeadbe4",
+    "fixtures/acme-ui/components.css": "a876fd760a27619c27b0bfea368376d1e9c97365739a3d57f5c08d65fe42e6a8",
+    "fixtures/acme-ui/registry.json": "ef8ce18e382525527f27660273c975332afdc3a2a19ae9f100026b4a1e27a45a",
+    "fixtures/tokens.css": "5362c824cadd2ef87a8a8199134de0dc6474cefd09fd8f390addd086c3f38e50",
+    "profile.json": "13d1e0b0041bd1ee064a7cb11937a4c3e5bb4faa090676c3fab8bb14ed85de9e",
+    "references/card--form.png": "66c5af6c9ff7065a0d387ca6613af475b97237426a784e20979e42cc882deb36",
+    "references/manifest.json": "473d0891903b258b5b589d22228cae87979b8d3ebf96422f89c23666a6a51d77",
+    "task.json": "1f7884c222051ba794dc46eaf83e8c0011529c138e8fee97c8448c517a8e40be",
+    "visual.json": "7a313c71e918a835d113a1faf90cd6a507deb75778e153c112d499de2af37e6d"
+  },
+  "digest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598"
+}

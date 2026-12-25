@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "runId": "review-defect-expiry",
+  "attempt": 1,
+  "taskId": "form-01-payment-card",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDigest": "08c149b1cb2edb6e3cace8d5f3be80dab862c88a06f094213d1e6700e93dd712",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "sourceInputDigest": "08c149b1cb2edb6e3cace8d5f3be80dab862c88a06f094213d1e6700e93dd712",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "managed-static",
+    "directory": "."
+  },
+  "node": "v24.24.0",
+  "platform": "darwin",
+  "completedAt": "2026-12-25T13:01:30.053Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "ds-lint",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "tokens-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "no-raw-colors",
+          "status": "passed"
+        },
+        {
+          "id": "spacing-grid",
+          "status": "passed"
+        },
+        {
+          "id": "no-inline-styles",
+          "status": "passed"
+        },
+        {
+          "id": "no-external-resources",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 38,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01"
+      }
+    },
+    {
+      "id": "ds-components",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "library-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "layout-only-css",
+          "status": "passed"
+        },
+        {
+          "id": "required-components",
+          "status": "passed"
+        },
+        {
+          "id": "known-classes",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 35,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "f2d7d2eddc2392d34152c2948a68752bca00457910c260d042d2303c9500a600"
+      }
+    },
+    {
+      "id": "logic",
+      "status": "failed",
+      "cases": [
+        {
+          "id": "card-public",
+          "status": "passed"
+        },
+        {
+          "id": "card-luhn",
+          "status": "passed"
+        },
+        {
+          "id": "card-format",
+          "status": "passed"
+        },
+        {
+          "id": "expiry",
+          "status": "failed",
+          "details": "isValidExpiry(\"12\", \"2026\", 2026-12-15) = false, expected true\nisValidExpiry(\"06\", \"2030\", 2030-06-10) = false, expected true"
+        },
+        {
+          "id": "cvc",
+          "status": "passed"
+        },
+        {
+          "id": "name",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 32,
+      "exitCode": 1,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "9a71b354ba9742f1f9756b844febd158a2c6ed8b4de55b354753395d56268731"
+      }
+    },
+    {
+      "id": "ui",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "visual",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    }
+  ]
+}

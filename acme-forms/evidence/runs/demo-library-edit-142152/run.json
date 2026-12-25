@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "demo-library-edit-142152",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDir": "<workspace>/acme-forms/defect-copies/library-edit-142152",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "failed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T12:21:56.550Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "46e0861e5d8050ad29578ca789ab73f0fb46e38f58131237cdc1d45da1a98a4e"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T12:21:56.554Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "46e0861e5d8050ad29578ca789ab73f0fb46e38f58131237cdc1d45da1a98a4e",
+      "digest": "2c618030cf20f5d2afb3612d5a07d85fe241acd3d406fec83984135b1ef0789c"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T12:21:56.561Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "ec983631a4f3a0c8a03ddc7aa280b8bc89493d891edffcbccc65476e2a93a922"
+      },
+      "previous": "2c618030cf20f5d2afb3612d5a07d85fe241acd3d406fec83984135b1ef0789c",
+      "digest": "246b1da029e8b07df57b4732c6aba679a761bb09c81c9bd93ad604e90e0aefd0"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T12:21:56.647Z",
+      "state": "attempt-failed",
+      "details": {
+        "attempt": 1,
+        "failedChecks": [
+          "ds-components",
+          "logic",
+          "ui",
+          "visual"
+        ]
+      },
+      "previous": "246b1da029e8b07df57b4732c6aba679a761bb09c81c9bd93ad604e90e0aefd0",
+      "digest": "405109f2e0eb46c628a667a7dab23080fa11ad47bc65b24ec9e6eaeed5101af9"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-25T12:21:56.651Z",
+      "state": "failed",
+      "details": {
+        "reason": "No accepted candidate within the attempt budget"
+      },
+      "previous": "405109f2e0eb46c628a667a7dab23080fa11ad47bc65b24ec9e6eaeed5101af9",
+      "digest": "b7a8d9622d51c2e21225c880142336103081d0390e1f2b904beb6995c8ae6ac5"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "ec983631a4f3a0c8a03ddc7aa280b8bc89493d891edffcbccc65476e2a93a922",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "0cde9d5a4123c52d2649a1affbe7a86c396ee8e48cad98c39debfaee36b142b8",
+  "attemptManifest": {
+    "files": {
+      "ds-components/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-components/stdout.log": "efb570ef978f82025e110c2aad54959855d7cb694fd91c6d9173acd20385e250",
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "0cde9d5a4123c52d2649a1affbe7a86c396ee8e48cad98c39debfaee36b142b8"
+    },
+    "digest": "ab3e22b7deaec66c53f14ed43d81e7bde91fbac3770e475bbb4f63f937bfe931"
+  }
+}

@@ -1,0 +1,5 @@
+== 1.1 requirement changed after approval: the old digest must stop working
+  run with the approved digest f80faafe3df5 on the edited control:
+  {"status":"error","message":"Control integrity mismatch: content or externally pinned digest changed"}
+== 1.2 a requirement without a check must be refused at the input
+  {"status":"error","message":"task: data/requirements/8/checkIds must NOT have fewer than 1 items"}

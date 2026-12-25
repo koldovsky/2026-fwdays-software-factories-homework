@@ -1,0 +1,1 @@
+{"status":"passed","cases":[{"id":"card-public","status":"passed"},{"id":"card-luhn","status":"passed"},{"id":"card-format","status":"passed"},{"id":"expiry","status":"passed"},{"id":"cvc","status":"passed"},{"id":"name","status":"passed"}]}

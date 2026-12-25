@@ -1,0 +1,25 @@
+/* Layout only: arranges Acme UI components. Allowed properties per acme-ui/registry.json layoutPolicy. */
+
+.page {
+  max-width: 280px;
+  margin: 0 auto;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-10) 0 0;
+}
+
+/* 24px between method picker and first field (12px gap + 12px) */
+.form__first-field {
+  margin-top: var(--space-3);
+}
+
+/* 32px between last control and button (12px gap + 20px) */
+.form__submit {
+  margin-top: var(--space-5);
+}

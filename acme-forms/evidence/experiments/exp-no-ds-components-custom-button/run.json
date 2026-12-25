@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "exp-no-ds-components-custom-button",
+  "policyDigest": "3369d467a931a3c7d922e4e1d10f0e6494781756840f767a9dcff92417784fb2",
+  "candidateDir": "<workspace>/acme-forms/defect-copies/custom-button-142152",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T12:27:39.539Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "5559b5e220a154186c1ab2dfe8340c53b91d56829a2b08dbf6f0449dda9aba7a"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T12:27:39.544Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "5559b5e220a154186c1ab2dfe8340c53b91d56829a2b08dbf6f0449dda9aba7a",
+      "digest": "658b49ce761f1a83bc14b154c4983b622f8b7f5b5b083517d1c7f85d6fad5f9b"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T12:27:39.556Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "9984b2782133187f2c8c5e2d223a9c393301da29e5132c426802719c31f8df8a"
+      },
+      "previous": "658b49ce761f1a83bc14b154c4983b622f8b7f5b5b083517d1c7f85d6fad5f9b",
+      "digest": "a1f2e2ccad5fcfbf1aecd5860496218d314ebaf86552c911dd141d9726c8d39e"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T12:27:42.964Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "a1f2e2ccad5fcfbf1aecd5860496218d314ebaf86552c911dd141d9726c8d39e",
+      "digest": "7f1676157a57e9118f634619fce7265915a98bb834eca8d075c92b1ced5b00be"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "9984b2782133187f2c8c5e2d223a9c393301da29e5132c426802719c31f8df8a",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "7eb3e7d1fff44b3916e4525dcc9b911c5a8da4a6b2dbe29a1a12ee83d68396cb",
+  "attemptManifest": {
+    "files": {
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "7eb3e7d1fff44b3916e4525dcc9b911c5a8da4a6b2dbe29a1a12ee83d68396cb",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+      "ui/ui-invalid-card.png": "e6e1a35b2ce4d240fa811d5d47be09c5ae62690ddeafb07bcf991dcdaf850a95",
+      "ui/ui-log.json": "85212f4b15c004b2b2963459420b9216fc406f4adf2fe3c7c48083e31ca99f4c",
+      "ui/ui-valid-submit.png": "5a62b3db057cef9dc1b7cd29facd65db66c428f2c020ac505ac7d5035f99026d",
+      "visual/card--form.actual.png": "d765a7edd218f79dfb2d4ff550375fe6c2337411a740c1614b64f0165812aa10",
+      "visual/card--form.diff.png": "715b1f92405e8d0a60a46d1947b49a10c019e71378018cc69dc32dab2a322855",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "036cd1c454da162911c749cc3ebd243dace06296f36f7e77eb08e8ebdaaf911b",
+      "visual/visual-report.json": "25135056f6a7c21f2bb543b2dc0d81673fae1a948d684533d52afcc804737ab0"
+    },
+    "digest": "2ecfffa0882dad0854bf008a9e87786b72f043c5b83b56ab634978f557a5b74a"
+  }
+}

@@ -1,0 +1,1 @@
+{"status":"failed","cases":[{"id":"library-unchanged","status":"failed","details":"acme-ui/components.css differs from the reviewed Acme UI 1.0.0"},{"id":"layout-only-css","status":"passed"},{"id":"required-components","status":"passed"},{"id":"known-classes","status":"passed"}]}

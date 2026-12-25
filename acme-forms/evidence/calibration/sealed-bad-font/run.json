@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "sealed-bad-font",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDir": "<workspace>/acme-forms/calibration/bad-font",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "failed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T11:27:59.398Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "2d8b210d0095099e1324924038c9c54ae1ddfffc3f25e2215cf36e2f9f644440"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T11:27:59.401Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "2d8b210d0095099e1324924038c9c54ae1ddfffc3f25e2215cf36e2f9f644440",
+      "digest": "637e90427082a974e1dcc64fbbe45ed8499c9487628ed726381b5867cb46c365"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T11:27:59.409Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "06ac6e476f13d14b27076829e708f2e245270f02820df11f6cc92dd25f57a558"
+      },
+      "previous": "637e90427082a974e1dcc64fbbe45ed8499c9487628ed726381b5867cb46c365",
+      "digest": "e3b6e502ee06f95da6bea0cdc5953d3ede7d82f37b5ad42b7e389e2c39dbe08b"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T11:28:02.263Z",
+      "state": "attempt-failed",
+      "details": {
+        "attempt": 1,
+        "failedChecks": [
+          "visual"
+        ]
+      },
+      "previous": "e3b6e502ee06f95da6bea0cdc5953d3ede7d82f37b5ad42b7e389e2c39dbe08b",
+      "digest": "4f4d1505ae56794efd062157b67d461d5fe2f8ca8e10ebf8e0ddaad10b3082ad"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-25T11:28:02.267Z",
+      "state": "failed",
+      "details": {
+        "reason": "No accepted candidate within the attempt budget"
+      },
+      "previous": "4f4d1505ae56794efd062157b67d461d5fe2f8ca8e10ebf8e0ddaad10b3082ad",
+      "digest": "88135009bf9216ac27e81c6010a4e61c4980816c82f20919b24ce84e5bb70c2f"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "06ac6e476f13d14b27076829e708f2e245270f02820df11f6cc92dd25f57a558",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "8605f0d8ffca39d22130fa1fe52b3a92f96d5d821afeaf9c8cfe1178c52a28d2",
+  "attemptManifest": {
+    "files": {
+      "ds-components/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-components/stdout.log": "f2d7d2eddc2392d34152c2948a68752bca00457910c260d042d2303c9500a600",
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "8605f0d8ffca39d22130fa1fe52b3a92f96d5d821afeaf9c8cfe1178c52a28d2",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "502da9e5a05d1621ed5bb4f2c4b167004364cdd56038efa2a11c128e88b7e60d",
+      "ui/ui-invalid-card.png": "11e5e68b228574e37c54e0a3a1a7e6e792656944fe488b54b6b44192731cdac1",
+      "ui/ui-log.json": "4bdec21ae55ec998aa4deef183b9db8347b94aa0d5632b21f1967bcae2f4bcab",
+      "ui/ui-valid-submit.png": "99b12953ee5e6599e852fa6139aa8ce9137f6b6f62ac99bbf79d73e2e9f6e2c7",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "7faf49e75dbf5256eaaa77f39c684386581fde1a951a14f646dce35e819856d9",
+      "visual/visual-report.json": "b7e80ab86bdabb6682c4d737ae768de19ce61d7cbebfd8a64c46f9267f791086"
+    },
+    "digest": "19bbb3483d21936ace5eeb044370885e2bf1bc4ae358a4c9e9c2d528e050b19e"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "runId": "demo-agent-142152",
+  "attempt": 1,
+  "taskId": "form-01-payment-card",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDigest": "9bf6b5dd6a639285ec116652c33acf5fc401a814c8a8019e9c6017fe216cbb90",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "sourceInputDigest": "9bf6b5dd6a639285ec116652c33acf5fc401a814c8a8019e9c6017fe216cbb90",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "managed-static",
+    "directory": "."
+  },
+  "node": "v24.24.0",
+  "platform": "darwin",
+  "completedAt": "2026-12-25T12:21:55.831Z",
+  "status": "passed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "ds-lint",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "tokens-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "no-raw-colors",
+          "status": "passed"
+        },
+        {
+          "id": "spacing-grid",
+          "status": "passed"
+        },
+        {
+          "id": "no-inline-styles",
+          "status": "passed"
+        },
+        {
+          "id": "no-external-resources",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 41,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01"
+      }
+    },
+    {
+      "id": "ds-components",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "library-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "layout-only-css",
+          "status": "passed"
+        },
+        {
+          "id": "required-components",
+          "status": "passed"
+        },
+        {
+          "id": "known-classes",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 38,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "f2d7d2eddc2392d34152c2948a68752bca00457910c260d042d2303c9500a600"
+      }
+    },
+    {
+      "id": "logic",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "card-public",
+          "status": "passed"
+        },
+        {
+          "id": "card-luhn",
+          "status": "passed"
+        },
+        {
+          "id": "card-format",
+          "status": "passed"
+        },
+        {
+          "id": "expiry",
+          "status": "passed"
+        },
+        {
+          "id": "cvc",
+          "status": "passed"
+        },
+        {
+          "id": "name",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 40,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729"
+      }
+    },
+    {
+      "id": "ui",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "ui-empty-submit",
+          "status": "passed"
+        },
+        {
+          "id": "ui-invalid-card",
+          "status": "passed"
+        },
+        {
+          "id": "ui-valid-submit",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 2194,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+        "ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+        "ui-invalid-card.png": "e6e1a35b2ce4d240fa811d5d47be09c5ae62690ddeafb07bcf991dcdaf850a95",
+        "ui-log.json": "c0fdaf6dcba39f326b614d682edc7f5a9391706f919ba8f83504abfb406001aa",
+        "ui-valid-submit.png": "5a62b3db057cef9dc1b7cd29facd65db66c428f2c020ac505ac7d5035f99026d"
+      }
+    },
+    {
+      "id": "visual",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "card--form",
+          "status": "passed",
+          "details": {
+            "failures": [],
+            "diffPixels": 6836,
+            "diffRatio": 0.03361526357199056,
+            "landmarks": {
+              "payment-methods": {
+                "x": 24,
+                "y": 88,
+                "width": 280,
+                "height": 64,
+                "text": "Payment Method"
+              },
+              "payment-chips": {
+                "x": 135,
+                "y": 104,
+                "width": 152,
+                "height": 32,
+                "text": ""
+              },
+              "name": {
+                "x": 24,
+                "y": 204,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "card-number": {
+                "x": 24,
+                "y": 292,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "cvc": {
+                "x": 24,
+                "y": 468,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "submit": {
+                "x": 24,
+                "y": 548,
+                "width": 280,
+                "height": 48,
+                "text": "Continue"
+              }
+            },
+            "accessibility": {
+              "enabled": true,
+              "violations": []
+            },
+            "assertions": 5,
+            "steps": 0,
+            "issues": {
+              "overflow": 0,
+              "brokenImages": [],
+              "failedFonts": []
+            },
+            "observedURL": "http://127.0.0.1:59566/"
+          }
+        }
+      ],
+      "durationMs": 1185,
+      "exitCode": 0,
+      "artifacts": {
+        "card--form.actual.png": "d765a7edd218f79dfb2d4ff550375fe6c2337411a740c1614b64f0165812aa10",
+        "card--form.diff.png": "715b1f92405e8d0a60a46d1947b49a10c019e71378018cc69dc32dab2a322855",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "4b1e9d9aec8b6b0af056b5deeab4587c1e12fb81f1ede1c4cfa5557f1c7494bb",
+        "visual-report.json": "7f3ed0761ba17d10d2aef9ad0cf8eb7026d79a3d2ebe6001a97c9a14daf0da5e"
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "design-export",
+  "configHash": "10f42e36fbe5f39f6d922a6e9715b83ef8f2d9850c3d42f1298b093110f5e892",
+  "provenance": {
+    "source": "Figma Community 'Payment Form' (CC BY 4.0), compact light frame; edited: neutral chips instead of card brand logos, label typo fixed; implementation deviation: placeholder colour #767676 instead of #b8b8b8 for WCAG AA contrast",
+    "revision": "design-v1",
+    "owner": "homework author"
+  },
+  "environment": {
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light",
+    "deviceScaleFactor": 1,
+    "fixedTime": "2026-12-15T12:00:00Z"
+  },
+  "createdAt": "2026-12-24T11:58:10.964Z",
+  "cases": {
+    "card--form": {
+      "file": "card--form.png",
+      "sha256": "66c5af6c9ff7065a0d387ca6613af475b97237426a784e20979e42cc882deb36",
+      "landmarks": {
+        "payment-methods": {
+          "x": 24,
+          "y": 88,
+          "width": 280,
+          "height": 64,
+          "text": "Payment Method"
+        },
+        "payment-chips": {
+          "x": 136,
+          "y": 104,
+          "width": 152,
+          "height": 32,
+          "text": ""
+        },
+        "name": {
+          "x": 24,
+          "y": 204,
+          "width": 280,
+          "height": 48,
+          "text": ""
+        },
+        "card-number": {
+          "x": 24,
+          "y": 292,
+          "width": 280,
+          "height": 48,
+          "text": ""
+        },
+        "cvc": {
+          "x": 24,
+          "y": 468,
+          "width": 280,
+          "height": 48,
+          "text": ""
+        },
+        "submit": {
+          "x": 24,
+          "y": 548,
+          "width": 280,
+          "height": 48,
+          "text": "Continue"
+        }
+      }
+    }
+  }
+}

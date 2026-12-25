@@ -1,0 +1,34 @@
+{
+  "status": "failed",
+  "expectedCases": [
+    "card--form"
+  ],
+  "cases": [
+    {
+      "id": "card--form",
+      "status": "failed",
+      "details": {
+        "error": "Failed fonts: Inter"
+      }
+    }
+  ],
+  "artifacts": [],
+  "environment": {
+    "browser": "chromium",
+    "browserVersion": "153.0.8010.12",
+    "playwrightVersion": "1.63.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "osRelease": "25.6.0",
+    "nodeVersion": "v24.24.0",
+    "headless": true,
+    "reducedMotion": "reduce",
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light",
+    "deviceScaleFactor": 1,
+    "fixedTime": "2026-12-15T12:00:00Z"
+  },
+  "referenceKind": "design-export",
+  "configHash": "10f42e36fbe5f39f6d922a6e9715b83ef8f2d9850c3d42f1298b093110f5e892"
+}

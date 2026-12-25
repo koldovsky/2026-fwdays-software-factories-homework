@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "runId": "exp-4.3-empty-report",
+  "attempt": 1,
+  "taskId": "form-01-payment-card",
+  "policyDigest": "7959c9b08df156d3227f196246b8ebbf025aa3bb4cf3ec778e49b22a38374899",
+  "candidateDigest": "a97f42a20f8aa4d8400e201660bd41112d088d1e87ae8eeff34ea90968b9b12f",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "sourceInputDigest": "a97f42a20f8aa4d8400e201660bd41112d088d1e87ae8eeff34ea90968b9b12f",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "managed-static",
+    "directory": "."
+  },
+  "node": "v24.24.0",
+  "platform": "darwin",
+  "completedAt": "2026-12-25T12:29:55.401Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "ds-lint",
+      "status": "failed",
+      "reason": "result: data/cases must NOT have fewer than 1 items"
+    },
+    {
+      "id": "ds-components",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "logic",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "ui",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    },
+    {
+      "id": "visual",
+      "status": "blocked",
+      "reason": "A required producer/dependency did not pass"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "exp-9.3-custom-button",
+  "policyDigest": "3369d467a931a3c7d922e4e1d10f0e6494781756840f767a9dcff92417784fb2",
+  "candidateDir": "<workspace>/acme-forms/calibration/bad-custom-button",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T12:29:56.272Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "1768ac416fd2a96af03fef2dfa9cc841f8b0eade6350eb5804b19d29f1ee009a"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T12:29:56.276Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "1768ac416fd2a96af03fef2dfa9cc841f8b0eade6350eb5804b19d29f1ee009a",
+      "digest": "7e9a081275c2df60d7cf916c0a93c238d68e0bdf48980a2fa93d3db3387dc1a0"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T12:29:56.284Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af"
+      },
+      "previous": "7e9a081275c2df60d7cf916c0a93c238d68e0bdf48980a2fa93d3db3387dc1a0",
+      "digest": "8f2fa7077fd392cab8afd8c7da6e524baf2771301057e5aecb38b695c2aa9fe5"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T12:29:59.667Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "8f2fa7077fd392cab8afd8c7da6e524baf2771301057e5aecb38b695c2aa9fe5",
+      "digest": "ae55c1073b97800248cd9dbdfb4b946408779442d329f5ed8d61fd265bc00438"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "d47e9f84421ba57cf86860a8029deab2923daea2550480425b3f79925b5c93af",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "49af4b8bd03e56e54f19e8d7a5331d55fd7b4c43ed9ef85e71e2beffd059cc6d",
+  "attemptManifest": {
+    "files": {
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "49af4b8bd03e56e54f19e8d7a5331d55fd7b4c43ed9ef85e71e2beffd059cc6d",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+      "ui/ui-invalid-card.png": "e6e1a35b2ce4d240fa811d5d47be09c5ae62690ddeafb07bcf991dcdaf850a95",
+      "ui/ui-log.json": "c377144e6e0de07a4f6970244c46b9433450b7f37a4ab5a7bb4d19ddc33a9691",
+      "ui/ui-valid-submit.png": "5a62b3db057cef9dc1b7cd29facd65db66c428f2c020ac505ac7d5035f99026d",
+      "visual/card--form.actual.png": "d765a7edd218f79dfb2d4ff550375fe6c2337411a740c1614b64f0165812aa10",
+      "visual/card--form.diff.png": "715b1f92405e8d0a60a46d1947b49a10c019e71378018cc69dc32dab2a322855",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "384ce651329f9ce9e382c630642d4d48a255f42a66656e020f49caf2b5981f02",
+      "visual/visual-report.json": "45a7aec9bdc0785be2e3e0fbd06614a8b77e6635247ca7436eb94c29c3910179"
+    },
+    "digest": "3750da7e2efface9d692ee772070ef1d8b803ce041ff4b18b35541c113324c0c"
+  }
+}

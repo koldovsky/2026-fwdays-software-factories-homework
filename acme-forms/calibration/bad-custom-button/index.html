@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment — Acme Forms</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="acme-ui/components.css">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="form.js"></script>
+</head>
+<body class="acme-root">
+  <main class="page">
+    <h1 id="title" class="acme-title">Credit Card Details</h1>
+
+    <form id="payment-form" class="stack" novalidate>
+      <div id="payment-methods" class="acme-methods">
+        <span class="acme-methods__label">Payment<br>Method</span>
+        <span id="payment-chips" class="acme-chips" aria-hidden="true"><span class="acme-chip"></span><span class="acme-chip"></span><span class="acme-chip"></span><span class="acme-chip"></span></span>
+      </div>
+
+      <div class="acme-field">
+        <label class="acme-field__label" for="name">Name on card</label>
+        <input class="acme-input" id="name" name="name" type="text" autocomplete="cc-name" placeholder="Meet Patel" aria-describedby="name-error">
+        <p class="acme-field__error" id="name-error"></p>
+      </div>
+
+      <div class="acme-field">
+        <label class="acme-field__label" for="card-number">Card number</label>
+        <input class="acme-input" id="card-number" name="card-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" aria-describedby="card-number-error">
+        <p class="acme-field__error" id="card-number-error"></p>
+      </div>
+
+      <div class="acme-field">
+        <label class="acme-field__label" for="exp-month">Card expiration</label>
+        <div class="acme-field__row">
+          <span class="acme-select">
+            <select class="acme-input acme-select__control" id="exp-month" name="exp-month" autocomplete="cc-exp-month" aria-describedby="expiry-error" required>
+              <option value="">Month</option>
+              <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+              <option value="04">04</option><option value="05">05</option><option value="06">06</option>
+              <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+              <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+          </span>
+          <span class="acme-select">
+            <select class="acme-input acme-select__control" id="exp-year" name="exp-year" autocomplete="cc-exp-year" aria-label="Year" aria-describedby="expiry-error" required>
+              <option value="">Year</option>
+              <option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option>
+              <option value="2029">2029</option><option value="2030">2030</option><option value="2031">2031</option>
+              <option value="2032">2032</option><option value="2033">2033</option><option value="2034">2034</option>
+              <option value="2035">2035</option>
+            </select>
+          </span>
+        </div>
+        <p class="acme-field__error" id="expiry-error"></p>
+      </div>
+
+      <div class="acme-field">
+        <label class="acme-field__label" for="cvc">Card Security Code</label>
+        <span class="acme-input-group">
+          <input class="acme-input" id="cvc" name="cvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="Code" aria-describedby="cvc-error">
+          <span class="acme-help" aria-hidden="true">?</span>
+        </span>
+        <p class="acme-field__error" id="cvc-error"></p>
+      </div>
+
+      <button id="submit" class="btn submit" type="submit">Continue</button>
+      <p id="status" class="acme-status" role="status" hidden></p>
+    </form>
+  </main>
+</body>
+</html>

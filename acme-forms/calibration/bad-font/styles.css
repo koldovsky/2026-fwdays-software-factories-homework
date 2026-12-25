@@ -1,0 +1,17 @@
+/* Layout only: Acme UI components carry their own look. */
+.page {
+  width: 280px;
+  margin: 0 auto;
+  padding-top: var(--space-6);
+}
+
+.page > .acme-title { margin-bottom: var(--space-10); }
+
+/* flex gaps do not collapse: 12px between fields, extra space added where the design needs more */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.stack > .acme-methods { margin-bottom: var(--space-3); } /* 12 + 12 = 24 */
+.submit { margin-top: var(--space-5); }                    /* 12 + 20 = 32 */

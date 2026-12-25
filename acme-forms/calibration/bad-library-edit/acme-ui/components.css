@@ -1,0 +1,147 @@
+/* Acme UI v1.0.0 — components. Read-only for builders. Requires ../tokens.css.
+   Components carry their own look (colour, border, type, radius, inner padding) but no outer margins:
+   spacing between components is page layout and belongs to the consumer's styles.css. */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+/* Root: put on <body> */
+.acme-root, .acme-root *, .acme-root *::before, .acme-root *::after { box-sizing: border-box; }
+.acme-root {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-family);
+}
+
+/* Title */
+.acme-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  text-align: center;
+}
+
+/* Method picker placeholder: dashed box with a two-line label and decorative chips */
+.acme-methods {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+.acme-methods__label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+}
+.acme-chips { display: flex; gap: var(--space-2); }
+.acme-chip {
+  width: var(--chip-size);
+  height: var(--chip-size);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+}
+
+/* Field: label + control + error */
+.acme-field { display: block; }
+.acme-field__label {
+  display: block;
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+}
+.acme-field__row { display: flex; gap: var(--space-2); }
+.acme-field__error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-error);
+  line-height: 16px;
+}
+.acme-field__error:empty { display: none; }
+
+/* Text input */
+.acme-input {
+  display: block;
+  width: 100%;
+  height: var(--control-height);
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--font-size-input);
+}
+.acme-input::placeholder { color: var(--color-placeholder); opacity: 1; }
+.acme-input[aria-invalid='true'] { border-color: var(--color-danger); }
+.acme-input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 0; }
+
+/* Input with a trailing decorative icon */
+.acme-input-group { position: relative; display: block; }
+.acme-input-group .acme-input { padding-right: var(--space-10); }
+.acme-help {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-placeholder);
+  border-radius: 50%;
+  color: var(--color-placeholder);
+  font-size: var(--font-size-error);
+  font-weight: var(--font-weight-medium);
+  line-height: 17px;
+  text-align: center;
+}
+
+/* Native select with chevron: wrapper .acme-select around select.acme-input.acme-select__control */
+.acme-select { position: relative; display: block; flex: 1 1 0; }
+.acme-select__control { appearance: none; padding-right: var(--space-10); }
+.acme-select__control:invalid { color: var(--color-placeholder); }
+.acme-select__control option { color: var(--color-fg); }
+.acme-select::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--color-fg);
+  border-bottom: 1.5px solid var(--color-fg);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* Primary button */
+.acme-button {
+  display: block;
+  width: 100%;
+  height: 52px; /* DEFECT: library edited by the builder */
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-size: var(--font-size-input);
+  cursor: pointer;
+}
+.acme-button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+
+/* Polite status message */
+.acme-status {
+  margin: 0;
+  font-size: var(--font-size-label);
+  text-align: center;
+}

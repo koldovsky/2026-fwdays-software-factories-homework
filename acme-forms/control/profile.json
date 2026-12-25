@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "acme-form",
+  "description": "Acme Forms: assemble one approved form design from the Acme UI component library with exact validation behavior, design-system rules and accessibility. Variant of design-implementation for a single-viewport form frame.",
+  "instructions": [
+    "Read the brief and the approved PNG before writing code. List fields, states, exact texts and spacing; ask nothing to be inferred that the task does not state.",
+    "Assemble the page only from Acme UI components (acme-ui/registry.json). Your styles.css arranges components with layout properties; never restyle or recreate a component. If something is missing, report a gap instead of improvising.",
+    "Keep validation logic in validation.mjs as pure functions with an explicit date argument. form.js only wires DOM events to those functions.",
+    "Use semantic HTML: a form element, a label for every control, native select for month/year, a submit button. Error text lives in the listed *-error elements and is linked with aria-describedby.",
+    "Do not edit tokens.css, acme-ui/ or fonts/. Use spacing in multiples of 4px.",
+    "Do not add network requests, external fonts, CDNs, libraries or inline styles.",
+    "Your completion message is not acceptance. The independent evaluator decides; do not attempt to read or change evaluation rules or references."
+  ],
+  "requiredCheckKinds": [
+    "command",
+    "visual"
+  ],
+  "constraints": {
+    "minimumViewports": 1,
+    "requireAccessibility": true,
+    "requireBehavior": false,
+    "requireLandmarks": true
+  },
+  "defaults": {
+    "maxAttempts": 2
+  }
+}

@@ -1,0 +1,1 @@
+{"status":"passed","cases":[{"id":"ui-empty-submit","status":"passed"},{"id":"ui-invalid-card","status":"passed"},{"id":"ui-valid-submit","status":"passed"}],"artifacts":["ui-log.json","ui-empty-submit.png","ui-invalid-card.png","ui-valid-submit.png"]}

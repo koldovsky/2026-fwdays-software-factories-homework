@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "evaluators/ds-lint.mjs": "6a4d4f2cfc4118266592f779ba5ed526366109d1b0e1f17b8c9885694c4617df",
+    "evaluators/logic.mjs": "03d84d1b4ffbda6856bf2307084cee8e4ca7a8e0969317d6877a09224d724dcc",
+    "evaluators/ui.mjs": "324d724bd9bd5c5bb6296e2742b72d43e2b8386f9b76d64a1b1d0a69cdeadbe4",
+    "fixtures/tokens.css": "5362c824cadd2ef87a8a8199134de0dc6474cefd09fd8f390addd086c3f38e50",
+    "profile.json": "13d1e0b0041bd1ee064a7cb11937a4c3e5bb4faa090676c3fab8bb14ed85de9e",
+    "references/card--form.png": "66c5af6c9ff7065a0d387ca6613af475b97237426a784e20979e42cc882deb36",
+    "references/manifest.json": "473d0891903b258b5b589d22228cae87979b8d3ebf96422f89c23666a6a51d77",
+    "task.json": "0c1bc249e78a3e05ffbaeb1603489ca33dff49032dc48cdbfc157f821f0c36e9",
+    "visual.json": "7a313c71e918a835d113a1faf90cd6a507deb75778e153c112d499de2af37e6d"
+  },
+  "digest": "3369d467a931a3c7d922e4e1d10f0e6494781756840f767a9dcff92417784fb2"
+}

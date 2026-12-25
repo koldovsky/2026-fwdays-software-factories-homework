@@ -1,0 +1,19 @@
+{
+  "engine": "<workspace>/project-factory-next",
+  "playwrightVersion": "1.63.0",
+  "baseURL": "http://127.0.0.1:59566",
+  "cases": {
+    "ui-empty-submit": {
+      "requests": [],
+      "problems": []
+    },
+    "ui-invalid-card": {
+      "requests": [],
+      "problems": []
+    },
+    "ui-valid-submit": {
+      "requests": [],
+      "problems": []
+    }
+  }
+}

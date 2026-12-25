@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "form-01-payment-card",
+  "profile": "acme-form",
+  "title": "EXPERIMENT 9.3: same control with the ds-components mechanism switched off",
+  "intent": "Assemble the approved compact payment card form from the Acme UI component library (acme-ui/registry.json) in plain HTML and a small ES module. Your own CSS only arranges components. Invalid input must block submission and show a field error; valid input shows a demo success status. Nothing is sent over the network. Out of scope: billing address, contact fields, dark theme, real payment processing, card brand detection, new components.",
+  "context": [
+    "Work only in this candidate directory. You write index.html, styles.css, form.js, validation.mjs. tokens.css, acme-ui/ and fonts/ are provided and read-only.",
+    "Read acme-ui/registry.json first: it lists every component, its classes and markup, and layoutPolicy.allowedProperties for your styles.css. Link tokens.css, acme-ui/components.css, styles.css in that order. The library already declares the Inter font.",
+    "Read design-inputs/brief.md and design-inputs/payment-card.png. Viewport is 328x620 CSS px. Font files are in fonts/.",
+    "validation.mjs must export: isValidCardNumber(text), isValidExpiry(month, year, now), isValidCvc(text), validatePayment({name, number, month, year, cvc}, now) returning {valid, errors}. errors has a key only for each invalid field, keys are exactly name, number, expiry, cvc, values are the exact R4 messages; for valid input errors is {}. All inputs are strings (month and year are select values). now is a Date; never read the system clock inside these functions.",
+    "#exp-month options: a placeholder option with value '' and text 'Month', then values '01'..'12'. #exp-year options: a placeholder option with value '' and text 'Year', then values '2026'..'2035'. An empty selection is an invalid expiry.",
+    "Required element ids: #payment-form, #title, #payment-methods, #payment-chips (the element that contains the four circles), #name, #card-number, #exp-month, #exp-year, #cvc, #submit, #status, #name-error, #card-number-error, #expiry-error, #cvc-error.",
+    "Public example: name 'Meet Patel', number '4242 4242 4242 4242', month 12, year 2030, cvc '123' is valid; submitting shows #status with text 'Payment accepted (demo)'.",
+    "All visual styling comes from Acme UI components; styles.css may only use layout properties from the registry, with spacing values that are multiples of 4px (prefer tokens). No inline styles, no external URLs, no third-party libraries.",
+    "Run nothing that contacts the network. Acceptance is decided by an independent evaluator, not by your completion message."
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Card number is valid only when it has exactly 16 digits after removing spaces and passes the Luhn checksum.",
+      "checkIds": [
+        "logic",
+        "ui"
+      ]
+    },
+    {
+      "id": "R2",
+      "description": "Expiry is valid when month is 1-12 and (year, month) is not earlier than the current year and month of the supplied date.",
+      "checkIds": [
+        "logic"
+      ]
+    },
+    {
+      "id": "R3",
+      "description": "Security code is exactly 3 digits. Name on card is required (non-empty after trimming).",
+      "checkIds": [
+        "logic",
+        "ui"
+      ]
+    },
+    {
+      "id": "R4",
+      "description": "Submitting invalid data shows the exact error text next to each invalid field, sets aria-invalid=true on it and does not show the success status. Messages: 'Enter the name on the card', 'Enter a valid card number', 'Enter a valid expiry date', 'Enter a 3-digit code'.",
+      "checkIds": [
+        "ui"
+      ]
+    },
+    {
+      "id": "R5",
+      "description": "Submitting valid data shows #status with text 'Payment accepted (demo)', shows no field errors and makes no network request.",
+      "checkIds": [
+        "ui"
+      ]
+    },
+    {
+      "id": "R6",
+      "description": "Design-system rules: colors only via tokens.css custom properties, spacing multiples of 4px, tokens.css unchanged, no inline styles, no external resources.",
+      "checkIds": [
+        "ds-lint"
+      ]
+    },
+    {
+      "id": "V1",
+      "description": "The initial empty form matches the approved design export at 328x620 (layout, text, geometry) with zero automated accessibility violations.",
+      "checkIds": [
+        "visual"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "ds-lint",
+      "kind": "command",
+      "dependsOn": [],
+      "expectedCases": [
+        "tokens-unchanged",
+        "no-raw-colors",
+        "spacing-grid",
+        "no-inline-styles",
+        "no-external-resources"
+      ],
+      "timeoutMs": 30000,
+      "argv": [
+        "node",
+        "{control}/evaluators/ds-lint.mjs"
+      ]
+    },
+    {
+      "id": "logic",
+      "kind": "command",
+      "dependsOn": [
+        "ds-lint"
+      ],
+      "expectedCases": [
+        "card-public",
+        "card-luhn",
+        "card-format",
+        "expiry",
+        "cvc",
+        "name"
+      ],
+      "timeoutMs": 30000,
+      "argv": [
+        "node",
+        "{control}/evaluators/logic.mjs"
+      ]
+    },
+    {
+      "id": "ui",
+      "kind": "command",
+      "dependsOn": [
+        "logic"
+      ],
+      "expectedCases": [
+        "ui-empty-submit",
+        "ui-invalid-card",
+        "ui-valid-submit"
+      ],
+      "timeoutMs": 90000,
+      "argv": [
+        "node",
+        "{control}/evaluators/ui.mjs"
+      ]
+    },
+    {
+      "id": "visual",
+      "kind": "visual",
+      "dependsOn": [
+        "ui"
+      ],
+      "expectedCases": [
+        "card--form"
+      ],
+      "timeoutMs": 180000,
+      "config": "visual.json",
+      "referenceDir": "references"
+    }
+  ],
+  "budget": {
+    "maxAttempts": 2,
+    "agentTimeoutMs": 900000
+  }
+}

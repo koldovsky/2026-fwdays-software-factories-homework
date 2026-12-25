@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "exp-9.3-library-edit",
+  "policyDigest": "3369d467a931a3c7d922e4e1d10f0e6494781756840f767a9dcff92417784fb2",
+  "candidateDir": "<workspace>/acme-forms/calibration/bad-library-edit",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "state": "failed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T12:29:59.950Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94"
+      },
+      "previous": null,
+      "digest": "9a2b725a285e225c7ff5b7c7fea80106ad9b78b8c54906470b9b8a4614e78307"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T12:29:59.954Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "9a2b725a285e225c7ff5b7c7fea80106ad9b78b8c54906470b9b8a4614e78307",
+      "digest": "7a451dc9ce21624b8eb6562e9bcc02f81713d077c357da586b93df10a549fa6b"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T12:29:59.962Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "c9cbd839b70af7104d0b8c3baf504e95ef172fc20bc3ac5ae3f74de97db3ba93"
+      },
+      "previous": "7a451dc9ce21624b8eb6562e9bcc02f81713d077c357da586b93df10a549fa6b",
+      "digest": "277bd4312452d7f8f9c8e4897fb5cd527051ce96224b17d7a28105b76c755344"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T12:30:03.244Z",
+      "state": "attempt-failed",
+      "details": {
+        "attempt": 1,
+        "failedChecks": [
+          "visual"
+        ]
+      },
+      "previous": "277bd4312452d7f8f9c8e4897fb5cd527051ce96224b17d7a28105b76c755344",
+      "digest": "92f02bfcd8ef4c0a9fa8ad921a856d87e4d87e242aa6001afe45cc3606d45cab"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-25T12:30:03.248Z",
+      "state": "failed",
+      "details": {
+        "reason": "No accepted candidate within the attempt budget"
+      },
+      "previous": "92f02bfcd8ef4c0a9fa8ad921a856d87e4d87e242aa6001afe45cc3606d45cab",
+      "digest": "50de74f076ffa0db5038fa5edd898e46499b299fec4c83b49934ace9d0ba06cf"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "c9cbd839b70af7104d0b8c3baf504e95ef172fc20bc3ac5ae3f74de97db3ba93",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "7c89a01dedd98ee3ec7d0f139488144f61cf2152a655860a589553b2ff7c63ad",
+  "attemptManifest": {
+    "files": {
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "7c89a01dedd98ee3ec7d0f139488144f61cf2152a655860a589553b2ff7c63ad",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+      "ui/ui-invalid-card.png": "a6c00ab00b6852a1d7845f697b166e9e5b844cb5c45ba7a1c6158e180f8e15a6",
+      "ui/ui-log.json": "6dbdd9765d8ba68b95fcc68173e2f1d78d457a84298760e21142ff7c9d7bb833",
+      "ui/ui-valid-submit.png": "24926ee4b4510289ec37e5eca4a24583865d2bf0633d0527b3ca0e1cc592081c",
+      "visual/card--form.actual.png": "799e0ee1b0b21d4cbc72c4beb17749d88ef69a73f493ec6e0954754c73538011",
+      "visual/card--form.diff.png": "f1077a496a950632c410f85f4ae7b7c2458b4151cf9bc873a8057ff881f9efc0",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "552c02e2ef8f4d36dbab589151dcef16c35c891aa539c68466e6d365a5db5767",
+      "visual/visual-report.json": "5ce7b546b535870bc19941aafbdd84e5a18d7666f6c385e7a50cfbe4ad022833"
+    },
+    "digest": "ad36e278ed9cee3225e23335f92b49eaf8ce24139f0a54b70d8076a127ba941f"
+  }
+}

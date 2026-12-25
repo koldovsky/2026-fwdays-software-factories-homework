@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "form-01-payment-card",
+  "allowedResourceOrigins": [],
+  "provenance": {
+    "source": "Figma Community 'Payment Form' (CC BY 4.0), compact light frame; edited: neutral chips instead of card brand logos, label typo fixed; implementation deviation: placeholder colour #767676 instead of #b8b8b8 for WCAG AA contrast",
+    "revision": "design-v1",
+    "owner": "homework author"
+  },
+  "environment": {
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light",
+    "deviceScaleFactor": 1,
+    "fixedTime": "2026-12-15T12:00:00Z"
+  },
+  "viewports": [{ "id": "form", "width": 328, "height": 620 }],
+  "scenarios": [
+    {
+      "id": "card",
+      "path": "/",
+      "readySelector": "#payment-form",
+      "steps": [],
+      "assertions": [
+        { "kind": "text", "selector": "#title", "value": "Credit Card Details" },
+        { "kind": "text", "selector": "label[for=exp-month]", "value": "Card expiration" },
+        { "kind": "text", "selector": "#submit", "value": "Continue" },
+        { "kind": "hidden", "selector": "#status" },
+        { "kind": "attribute", "selector": "#card-number", "name": "autocomplete", "value": "cc-number" }
+      ],
+      "landmarks": [
+        { "id": "payment-methods", "selector": "#payment-methods", "expected": { "x": 24, "y": 88, "width": 280, "height": 64, "text": "Payment Method" } },
+        { "id": "payment-chips", "selector": "#payment-chips", "expected": { "x": 136, "y": 104, "width": 152, "height": 32, "text": "" } },
+        { "id": "name", "selector": "#name", "expected": { "x": 24, "y": 204, "width": 280, "height": 48, "text": "" } },
+        { "id": "card-number", "selector": "#card-number", "expected": { "x": 24, "y": 292, "width": 280, "height": 48, "text": "" } },
+        { "id": "cvc", "selector": "#cvc", "expected": { "x": 24, "y": 468, "width": 280, "height": 48, "text": "" } },
+        { "id": "submit", "selector": "#submit", "expected": { "x": 24, "y": 548, "width": 280, "height": 48, "text": "Continue" } }
+      ],
+      "masks": [],
+      "screenshot": { "fullPage": false },
+      "allowHorizontalOverflow": false
+    }
+  ],
+  "thresholds": { "pixelThreshold": 0.1, "maxDiffPixelRatio": 0.04, "geometryPx": 2 },
+  "accessibility": { "enabled": true, "tags": ["wcag2a", "wcag2aa", "wcag21aa"], "maxViolations": 0 },
+  "fixtures": []
+}

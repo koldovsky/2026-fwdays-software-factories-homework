@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "video-agent-1",
+  "policyDigest": "f80faafe3df56821a6bb2b5aa3235f051cd9be691e00fd4d0a1d268fa1259598",
+  "candidateDir": "<workspace>/acme-forms/candidate",
+  "agent": "claude",
+  "executionSpec": {
+    "agent": "claude",
+    "model": null,
+    "executable": null,
+    "recordTrace": true,
+    "maxBudgetUsd": 0.5,
+    "baseURL": null,
+    "serveDir": ".",
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "0aaf36dcb04bfaebf2bb1daa6eda2a886f56dad97fa946666d3873c3ce3f1e31",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-25T12:19:48.669Z",
+      "state": "created",
+      "details": {
+        "taskId": "form-01-payment-card",
+        "profile": "acme-form",
+        "executionDigest": "0aaf36dcb04bfaebf2bb1daa6eda2a886f56dad97fa946666d3873c3ce3f1e31"
+      },
+      "previous": null,
+      "digest": "4259f6e454e729905bb96dcbf63b10aa1168c7c367fc62df467962adcd6af391"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-25T12:19:48.672Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "claude"
+      },
+      "previous": "4259f6e454e729905bb96dcbf63b10aa1168c7c367fc62df467962adcd6af391",
+      "digest": "bb1be18f5cbe16798b9ae0f5ff778d78887ed6f6ecb6993c5b253b8a548b4300"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-25T12:20:51.550Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "9bf6b5dd6a639285ec116652c33acf5fc401a814c8a8019e9c6017fe216cbb90"
+      },
+      "previous": "bb1be18f5cbe16798b9ae0f5ff778d78887ed6f6ecb6993c5b253b8a548b4300",
+      "digest": "3a53d4365cec45afb517c7178570bf7955c8e1d64c3b15f5dcece378a4897f9b"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-25T12:20:55.115Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "3a53d4365cec45afb517c7178570bf7955c8e1d64c3b15f5dcece378a4897f9b",
+      "digest": "ee4507e95b9d35c9a2d72ecca7870002b82ea0bfbda62fe94cfc5c121824550d"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "9bf6b5dd6a639285ec116652c33acf5fc401a814c8a8019e9c6017fe216cbb90",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "3086cdfb1a9e30a4790c0bebea974e9a2d27ba38dbbab60e177b5724145bbc81",
+  "attemptManifest": {
+    "files": {
+      "builder.json": "8f5d6f3178a9e19cd070109a78adc93beca9afe6502307cfff7cb720ca6946a6",
+      "ds-components/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-components/stdout.log": "f2d7d2eddc2392d34152c2948a68752bca00457910c260d042d2303c9500a600",
+      "ds-lint/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ds-lint/stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01",
+      "evidence.json": "3086cdfb1a9e30a4790c0bebea974e9a2d27ba38dbbab60e177b5724145bbc81",
+      "logic/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logic/stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729",
+      "prompt.json": "6ed882fafe423dee4f51fa1785e2fa4fd42e548a21d50de4ee3891a7cbe2d2a6",
+      "ui/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ui/stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+      "ui/ui-empty-submit.png": "49e512398e21a54c3c9497728e4472af219ad59293948c316ad62a8522557c81",
+      "ui/ui-invalid-card.png": "e6e1a35b2ce4d240fa811d5d47be09c5ae62690ddeafb07bcf991dcdaf850a95",
+      "ui/ui-log.json": "0f13aedac7b75fb2e94698b3b762c7ede3e444ddc53cbf7a3866946244d2f8d0",
+      "ui/ui-valid-submit.png": "5a62b3db057cef9dc1b7cd29facd65db66c428f2c020ac505ac7d5035f99026d",
+      "visual/card--form.actual.png": "d765a7edd218f79dfb2d4ff550375fe6c2337411a740c1614b64f0165812aa10",
+      "visual/card--form.diff.png": "715b1f92405e8d0a60a46d1947b49a10c019e71378018cc69dc32dab2a322855",
+      "visual/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "visual/stdout.log": "58aed840dc26a05dc13a1fe3e9f2fd1330f2ccdf60a0c919b8cc3ba022609b37",
+      "visual/visual-report.json": "5cbdf8f49bab2f0782da877dbc3a78a7008305509c7ab5605eb2947cdc09c34e"
+    },
+    "digest": "5ca06236934fb8d1b71d23c76dfd59d4323b9c5b6ee9e8102d510dd9a9fe4649"
+  }
+}

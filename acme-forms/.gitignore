@@ -1,0 +1,17 @@
+# Raw run stores: controller-owned, with absolute local paths. Exported copies live in evidence/.
+/runs/
+/runs-calibration/
+/runs-experiments/
+/runs-check/
+/snapshots/agent-*
+/defect-copies/
+/candidate-fresh/
+/video-timecodes.txt
+/video-agent.stdout
+
+# The exported evidence must be committed even if a parent .gitignore ignores "runs/".
+!/evidence/runs/
+
+# OS / tooling
+.DS_Store
+node_modules/

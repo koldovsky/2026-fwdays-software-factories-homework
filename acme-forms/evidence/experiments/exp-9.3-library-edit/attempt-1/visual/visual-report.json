@@ -1,0 +1,105 @@
+{
+  "status": "failed",
+  "expectedCases": [
+    "card--form"
+  ],
+  "cases": [
+    {
+      "id": "card--form",
+      "status": "failed",
+      "details": {
+        "failures": [
+          "submit.height: 52 vs 48"
+        ],
+        "diffPixels": 8121,
+        "diffRatio": 0.039934107002360344,
+        "landmarks": {
+          "payment-methods": {
+            "x": 24,
+            "y": 88,
+            "width": 280,
+            "height": 64,
+            "text": "Payment Method"
+          },
+          "payment-chips": {
+            "x": 135,
+            "y": 104,
+            "width": 152,
+            "height": 32,
+            "text": ""
+          },
+          "name": {
+            "x": 24,
+            "y": 204,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "card-number": {
+            "x": 24,
+            "y": 292,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "cvc": {
+            "x": 24,
+            "y": 468,
+            "width": 280,
+            "height": 48,
+            "text": ""
+          },
+          "submit": {
+            "x": 24,
+            "y": 548,
+            "width": 280,
+            "height": 52,
+            "text": "Continue"
+          }
+        },
+        "accessibility": {
+          "enabled": true,
+          "violations": []
+        },
+        "assertions": 5,
+        "steps": 0,
+        "issues": {
+          "overflow": 0,
+          "brokenImages": [],
+          "failedFonts": []
+        },
+        "observedURL": "http://127.0.0.1:59819/"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "card--form.actual.png",
+      "type": "image/png",
+      "sha256": "799e0ee1b0b21d4cbc72c4beb17749d88ef69a73f493ec6e0954754c73538011"
+    },
+    {
+      "path": "card--form.diff.png",
+      "type": "image/png",
+      "sha256": "f1077a496a950632c410f85f4ae7b7c2458b4151cf9bc873a8057ff881f9efc0"
+    }
+  ],
+  "environment": {
+    "browser": "chromium",
+    "browserVersion": "153.0.8010.12",
+    "playwrightVersion": "1.63.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "osRelease": "25.6.0",
+    "nodeVersion": "v24.24.0",
+    "headless": true,
+    "reducedMotion": "reduce",
+    "locale": "en-US",
+    "timezoneId": "UTC",
+    "colorScheme": "light",
+    "deviceScaleFactor": 1,
+    "fixedTime": "2026-12-15T12:00:00Z"
+  },
+  "referenceKind": "design-export",
+  "configHash": "10f42e36fbe5f39f6d922a6e9715b83ef8f2d9850c3d42f1298b093110f5e892"
+}

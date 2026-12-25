@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "runId": "exp-no-ds-components-library-edit",
+  "attempt": 1,
+  "taskId": "form-01-payment-card",
+  "policyDigest": "3369d467a931a3c7d922e4e1d10f0e6494781756840f767a9dcff92417784fb2",
+  "candidateDigest": "ec983631a4f3a0c8a03ddc7aa280b8bc89493d891edffcbccc65476e2a93a922",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "326d6dd67bfec23b798e47475552c7133d9dd025481562f35db0ae1dd732cd94",
+  "sourceInputDigest": "ec983631a4f3a0c8a03ddc7aa280b8bc89493d891edffcbccc65476e2a93a922",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "managed-static",
+    "directory": "."
+  },
+  "node": "v24.24.0",
+  "platform": "darwin",
+  "completedAt": "2026-12-25T12:27:46.478Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "ds-lint",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "tokens-unchanged",
+          "status": "passed"
+        },
+        {
+          "id": "no-raw-colors",
+          "status": "passed"
+        },
+        {
+          "id": "spacing-grid",
+          "status": "passed"
+        },
+        {
+          "id": "no-inline-styles",
+          "status": "passed"
+        },
+        {
+          "id": "no-external-resources",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 37,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0ef9db630b1d08ba550c31b1d1d9cdf96ec0cdaa2d15caf1e03e942dc990ee01"
+      }
+    },
+    {
+      "id": "logic",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "card-public",
+          "status": "passed"
+        },
+        {
+          "id": "card-luhn",
+          "status": "passed"
+        },
+        {
+          "id": "card-format",
+          "status": "passed"
+        },
+        {
+          "id": "expiry",
+          "status": "passed"
+        },
+        {
+          "id": "cvc",
+          "status": "passed"
+        },
+        {
+          "id": "name",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 33,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "8446c5203c938e4fa3367e90b1921231339b9491a1f4bec15297d58d28e24729"
+      }
+    },
+    {
+      "id": "ui",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "ui-empty-submit",
+          "status": "passed"
+        },
+        {
+          "id": "ui-invalid-card",
+          "status": "passed"
+        },
+        {
+          "id": "ui-valid-submit",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 2012,
+      "exitCode": 0,
+      "artifacts": {
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "caa88ef38844e577149c64d0e402cf181df12d8b9000757688953f30fe55d297",
+        "ui-empty-submit.png": "8acf85207c9d14a2e2932331ca14dc64a10d10fb3bb265799769ca0aabb3d17e",
+        "ui-invalid-card.png": "2025224409c5d0f5b755cd240905a5b26b62ea48a4c0a744c257aa425bb2ad74",
+        "ui-log.json": "76778efaf42aa969b4e4890708bdf96123fa710d3223ee7a41f749c8ba98de1f",
+        "ui-valid-submit.png": "24926ee4b4510289ec37e5eca4a24583865d2bf0633d0527b3ca0e1cc592081c"
+      }
+    },
+    {
+      "id": "visual",
+      "status": "failed",
+      "cases": [
+        {
+          "id": "card--form",
+          "status": "failed",
+          "details": {
+            "failures": [
+              "submit.height: 52 vs 48"
+            ],
+            "diffPixels": 8121,
+            "diffRatio": 0.039934107002360344,
+            "landmarks": {
+              "payment-methods": {
+                "x": 24,
+                "y": 88,
+                "width": 280,
+                "height": 64,
+                "text": "Payment Method"
+              },
+              "payment-chips": {
+                "x": 135,
+                "y": 104,
+                "width": 152,
+                "height": 32,
+                "text": ""
+              },
+              "name": {
+                "x": 24,
+                "y": 204,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "card-number": {
+                "x": 24,
+                "y": 292,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "cvc": {
+                "x": 24,
+                "y": 468,
+                "width": 280,
+                "height": 48,
+                "text": ""
+              },
+              "submit": {
+                "x": 24,
+                "y": 548,
+                "width": 280,
+                "height": 52,
+                "text": "Continue"
+              }
+            },
+            "accessibility": {
+              "enabled": true,
+              "violations": []
+            },
+            "assertions": 5,
+            "steps": 0,
+            "issues": {
+              "overflow": 0,
+              "brokenImages": [],
+              "failedFonts": []
+            },
+            "observedURL": "http://127.0.0.1:59750/"
+          }
+        }
+      ],
+      "durationMs": 1156,
+      "exitCode": 1,
+      "artifacts": {
+        "card--form.actual.png": "799e0ee1b0b21d4cbc72c4beb17749d88ef69a73f493ec6e0954754c73538011",
+        "card--form.diff.png": "f1077a496a950632c410f85f4ae7b7c2458b4151cf9bc873a8057ff881f9efc0",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "054059918f5739bd3085f2742df635d96e6af0a6f6048b3e9b6f233aa3700b9c",
+        "visual-report.json": "792ee316dd7b28ccd8f01f22b7837a96440464f24becbba3754a16758f6f091a"
+      }
+    }
+  ]
+}
