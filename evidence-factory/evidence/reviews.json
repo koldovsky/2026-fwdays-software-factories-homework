@@ -1,0 +1,99 @@
+[
+  {
+    "candidate": "1a687afc7a30563248f5ec756161b9603f32a66060b641c23e2c1eeb1914a4a2",
+    "requirement": "17b3036031ca7dac9db2d5153f2c2b4d9a169f26b66c682c92c6e9d7a5d46c68",
+    "contract": "1b9d599e93cc89cb0f7cb59c52f32d2da72a2561e408d36fab7882077df2a2a8",
+    "oracle": "e73e96f4046743c6433e428322416d9d65f2d4da9aad874b60ad517466540bdc",
+    "status": "FAIL",
+    "findings": [
+      {
+        "input": {
+          "merge": {
+            "sha": "b2"
+          },
+          "ci": {
+            "sha": "a1",
+            "status": "success"
+          },
+          "report": {
+            "sha": "b2"
+          }
+        },
+        "expected": {
+          "ready": false,
+          "reasons": [
+            "CI_STALE"
+          ]
+        },
+        "why": "Стан CI: якщо ci.sha не дорівнює merge.sha, має бути CI_STALE. Код не порівнює ci.sha з merge.sha і повертає {\"ready\":true,\"reasons\":[]}.",
+        "actual": {
+          "value": {
+            "ready": true,
+            "reasons": []
+          },
+          "mutated": false
+        }
+      },
+      {
+        "input": {
+          "merge": {
+            "sha": "b2"
+          },
+          "ci": {
+            "sha": "a1",
+            "status": "failure"
+          },
+          "report": {
+            "sha": "b2"
+          }
+        },
+        "expected": {
+          "ready": false,
+          "reasons": [
+            "CI_STALE"
+          ]
+        },
+        "why": "Стан CI: CI_STALE має пріоритет над CI_NOT_SUCCESS. Код повертає [\"CI_NOT_SUCCESS\"].",
+        "actual": {
+          "value": {
+            "ready": false,
+            "reasons": [
+              "CI_NOT_SUCCESS"
+            ]
+          },
+          "mutated": false
+        }
+      },
+      {
+        "input": {
+          "merge": {
+            "sha": "b2"
+          },
+          "ci": {
+            "sha": "a1",
+            "status": "success"
+          }
+        },
+        "expected": {
+          "ready": false,
+          "reasons": [
+            "CI_STALE",
+            "REPORT_MISSING"
+          ]
+        },
+        "why": "Порядок причин, сценарій «Дві проблеми»: спершу причина щодо CI, потім щодо звіту. Код повертає лише [\"REPORT_MISSING\"].",
+        "actual": {
+          "value": {
+            "ready": false,
+            "reasons": [
+              "REPORT_MISSING"
+            ]
+          },
+          "mutated": false
+        }
+      }
+    ],
+    "model": "opus",
+    "at": "2026-12-25T19:19:40.025Z"
+  }
+]
