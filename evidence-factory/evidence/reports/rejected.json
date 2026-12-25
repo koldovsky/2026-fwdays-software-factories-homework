@@ -1,0 +1,46 @@
+{
+  "id": "2026-12-25T19-25-25-304Z-5f781201",
+  "started": "2026-12-25T19:25:25.306Z",
+  "order": "evidence-check",
+  "attempt": null,
+  "source": "check",
+  "candidate": "1a687afc7a30563248f5ec756161b9603f32a66060b641c23e2c1eeb1914a4a2",
+  "requirement": "17b3036031ca7dac9db2d5153f2c2b4d9a169f26b66c682c92c6e9d7a5d46c68",
+  "contract": "1b9d599e93cc89cb0f7cb59c52f32d2da72a2561e408d36fab7882077df2a2a8",
+  "oracle": "e73e96f4046743c6433e428322416d9d65f2d4da9aad874b60ad517466540bdc",
+  "engine": "36edb82af73c45b86d23897521403982e6c77c64d96d75b4302fe26d73b09720",
+  "changed": [
+    "src/decide.mjs"
+  ],
+  "risk": "high",
+  "checks": [
+    {
+      "name": "spec",
+      "type": "spec",
+      "status": "PASS",
+      "ms": 232
+    },
+    {
+      "name": "public",
+      "type": "cases",
+      "status": "PASS",
+      "passed": 3,
+      "total": 3,
+      "ms": 63
+    },
+    {
+      "name": "hidden",
+      "type": "cases",
+      "status": "FAIL",
+      "passed": 6,
+      "total": 9,
+      "rules": [
+        "CI_STALE"
+      ],
+      "ms": 60
+    }
+  ],
+  "usd": null,
+  "verdict": "REJECTED",
+  "release": "WAIT_FOR_HUMAN"
+}
