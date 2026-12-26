@@ -12,6 +12,7 @@ internal sealed class FactoryTask
     public required Guid ProjectId { get; init; }
     public required Guid CreatedVersionId { get; init; }
     public required TaskKind Kind { get; init; }
+    public bool RequireApproval { get; init; }
     public required string Text { get; init; }
     public required string DataDirectory { get; init; }
     public DateTimeOffset CreatedAt { get; private set; }
@@ -37,6 +38,18 @@ internal sealed class FactoryTask
     // The last attempt an agent worked on. Later ones may be merges the factory made of its commit.
     public TaskAttempt? AuthorAttempt => Attempts.Where(a => a.MergeOf == null).MaxBy(a => a.Number);
     public TaskQuestion? OpenQuestion => State == TaskState.WaitingForHuman ? Questions.MaxBy(q => q.Sequence) : null;
+
+    public void ReadyToMerge()
+    {
+        if (!RequireApproval)
+        {
+            Stage = TaskStage.Merge;
+            return;
+        }
+        Stage = TaskStage.HumanReview;
+        Ask(TaskQuestionKind.Approval, $"Merge checked commit {LatestAttempt!.CommitSha} into " +
+            $"{IntegrationRequest.Branch}? Reject with a comment to request changes.");
+    }
 
     public void Ask(TaskQuestionKind kind, string prompt)
     {

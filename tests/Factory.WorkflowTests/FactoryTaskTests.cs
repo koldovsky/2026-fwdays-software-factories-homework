@@ -155,7 +155,11 @@ public partial class FactoryTaskTests : PostgresScenario
         var project = await ProjectAsync();
         var running = await TaskAsync(project, "wait 60000");
         var waiting = await TaskAsync(project, "write a.txt x\ncommit a");
-        await WaitAsync(running, t => t.Attempts is [{ RunState: "Running" }]);
+        var active = await WaitAsync(running, t => t.Attempts is [{ RunState: "Running" }]);
+        var path = $"tasks/{running}/activity/{active.Attempts[0].RunId}";
+        for (var i = 0; i < 100 && !(await http.GetStringAsync(path)).Contains("wait 60000"); i++)
+            await Task.Delay(100);
+        Assert.Contains("wait 60000", await http.GetStringAsync(path));
 
         Assert.Equal(TaskStage.ToDo, (await GetAsync(waiting)).Stage);
         Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync($"tasks/{running}/cancel", new { })).StatusCode);

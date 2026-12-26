@@ -11,7 +11,7 @@ internal static class TaskApi
     private static readonly JsonSerializerOptions Json = ProjectSettingsFile.Json;
 
     private sealed record NewTask(Guid ProjectId, string? Text = null, TaskKind Kind = TaskKind.Code,
-        Guid? HoldoutTaskId = null);
+        Guid? HoldoutTaskId = null, bool RequireApproval = false);
     private sealed record NewAnswer(Guid QuestionId, TaskAnswer Answer, string? Comment = null);
     private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null, ReviewSettings? Review = null);
 
@@ -20,6 +20,10 @@ internal static class TaskApi
         var api = app.MapGroup("").AddEndpointFilter(async (context, next) =>
         {
             var request = context.HttpContext.Request;
+            context.HttpContext.Response.Headers.CacheControl = "no-store";
+            context.HttpContext.Response.Headers.ContentSecurityPolicy =
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'";
+            context.HttpContext.Response.Headers.XContentTypeOptions = "nosniff";
             var caller = context.HttpContext.Connection.RemoteIpAddress;
             if (caller == null || !IPAddress.IsLoopback(caller))
                 return Results.StatusCode(StatusCodes.Status403Forbidden);
@@ -28,6 +32,10 @@ internal static class TaskApi
                 return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
             return await next(context);
         });
+
+        PanelApi.Map(api);
+        api.MapGet("/projects", async (IProjectRegistry projects, CancellationToken token) =>
+            Results.Json(await projects.ListAsync(token), Json));
 
         api.MapPost("/projects", async (HttpRequest request, IProjectRegistry projects, CancellationToken token) =>
             await HandleAsync(async () =>
@@ -60,7 +68,7 @@ internal static class TaskApi
             {
                 var task = await ReadAsync<NewTask>(request, token);
                 var id = await tasks.CreateAsync(task.ProjectId, task.Kind, task.Text ?? "", dataDirectory, token,
-                    task.HoldoutTaskId);
+                    task.HoldoutTaskId, task.RequireApproval);
                 return Results.Json(new { taskId = id }, Json, statusCode: StatusCodes.Status201Created);
             }));
 

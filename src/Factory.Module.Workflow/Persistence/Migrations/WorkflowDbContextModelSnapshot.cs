@@ -391,6 +391,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
 
+                    b.Property<bool>("RequireApproval")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_approval");
+
                     b.Property<string>("Stage")
                         .IsRequired()
                         .HasColumnType("text")

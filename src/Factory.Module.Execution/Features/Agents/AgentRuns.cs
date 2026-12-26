@@ -135,6 +135,22 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         return run == null ? null : Report(run);
     }
 
+    public async Task<IReadOnlyList<string>> ActivityAsync(Guid runId, CancellationToken token)
+    {
+        var report = await GetAsync(runId, token);
+        if (report == null)
+            return [];
+        var path = Path.Combine(report.RunDirectory, AgentProcess.OutputFile);
+        if (!File.Exists(path))
+            return [];
+        var offset = Math.Max(0, new FileInfo(path).Length - 512 * 1024);
+        var (lines, _) = AgentOutput.Read(path, offset);
+        var agent = Agent(report.Agent);
+        // The first record may be partial when reading just the tail.
+        return lines.Skip(offset == 0 ? 0 : 1).SelectMany(line => agent.Read(line)?.Activity ?? [])
+            .TakeLast(60).ToList();
+    }
+
     public async Task<IReadOnlyList<Guid>> ListActiveAsync(CancellationToken token)
         => await db.AgentRuns.Where(r => r.State == AgentRunState.Preparing || r.State == AgentRunState.Running ||
             r.State == AgentRunState.Collecting).Select(r => r.Id).ToListAsync(token);

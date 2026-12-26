@@ -113,7 +113,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 
 | Step | Afterwards the factory can | Proof |
 | --- | --- | --- |
-| 8 · Control panel | Show task stages and merge status, and let you add projects, write tasks, answer questions, watch and stop agents, and read the diff, checks, review comments and cost | You take the converter from request to approval without a terminal |
+| 8 · Control panel · **implemented and proven offline** 27 December 2026 | Show task stages and merge status, and let you add projects, write tasks, answer questions, watch and stop agents, and read the diff, checks, review comments and cost | [Browser rehearsal](../README.md#open-factory-control-room) took the converter from request to approval and local merge |
 
 ### Stage 4 · Whole projects from a description
 
@@ -180,7 +180,7 @@ Three protections are not rare cases, so they stay: limits on time and attempts,
 | Default limits per attempt | 3 | **Accepted as proposed:** 3 attempts, 30 minutes each, adjustable per project. The Step 2 proof uses 5 minutes and Haiku, as the owner decided |
 | What judges a task | 3 | **Decided on 26 December 2026:** the project's own commands. No checker written by hand for one project, because a generic factory cannot have one. Holdout tests (Step 5) and review (Step 7) add independence |
 | Who writes holdout tests | 5 | Implemented as proposed. A separate agent drafts them from the public request and you approve |
-| How the panel is built | 8 | Our own React screens for tasks, with the charts and layout of [Factory Control Room](https://github.com/koldovsky/project-factory-dashboard). Its task workspace is tied to its own engine |
+| How the panel is built | 8 | Implemented with original React task screens using [Factory Control Room](https://github.com/koldovsky/project-factory-dashboard) as the reference. See the [panel design](architecture.md#step-8-of-the-plan--control-panel) |
 | Rounds between author and reviewer | 7 | 3, then you decide |
 | Whether "create the tasks" uses a model | 11 | [No](#planning-a-new-project), ordinary code |
 | Whether Jira calls the factory or the factory asks Jira | 16 | The factory asks every minute or so. A webhook needs an address that Jira can reach from outside |

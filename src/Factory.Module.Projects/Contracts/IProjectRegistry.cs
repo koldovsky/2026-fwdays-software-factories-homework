@@ -2,6 +2,8 @@ namespace Factory.Module.Projects.Contracts;
 
 public interface IProjectRegistry
 {
+    Task<IReadOnlyList<ActiveProject>> ListAsync(CancellationToken cancellationToken = default);
+
     Task<ProjectConfiguration> RegisterAsync(string name, ProjectSettings settings,
         CancellationToken cancellationToken = default);
 
@@ -17,6 +19,9 @@ public interface IProjectRegistry
     Task<ProjectConfiguration?> GetVersionAsync(Guid projectId, Guid versionId,
         CancellationToken cancellationToken = default);
 }
+
+public sealed record ActiveProject(Guid ProjectId, string Name, Guid VersionId, ProjectSource Source,
+    AgentSettings Agent, BillingMode Billing, int AttemptLimit);
 
 public sealed record ProjectConfiguration(
     Guid ProjectId, Guid VersionId, int Revision, DateTimeOffset RecordedAt, ProjectSettings Settings);

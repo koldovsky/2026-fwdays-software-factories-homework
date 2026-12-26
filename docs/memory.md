@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 7.5 are implemented. See [next session](#next-session) for pending live proofs.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 8 are implemented. See [next session](#next-session) for pending live proofs.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
@@ -561,6 +561,16 @@ On top of `fe08bd9`, Windows built without warnings or errors. Nine distinct cas
 
 Run the test harness and replay sequentially on this machine. Overlapping disposable clusters exhausted memory. A retry that redirected output inside the same PowerShell process stalled at cluster startup. The successful commands used separate `pwsh -NoProfile -File` invocations. The temporary clusters were stopped and removed. The live private suite remains pending.
 
+## Plan Step 8 · Control panel · 27 December 2026
+
+The [control panel](../README.md#open-factory-control-room) runs inside the local API. Build the React client first, then the solution. The [design](architecture.md#step-8-of-the-plan--control-panel) uses polling, reads activity without following the process and shows evidence per attempt. It includes controller merges, fallback reviews and the distinction between incomplete and zero estimates.
+
+Implementation choice pending feedback: the panel defaults to asking for approval of a coding task before local merge. A caller can opt out. Existing tasks and API requests without `requireApproval` keep automatic merging. A Workflow migration adds the flag. The panel serves only local callers. It has no login or protection from other processes running as the same user.
+
+Windows browser rehearsal using `-Panel` on disposable PostgreSQL, 26–27 December. Registered the Python skeleton, requested and inspected a single synthetic check, approved the fixture, then attached it to a coding task. Both project checks passed on baseline `0cb96765` and commit `44b33185`. The latter also passed the synthetic private check. The Claude Code stand-in replayed the recorded solution and the Codex stand-in accepted it. Inspected diff, results, review and partial estimate in the browser. Approving the SHA put it on `factory/work-in-progress`. Reload showed Done. Also checked a 390 px viewport and stopped a separate queued task. Closed the browser and stopped the temporary server. No paid calls, persistent database changes or remote work.
+
+Clean npm installation, TypeScript build and .NET build on Windows. The offline suite passed 61 and skipped 157. Two runs against disposable PostgreSQL passed 21 selected tests including 11 architecture checks. The [new cases](../tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) covered inspection of a draft, rejection after restart, stale decisions, evidence tampering and renewed approval after a controller merge. Also checked valid setup answers, reading a running author's activity, stopping the author and stopping a reviewer. No full database run or Linux run. The change uses the existing cross-platform Git and agent adapters.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [8 · control panel](plan.md#steps). The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [9 · classification](plan.md#choosing-the-model). The proposed Unicode distance unit is code points, pending owner confirmation.

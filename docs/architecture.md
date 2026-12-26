@@ -659,3 +659,15 @@ What remains open:
 - Tasks that were Done before this step are not merged.
 - A merged commit that fails its checks goes to the author, even when the base itself brought the failure.
 - Merging checks out the whole tree in a temporary worktree, within the 60-second limit of each Git command.
+
+## Step 8 of the plan · Control panel
+
+The [React client](../src/Factory.Panel) uses the [Factory Control Room](https://github.com/koldovsky/project-factory-dashboard) workspace and monitor as design references. The screens and API are original. No reference engine or frontend source is bundled. The controller serves the panel and its JSON endpoints together on loopback. There is no separate web server. The same local trust boundary applies to both. Responses disable caching, scripts come from this origin and the page cannot be framed. Agent text, comments and diffs are rendered as text.
+
+The browser polls the selected task every two seconds, the queue every three and projects every ten. A refresh also follows each action. Polling reads durable state and does not participate in work scheduling. Closing a tab has no effect on a run. [Activity](../src/Factory.Module.Execution/Features/Agents/AgentRuns.cs) reads up to 60 parsed entries from the last 512 KiB, separately from the launcher's checkpoint. Holdout activity is hidden. Stop cancels through the existing task API, including when a reviewer is running.
+
+[Panel reads](../src/Factory.Api/PanelApi.cs) take IDs in the route. No route accepts a filesystem path or Git argument from the browser. The current attempt's diff compares the task base to its recorded commit. Earlier attempts compare their own starting and ending SHAs. The preview stops at 512 Ki characters. A candidate check verifies the stored digest against the same bytes it reads. Baseline and setup evidence have no persisted digest. A holdout report contains public requirement quotes and exit codes only. The separate draft read requires the exact open approval question and a matching digest. This restricts accidental disclosure but cannot isolate local users or agents before Step 12.
+
+Workflow supplies the permitted answers and enforces the same list under the task lock. For example, a failed setup with no passing checks offers no way to drop failures. A coding task with `requireApproval` pauses after the checks and any required AI review. A human rejection uses the same repair flow as a disagreement. A human approval resolves exactly one question and releases the checked commit for local integration. When integration creates a different SHA, the controller returns to checks, review and a new question. A repeated answer for the earlier SHA cannot release it.
+
+Run the [browser rehearsal](../README.md#open-factory-control-room) or the [controller tests](../tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs).

@@ -1,3 +1,5 @@
+using Factory.Module.Verification.Contracts;
+
 namespace Factory.Module.Workflow.Contracts;
 
 // A written task taken to a verified commit: the project's checks pass on the unchanged project, an agent does
@@ -7,9 +9,11 @@ public interface IFactoryTasks
     // Code can inherit the public request of an approved Holdout task. Setup accepts optional notes.
     // The data directory holds clones, private drafts, logs and evidence.
     Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
-        CancellationToken token = default, Guid? holdoutTaskId = null);
+        CancellationToken token = default, Guid? holdoutTaskId = null, bool requireApproval = false);
 
     Task<TaskDetails?> GetAsync(Guid taskId, CancellationToken token = default);
+
+    Task<HoldoutSuite?> InspectDraftAsync(Guid taskId, Guid questionId, CancellationToken token = default);
 
     Task<IReadOnlyList<TaskSummary>> ListAsync(CancellationToken token = default);
 
@@ -41,7 +45,7 @@ public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 
 // Why a task waits. Baseline: the checks fail before any work. Check: a commit could not be judged.
 // Run: an attempt cannot start or was stopped. Project: the project's settings cannot be used.
-// Approval: drafted commands all pass and wait for the owner. Failing: the project does not pass one of them.
+// Approval: a draft or checked code awaits the owner. Failing: the project fails a drafted command.
 // Setup: the agent found no command that could be a check.
 // Review: no valid verdict. Disagreement: the last permitted round still has blocking comments.
 // Merge: the commit cannot go onto the integration branch until the owner does something.
@@ -56,16 +60,17 @@ public sealed record TaskDetails(Guid TaskId, Guid ProjectId, TaskKind Kind, str
     TaskState State, DateTimeOffset CreatedAt, string? BaseSha, string? BaselineEvidence, string? CommitSha,
     string? CandidateRepository, string Branch, TaskQuestionDetails? Question,
     IReadOnlyList<TaskAttemptDetails> Attempts, Guid? HoldoutTaskId = null, string? HoldoutVersion = null,
-    string? MergedInto = null);
+    string? MergedInto = null, bool RequireApproval = false);
 
-public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind, string Prompt);
+public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind, string Prompt,
+    IReadOnlyList<TaskAnswer> Answers);
 
 // RunState is null until the attempt's agent run exists. CostUsd is the agent's own estimate. MergeOf marks a merge
 // the factory made of that commit, which has no run.
 public sealed record TaskAttemptDetails(Guid RunId, int Number, string? RunState, IReadOnlyList<string> Problems,
     string? CommitSha, string? Verdict, string? VerdictReason, string? EvidencePath, string? Model, decimal? CostUsd,
     long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent, IReadOnlyList<ReviewDetails> Reviews,
-    string? MergeOf = null);
+    string? MergeOf = null, string? SinceSha = null, string? EvidenceSha256 = null);
 
 public enum ReviewOutcome { Pending, Accepted, ChangesRequested, Unavailable, Invalid, Stopped }
 public sealed record ReviewComment(bool Blocking, string Text);

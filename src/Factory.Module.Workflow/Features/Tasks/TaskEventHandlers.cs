@@ -105,8 +105,10 @@ internal sealed class TaskCheckedHandler(ICandidateVerifier verifier, IProjectRe
             var current = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);
             if (current == null)
                 task.Ask(TaskQuestionKind.Check, "Project unavailable. Restore the project and retry, or stop?");
+            else if (current.Settings.Agent?.Review == null)
+                task.ReadyToMerge();
             else
-                task.Stage = current.Settings.Agent?.Review == null ? TaskStage.Merge : TaskStage.AiReview;
+                task.Stage = TaskStage.AiReview;
         }
         else if (report.Reason == "HoldoutFailed")
         {

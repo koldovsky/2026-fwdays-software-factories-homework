@@ -1,0 +1,183 @@
+import { useState } from "react"
+import { Activity, Check, CircleHelp, FileDiff, GitMerge, ListChecks, MessagesSquare, Square, Wallet } from "lucide-react"
+import { agentName, Attempt, date, message, Project, Question, request, short, stages, Task, Usage, useRead, words } from "./api"
+
+type Props = { id: string, project?: Project, refresh: number, update: () => void }
+type Draft = { checks: { command: string, script: string, requirement: string, extension: string }[] }
+type Report = {
+  reason: string, verdict: string, commitSha?: string,
+  steps?: { command: string, exitCode: number | null, output: string }[],
+  holdouts?: { requirement: string, exitCode: number | null }[], modifiedFiles?: string[]
+}
+const tabs = { Activity, Diff: FileDiff, Checks: ListChecks, Review: MessagesSquare, Cost: Wallet }
+
+function Decision({ task, question, update }: { task: Task, question: Question, update: () => void }) {
+  const [comment, setComment] = useState("")
+  const [inspect, setInspect] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+  const draft = useRead<Draft>(inspect ? "/tasks/" + task.taskId + "/draft/" + question.questionId : "")
+  const privateDraft = task.kind === "Holdout" && question.kind === "Approval"
+  async function answer(value: string) {
+    if (value === "Reject" && !comment.trim()) { setError("Enter a comment explaining what to change."); return }
+    if (value === "Stop" && !confirm("Stop this task? It cannot be resumed.")) return
+    setBusy(true); setError("")
+    try {
+      await request("/tasks/" + task.taskId + "/answers", { questionId: question.questionId, answer: value, comment })
+    } catch (e) { setError(message(e)); setBusy(false) }
+    update()
+  }
+  return <section className="decision">
+    <h3><CircleHelp/>{words(question.kind)} · Needs you</h3>
+    <p>{question.prompt}</p>
+    {privateDraft && <>
+      <button onClick={() => setInspect(!inspect)}>{inspect ? "Hide" : "Inspect"} private tests</button>
+      {inspect && (draft.data ? draft.data.checks.map((check,i) => <details key={i} open>
+        <summary>{check.requirement}</summary>
+        <pre>{check.command} · .{check.extension}{"\n"}{check.script}</pre>
+      </details>) : <p>{draft.error ?? "Reading draft…"}</p>)}
+    </>}
+    {question.answers.includes("Reject") && <textarea aria-label="Comment" rows={2} placeholder="What should change? Required to reject."
+      value={comment} onChange={e => setComment(e.target.value)}/>}
+    {error && <div role="alert">{error}</div>}
+    <div className="actions">{question.answers.map((value,i) =>
+      <button key={value} className={i === 0 ? "primary" : value === "Stop" ? "stop" : ""}
+        disabled={busy || (value === "Approve" && privateDraft && (!inspect || !draft.data))}
+        onClick={() => answer(value)}>{value === "Approve" && <Check/>}
+        {value === "DropFailing" ? "Save passing checks only" : value === "Approve" && task.kind === "Code" ? "Approve merge" : value}
+      </button>)}</div>
+  </section>
+}
+
+function Stream({ path, live }: { path: string, live: boolean }) {
+  const { data, error } = useRead<string[]>(path, live ? 2000 : 0)
+  return error ? <p role="alert">{error}</p> : data?.length ? <pre>{data.join("\n")}</pre> :
+    live ? <p>Waiting for agent activity…</p> : null
+}
+
+function Checks({ path, label }: { path: string, label: string }) {
+  const { data, error } = useRead<Report>(path)
+  if (!data) return <p>{error ?? "Loading check results…"}</p>
+  return <article>
+    <h3>{label} · {words(data.reason)} <code>{short(data.commitSha)}</code></h3>
+    {data.steps?.map((s,i) => <details key={i}>
+      <summary><b className={s.exitCode === 0 ? "Done" : "stop"}>{s.exitCode === 0 ? "Passed" :
+        s.exitCode === null ? "Timed out" : "Exit " + s.exitCode}</b> <code>{s.command}</code></summary>
+      <pre>{s.output || "No output"}</pre>
+    </details>)}
+    {data.holdouts?.map((s,i) => <p key={i}>Private check · {s.exitCode === 0 ? "Passed" : "Failed"} · {s.requirement}</p>)}
+    {!!data.modifiedFiles?.length && <p>Changed by checks · {data.modifiedFiles.join(", ")}</p>}
+  </article>
+}
+
+function Diff({ path }: { path: string }) {
+  const { data, error } = useRead<{ from: string, to: string, patch: string, truncated: boolean }>(path)
+  if (!data) return <p>{error ?? "Loading diff…"}</p>
+  return <>
+    <p><code title={data.from}>{short(data.from)}</code> → <code title={data.to}>{short(data.to)}</code></p>
+    {data.truncated && <div role="alert">Partial diff. Inspect the full change locally before approving.</div>}
+    <pre className="diff">{data.patch ? data.patch.split("\n").map((line,i) =>
+      <span key={i} className={line.startsWith("+") ? "add" : line.startsWith("-") ? "remove" :
+        line.startsWith("@@") ? "hunk" : ""}>{line}{"\n"}</span>) : "No file changes"}</pre>
+  </>
+}
+
+function Cost({ attempts }: { attempts: Attempt[] }) {
+  const rows = attempts.flatMap(a => [
+    ...(!a.mergeOf && a.agent ? [{ role: "Attempt " + a.number, run: a as Usage }] : []),
+    ...a.reviews.map(r => ({ role: "Review " + r.round, run: r as Usage }))
+  ])
+  const total = rows.reduce((sum, r) => sum + (r.run.costUsd ?? 0), 0)
+  const peak = Math.max(1, ...rows.flatMap(({ run }) => [run.inputTokens ?? 0, run.outputTokens ?? 0]))
+  const missing = rows.filter(r => r.run.costUsd == null).length
+  if (!rows.length) return <p>No agent runs yet.</p>
+  return <div className="cost">
+    <h3>{missing === rows.length ? "No estimates reported" : "$" + total.toFixed(4) + (missing ? " · Partial estimate" : " estimated")}</h3>
+    <small>All attempts and reviews. A dash means the provider has no figure for that run.</small>
+    <table><thead><tr><th>Run</th><th>Input</th><th>Output</th><th>USD</th></tr></thead>
+      <tbody>{rows.map(({ role, run }) => <tr key={run.runId}>
+        <td>{role}<small>{agentName(run.agent)} {run.model}</small></td>
+        {[run.inputTokens, run.outputTokens].map((tokens, i) => <td key={i}>
+          {tokens?.toLocaleString() ?? "—"}
+          {tokens != null && <meter aria-hidden="true" min="0" max={peak} value={tokens}/>}
+        </td>)}
+        <td>{run.costUsd?.toFixed(4) ?? "—"}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>
+}
+
+export function Workspace({ id, project, refresh, update }: Props) {
+  const root = "/tasks/" + id
+  const { data: task, error } = useRead<Task>(root, 2000, refresh)
+  const [tab, setTab] = useState("Activity")
+  const [number, select] = useState(0)
+  const [problem, setProblem] = useState("")
+  const [stopping, setStopping] = useState(false)
+  if (!task) return <div className="empty">{error || "Loading task…"}</div>
+  const last = task.attempts.at(-1)
+  const attempt = task.attempts.find(a => a.number === number) ?? last
+  const live = task.state === "Active" && task.stage !== "Done"
+  const state = task.state === "Cancelled" ? "Cancelled" : stages[task.stage]
+  const reviewer = attempt?.reviews.at(-1)
+  const run = reviewer?.outcome === "Pending" ? reviewer : attempt
+  const title = task.text.trim().split("\n")[0] || "Set up project commands"
+  async function cancel() {
+    if (!confirm("Stop this task and its running agent? It cannot be resumed.")) return
+    setStopping(true)
+    try { await request(root + "/cancel", {}); update() }
+    catch (e) { setProblem(message(e)); setStopping(false) }
+  }
+  return <div className="workspace">
+    {(error || problem) && <div role="alert">{error || problem}</div>}
+    <div className="row meta"><small>{project?.name ?? "Archived project"} · {task.kind} · {date(task.createdAt)}</small>
+      {live && task.stage !== "Merge" && <button className="stop" disabled={stopping} onClick={cancel}><Square/>Stop task</button>}
+    </div>
+    <h2>{title.slice(0,120)}{title.length > 120 && "…"}</h2>
+    <div className="status"><strong>{state}</strong>
+      {task.mergedInto && <span><GitMerge/>{task.mergedInto} · <code title={task.commitSha}>{short(task.commitSha)}</code></span>}
+      {task.requireApproval && live && task.stage !== "Merge" && <span>Approval required</span>}
+      {task.holdoutTaskId && <span>Private tests attached</span>}
+    </div>
+    {task.text && <details className="request"><summary>Full request</summary><p>{task.text}</p></details>}
+    {task.question && (attempt !== last && tab !== "Cost" ?
+      <button onClick={() => select(0)}>Return to latest attempt to answer</button> :
+      <Decision key={task.question.questionId} question={task.question} task={task} update={update}/>)}
+    <nav>{Object.entries(tabs).map(([name, Icon]) => <button key={name}
+      aria-pressed={tab === name} onClick={() => setTab(name)}><Icon/>{name}</button>)}</nav>
+    {tab === "Cost" ? <Cost attempts={task.attempts}/> : <>
+      {attempt && <div className="attempt">
+        <select aria-label="Attempt" value={number} onChange={e => select(Number(e.target.value))}>
+          <option value="0">Latest · {last?.number}</option>
+          {task.attempts.map(a => <option key={a.runId} value={a.number}>{a.mergeOf ? "Controller merge" : "Attempt"} {a.number} · {a.verdict ?? a.runState ?? "Waiting"}</option>)}
+        </select>
+        <span>{attempt.mergeOf ? "Controller merge of " + short(attempt.mergeOf) : agentName(attempt.agent) ?? "Queued"} {attempt.model}</span>
+        <code title={attempt.commitSha}>{short(attempt.commitSha)}</code>
+        <b className={attempt.verdict === "Passed" ? "Done" : attempt.verdict ? "stop" : ""}>{attempt.verdict ?? attempt.runState}</b>
+      </div>}
+      {attempt && attempt !== last && <p className="notice">Earlier attempt. Its diff starts from the commit this attempt built on.</p>}
+      {tab === "Activity" && <>
+        {!attempt && <p>{live ? "Waiting for the project baseline…" : "No agent started."}</p>}
+        {attempt?.problems.map((p,i) => <p key={i}>{p}</p>)}
+        {attempt?.verdictReason && <p>{words(attempt.verdictReason)}</p>}
+        {reviewer && <p>{agentName(reviewer.agent)} review · {words(reviewer.outcome)}</p>}
+        {run && task.kind !== "Holdout" && run.agent &&
+          <Stream key={run.runId} path={root + "/activity/" + run.runId} live={live && attempt === last}/>}
+        {task.kind === "Holdout" && <p>Private drafting output is hidden from activity.</p>}
+      </>}
+      {tab === "Diff" && (attempt?.commitSha ?
+        <Diff key={attempt.commitSha + task.attempts.length} path={root + "/diff/" + attempt.number}/> : <p>No committed change.</p>)}
+      {tab === "Checks" && <>
+        {attempt?.evidencePath && <Checks key={attempt.evidencePath} path={root + "/checks/" + attempt.number} label="Attempt"/>}
+        {task.baselineEvidence ? <Checks key={task.baselineEvidence} path={root + "/checks/0"}
+          label={task.kind === "Code" ? "Baseline" : "Repository access"}/> : <p>No check results yet.</p>}
+      </>}
+      {tab === "Review" && (attempt?.reviews.length ? attempt.reviews.map(r =>
+        <article key={r.runId}><h3>Round {r.round} · {words(r.outcome)}</h3>
+          <small>{agentName(r.agent)} {r.model} {r.fallback && "· Same-provider fallback"} · {short(r.commitSha)}</small>
+          <p>{r.summary}</p>
+          {r.comments?.map((c,i) => <p key={i}><strong className={c.blocking ? "stop" : ""}>{c.blocking ? "Blocking" : "Optional"}</strong> · {c.text}</p>)}
+        </article>) : <p>No AI review recorded for this attempt.</p>)}
+    </>}
+  </div>
+}

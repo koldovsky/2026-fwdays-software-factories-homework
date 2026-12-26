@@ -23,3 +23,8 @@ secrets.json
 *.key
 *.log
 logs/
+
+# Control panel
+node_modules/
+src/Factory.Api/wwwroot/main.*
+.playwright-cli/

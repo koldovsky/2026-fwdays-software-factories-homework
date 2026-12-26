@@ -6,6 +6,19 @@ namespace Factory.Module.Projects.Features;
 
 internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
 {
+    public async Task<IReadOnlyList<ActiveProject>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        var current = await (from project in db.Projects.AsNoTracking()
+                             where project.ArchivedAt == null
+                             from version in db.Versions.AsNoTracking().Where(v => v.ProjectId == project.Id)
+                                 .OrderByDescending(v => v.Revision).Take(1)
+                             orderby project.Name, project.Id
+                             select new { project.Name, Version = version }).ToListAsync(cancellationToken);
+        return current.Where(p => p.Version.Source != null).Select(p => new ActiveProject(p.Version.ProjectId,
+            p.Name, p.Version.Id, p.Version.Source!, p.Version.Agent ?? new(), p.Version.Billing,
+            p.Version.AttemptLimit)).ToList();
+    }
+
     public async Task<ProjectConfiguration> RegisterAsync(string name, ProjectSettings settings,
         CancellationToken cancellationToken = default)
     {

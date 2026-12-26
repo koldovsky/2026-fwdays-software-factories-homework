@@ -21,6 +21,9 @@ public interface IAgentRuns
 
     Task<AgentRunReport?> GetAsync(Guid runId, CancellationToken token = default);
 
+    // Recent parsed activity only. Does not follow the process or move its recovery checkpoint.
+    Task<IReadOnlyList<string>> ActivityAsync(Guid runId, CancellationToken token = default);
+
     Task<IReadOnlyList<Guid>> ListActiveAsync(CancellationToken token = default);
 }
 

@@ -1,6 +1,7 @@
 #Requires -Version 7.4
 # Default to an offline replay of the recorded Python answer. Only -Live contacts a running factory.
 param(
+    [switch] $Panel,
     [switch] $Live,
     [switch] $Review,
     [ValidateSet('claude-code','codex','both')][string] $Agent = 'claude-code',
@@ -9,6 +10,7 @@ param(
     [string] $Report = (Join-Path ([IO.Path]::GetTempPath()) "kbd-$([guid]::NewGuid()).json")
 )
 $ErrorActionPreference = 'Stop'
+if ($Panel -and $Live) { throw 'The panel rehearsal only runs offline.' }
 $PSNativeCommandUseErrorActionPreference = $true
 $root = (Resolve-Path "$PSScriptRoot/..").Path
 $card = Get-Content -Raw -LiteralPath "$root/docs/KBD-01-Python.md"
@@ -54,6 +56,16 @@ class Metadata(unittest.TestCase):
 '@
     git -C $source add .
     git -C $source -c user.name=Factory -c user.email=agent@factory.invalid -c commit.gpgsign=false commit --quiet -m 'Empty Python package'
+    if ($Panel) {
+        Write-Host "Offline control room: $api/"
+        Write-Host "Repository: $source"
+        Write-Host "Base: main"
+        Write-Host "python -m compileall -q kbd tests"
+        Write-Host "python -m unittest discover -s tests"
+        Write-Host "Public request: docs/KBD-01-Python.md, under 'Task sent to the factory'."
+        $null = Read-Host 'Press Enter to stop the controller and discard this rehearsal'
+        return
+    }
     $authors = if ($Agent -eq 'both') { 'claude-code','codex' } else { $Agent.ToLowerInvariant() }
     $first = @($authors)[0]
     $project = Send-FactoryRequest projects @{

@@ -169,6 +169,7 @@ public partial class FactoryTaskTests
         var second = await WaitAsync(taskId,
             t => t.State == TaskState.WaitingForHuman && t.Question!.QuestionId != first.Question.QuestionId);
         Assert.Equal(TaskQuestionKind.Failing, second.Question!.Kind);
+        Assert.Contains(TaskAnswer.DropFailing, second.Question.Answers);
         Assert.Contains("exited with code 3", second.Question.Prompt);
 
         Assert.Equal(HttpStatusCode.OK,
@@ -194,6 +195,7 @@ public partial class FactoryTaskTests
 
         Assert.Equal(TaskQuestionKind.Failing, asked.Question!.Kind);
         Assert.DoesNotContain("DropFailing", asked.Question.Prompt);
+        Assert.DoesNotContain(TaskAnswer.DropFailing, asked.Question.Answers);
         Assert.Equal(HttpStatusCode.Conflict,
             (await AnswerAsync(taskId, asked.Question.QuestionId, TaskAnswer.DropFailing)).StatusCode);
         Assert.Equal(HttpStatusCode.OK,

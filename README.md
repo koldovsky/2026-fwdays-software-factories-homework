@@ -2,6 +2,8 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
+**Plan Step 8 · Control panel.** [Open Factory Control Room](#open-factory-control-room) to register projects, run tasks, review the checked changes and approve a local merge. Try it without calling a model.
+
 **Plan Step 7 · Review.** [Ask the other provider to review a checked commit](#review-a-checked-commit). Blocking findings go back to the author. A disagreement that lasts three rounds comes to you.
 
 **Plan Step 6 · Two providers.** [Choose Codex or Claude Code](#give-an-agent-a-task) for the same workflow. [Compare both on KBD-01](#replay-kbd-01) with one starting commit and one approved set of private tests.
@@ -537,6 +539,47 @@ The factory keeps projects, tasks and runs in PostgreSQL. [appsettings.json](src
 
 The controller prepares the database itself. Both the server and the commands create it if it is missing and apply any new migration before doing anything else. The login needs the right to create databases, or an empty database that it owns. [How](src/Factory.Api/FactoryDatabase.cs). `dotnet ef` commands do not migrate the configured database.
 
+## Open Factory Control Room
+
+Build the [React panel](src/Factory.Panel) before building the API. Node and npm are needed only to build the panel. Run from the repository root.
+
+```powershell
+npm --prefix src/Factory.Panel ci
+npm --prefix src/Factory.Panel run build
+dotnet build Factory.slnx
+```
+
+For an **offline rehearsal**, use the [replay prerequisites](#replay-kbd-01), including the saved Python answer. Run this by itself, separate from the migration tests.
+
+```powershell
+pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Panel
+```
+
+1. Open the temporary loopback URL printed by the script. Choose **Add project**, name it KBD-01 and paste the printed repository path. Use `main`, the two printed Python checks on separate lines, Claude Code and review by Codex.
+2. Choose **New task** and **Draft private tests**. Paste the [public request](docs/KBD-01-Python.md#task-sent-to-the-factory). Start the task. Inspect the synthetic test in the pending question and approve the fixture.
+3. Start a **Code** task. Select that approved suite under **Private tests**. It supplies the exact request. Keep **Require my approval** checked.
+4. Inspect the diff, both project commands, the private check result, reviewer comments and costs. The offline provider responses are scripted and usage figures are synthetic. Approve the checked commit. Verify that **Done** shows its SHA on `factory/work-in-progress`. Return to the script and press Enter to discard the rehearsal.
+
+For your **persistent controller**, start the API as [below](#take-a-task-to-a-verified-commit) and open [the panel](http://127.0.0.1:5080/). Starting tasks or requesting repairs can call paid providers and run commands with your permissions. Trust the project, review scripts and keep the unauthenticated API on loopback. Closing the page leaves work running. **Stop task** cancels the whole task. An active merge cannot be cancelled.
+
+The browser requests a human decision by default for new coding tasks. The equivalent API option is `"requireApproval": true` on `POST /tasks`. Omitting it keeps automatic local integration. A rejection needs feedback and grants another attempt. Approval covers only the checked commit. A combined commit must pass again and gets its own question. This does not publish anything.
+
+The [panel endpoints](src/Factory.Api/PanelApi.cs) serve task evidence. The task response includes the permitted answers to the current question.
+
+| GET | Returns |
+| --- | --- |
+| `/projects` | Active projects with repository settings, commands, agent and limits |
+| `/tasks/{id}/activity/{runId}` | Recent author or reviewer activity, excluding private drafting |
+| `/tasks/{id}/diff/{number}` | Recorded commit range and a bounded patch for that attempt |
+| `/tasks/{id}/checks/{number}` | Commands, output and public holdout results. Use 0 for the baseline |
+| `/tasks/{id}/draft/{questionId}` | Private scripts for that open holdout approval only |
+
+Run the [panel tests](tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) with disposable PostgreSQL after building.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Panel_"
+```
+
 ## Take a task to a verified commit
 
 A task is written text for one project. The factory works through these stages. [How the loop works](docs/architecture.md#step-3-of-the-plan-the-full-loop).
@@ -547,7 +590,7 @@ A task is written text for one project. The factory works through these stages. 
 | InProgress | An agent works in the task's own clone |
 | Checks | The project's commands run on the exact commit in a fresh clone, followed by any approved holdouts attached to this task |
 | AiReview | If configured, a second agent reviews the checked commit in a fresh clone |
-| HumanReview | A draft needs approval or the last allowed review round still has blocking findings |
+| HumanReview | A draft or coding task needs approval, or the last allowed review round still has blocking findings |
 | Merge | A coding task's commit passed everything and goes onto the project's [integration branch](#take-the-accepted-work) |
 | Done | A coding task's commit is on that branch, and the next task starts from it. A setup or holdout draft is approved |
 

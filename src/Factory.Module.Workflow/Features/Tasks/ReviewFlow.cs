@@ -93,7 +93,7 @@ internal static class ReviewFlow
         }
         if (review.Outcome == ReviewOutcome.Accepted)
         {
-            task.Stage = TaskStage.Merge;
+            task.ReadyToMerge();
             return;
         }
         if (review.Outcome != ReviewOutcome.ChangesRequested)

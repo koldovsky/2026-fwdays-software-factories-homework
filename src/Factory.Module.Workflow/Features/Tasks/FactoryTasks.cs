@@ -12,9 +12,11 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
     ICandidateVerifier verifier, TaskAdvance advance) : IFactoryTasks
 {
     public async Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
-        CancellationToken token, Guid? holdoutTaskId)
+        CancellationToken token, Guid? holdoutTaskId, bool requireApproval)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
+        if (requireApproval && kind != TaskKind.Code)
+            throw new ArgumentException("Only coding tasks have a merge to approve.");
         if (!Enum.IsDefined(kind))
             throw new ArgumentException("Unknown task kind.", nameof(kind));
         string? version = null;
@@ -42,6 +44,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         var task = new FactoryTask
         {
             ProjectId = projectId, CreatedVersionId = current.VersionId, Kind = kind, Text = text,
+            RequireApproval = requireApproval,
             DataDirectory = Path.GetFullPath(dataDirectory), HoldoutTaskId = holdoutTaskId, HoldoutVersion = version
         };
         db.FactoryTasks.Add(task);
@@ -68,7 +71,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 attempt.MergeOf == null ? current?.CommitSha : attempt.CommitSha, attempt.Verdict?.ToString(),
                 attempt.VerdictReason, report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
-                current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? [], attempt.MergeOf));
+                current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? [], attempt.MergeOf,
+                attempt.SinceSha, report?.EvidenceSha256));
         }
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
@@ -76,9 +80,19 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             task.Stage == TaskStage.Done ? task.LatestAttempt!.CommitSha : null,
             task.Kind == TaskKind.Holdout ? null : run?.CandidateRepository,
             $"factory/{task.Id:N}",
-            question == null ? null : new(question.Id, question.Kind, question.Prompt), attempts,
+            question == null ? null : new(question.Id, question.Kind, question.Prompt, Answers(task, question)), attempts,
             task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion,
-            task.MergedSha == null ? null : IntegrationRequest.Branch);
+            task.MergedSha == null ? null : IntegrationRequest.Branch, task.RequireApproval);
+    }
+
+    public async Task<HoldoutSuite?> InspectDraftAsync(Guid taskId, Guid questionId, CancellationToken token)
+    {
+        var task = await db.FactoryTasks.AsNoTracking().Include(t => t.Questions)
+            .SingleOrDefaultAsync(t => t.Id == taskId, token);
+        if (task is not { Kind: TaskKind.Holdout, Draft: not null, OpenQuestion.Kind: TaskQuestionKind.Approval }
+            || task.OpenQuestion.Id != questionId)
+            return null;
+        return await HoldoutSuite.LoadAsync(task.DataDirectory, task.Draft, token);
     }
 
     public async Task<IReadOnlyList<TaskSummary>> ListAsync(CancellationToken token)
@@ -87,6 +101,16 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         return tasks.Select(t => new TaskSummary(t.Id, t.ProjectId, t.Kind, Title(t.Text), t.Stage, t.State,
             t.CreatedAt)).ToList();
     }
+
+    private static TaskAnswer[] Answers(FactoryTask task, TaskQuestion question) => question.Kind switch
+    {
+        TaskQuestionKind.Approval or TaskQuestionKind.Disagreement =>
+            [TaskAnswer.Approve, TaskAnswer.Reject, TaskAnswer.Stop],
+        TaskQuestionKind.Failing when SetupDraft.FromJson(task.Draft!).Checks.Count > 0 =>
+            [TaskAnswer.Retry, TaskAnswer.Reject, TaskAnswer.DropFailing, TaskAnswer.Stop],
+        TaskQuestionKind.Failing => [TaskAnswer.Retry, TaskAnswer.Reject, TaskAnswer.Stop],
+        _ => [TaskAnswer.Retry, TaskAnswer.Stop]
+    };
 
     public async Task<AnswerResult> AnswerAsync(Guid taskId, Guid questionId, TaskAnswer answer, string? comment,
         CancellationToken token)
@@ -103,15 +127,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             return AnswerResult.QuestionNotFound;
         if (question.Answer != null || task.OpenQuestion != question)
             return AnswerResult.AlreadyResolved;
-        var allowed = answer == TaskAnswer.Stop || question.Kind switch
-        {
-            TaskQuestionKind.Approval or TaskQuestionKind.Disagreement => answer is TaskAnswer.Approve or TaskAnswer.Reject,
-            TaskQuestionKind.Failing => answer is TaskAnswer.Retry or TaskAnswer.Reject ||
-                // Something must be left to check.
-                answer == TaskAnswer.DropFailing && SetupDraft.FromJson(task.Draft!).Checks.Count > 0,
-            _ => answer == TaskAnswer.Retry
-        };
-        if (!allowed)
+        if (!Answers(task, question).Contains(answer))
             return AnswerResult.AnswerNotAllowed;
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
         if (current is null && answer != TaskAnswer.Stop)
@@ -125,10 +141,10 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             task.State = TaskState.Cancelled;
         else if (answer is TaskAnswer.Approve or TaskAnswer.DropFailing)
         {
-            if (question.Kind == TaskQuestionKind.Disagreement)
+            if (task.Kind == TaskKind.Code)
             {
                 if (task.LatestAttempt?.Verdict != Verdict.Passed)
-                    throw new InvalidOperationException("Only a checked commit can resolve a disagreement.");
+                    throw new InvalidOperationException("Only a checked commit can be approved.");
             }
             else if (task.Kind == TaskKind.Holdout)
             {
@@ -177,7 +193,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             // A person asked for this attempt, so it does not use up the limit.
             task.Draft = null;
             task.GrantedAttempts++;
-            if (kind == TaskQuestionKind.Disagreement)
+            if (task.Kind == TaskKind.Code)
                 task.NextAttempt(latest!.CommitSha!, $"The owner requested changes to {latest.CommitSha}: {comment}");
             else if (task.Kind == TaskKind.Holdout)
                 task.NextAttempt(task.BaseSha!, $"The owner rejected the draft. Draft again. Owner feedback: {comment}");
