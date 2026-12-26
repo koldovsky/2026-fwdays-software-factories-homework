@@ -6,7 +6,7 @@
 
 ## Перевірити
 
-Потрібні Python 3 і Docker.
+Потрібні Python 3 і Docker. Команди виконуйте в теці `tf-guard-factory`.
 
 ```sh
 python3 -m unittest discover -s factory                      # -> OK
