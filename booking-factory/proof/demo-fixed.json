@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+  "requirement": "BOOK-01",
+  "node": "v22.23.1",
+  "role": "demo",
+  "startedAt": "2026-12-26T12:07:41.056Z",
+  "finishedAt": "2026-12-26T12:07:41.124Z",
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "candidateDigest": "e7c72c8912fbb7cc3810b9ec11c50eb6b8f19b9a6bb3a5578abf2da9092471d6",
+  "candidateDir": "pack/versions/fixed",
+  "isolation": "node-permission",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 32
+    },
+    {
+      "name": "holdout",
+      "passed": 24,
+      "total": 24,
+      "ms": 32
+    }
+  ],
+  "failedChecks": [],
+  "counterexample": null,
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.056Z",
+      "finishedAt": "2026-12-26T12:07:41.058Z",
+      "status": "passed"
+    },
+    {
+      "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.058Z",
+      "finishedAt": "2026-12-26T12:07:41.058Z",
+      "status": "passed"
+    },
+    {
+      "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.058Z",
+      "finishedAt": "2026-12-26T12:07:41.059Z",
+      "status": "passed"
+    },
+    {
+      "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.059Z",
+      "finishedAt": "2026-12-26T12:07:41.091Z",
+      "status": "passed"
+    },
+    {
+      "runId": "bc49e9e2-9163-440b-92e6-c3f326c381a5",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.091Z",
+      "finishedAt": "2026-12-26T12:07:41.123Z",
+      "status": "passed"
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "detail": "",
+  "release": "WAIT_FOR_HUMAN"
+}

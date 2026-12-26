@@ -144,6 +144,9 @@ describe('digests and reports', () => {
       assert.equal(report.verdict, verdict);
       assert.equal(report.controlDigest, controlDigest(REAL_ROOT));
       assert.equal(report.candidateDir, `pack/versions/${name}`);
+      // The refusal must be the sealed one: the same verdict for another reason proves nothing.
+      const { expect } = json(here('pack/versions.json')).versions.find(version => version.name === name);
+      assert.deepEqual([report.reason, report.failedChecks], [expect.reason, expect.failedChecks]);
       assert.equal(report.candidateDigest, candidateDigest(report.candidateDir));
     });
   }

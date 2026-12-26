@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+  "requirement": "BOOK-01",
+  "node": "v22.23.1",
+  "role": "demo",
+  "startedAt": "2026-12-26T12:07:40.963Z",
+  "finishedAt": "2026-12-26T12:07:41.056Z",
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "candidateDigest": "3876def0ed9dd6a232ed291327f0577fd7ab4c12874dc695b8b17f3dc1b3ff0b",
+  "candidateDir": "pack/versions/defective",
+  "isolation": "node-permission",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 43
+    },
+    {
+      "name": "holdout",
+      "passed": 23,
+      "total": 24,
+      "ms": 27
+    }
+  ],
+  "failedChecks": [
+    "H04"
+  ],
+  "counterexample": {
+    "checkId": "H04",
+    "rule": "R3",
+    "expected": {
+      "accepted": false,
+      "reason": "OVERLAP",
+      "conflictIds": [
+        "B-1"
+      ]
+    },
+    "actual": {
+      "accepted": true,
+      "reason": null,
+      "conflictIds": []
+    }
+  },
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:40.964Z",
+      "finishedAt": "2026-12-26T12:07:40.975Z",
+      "status": "passed"
+    },
+    {
+      "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:40.975Z",
+      "finishedAt": "2026-12-26T12:07:40.975Z",
+      "status": "passed"
+    },
+    {
+      "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:40.975Z",
+      "finishedAt": "2026-12-26T12:07:40.981Z",
+      "status": "passed"
+    },
+    {
+      "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:40.981Z",
+      "finishedAt": "2026-12-26T12:07:41.024Z",
+      "status": "passed"
+    },
+    {
+      "runId": "b1704bc0-d9f1-4304-bf41-d919f425ebba",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-26T12:07:41.024Z",
+      "finishedAt": "2026-12-26T12:07:41.051Z",
+      "status": "failed"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": "COUNTEREXAMPLE",
+  "detail": "",
+  "release": "NOT_ALLOWED"
+}

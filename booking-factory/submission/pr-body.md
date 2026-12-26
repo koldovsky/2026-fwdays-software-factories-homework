@@ -10,8 +10,8 @@
 Проєкт: BOOK-01 — бронювання кімнат без перетинів: функція decideBooking, яку фабрика приймає лише після незалежної перевірки. Результат: booking-factory/pack/versions/fixed/booking.mjs.
 Фабрика: booking-factory/ у гілці homework: рушій (factory.mjs, lib/) і пакет вимоги (pack/). Інструкція: booking-factory/README.md.
 Перевірка: node booking-factory/factory.mjs demo і drills, без моделі й мережі. Вердикт ставить контролер; виконавець (Claude Code CLI) без shell і вебу, holdout не отримує, 2 спроби, 0.50 USD на спробу, 10 хв.
-Відмова: кандидат {{DEFECTIVE_CANDIDATE}}, control {{CONTROL}}: REJECTED COUNTEREXAMPLE, public 4/4, holdout 23/24 (H04). Доказ: booking-factory/proof/demo-defective.json.
-Приймання: кандидат {{FIXED_CANDIDATE}}, control {{CONTROL}}: ACCEPTED, public 4/4, holdout 24/24, ті самі правила. Доказ: booking-factory/proof/demo-fixed.json.
+Відмова: кандидат 3876def0ed9d, control 934189ff156a: REJECTED COUNTEREXAMPLE, public 4/4, holdout 23/24 (H04). Доказ: booking-factory/proof/demo-defective.json.
+Приймання: кандидат e7c72c8912fb, control 934189ff156a: ACCEPTED, public 4/4, holdout 24/24, ті самі правила. Доказ: booking-factory/proof/demo-fixed.json.
 Обмеження: платного запуску й рев'ю ще не було; не пісочниця, мережу кандидата не обмежено; погодження не підписані; holdout опубліковано. Погодження та реліз — за людиною.
 
 <!-- Проєкт — назва та робочий результат. Фабрика — шлях до коду або URL з версією.

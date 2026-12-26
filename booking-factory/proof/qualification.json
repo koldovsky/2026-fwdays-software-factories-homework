@@ -1,0 +1,128 @@
+{
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "factoryDigest": "9cf471f2517a6dfc35a882c591e902bd5d488c256289f316683fbad31215b4fb",
+  "repeats": 3,
+  "passed": true,
+  "versions": [
+    {
+      "name": "defective",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H04"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "fixed",
+      "expected": {
+        "verdict": "ACCEPTED",
+        "reason": null,
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "wrong-order",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H08"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08"
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "added-import",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "STRUCTURE_VIOLATION",
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        }
+      ],
+      "differing": 0
+    }
+  ]
+}
