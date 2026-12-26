@@ -108,6 +108,47 @@ public partial class FactoryTaskTests
     }
 
     [PostgresFact]
+    public async Task Codex_and_Claude_repair_against_the_same_approved_suite()
+    {
+        var response = await http.PostAsJsonAsync("projects", new
+        {
+            name = "comparison", repository = Source, @base = "main", checks = new[] { Check },
+            agent = "codex", agentTimeLimitMinutes = 2, attemptLimit = 2
+        });
+        var project = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var id = project.GetProperty("projectId").GetGuid();
+        var versionId = project.GetProperty("versionId").GetGuid();
+        var draft = await DraftAsync(id, """
+            first: write result.txt wrong
+            retry: git rm -q result.txt
+            retry: write result.txt right
+            commit work
+            """, new([new("result.txt", "node {script}", "cjs",
+                "if (require('fs').readFileSync('result.txt','utf8').trim() !== 'right') process.exit(1);")]));
+        Assert.Equal("codex", Assert.Single(draft.Attempts).Agent);
+        await AnswerAsync(draft.TaskId, draft.Question!.QuestionId, TaskAnswer.Approve);
+
+        foreach (var author in new[] { "codex", "claude-code" })
+        {
+            if (author == "claude-code")
+            {
+                var change = new { versionId, agent = author, model = "haiku" };
+                var route = $"projects/{id}/agent";
+                Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync(route, change)).StatusCode);
+                Assert.Equal(HttpStatusCode.Conflict, (await http.PostAsJsonAsync(route, change)).StatusCode);
+            }
+            var task = await WaitAsync(await StartWithHoldoutAsync(draft),
+                t => t.Stage == TaskStage.Done || t.State == TaskState.WaitingForHuman);
+            Assert.Equal(TaskStage.Done, task.Stage);
+            Assert.Equal(draft.BaseSha, task.BaseSha);
+            Assert.Equal(draft.HoldoutVersion, task.HoldoutVersion);
+            Assert.Equal(draft.Text, await AssignmentAsync(task.Attempts[0]));
+            Assert.All(task.Attempts, attempt => Assert.Equal(author, attempt.Agent));
+            Assert.Equal(["HoldoutFailed", "HoldoutsPassed"], task.Attempts.Select(a => a.VerdictReason));
+        }
+    }
+
+    [PostgresFact]
     public async Task Public_failure_precedes_holdouts_and_keeps_its_normal_repair_feedback()
     {
         var project = await ProjectAsync();

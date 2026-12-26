@@ -57,4 +57,4 @@ public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind,
 // RunState is null until the attempt's agent run exists. CostUsd is the agent's own estimate.
 public sealed record TaskAttemptDetails(Guid RunId, int Number, string? RunState, IReadOnlyList<string> Problems,
     string? CommitSha, string? Verdict, string? VerdictReason, string? EvidencePath, string? Model, decimal? CostUsd,
-    long? InputTokens, long? OutputTokens, string? RunDirectory);
+    long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent);

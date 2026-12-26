@@ -9,7 +9,7 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAge
 {
     public string Name => "claude-code";
 
-    public AgentLaunch Prepare(AgentAssignment assignment)
+    public Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token)
     {
         var executable = executables.ClaudeCode ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin",
@@ -43,7 +43,7 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAge
             environment["ANTHROPIC_API_KEY"] = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
                 ?? throw new InvalidOperationException("API billing needs ANTHROPIC_API_KEY in the controller.");
 
-        return new(executable, arguments, environment, assignment.Task);
+        return Task.FromResult(new AgentLaunch(executable, arguments, environment, assignment.Task));
     }
 
     public AgentRecord? Read(ReadOnlyMemory<byte> line)

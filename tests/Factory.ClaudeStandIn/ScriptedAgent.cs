@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
-// Behaves like Claude Code in print mode, without a model. The task on standard input is a script with one
+// Behaves like Claude Code or Codex, without a model. The task on standard input is a script with one
 // step per line, and each step is reported as a tool call, its result included. A step starting with "first:"
 // runs only on a task's first attempt, one starting with "retry:" only when the factory tells of an earlier one.
 // A setup task's assignment starts with the factory's own brief, so its script is the owner's notes.
@@ -15,8 +15,14 @@ internal static class ScriptedAgent
         await Console.Error.WriteLineAsync("environment " + JsonSerializer.Serialize(
             Environment.GetEnvironmentVariables().Keys.Cast<string>().Order()));
 
+        var codex = args[0] == "exec";
         var session = Value(args, "--session-id");
-        Emit(new
+        if (codex)
+        {
+            Emit(new { type = "thread.started", thread_id = Guid.NewGuid() });
+            Emit(new { type = "turn.started" });
+        }
+        else Emit(new
         {
             type = "system", subtype = "init", session_id = session, model = Value(args, "--model"),
             mcp_servers = Array.Empty<object>(), plugins = Array.Empty<object>()
@@ -35,7 +41,7 @@ internal static class ScriptedAgent
         if (assignment.StartsWith("Draft private acceptance tests", StringComparison.Ordinal))
         {
             var reply = await File.ReadAllTextAsync(Path.Combine(replay, "draft.json"));
-            Emit(Result(session, "success", false, reply, 1));
+            Finish(reply, 1);
             return 0;
         }
         var answer = Path.Combine(replay, "answer");
@@ -49,7 +55,7 @@ internal static class ScriptedAgent
             }
             Git("add", "--all");
             Git("commit", "--quiet", "--message", "Replay recorded answer");
-            Emit(Result(session, "success", false, "Replayed.", 1));
+            Finish("Replayed.", 1);
             return 0;
         }
 
@@ -68,7 +74,9 @@ internal static class ScriptedAgent
             var parts = line.Trim().Split(' ', 2);
             var (step, value) = (parts[0], parts.Length > 1 ? parts[1] : "");
             turns++;
-            Emit(new
+            if (codex)
+                Emit(new { type = "item.started", item = new { type = "command_execution", command = line } });
+            else Emit(new
             {
                 type = "assistant",
                 message = new { content = new[] { new { type = "tool_use", name = step, input = new { command = value } } } }
@@ -109,15 +117,29 @@ internal static class ScriptedAgent
                 case "crash":
                     return 3;
                 case "fail":
-                    Emit(Result(session, "success", true, "API Error: scripted", turns));
+                    Finish("API Error: scripted", turns, error: true);
                     return 1;
                 default:
                     throw new InvalidOperationException($"Unknown step '{step}'.");
             }
-            Emit(new { type = "user", message = new { content = new[] { new { type = "tool_result", content = "ok" } } } });
+            if (!codex)
+                Emit(new { type = "user", message = new { content = new[] { new { type = "tool_result", content = "ok" } } } });
         }
-        Emit(Result(session, "success", false, "Done.", turns));
+        Finish("Done.", turns);
         return 0;
+
+        void Finish(string message, int count, bool error = false)
+        {
+            if (!codex)
+                Emit(Result(session, "success", error, message, count));
+            else if (error)
+                Emit(new { type = "turn.failed", error = new { message } });
+            else
+            {
+                Emit(new { type = "item.completed", item = new { type = "agent_message", text = message } });
+                Emit(new { type = "turn.completed", usage = new { input_tokens = 60, cached_input_tokens = 30, output_tokens = 40 } });
+            }
+        }
     }
 
     private static object Result(string? session, string subtype, bool error, string result, int turns) => new

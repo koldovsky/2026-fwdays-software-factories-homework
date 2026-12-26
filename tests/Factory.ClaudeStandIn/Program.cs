@@ -8,8 +8,13 @@ if (args is ["--sleep", var milliseconds])
     await Task.Delay(int.Parse(milliseconds));
     return 0;
 }
-// Launched the way the factory launches Claude Code.
-if (args.Contains("--session-id"))
+if (args is ["login", "status", ..])
+{
+    Console.Error.WriteLine("Logged in using ChatGPT");
+    return 0;
+}
+// One fixture speaks either provider's wire format.
+if (args.Contains("--session-id") || args is ["exec", "--json", ..])
     return await ScriptedAgent.RunAsync(args);
 
 if (Environment.GetEnvironmentVariable("PGPASSWORD") != null || !File.Exists("note.txt"))

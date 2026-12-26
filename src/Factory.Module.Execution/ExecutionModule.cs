@@ -3,6 +3,7 @@ using Factory.Module.Execution.Contracts;
 using Factory.Module.Execution.Features;
 using Factory.Module.Execution.Features.Agents;
 using Factory.Module.Execution.Features.Agents.ClaudeCode;
+using Factory.Module.Execution.Features.Agents.Codex;
 using Factory.Module.Execution.Features.StartAttempt;
 using Factory.Module.Execution.Features.Cli;
 using Factory.Module.Execution.Persistence;
@@ -24,6 +25,7 @@ public static class ExecutionModule
             .AddSingleton(executables ?? new AgentExecutables())
             // One line per supported agent.
             .AddSingleton<ICodingAgent, ClaudeCodeAgent>()
+            .AddSingleton<ICodingAgent, CodexAgent>()
             .AddSingleton<AgentProcesses>()
             .AddScoped<IAgentRuns, AgentRuns>()
             .AddSingleton<IImplementationWorkspace, ImplementationWorkspace>()

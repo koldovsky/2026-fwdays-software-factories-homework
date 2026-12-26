@@ -80,6 +80,43 @@ public class AgentRunTests : PostgresScenario
     }
 
     [PostgresFact]
+    public async Task Codex_uses_the_same_clone_rules_and_limits_and_keeps_usage_after_restart()
+    {
+        AgentRunRequest Codex(string task) => Request(task) with { Agent = "codex", Model = "sample" };
+        var request = Codex("write hello.txt Привет\ncommit greeting");
+        await StartAsync(request);
+        await controller.DisposeAsync();
+        controller = StartController();
+        var seen = new List<string>();
+        var report = await CallAsync(r => r.FollowAsync(request.RunId, seen.Add));
+
+        Assert.Equal(AgentRunState.Finished, report.State);
+        Assert.Equal("Привет", await GitAsync(report.CandidateRepository, default, "show", $"{report.CommitSha}:hello.txt"));
+        Assert.Equal("Done.", report.Message);
+        Assert.Equal(60L, report.InputTokens);
+        Assert.Equal(40L, report.OutputTokens);
+        Assert.Null(report.CostUsd);
+        Assert.Contains("commit greeting", seen);
+        var errors = await File.ReadAllLinesAsync(Path.Combine(report.RunDirectory, "stderr"));
+        var arguments = JsonSerializer.Deserialize<string[]>(errors[0]["args ".Length..])!;
+        foreach (var flag in new[] { "exec", "--json", "--ignore-user-config", "--ephemeral", "sample", "-" })
+            Assert.Contains(flag, arguments);
+        Assert.Contains(arguments, arg => arg.StartsWith("developer_instructions=") && arg.Contains("Commit your work"));
+        Assert.DoesNotContain("Привет", errors[0]);
+        var environment = JsonSerializer.Deserialize<string[]>(errors[1]["environment ".Length..])!;
+        Assert.DoesNotContain("CODEX_API_KEY", environment);
+        Assert.DoesNotContain("OPENAI_API_KEY", environment);
+        Assert.DoesNotContain(environment, name => name.StartsWith("ConnectionStrings", StringComparison.Ordinal));
+
+        var failed = await RunAsync(Codex("write file x\ncommit change\nfail"));
+        Assert.Equal(AgentRunState.Failed, failed.State);
+        Assert.Contains("API Error: scripted", failed.Problems[0]);
+        Assert.Equal(AgentRunState.Unfinished, (await RunAsync(Codex("write bad x"))).State);
+        Assert.Equal(AgentRunState.TimedOut,
+            (await RunAsync(Codex("wait 60000") with { TimeLimit = TimeSpan.FromSeconds(1) })).State);
+    }
+
+    [PostgresFact]
     public async Task Work_left_behind_is_reported_and_a_commit_is_still_kept()
     {
         var nothing = await RunAsync(Request("write a.txt x"));
@@ -233,7 +270,7 @@ public class AgentRunTests : PostgresScenario
 
     private ServiceProvider StartController() => new ServiceCollection()
         .AddInfrastructure(ConnectionString).AddProjects(ConnectionString)
-        .AddExecution(ConnectionString, new AgentExecutables(ClaudeCode: StandIn))
+        .AddExecution(ConnectionString, new AgentExecutables(ClaudeCode: StandIn, Codex: StandIn))
         .BuildServiceProvider(validateScopes: true);
 
     private AgentRunRequest Request(string task, string? setup = null, TimeSpan? limit = null) => new(Guid.NewGuid(),

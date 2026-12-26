@@ -66,8 +66,8 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         {
             var (sha, baseline) = await AgentWorkspace.PrepareAsync(run, request.Since, request.Setup,
                 request.CommandTimeout, token);
-            var launch = agent.Prepare(new(run.Id, run.ReplyOnly ? ReplyInstructions : Instructions,
-                run.Task, request.Model, run.Billing));
+            var launch = await agent.PrepareAsync(new(run.Id, run.ReplyOnly ? ReplyInstructions : Instructions,
+                run.Task, request.Model, run.Billing), token);
             await ChangeAsync(run.Id, AgentRunState.Preparing, current =>
             {
                 current.StartingSha = sha;
@@ -201,10 +201,11 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         run.SessionId = record.SessionId ?? run.SessionId;
         run.Model = record.Model ?? run.Model;
         run.Extensions = record.Extensions?.ToArray() ?? run.Extensions;
+        if ((record.Result?.Message ?? record.Reply) is { } message)
+            run.Message = message.Length > 20_000 ? message[..20_000] : message;
         if (record.Result is not { } result)
             return;
         run.Succeeded = result.Succeeded;
-        run.Message = result.Message is { Length: > 20_000 } message ? message[..20_000] : result.Message;
         run.CostUsd = result.CostUsd;
         run.InputTokens = result.InputTokens;
         run.OutputTokens = result.OutputTokens;

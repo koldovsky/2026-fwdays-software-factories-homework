@@ -51,4 +51,4 @@ public sealed record AgentRunReport(Guid RunId, AgentRunState State, string Agen
     string RunDirectory, string CandidateRepository);
 
 // Where the controller's own installation of each agent is, when not in its usual place. Never from a project.
-public sealed record AgentExecutables(string? ClaudeCode = null);
+public sealed record AgentExecutables(string? ClaudeCode = null, string? Codex = null);

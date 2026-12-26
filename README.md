@@ -2,7 +2,9 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
-**Plan Step 4 · The setup agent.** A [setup task](#let-an-agent-draft-the-commands) drafts a new project's commands for your approval. One real agent run has stopped at a failing check, as intended.
+**Plan Step 6 · Two providers.** [Choose Codex or Claude Code](#give-an-agent-a-task) for the same workflow. [Compare both on KBD-01](#replay-kbd-01) with one starting commit and one approved set of private tests.
+
+**Plan Steps 4 and 5.** A [setup task](#let-an-agent-draft-the-commands) drafts a new project's commands for your approval. A [holdout task](#judge-a-task-with-private-tests) drafts private checks for a public request.
 
 **Plan Step 3 · The full loop.** [Send a task over HTTP](#take-a-task-to-a-verified-commit) and the factory checks the unchanged project, has an agent do the work, judges the exact commit and sends a failure back to an agent. Claude completed [C#](docs/KBD-01-CSharp.md) and [Python](docs/KBD-01-Python.md) in one attempt each. The dispatcher now recovers the [missing receipt observed in Python](docs/KBD-01-Python.md#why-the-task-needed-recovery) automatically. The stand-in exercised automatic repair. The sections from [event delivery](#check-event-delivery) to [project verification](#check-project-verification) reproduce the earlier rehearsals.
 
@@ -662,11 +664,14 @@ On Windows with a Debug build, Python 3.11+, Git, PowerShell 7.4+ and the [dispo
 
 ```powershell
 pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1
+pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Agent both
 ```
 
 The default replays the [saved Python answer](docs/KBD-01-Python.md) from `../KBD-01-Python/candidate`. Use `-Candidate` for another checkout containing that commit. The stand-in returns a synthetic test with a freshly generated input, the harness approves that fixture and the stand-in commits the saved files on an empty package. The disposable database and clones are removed. The printed JSON report path retains the verdict, commit, attempts, elapsed seconds and cost. Replay costs zero.
 
-For a **paid live run** with the owner's go-ahead, start the controller as above and add `-Live` to the command. That mode needs no recording. It asks for approval of the fresh draft before starting the coding agent. It keeps the source and candidates and excludes approval time from the report. Use `-Port` if the controller is not on 5080.
+Choose `-Agent codex` for Codex alone, `-Agent claude-code` (default) for Claude alone, or `-Agent both` to compare. In both mode a single draft is approved once. Two independent tasks start from the same empty package commit with the same request, project commands, holdout digest and limits. The offline stand-ins replay the same recorded answer through the two CLI protocols. That verifies the wiring. Only a live comparison measures what each model can write.
+
+For a **paid live run** with the owner's go-ahead, start the controller as above and add `-Live` to the command. That mode needs no recording. Inspect the proposed commands and scripts before typing `Approve`. It keeps the source and candidates and excludes approval time from the report. Use `-Port` if the controller is not on 5080. With both providers, Claude Haiku drafts the checks and codes first, then Codex uses its default model. See `authors` in the report for separate commits, durations, attempts and usage. A missing cost estimate makes the live total unknown.
 
 ## Give an agent a task
 
@@ -674,9 +679,18 @@ One run without checks or repair, from the command line.
 
 The factory clones the project for the task, runs its setup command and starts the agent. The agent works and commits in that clone. The factory follows it, stops it at the time limit, checks that nothing was left uncommitted and keeps the commit. [How a run works](docs/architecture.md#step-2-of-the-plan-a-real-agent).
 
-The only agent so far is Claude Code, expected at `~/.local/bin/claude` (`claude.exe` on Windows) and signed in. Set `Factory__ClaudeCodeExecutable` if it is elsewhere.
+Set `agent` in the project file or `POST /projects`. The same choice applies to coding, setup and holdout tasks.
 
-**This calls a paid model and lets it run any command with your user rights.** It can read your files and use your saved Git access. The agent does not load your user settings, hooks or MCP servers. **It does load your personal `~/.claude/CLAUDE.md`** when the run folder is under your home folder, and Claude Code still offers it tools such as `SendMessage` and `RemoteTrigger`. Give it only repositories and tasks you trust.
+| Agent | Installation and subscription login |
+| --- | --- |
+| `claude-code` (default) | Signed-in Claude Code at `~/.local/bin/claude` (`claude.exe` on Windows). Override with `Factory__ClaudeCodeExecutable` |
+| `codex` | Native `codex` or `codex.exe` on PATH, or set `Factory__CodexExecutable` to its absolute path. Use a CLI supporting `exec --json --ignore-user-config --ignore-rules`. Sign in with ChatGPT in the default file profile. Leave `CODEX_API_KEY` unset |
+
+Omit `model` for the provider's default. To switch an existing project, post `{"versionId":"<current versionId>","agent":"codex"}` to `/projects/<projectId>/agent`. This replaces the agent and optional model for future launches, including retries. It preserves project limits and checks. A stale version returns 409. Each task attempt reports the agent it actually used.
+
+Subscription is the default. Explicit `"billing": "Api"` uses the controller's environment key for the selected provider. Codex requires a signed-out file profile and `CODEX_API_KEY`, Claude Code requires `ANTHROPIC_API_KEY`. Never put keys in a project file. See [Codex authentication](https://developers.openai.com/codex/auth/).
+
+**This calls a paid model and lets it run any command with your user rights.** It can read your files and use your saved Git access. Codex ignores user configuration and disables hooks, apps and plugins. Claude Code uses project settings and an empty MCP configuration. **Claude Code does load your personal `~/.claude/CLAUDE.md`** when the run folder is under your home folder, and still offers tools such as `SendMessage` and `RemoteTrigger`. Give either agent only repositories and tasks you trust.
 
 Register the project as [above](#check-a-projects-own-commands), with three more optional keys:
 
@@ -723,10 +737,10 @@ The exit code of `run` and `follow` is 0 for Finished, 1 for the other endings, 
 
 Each run keeps its clone, the task, the agent's raw output and `setup.log` under `runs/<runId>` in `Factory__DataDirectory`. Nothing removes them yet.
 
-Test all of this without a model or cost. A [stand-in](tests/Factory.ClaudeStandIn/ScriptedAgent.cs) behaves as Claude Code does:
+Test without a model or cost. One [stand-in](tests/Factory.ClaudeStandIn/ScriptedAgent.cs) speaks both CLI protocols.
 
 ```powershell
-pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~AgentRunTests"
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~AgentRunTests|FullyQualifiedName~Codex"
 ```
 
 ## Check launch environment

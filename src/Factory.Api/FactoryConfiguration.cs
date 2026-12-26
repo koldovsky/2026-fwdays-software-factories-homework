@@ -15,5 +15,5 @@ internal static class FactoryConfiguration
 
     // Only for an agent installed somewhere unusual.
     public static AgentExecutables Agents(IConfiguration configuration) =>
-        new(configuration["Factory:ClaudeCodeExecutable"]);
+        new(configuration["Factory:ClaudeCodeExecutable"], configuration["Factory:CodexExecutable"]);
 }

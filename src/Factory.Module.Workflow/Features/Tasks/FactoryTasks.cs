@@ -68,7 +68,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 current?.CommitSha, attempt.Verdict?.ToString(), attempt.VerdictReason,
                 report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
-                current?.RunDirectory));
+                current?.RunDirectory, current?.Agent));
         }
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,

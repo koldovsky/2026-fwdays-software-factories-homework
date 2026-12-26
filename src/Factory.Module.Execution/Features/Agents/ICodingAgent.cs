@@ -9,7 +9,7 @@ internal interface ICodingAgent
     // The value a project's settings use to choose this agent.
     string Name { get; }
 
-    AgentLaunch Prepare(AgentAssignment assignment);
+    Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token);
 
     // One line of the agent's output. Null when it says nothing the factory uses, including when it cannot be read.
     AgentRecord? Read(ReadOnlyMemory<byte> line);
@@ -30,6 +30,8 @@ internal sealed record AgentRecord
     public IReadOnlyList<string>? Extensions { get; init; }
     // Short lines for a person watching.
     public IReadOnlyList<string> Activity { get; init; } = [];
+    // A reply may arrive before the terminal event. Checkpoint it with the stream offset.
+    public string? Reply { get; init; }
     public AgentResult? Result { get; init; }
 }
 

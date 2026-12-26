@@ -2,6 +2,7 @@
 # Default to an offline replay of the recorded Python answer. Only -Live contacts a running factory.
 param(
     [switch] $Live,
+    [ValidateSet('claude-code','codex','both')][string] $Agent = 'claude-code',
     [string] $Candidate = (Join-Path $PSScriptRoot '../../KBD-01-Python/candidate'),
     [int] $Port = 5080,
     [string] $Report = (Join-Path ([IO.Path]::GetTempPath()) "kbd-$([guid]::NewGuid()).json")
@@ -41,15 +42,18 @@ class Metadata(unittest.TestCase):
 '@
     git -C $source add .
     git -C $source -c user.name=Factory -c user.email=agent@factory.invalid -c commit.gpgsign=false commit --quiet -m 'Empty Python package'
+    $authors = if ($Agent -eq 'both') { 'claude-code','codex' } else { $Agent.ToLowerInvariant() }
+    $first = @($authors)[0]
     $project = Send-FactoryRequest projects @{
-        name = "kbd-$([guid]::NewGuid())"; repository = $source; base = 'main'; model = 'haiku'
+        name = "kbd-$([guid]::NewGuid())"; repository = $source; base = (git -C $source rev-parse HEAD)
+        agent = $first; model = if ($first -eq 'claude-code') { 'haiku' }
         checks = @('python -m compileall -q kbd tests', 'python -m unittest discover -s tests')
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $draftId = (Send-FactoryRequest tasks @{ projectId = $project.projectId; kind = 'Holdout'; text = $request }).taskId
     $draft = Wait-FactoryTask $draftId
     $clock.Stop()
-    $code = $null
+    $results = @()
     if ($draft.question.kind -eq 'Approval') {
         $decision = 'Approve'
         if ($Live) {
@@ -60,26 +64,50 @@ class Metadata(unittest.TestCase):
         }
         $null = Send-FactoryRequest "tasks/$draftId/answers" @{ questionId = $draft.question.questionId; answer = $decision }
         if ($decision -eq 'Approve') {
-            $clock.Start()
-            $id = (Send-FactoryRequest tasks @{ projectId = $project.projectId; holdoutTaskId = $draftId }).taskId
-            $code = Wait-FactoryTask $id
-            $clock.Stop()
+            foreach ($author in $authors) {
+                if ($author -ne $first) {
+                    $project = Send-FactoryRequest "projects/$($project.projectId)/agent" @{
+                        versionId = $project.versionId; agent = $author
+                    }
+                }
+                $clock.Start()
+                $timer = [Diagnostics.Stopwatch]::StartNew()
+                $id = (Send-FactoryRequest tasks @{ projectId = $project.projectId; holdoutTaskId = $draftId }).taskId
+                $code = Wait-FactoryTask $id
+                $timer.Stop()
+                $clock.Stop()
+                $passed = $code.stage -eq 'Done' -and $code.holdoutVersion -eq $draft.holdoutVersion -and
+                    $code.baseSha -eq $draft.baseSha -and $code.attempts.Count -gt 0 -and
+                    !($code.attempts | Where-Object agent -ne $author)
+                $results += [ordered]@{
+                    agent = $author; codeTask = $id; commit = $code.commitSha; question = $code.question.kind
+                    verdict = if ($passed) { 'Passed' } else { 'Incomplete' }
+                    seconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
+                    attempts = @($code.attempts | Select-Object runId, agent, model, runState, commitSha, verdict,
+                        verdictReason, inputTokens, outputTokens, @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+                }
+                Write-Host "$author $($results[-1].verdict) $($code.commitSha)"
+            }
         }
     }
-    $runs = @(@($draft.attempts) + @($code.attempts) | Where-Object runState)
+    $attempts = @($draft.attempts | Where-Object runState | Select-Object runId, agent, model, runState,
+        inputTokens, outputTokens, @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+    foreach ($result in $results) { $attempts += $result.attempts }
     $result = [ordered]@{
         mode = if ($Live) { 'live' } else { 'offline' }
         recordedAnswer = if (!$Live) { $recording }
         draftTask = $draftId
-        codeTask = $code.taskId
+        baseSha = $draft.baseSha
         holdoutVersion = $draft.holdoutVersion
-        verdict = if ($code.stage -eq 'Done') { 'Passed' } else { 'Incomplete' }
-        question = if ($code) { $code.question.kind } else { $draft.question.kind }
-        commit = $code.commitSha
-        attempts = @($runs | Select-Object runId, runState, commitSha, verdict, verdictReason)
+        verdict = if ($results.Count -and !($results | Where-Object verdict -ne 'Passed')) { 'Passed' } else { 'Incomplete' }
+        question = if (!$results.Count) { $draft.question.kind } else { $results[-1].question }
+        codeTask = $results[0].codeTask
+        commit = $results[0].commit
+        authors = $results
+        attempts = $attempts
         seconds = [math]::Round($clock.Elapsed.TotalSeconds, 2)
-        estimatedUsd = if (!$Live) { 0 } elseif (!($runs | Where-Object { $null -eq $_.costUsd })) {
-            ($runs | Measure-Object costUsd -Sum).Sum
+        estimatedUsd = if (!$Live) { 0 } elseif ($attempts.Count -and !($attempts | Where-Object { $null -eq $_.estimatedUsd })) {
+            ($attempts | Measure-Object estimatedUsd -Sum).Sum
         }
     }
     $result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $Report
@@ -126,6 +154,8 @@ sys.exit(actual != '$prefix\tПривет \r\n'.encode())
     $start.Environment['ConnectionStrings__Factory'] = $connection
     $start.Environment['Factory__DataDirectory'] = $storage
     $start.Environment['Factory__ClaudeCodeExecutable'] = $standIn
+    $start.Environment['Factory__CodexExecutable'] = $standIn
+    $null = $start.Environment.Remove('CODEX_API_KEY')
     $start.Environment['Logging__LogLevel__Default'] = 'Warning'
     $start.ArgumentList.Add("$root/src/Factory.Api/bin/Debug/net10.0/Factory.Api.dll")
     $start.ArgumentList.Add("--urls=$url")

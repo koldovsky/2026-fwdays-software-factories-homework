@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 5 are implemented. [Next session](#next-session) starts Step 6.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 6 are implemented. [Next session](#next-session) starts Step 7.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). Step 7.5 adds local integration. Step 13 adds external delivery.
 
@@ -522,6 +522,18 @@ The second replay passed on `06c4197` in 64.87 seconds with another generated in
 
 No live agent, remote action or production isolation test. Local agents, checks and the controller still share an identity. A paid run needs a fresh go-ahead. The separate drafting agent's ability to write useful, runnable checks remains unproven with a live model.
 
+## Plan Step 6 · Second provider · 26 December 2026
+
+[Choose Codex or Claude Code](../README.md#give-an-agent-a-task) through project settings. The [adapter](architecture.md#step-6-of-the-plan--second-provider) checkpoints replies independently of successful completion. The agent and optional model can be changed through a version-checked project edit. A task records the actual agent on each attempt. No schema change.
+
+Implementation choices pending feedback include using the default file login for Codex, requiring a signed-out CLI plus an explicit key for API billing, and comparing providers sequentially on one project. Claude Code remains the default. Codex reports token counts but no dollar estimate. The local user can still read other tasks and private checks.
+
+[Offline KBD-01](../README.md#replay-kbd-01) used the same saved Step 3 answer, base, commands, approved synthetic suite and limits with both CLI formats. The stand-ins passed on commits `2e342f4` and `0aba090` in one attempt each, 31.28 seconds total. Their token numbers are synthetic.
+
+Windows built with no warnings or errors. All 45 selected tests passed against disposable PostgreSQL, including architecture, agent runs and factory tasks. Both scripted authors failed the same holdout and repaired it. The Linux Docker test is running separately.
+
+The owner authorized a live subscription comparison on the synthetic Python task. Both CLI logins reported subscriptions. Claude Haiku produced a 13-check draft on the first run. Task `01a2b2eb-3951-773a-b431-6b8340e6e8e0` is waiting for approval. Keep the scripts and transcripts out of Git.
+
 ## Next session
 
-Step 6 adds Codex as a second provider. Use the same public request, limits and approved tests for comparisons. The proposed Unicode distance unit is code points, pending owner confirmation.
+The owner requested Step 7 after the Step 6 commit. Add review by the other provider, with the planted extra change and unresolved disagreement proofs. The proposed Unicode distance unit is code points, pending owner confirmation.
