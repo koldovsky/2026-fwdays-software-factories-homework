@@ -1,0 +1,47 @@
+OK    Race without land-label: breaks HumanGateHolds
+      decide(): the human-gate label
+OK    Edits without land-verdict: breaks OnlyVerifiedPatch
+      decide(): the verdict must be a PASS
+OK    Edits without land-same-patch: breaks OnlyVerifiedPatch
+      decide(): a moved head must carry the same patch
+OK    Chain without land-stop: breaks StopHolds
+      decide(): the earned trust level
+OK    Race without land-regate-green: breaks OnlyGatedTree
+      decide(): the regate record says PASS
+OK    Race without land-regate and land-tree: breaks OnlyGatedTree
+      decide(): a moved base needs a regate record, and the tree check behind it
+OK    SharedFile without land-shared: breaks NoSharedFileMoved
+      decide(): the base changed no file of the PR
+OK    Race without land-reread: breaks NoMergeOnKnownMove
+      land(): the base is read again before the merge call
+OK    Race without land-regate-current and land-tree: breaks OnlyGatedTree
+      decide(): the regate record is for this base, and the tree check behind it
+OK    Edits without land-pin: breaks OnlyVerifiedPatch
+      land(): the merge call names the head
+OK    Race without land-readback: breaks OnlyGatedTree
+      land(): the landed tree is read back
+OK    Race without land-lock: breaks OnlyGatedTree
+      land(): the lock before the merge call (finding 1)
+OK    Race without land-report: breaks OnlyGatedTree
+      land(): a wrong tree is labeled tf-false-pass
+OK    Live without queue-regate: breaks QueueEnds
+      classify(): a red regate record sends the PR back (finding 2)
+OK    Edits without queue-head: breaks QueueAgreesWithLand
+      classify(): the verdict is for this head
+OK    SharedFile without queue-shared: breaks QueueAgreesWithLand
+      classify(): the base changed no file of the PR
+OK    Chain without queue-hold-order: breaks QueueMoves
+      holdVerdicts(): a held PR holds nobody
+OK    Chain without queue-approve-shared: breaks ApprovedStayFinished
+      approvalList(): no two PRs share a file
+OK    Chain without land-lock: breaks NothingLandsOnUnchecked
+      land(): the lock again, for the run that comes after a dead one
+OK    Race without land-tree: holds, 389048 states
+      alone, the tree check is backed by the regate checks
+OK    Race without land-regate: holds, 389048 states
+      alone, the need for a regate record is backed by the tree check
+OK    Race without land-regate-current: holds, 389048 states
+      alone, the base of the regate record is backed by the tree check
+OK    Race without land-settle: holds, 688996 states
+      alone, the look at the lock at the start is backed by the lock itself: no run lands, but none finishes the check either
+merge-queue model: OK (23 runs as expected)

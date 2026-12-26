@@ -1,0 +1,135 @@
+{
+  "base": "http://localhost:4391",
+  "steps": [
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "title \"Serhii Rozum Consulting - Migration und Integration in Deutschland\""
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "header nav has 4 links: Послуги, Блог, Про мене, Контакти"
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "/services renders a heading \"Детальний опис послуг\""
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "/blog renders a heading \"Експертні статті\""
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "/about renders a heading \"Моя історія: від українського юриста до \""
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "/contact renders a heading \"Зв'яжіться зі мною\""
+    },
+    {
+      "journey": "home",
+      "ok": true,
+      "what": "no page errors"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "a Ukrainian visitor gets Ukrainian first (nav: Послуги, Блог, Про мене, Контакти)"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "DE: nav shows \"Leistungen\", saved preferredLanguage=de"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "EN: nav shows \"Services\", saved preferredLanguage=en"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "UA: nav shows \"Послуги\", saved preferredLanguage=ua"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "the chosen language survives a reload"
+    },
+    {
+      "journey": "language",
+      "ok": true,
+      "what": "no page errors"
+    },
+    {
+      "journey": "cookies",
+      "ok": true,
+      "what": "first visit shows the cookie banner"
+    },
+    {
+      "journey": "cookies",
+      "ok": true,
+      "what": "nothing is stored before a choice"
+    },
+    {
+      "journey": "cookies",
+      "ok": true,
+      "what": "\"Reject Optional\" stores essential only: {\"essential\":true,\"preferences\":false}"
+    },
+    {
+      "journey": "cookies",
+      "ok": true,
+      "what": "the banner stays closed after a reload"
+    },
+    {
+      "journey": "cookies",
+      "ok": true,
+      "what": "no page errors"
+    },
+    {
+      "journey": "legal",
+      "ok": true,
+      "what": "footer links to /impressum"
+    },
+    {
+      "journey": "legal",
+      "ok": true,
+      "what": "/impressum: heading \"Impressum\", 2257 characters of text"
+    },
+    {
+      "journey": "legal",
+      "ok": true,
+      "what": "footer links to /privacy"
+    },
+    {
+      "journey": "legal",
+      "ok": true,
+      "what": "/privacy: heading \"Політика конфіденційності (Datenschutzer\", 3868 characters of text"
+    },
+    {
+      "journey": "legal",
+      "ok": true,
+      "what": "no page errors"
+    },
+    {
+      "journey": "contact",
+      "ok": true,
+      "what": "an empty form is not sent"
+    },
+    {
+      "journey": "contact",
+      "ok": true,
+      "what": "a filled form posts to /api/contact: {\"name\":\"Verify Bot\",\"email\":\"verify@example.com\",\"phone\":\"+49 89 0000000\",\"subject\":\"Trust Factory verification\",\"messa"
+    },
+    {
+      "journey": "contact",
+      "ok": true,
+      "what": "no page errors"
+    }
+  ]
+}

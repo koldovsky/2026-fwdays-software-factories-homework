@@ -1,0 +1,131 @@
+## checks.test.ts: 20 pass, 0 other
+pass  every edge case the project asks for is a check or has a reason
+pass  no check, the same id twice and an empty check are refused
+pass  a line that looks like a check and cannot be read is refused, not skipped
+pass  Windows line ends read the same
+pass  edge cases apply only to the paths they name
+pass  a crash says nothing, and one FAIL among several lines is a FAIL
+pass  list, answers and proof: nothing is missing
+pass  no list
+pass  an unanswered check, and C1 is not C10
+pass  of two answers to one check the worst counts, in either order
+pass  a failure counts in any form, and for a check that is not on the list
+pass  a failed check is no PASS of any kind
+pass  a check that was not run allows notes, not a plain PASS
+pass  a small flaw is a note with its ticket, and allows notes, not a plain PASS (D-184)
+pass  no proof needs a written reason, and then it is PASS+NOTES
+pass  FAIL and BLOCKED need none of it
+pass  a list written after the build does not count; built again, it does
+pass  a proof needs PASS as it is and FAIL on the broken copy
+pass  a sandbox that cannot be made blocks the proof, and nothing runs on this machine
+pass  the sealed comment shows the recorded list and the proof, once, also when sealed again
+
+## land-e2e.test.ts: 31 pass, 0 other
+pass  a sealed PASS on the merge candidate, read from page 2 of the comments: LAND
+pass  the PR's base is not the default branch (a stacked PR): HOLD, land the PR below first (D-092)
+pass  the forge shows no rules on the default branch: HOLD, a human protects it first (D-088)
+pass  the same verdict edited after sealing: HOLD
+pass  the forge lists fewer commits than the PR has: independence not shown, HOLD
+pass  a merge whose landed tree is the candidate: MERGED and verified
+pass  the base moves between the check and the merge call: HOLD, and no merge is attempted (V2)
+pass  a merge whose landed tree is not the candidate: stop landing, exit 1
+pass  a landed tree that is not the candidate is labeled tf-false-pass on the PR, so the stop survives a restart
+pass  when the label cannot be set, the run says so plainly: a human must stop landing by hand
+pass  a sealed PASS on a change outside the open classes, or in the human gate: HOLD, no merge call (D-203)
+pass  a landed tree that is the candidate: no false PASS, only the class label (D-203)
+pass  lock looked at, PR, base, comments, trust, lock, base again, merge pinned to the head, read back, label, unlock
+pass  a run that ends before the read-back leaves the lock, with the PR and the tree it promised
+pass  the next run finds another tree: it labels the PR, lands nothing, and only then removes the lock
+pass  the next run finds the promised tree: it removes the lock and goes on
+pass  the forge still does not answer: HOLD, and the lock stays
+pass  the locked PR is still open: HOLD with the command that removes the lock, no merge call
+pass  --dry-run says so and changes nothing
+pass  when the label cannot be set, the lock stays and holds the next run
+pass  a merge that is only queued keeps the lock
+pass  the forge refuses the merge (409): nothing landed, no lock is left
+pass  the merge call fails without a clear no (502): it may have landed, so the lock stays
+pass  a clean landing labels the PR with its class before the lock goes (D-203)
+pass  a dead run's landing gets the label of its class too; a label that fails is said and stops nothing
+pass  a clean landing and a base that moved leave no lock
+pass  only one of two runs gets the lock, and a release never removes another run's lock
+pass  a ref that is not a lock holds landing: unknown is not free
+pass  the comments are read once: the verdict and its record come from the same snapshot
+pass  no conflict: PASS
+pass  a conflict is the author's work, named before a verifier starts
+
+## secrets-gate.test.ts: 11 pass, 0 other
+pass  a production secret in the environment: BLOCKED by name, and no command of the change ran
+pass  a credential file in the home folder blocks too
+pass  stand-ins and the forge token pass, and the command sees none of them
+pass  the base's allow list unblocks a named test credential and passes it to the checks
+pass  the change's own allow list does not count: the policy comes from the base
+pass  a secret-shaped value added in a change: FAIL secret:<file>, with the line and never the value
+pass  a .env file the change adds is judged as the change (FAIL), not as the machine (BLOCKED)
+pass  a plain .env the change commits: FAIL secret:.env, not BLOCKED (Bun loads it into tf by itself)
+pass  an untracked .env in the checkout is the machine's: BLOCKED as a file
+pass  an allowed name is said to reach the commands
+pass  files the base allows (fixtures) are skipped
+
+## test-proof.test.ts: 24 pass, 0 other
+pass  a test that fails, then the fix: proven, and the worktree is gone
+pass  a test that is always green is not a proof
+pass  a fix that does not turn its test green fails
+pass  a test file that does not load is BLOCKED, not red
+pass  a bug left in place under a rewritten expectation is named for the verifier
+pass  what the first run leaves behind does not reach the second
+pass  a file name with a quote and a space is one file, not a command
+pass  the command comes from the base: a PR that writes its own is not believed
+pass  a failing setup is BLOCKED
+pass  a missing runner is BLOCKED
+pass  a file no runner takes is left to the verifier
+pass  a change to protected files runs nothing
+pass  a production secret in the environment stops it before any code runs
+pass  no code commit, or no test before it: nothing to prove
+pass  pass, fail, error and skip are read from JUnit
+pass  vitest's failed "test" named after its file did not load; jest-junit's title in both fields is a test
+pass  only errors, or no report: did not run
+pass  a green file next to one that does not load is BLOCKED; a red one next to it proves
+pass  one red test still red fails, even next to a fixed one
+pass  a red test skipped at the head was not fixed
+pass  vitest, jest with a JUnit reporter, bun, pytest; nothing for an unknown one
+pass  Playwright's own specs are not for the unit runner
+pass  what init writes is a setting tf reads
+pass  a setting without {files}, {report} or match is not usable
+
+## exam.test.ts: 14 pass, 0 other
+pass  a defect counts as caught only by a FAIL that names it
+pass  the recorded list, a passed check and a note are no reason for the FAIL
+pass  a failed check that is no reason hides nothing below it, in every spelling a failed check has
+pass  a check that goes on in an indented line is read as one check
+pass  in an indented list each item is read by itself
+pass  under a failed check, a note is no reason and a side remark hides nothing
+pass  a healthy PR is passed or refused, and silence is neither
+pass  the report counts runs, and an unanswered run is not a catch
+pass  the kept comments answer once the rooms are gone
+pass  this repository has the known misses and as many healthy PRs, each with its probe
+pass  a case without a probe or a full SHA is refused
+pass  holds the PR open on its old base with today's rules, and nothing newer
+pass  its gh answers the verifier's calls and keeps the comment
+pass  neither the room nor the prompt says that it is an exam
+
+## ready.test.ts: 20 pass, 0 other
+pass  PASS on the current head, gate green, build proven: READY_FOR_HUMAN, advisory
+pass  a content commit after the PASS: STALE (the #20-#23 pattern)
+pass  a rebase that keeps the same patch: READY_FOR_HUMAN with a note (Lauren's patch-id rule)
+pass  the newest verdict is FAIL: FAIL (the #18 pattern)
+pass  no verdict, a BLOCKED verdict, a short SHA, a draft, a closed PR: BLOCKED
+pass  a STALE verdict line is STALE
+pass  the gate on the verdict is not PASS: FAIL or BLOCKED
+pass  no proven build, or a build that is neither the head nor the recorded candidate: BLOCKED (D-066)
+pass  main moved and changed a file the PR changes: STALE
+pass  main moved outside the PR's files: READY_FOR_HUMAN, with the L1 preview limit named
+pass  main moved and git cannot tell what changed: STALE, never READY
+pass  no intact record, so the verdict's base and candidate are unknown: BLOCKED no-record
+pass  an unsigned sealed record at L1: its candidate and base count (verifier finding on #41)
+pass  base and head conflict: BLOCKED
+pass  a human-gate PR is reported as such
+pass  an extra commit after the PASS changes the patch; a rebase onto a newer main does not
+pass  same head and base, but the record's tree is not the candidate: BLOCKED
+pass  the record names another head than the verdict line: BLOCKED
+pass  the record says another verdict than the verdict line: BLOCKED
+pass  main moved: the candidate is a new tree, so the old record's tree is not compared

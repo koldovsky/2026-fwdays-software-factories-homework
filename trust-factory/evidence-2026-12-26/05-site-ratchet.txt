@@ -1,0 +1,12 @@
+OK    typescript: 0 = baseline 0
+OK    i18n: 153 = baseline 153
+FAIL  mutants: 50 > baseline 46. Fix the new violations; do not raise the baseline
+OK    dead-code: 14 = baseline 14
+OK    boundaries: 0 = baseline 0
+OK    god-files: 2 = baseline 2
+OK    commented-code: 0 = baseline 0
+OK    type-escapes: 90 = baseline 90
+OK    mocks: 0 = baseline 0
+OK    fixed-waits: 6 = baseline 6
+OK    brittle-selectors: 32 = baseline 32
+OK    context-bytes: 25 = baseline 25

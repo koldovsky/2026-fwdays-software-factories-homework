@@ -1,0 +1,17 @@
+$ bun run typecheck && bun run test && bun run build && bun ../../scripts/check-neutral.ts
+$ tsc --noEmit
+$ bun test --parallel --timeout 30000
+bun test v1.4.5 (a7733435c) 4x PARALLEL
+
+ 1318 pass
+ 28 skip
+ 0 fail
+ 20788 expect() calls
+Ran 1346 tests across 65 files. [106.67s]
+$ bun build.ts
+built trust-factory/core/tf/dist/tf.js
+OK    the framework names no specific project
+
+real	1m47.253s
+user	3m29.861s
+sys	1m23.009s

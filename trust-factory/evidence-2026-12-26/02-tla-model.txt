@@ -1,0 +1,15 @@
+OK    Race: holds, 389048 states
+      two PRs that break together, two tf land at once, one may die at any step
+OK    Edits: holds, 446278 states
+      the same PRs, with a push and a rebase
+OK    SharedFile: holds, 441814 states
+      two PRs that change the same file, with a push and a rebase
+OK    Live: holds, 382 states
+      a person follows tf queue
+OK    Chain: holds, 297646 states
+      three PRs, neighbours share a file
+merge-queue model: OK (5 runs as expected)
+
+real	1m2.444s
+user	2m38.239s
+sys	0m4.837s

@@ -1,0 +1,30 @@
+tf-metrics: complete
+eresemai/g-sr-consulting, 2026-12-12T18:16:50Z to 2026-12-26T18:16:50Z
+
+Delivery
+  merged PRs              51
+  PR open to merge        p50 47 min, p95 858 min (proxy)
+First attempt
+  first verdict PASS      67% (24/36, 15 excluded)
+  verdicts, per PR        55, 1.53
+  final verdict on head   97% (35/36), same-patch reuse 0
+By author model (first verdict FAIL, 95% interval, rounds per PR)
+  claude fable 5.2        100% (1/1), 21-100%, 1  (small sample)
+  claude opus 5.5         43% (9/21), 25-64%, 1.81  (small sample)
+  claude opus 5.6         17% (2/12), 5-45%, 1.17  (small sample)
+  claude sonnet 5.5       0% (0/1), 0-79%, 1  (small sample)
+  mixed                   0% (0/1), 0-79%, 1  (small sample)
+  left out: 15 without a verdict, 0 with unreadable commits
+Friction
+  BLOCKED or STALE        0% (0/55)
+  top reasons             protected:.trust-factory/ratchet.json 12, check:scope 9, protected:.trust-factory/env.json 9, protected:.trust-factory/bin/tf.js 8, protected:.claude/agents/tf-verifier.md 6
+Outcomes
+  reverted                2% (1/51)
+  sampled positives       80% (20/25)
+  false PASS in sample    0% (0/20)
+  trust                   L1, streak 59 of 59
+Shadow (would L2 have merged it, by the evidence?)
+  would land              37% (19/51)
+  land: clean / false PASS / unsampled   14 / 0 / 5
+  hold: clean / false PASS / unsampled   6 / 0 / 26
+  hold reasons            no-verdict 15, verdict-fail 11, no-build 4, human-gate 2

@@ -1,0 +1,65 @@
+commit 1e38ca03af459aba96f57e7745070f2fc668c24d
+Author: DS-01 author agent
+Date: Fri Dec 18 19:54:49 2026 +0000
+
+fix(DS-01): associate form labels with inputs and raise label contrast
+
+
+diff --git a/components/ui/Input.tsx b/components/ui/Input.tsx
+index b8b1578..9256131 100644
+--- a/components/ui/Input.tsx
++++ b/components/ui/Input.tsx
+@@ -1,4 +1,4 @@
+-import React, { useState } from 'react';
++import React, { useId, useState } from 'react';
+ 
+ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement | HTMLTextAreaElement> {
+   label: string;
+@@ -17,10 +17,13 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
+       className = '',
+       value,
+       onChange,
++      id,
+       ...props
+     },
+     ref
+   ) => {
++    const generatedId = useId();
++    const inputId = id ?? generatedId;
+     const [isFocused, setIsFocused] = useState(false);
+     const hasValue = value !== undefined && value !== '';
+ 
+@@ -35,7 +38,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
+     `.trim();
+ 
+     const labelStyles = `
+-      absolute left-4 text-zinc-500
++      absolute left-4 text-zinc-400
+       transition-all duration-200 pointer-events-none
+       ${isFocused || hasValue
+         ? '-top-2.5 text-xs bg-black px-2'
+@@ -54,6 +57,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
+           <textarea
+             ref={ref as React.Ref<HTMLTextAreaElement>}
+             className={`${inputBaseStyles} min-h-[120px] resize-none`}
++            id={inputId}
+             rows={rows}
+             value={value}
+             onChange={onChange}
+@@ -64,6 +68,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
+         ) : (
+           <input
+             ref={ref as React.Ref<HTMLInputElement>}
++            id={inputId}
+             className={inputBaseStyles}
+             value={value}
+             onChange={onChange}
+@@ -72,7 +77,7 @@ export const Input = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, In
+             {...(props as React.InputHTMLAttributes<HTMLInputElement>)}
+           />
+         )}
+-        <label className={labelStyles}>
++        <label htmlFor={inputId} className={labelStyles}>
+           {label}
+         </label>
+         {error && (

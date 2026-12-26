@@ -1,0 +1,3 @@
+$ node DS-01-holdout.mjs http://localhost:4321   # on 7d80414
+DS-01 holdout: 0/15
+exit=1

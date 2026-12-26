@@ -1,0 +1,17 @@
+{
+  "task": "DS-01",
+  "attempt": 1,
+  "max_attempts": 2,
+  "candidate_sha": "1e38ca03af459aba96f57e7745070f2fc668c24d",
+  "base_ref": "origin/main",
+  "base_sha": "7d804143bc208374757dd338a238d87b42e5a1eb",
+  "command": "bun .trust-factory/bin/tf.js gate --base-ref origin/main",
+  "exit_code": 0,
+  "gate": "tf-gate: PASS",
+  "design": "DS-01: PASS 3/3",
+  "verdict": "ACCEPTED_BY_GATE",
+  "evidence": "/mnt/project-files/homework/runs/DS-01/a1-1e38ca0",
+  "started": "2026-12-18T19:55:06Z",
+  "finished": "2026-12-18T19:55:33Z",
+  "model_cost_usd": null
+}

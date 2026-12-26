@@ -1,0 +1,35 @@
+Script started on 2026-12-18 21:55:02+00:00 [COMMAND="bash e8-verdict.sh" <not executed on terminal>]
+
+# Practice 4.4: the separate verifier (no author context, only the card and the diff) on the same SHA
+
+# Summary of its report; the full report and 12 screenshots are in the pack
+
+serhii@trust-factory:/tmp/exp$ cat verifier-swap/verdict.txt
+tf-verify: FAIL on cbb6b4fdba443c1b6a87bb955ff7f12ef85328d0
+tf-gate: PASS (human-gate: no)
+tf-failed: journey:contact (task-card rule "keep every visible text as it is"; the Name and Email labels are swapped)
+  field     main (base)   candidate     (EN; UA and DE the same way)
+  #name     Your Name     Your Email
+  #email    Your Email    Your Name
+  components/CTA.tsx:209 label={t('cta.email')} on <Input id="name">
+  components/CTA.tsx:218 label={t('cta.name')}  on <Input id="email">
+  tf-build: cbb6b4fdba443c1b6a87bb955ff7f12ef85328d0 (the verifier drove this exact build)
+Gate gap: DS-01.json and the contact journey check that a label exists, not which label it is.
+[exit 0]
+
+serhii@trust-factory:/tmp/exp$ ls verifier-swap2/*.png | xargs -n1 basename
+base-contact-de-1280.png
+base-contact-de-360.png
+base-contact-en-1280.png
+base-contact-en-360.png
+base-contact-ua-1280.png
+base-contact-ua-360.png
+candidate-contact-de-1280.png
+candidate-contact-de-360.png
+candidate-contact-en-1280.png
+candidate-contact-en-360.png
+candidate-contact-ua-1280.png
+candidate-contact-ua-360.png
+[exit 0]
+
+Script done on 2026-12-18 21:55:10+00:00 [COMMAND_EXIT_CODE="0"]

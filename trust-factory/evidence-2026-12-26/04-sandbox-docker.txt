@@ -1,0 +1,37 @@
+bun test v1.4.5 (a7733435c)
+
+ 11 pass
+ 17 skip
+ 0 fail
+ 34 expect() calls
+Ran 28 tests across 1 file. [19.48s]
+
+# з JUnit-звіту того самого запуску
+pass planted code finds no variable, home folder, engine or folder of this machine
+pass with no network: only loopback, no name and no address answers
+pass with one host allowed: that one answers, another is refused and named, and going round the proxy fails
+pass what the code leaves behind stays in the container, and the container goes away
+pass it cannot change the machine: no root there, and nothing outside its own folder can be written
+pass memory over the limit ends the sandbox, and that is BLOCKED
+skipped what the code writes to /tmp counts as memory, and the reason is told
+skipped after close nothing is left: no process, no folder
+skipped when the program that watches over it is killed, the sandbox ends with it
+pass files go in and out whole, and output is not lost
+pass a command killed by a signal has no answer of its own
+pass an app stays up between commands, is asked for its build inside, and opens no port here
+pass a command past its time limit is stopped in the container too
+pass the test of a fix is run in two sandboxes
+skipped planted code finds no variable, home folder, engine or folder of this machine
+skipped with no network: only loopback, no name and no address answers
+skipped with one host allowed: that one answers, another is refused and named, and going round the proxy fails
+skipped what the code leaves behind stays in the container, and the container goes away
+skipped it cannot change the machine: no root there, and nothing outside its own folder can be written
+skipped memory over the limit ends the sandbox, and that is BLOCKED
+skipped what the code writes to /tmp counts as memory, and the reason is told
+skipped after close nothing is left: no process, no folder
+skipped when the program that watches over it is killed, the sandbox ends with it
+skipped files go in and out whole, and output is not lost
+skipped a command killed by a signal has no answer of its own
+skipped an app stays up between commands, is asked for its build inside, and opens no port here
+skipped a command past its time limit is stopped in the container too
+skipped the test of a fix is run in two sandboxes
