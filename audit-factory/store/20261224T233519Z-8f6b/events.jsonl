@@ -1,0 +1,3 @@
+{"time":"2026-12-24T23:35:19.554Z","actor":"probe.mjs","stage":"sandbox","status":"isolated"}
+{"time":"2026-12-24T23:35:21.739Z","actor":"po","stage":"task","status":"received"}
+{"time":"2026-12-24T23:35:23.278Z","actor":"controller","stage":"decision","status":"ERROR"}

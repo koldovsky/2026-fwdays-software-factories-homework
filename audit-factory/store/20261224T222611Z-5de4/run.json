@@ -1,0 +1,14 @@
+{
+  "id": "20261224T222611Z-5de4",
+  "action": "run",
+  "started": "2026-12-24T22:26:11.864Z",
+  "seconds": 0.003,
+  "verdict": "ERROR",
+  "reason": "ENOENT holdout.json",
+  "changed": 0,
+  "costUsd": 0,
+  "before": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "model": "claude-sonnet-5-6",
+  "after": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a"
+}

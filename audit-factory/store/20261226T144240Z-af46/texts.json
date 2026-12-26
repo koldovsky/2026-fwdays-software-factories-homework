@@ -1,0 +1,3 @@
+{
+  "security.audit_log_viewed": "Адміністратор [actor]: переглянуто аудит лог за період [date_from] – [date_to]"
+}

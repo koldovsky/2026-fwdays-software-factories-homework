@@ -1,0 +1,4 @@
+{
+  "user.allowed_permission": "Користувачу [email] надано дозвіл",
+  "user.revoked_permission": "У користувача [email] відкликано дозвіл «[permission]»"
+}

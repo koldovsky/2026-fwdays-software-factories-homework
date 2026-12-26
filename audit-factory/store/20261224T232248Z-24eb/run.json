@@ -1,0 +1,24 @@
+{
+  "id": "20261224T232248Z-24eb",
+  "action": "run",
+  "started": "2026-12-24T23:22:48.380Z",
+  "seconds": 142.908,
+  "verdict": "ACCEPTED",
+  "reason": "",
+  "changed": 1,
+  "costUsd": 0.032729999999999995,
+  "before": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "model": "claude-sonnet-5-6",
+  "holdout": "немає",
+  "task": "84f7d1b794458e47c4aacc900b63e2d0a8efc9d5d22f5969214fa411b3467972",
+  "errors": {},
+  "changes": [
+    {
+      "key": "file.shared",
+      "before": "Користувач [actor] відкрив користувачу [email] доступ до файлу «[file]»",
+      "after": "Користувач [actor]: надано доступ до файлу «[file]» користувачу [email]"
+    }
+  ],
+  "after": "4c0811b56dae27373e0cc34d67ad679601ac15acd50573455bb86d4a5eab7e85"
+}

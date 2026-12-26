@@ -1,11 +1,12 @@
 {
-  "name": "fwdays-factory-lab",
+  "name": "audit-factory",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "demo": "node factory.mjs demo",
-    "check": "node factory.mjs check",
-    "test": "node --test factory.test.mjs"
+    "factory": "node audit-factory/control/factory.mjs run ../holdout/holdout.json",
+    "demo:broken": "node audit-factory/control/factory.mjs check ../holdout/holdout.json audit-factory/control/demo/broken.json",
+    "demo:fixed": "node audit-factory/control/factory.mjs check ../holdout/holdout.json audit-factory/control/demo/fixed.json",
+    "test": "node --test \"audit-factory/**/*.test.mjs\""
   }
 }

@@ -1,0 +1,10 @@
+{
+  "verdict": "ACCEPTED",
+  "sha256": {
+    "baseline": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+    "candidate": "17398f315aa6f4f8afade57ee21281e3398b4d357c0c8b1b5ec5884bfdcd0c76",
+    "scope": "f2900cd3a97b33d41e824ec08e37924b36e9f20c7c892a2d743836f4e40ad9ce",
+    "holdout": "немає"
+  },
+  "errors": {}
+}

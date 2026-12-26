@@ -1,0 +1,42 @@
+{
+  "rules.md": {
+    "approved": "2026-12-24",
+    "sha256": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413"
+  },
+  "gender.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "84620a18d94585e4100d3b2816b73bca9476a21b3eba75650e3d0153aa06029e"
+  },
+  "checks.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "eaa623a2ebb57ba97d620ce04ad43bbc2d5bbd45ead0d64db429d3b50d7f7b38"
+  },
+  "render.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "484baa3cbd067b59c444aabf9be57009866285e7aed83c8369a070522afd398e"
+  },
+  "check.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "f31b4f9a11a253e47f2af26c9503f6d4ee5adbbc8a4f8bdcd072fc9444af22f1"
+  },
+  "agent.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "c5ec29e0093be776882c0e02ed61114148c2bc13560a45693d42a4e6ba6255f1"
+  },
+  "proxy.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "ba5bb382d066189d76b14ee70f4fcc76cad985aa4a192256f6709a07025930af"
+  },
+  "probe.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "aa8c2f8ae76f6c50b9ddd3531e60e8bc81a97171eabc1d9e339700569b55a468"
+  },
+  "Dockerfile": {
+    "approved": "2026-12-24",
+    "sha256": "b6cf0f44dae311b831bfb64dd8f17085e2f20a9a7ac5343e74f791b14ee321e2"
+  },
+  "factory.mjs": {
+    "approved": "2026-12-24",
+    "sha256": "d7c686dc8b105eaaa5b0d8f26c13ff00925fd0586809511cdc6429dffd727c71"
+  }
+}

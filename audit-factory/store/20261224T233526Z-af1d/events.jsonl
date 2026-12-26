@@ -1,0 +1,4 @@
+{"time":"2026-12-24T23:35:26.691Z","actor":"probe.mjs","stage":"sandbox","status":"isolated"}
+{"time":"2026-12-24T23:36:55.704Z","actor":"po","stage":"task","status":"received"}
+{"time":"2026-12-24T23:37:03.497Z","actor":"agent","stage":"plan","status":"proposed"}
+{"time":"2026-12-24T23:37:03.498Z","actor":"controller","stage":"decision","status":"QUESTION"}

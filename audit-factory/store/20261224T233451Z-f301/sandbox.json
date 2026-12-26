@@ -1,0 +1,9 @@
+{
+  "api": true,
+  "otherHost": false,
+  "direct": false,
+  "files": {
+    "код перевірок": false,
+    "історія сесій": false
+  }
+}

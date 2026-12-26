@@ -1,0 +1,402 @@
+[
+  {
+    "key": "user.allowed_permission",
+    "text": "Користувачу [email] надано дозвіл"
+  },
+  {
+    "key": "user.revoked_permission",
+    "text": "У користувача [email] відкликано дозвіл «[permission]»"
+  },
+  {
+    "key": "user.created",
+    "text": "Адміністратор [actor] створив обліковий запис [email]"
+  },
+  {
+    "key": "user.deleted",
+    "text": "Адміністратор [actor] видалив обліковий запис [email]"
+  },
+  {
+    "key": "user.invited",
+    "text": "Користувач [actor] запросив [email] в організацію «[org]»"
+  },
+  {
+    "key": "user.invitation_accepted",
+    "text": "Користувач [email] прийняв запрошення в організацію «[org]»"
+  },
+  {
+    "key": "user.blocked",
+    "text": "Адміністратор [actor] заблокував користувача [email]. Причина: [block_reason]"
+  },
+  {
+    "key": "user.unblocked",
+    "text": "Адміністратор [actor] розблокував користувача [email]"
+  },
+  {
+    "key": "user.email_changed",
+    "text": "Email користувача змінено з [old_email] на [new_email]"
+  },
+  {
+    "key": "user.profile_updated",
+    "text": "Користувач [email] оновив у профілі поле «[field]»"
+  },
+  {
+    "key": "auth.login_succeeded",
+    "text": "Користувач [email] увійшов у систему з IP [ip]"
+  },
+  {
+    "key": "auth.login_failed",
+    "text": "Невдала спроба входу для [email] з IP [ip]. Причина: [login_error]"
+  },
+  {
+    "key": "auth.logout",
+    "text": "Користувач [email] вийшов із системи"
+  },
+  {
+    "key": "auth.password_changed",
+    "text": "Користувач [email] змінив пароль"
+  },
+  {
+    "key": "auth.password_reset_requested",
+    "text": "Для [email] запитано скидання пароля з IP [ip]"
+  },
+  {
+    "key": "auth.mfa_enabled",
+    "text": "Користувач [email] увімкнув двофакторну автентифікацію: [method]"
+  },
+  {
+    "key": "auth.mfa_disabled",
+    "text": "Користувач [email] вимкнув двофакторну автентифікацію"
+  },
+  {
+    "key": "auth.account_locked",
+    "text": "Обліковий запис [email] заблоковано. Невдалих спроб входу: [attempts]"
+  },
+  {
+    "key": "auth.sso_login",
+    "text": "Користувач [email] увійшов через SSO-провайдера «[provider]»"
+  },
+  {
+    "key": "auth.session_expired",
+    "text": "Сесію [session_id] користувача [email] завершено через неактивність"
+  },
+  {
+    "key": "role.created",
+    "text": "Адміністратор [actor] створив роль «[role]»"
+  },
+  {
+    "key": "role.deleted",
+    "text": "Адміністратор [actor] видалив роль «[role]»"
+  },
+  {
+    "key": "role.renamed",
+    "text": "Адміністратор [actor] перейменував роль «[old_role]» на «[new_role]»"
+  },
+  {
+    "key": "role.assigned",
+    "text": "Адміністратор [actor] призначив користувачу [email] роль «[role]»"
+  },
+  {
+    "key": "role.unassigned",
+    "text": "Адміністратор [actor] зняв із користувача [email] роль «[role]»"
+  },
+  {
+    "key": "role.permission_added",
+    "text": "До ролі «[role]» додано дозвіл «[permission]»"
+  },
+  {
+    "key": "role.permission_removed",
+    "text": "Із ролі «[role]» вилучено дозвіл «[permission]»"
+  },
+  {
+    "key": "role.cloned",
+    "text": "Адміністратор [actor] створив роль «[new_role]» як копію ролі «[role]»"
+  },
+  {
+    "key": "role.default_changed",
+    "text": "Адміністратор [actor] зробив роль «[role]» типовою в організації «[org]»"
+  },
+  {
+    "key": "role.expired",
+    "text": "Тимчасова роль «[role]» користувача [email] припинила діяти [date]"
+  },
+  {
+    "key": "team.created",
+    "text": "Користувач [email] створив команду «[team]»"
+  },
+  {
+    "key": "team.deleted",
+    "text": "Користувач [email] видалив команду «[team]»"
+  },
+  {
+    "key": "team.renamed",
+    "text": "Користувач [email] перейменував команду «[old_team]» на «[new_team]»"
+  },
+  {
+    "key": "team.member_added",
+    "text": "Користувач [actor] додав [email] до команди «[team]»"
+  },
+  {
+    "key": "team.member_removed",
+    "text": "Користувач [actor] вилучив [email] з команди «[team]»"
+  },
+  {
+    "key": "team.member_left",
+    "text": "Користувач [email] залишив команду «[team]»"
+  },
+  {
+    "key": "team.lead_changed",
+    "text": "У команди «[team]» новий керівник: [email]"
+  },
+  {
+    "key": "team.access_granted",
+    "text": "Команда «[team]» отримала доступ до проєкту «[project]»"
+  },
+  {
+    "key": "team.access_revoked",
+    "text": "Команда «[team]» втратила доступ до проєкту «[project]»"
+  },
+  {
+    "key": "team.settings_updated",
+    "text": "Користувач [email] змінив налаштування «[setting]» команди «[team]»"
+  },
+  {
+    "key": "project.created",
+    "text": "Користувач [email] створив проєкт «[project]»"
+  },
+  {
+    "key": "project.deleted",
+    "text": "Користувач [email] видалив проєкт «[project]»"
+  },
+  {
+    "key": "project.archived",
+    "text": "Користувач [email] архівував проєкт «[project]»"
+  },
+  {
+    "key": "project.restored",
+    "text": "Користувач [email] відновив проєкт «[project]» з архіву"
+  },
+  {
+    "key": "project.renamed",
+    "text": "Користувач [email] перейменував проєкт «[old_project]» на «[new_project]»"
+  },
+  {
+    "key": "project.duplicated",
+    "text": "Користувач [email] створив копію проєкту «[project]»"
+  },
+  {
+    "key": "project.visibility_changed",
+    "text": "Користувач [email] змінив видимість проєкту «[project]» з «[old_visibility]» на «[new_visibility]»"
+  },
+  {
+    "key": "project.owner_transferred",
+    "text": "Право власності на проєкт «[project]» передано від [actor] до [email]"
+  },
+  {
+    "key": "project.member_added",
+    "text": "Користувач [actor] додав [email] до проєкту «[project]» з роллю «[role]»"
+  },
+  {
+    "key": "project.member_removed",
+    "text": "Користувач [actor] вилучив [email] з проєкту «[project]»"
+  },
+  {
+    "key": "file.uploaded",
+    "text": "Користувач [email] додав файл «[file]» до проєкту «[project]»"
+  },
+  {
+    "key": "file.downloaded",
+    "text": "Користувач [email] завантажив файл «[file]» на свій пристрій"
+  },
+  {
+    "key": "file.viewed",
+    "text": "Користувач [email] переглянув файл «[file]»"
+  },
+  {
+    "key": "file.edited",
+    "text": "Користувач [email] відредагував файл «[file]»"
+  },
+  {
+    "key": "file.renamed",
+    "text": "Користувач [email] перейменував файл «[old_file]» на «[new_file]»"
+  },
+  {
+    "key": "file.moved",
+    "text": "Користувач [email] перемістив файл «[file]» до папки «[folder]»"
+  },
+  {
+    "key": "file.deleted",
+    "text": "Користувач [email] видалив файл «[file]»"
+  },
+  {
+    "key": "file.restored",
+    "text": "Користувач [email] відновив файл «[file]» з кошика"
+  },
+  {
+    "key": "file.shared",
+    "text": "Користувач [actor] відкрив користувачу [email] доступ до файлу «[file]»"
+  },
+  {
+    "key": "file.public_link_created",
+    "text": "Користувач [email] створив публічне посилання на файл «[file]», чинне до [expires_at]"
+  },
+  {
+    "key": "api_key.created",
+    "text": "Користувач [email] створив API-ключ «[key_name]»"
+  },
+  {
+    "key": "api_key.viewed",
+    "text": "Користувач [email] переглянув API-ключ «[key_name]»"
+  },
+  {
+    "key": "api_key.renamed",
+    "text": "Користувач [email] перейменував API-ключ «[old_key_name]» на «[new_key_name]»"
+  },
+  {
+    "key": "api_key.rotated",
+    "text": "Користувач [email] перевипустив API-ключ «[key_name]»"
+  },
+  {
+    "key": "api_key.revoked",
+    "text": "Користувач [email] відкликав API-ключ «[key_name]»"
+  },
+  {
+    "key": "api_key.expired",
+    "text": "Строк дії API-ключа «[key_name]» минув [date]"
+  },
+  {
+    "key": "api_key.scope_changed",
+    "text": "Користувач [email] змінив права API-ключа «[key_name]» з «[old_scope]» на «[new_scope]»"
+  },
+  {
+    "key": "api_key.used_from_new_ip",
+    "text": "API-ключ «[key_name]» використано з нової IP-адреси [ip]"
+  },
+  {
+    "key": "api_key.rate_limit_exceeded",
+    "text": "API-ключ «[key_name]» перевищив ліміт запитів: [requests] за [duration]"
+  },
+  {
+    "key": "api_key.access_denied",
+    "text": "Запит з API-ключем «[key_name]» до ресурсу «[resource]» відхилено"
+  },
+  {
+    "key": "integration.connected",
+    "text": "Користувач [email] підключив інтеграцію «[integration]»"
+  },
+  {
+    "key": "integration.disconnected",
+    "text": "Користувач [email] відключив інтеграцію «[integration]»"
+  },
+  {
+    "key": "integration.sync_started",
+    "text": "Запущено синхронізацію проєкту «[project]» з «[integration]»"
+  },
+  {
+    "key": "integration.sync_completed",
+    "text": "Синхронізацію з «[integration]» завершено. Оброблено записів: [records]"
+  },
+  {
+    "key": "integration.sync_failed",
+    "text": "Помилка синхронізації з «[integration]»: [sync_error]"
+  },
+  {
+    "key": "integration.permissions_updated",
+    "text": "Інтеграція «[integration]» отримала дозвіл «[permission]»"
+  },
+  {
+    "key": "integration.token_refreshed",
+    "text": "Токен доступу інтеграції «[integration]» оновлено [date]"
+  },
+  {
+    "key": "integration.webhook_created",
+    "text": "Користувач [email] створив вебхук на адресу [url]"
+  },
+  {
+    "key": "integration.webhook_deleted",
+    "text": "Користувач [email] видалив вебхук на адресу [url]"
+  },
+  {
+    "key": "integration.webhook_failed",
+    "text": "Вебхук на адресу [url] не доставлено. Кількість спроб: [attempts]"
+  },
+  {
+    "key": "billing.plan_changed",
+    "text": "Користувач [email] змінив тарифний план з «[old_plan]» на «[new_plan]»"
+  },
+  {
+    "key": "billing.subscription_cancelled",
+    "text": "Користувач [email] скасував підписку «[plan]»"
+  },
+  {
+    "key": "billing.seats_changed",
+    "text": "Користувач [email] змінив кількість місць з [old_seats] на [new_seats]"
+  },
+  {
+    "key": "billing.card_added",
+    "text": "Користувач [email] додав платіжну картку, що закінчується на [card_digits]"
+  },
+  {
+    "key": "billing.card_removed",
+    "text": "Користувач [email] видалив платіжну картку, що закінчується на [card_digits]"
+  },
+  {
+    "key": "billing.invoice_issued",
+    "text": "Організації «[org]» виставлено рахунок [invoice_id] на суму [amount]"
+  },
+  {
+    "key": "billing.invoice_downloaded",
+    "text": "Користувач [email] завантажив рахунок [invoice_id]"
+  },
+  {
+    "key": "billing.payment_succeeded",
+    "text": "Оплату на суму [amount] за рахунком [invoice_id] проведено"
+  },
+  {
+    "key": "billing.payment_failed",
+    "text": "Оплату на суму [amount] за рахунком [invoice_id] відхилено. Причина: [payment_error]"
+  },
+  {
+    "key": "billing.refund_issued",
+    "text": "За рахунком [invoice_id] повернено [amount]"
+  },
+  {
+    "key": "security.policy_updated",
+    "text": "Адміністратор [actor] оновив політику безпеки «[policy]»"
+  },
+  {
+    "key": "security.ip_allowlist_added",
+    "text": "Адміністратор [actor] додав IP [ip] до списку дозволених"
+  },
+  {
+    "key": "security.ip_allowlist_removed",
+    "text": "Адміністратор [actor] вилучив IP [ip] зі списку дозволених"
+  },
+  {
+    "key": "security.suspicious_login",
+    "text": "Підозрілий вхід користувача [email]. Місце: [location]"
+  },
+  {
+    "key": "security.new_device",
+    "text": "Користувач [email] увійшов з нового пристрою «[device]»"
+  },
+  {
+    "key": "security.access_denied",
+    "text": "Користувачу [email] відмовлено в доступі до ресурсу «[resource]»"
+  },
+  {
+    "key": "security.impersonation_started",
+    "text": "Адміністратор [actor] увійшов у систему від імені користувача [email]"
+  },
+  {
+    "key": "security.data_exported",
+    "text": "Користувач [email] експортував дані проєкту «[project]» у форматі [format]"
+  },
+  {
+    "key": "security.audit_log_viewed",
+    "text": "Адміністратор [actor] переглянув журнал аудиту за період [date_from] – [date_to]"
+  },
+  {
+    "key": "security.retention_changed",
+    "text": "Адміністратор [actor] змінив строк зберігання даних з [old_retention] на [new_retention]"
+  }
+]

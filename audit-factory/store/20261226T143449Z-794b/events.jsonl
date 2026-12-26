@@ -1,0 +1,3 @@
+{"time":"2026-12-26T14:34:49.296Z","actor":"human","stage":"texts","status":"prepared"}
+{"time":"2026-12-26T14:34:49.802Z","actor":"check.mjs","stage":"checks","status":"REJECTED"}
+{"time":"2026-12-26T14:34:49.803Z","actor":"controller","stage":"decision","status":"REJECTED"}
