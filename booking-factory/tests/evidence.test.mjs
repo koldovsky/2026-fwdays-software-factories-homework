@@ -1,4 +1,4 @@
-// The submission texts are bound to the committed evidence: a score, a path or a digest that
+// The texts of the repository are bound to the committed evidence: a score, a path or a digest that
 // the records do not back is a failing test. It reads the real folder and writes nothing. It
 // fails until a human has approved, `evidence` has written proof/ and the texts are filled in.
 import assert from 'node:assert/strict';
@@ -12,7 +12,6 @@ import { REAL_ROOT, json, read } from './helpers.mjs';
 const REPOSITORY = join(REAL_ROOT, '..');
 const TEXTS = {
   readme: join(REAL_ROOT, 'README.md'),
-  pullRequest: join(REAL_ROOT, 'submission', 'pr-body.md'),
   assessment: join(REPOSITORY, 'factory-assessment.md')
 };
 const here = path => join(REAL_ROOT, path);
@@ -123,9 +122,11 @@ describe('digests and reports', () => {
     for (const digest of [defective, fixed, control]) {
       assert.ok(read(TEXTS.readme).includes(digest), `README.md lacks ${digest}`);
     }
-    const line = name => read(TEXTS.pullRequest).match(new RegExp(`^${name}:.*$`, 'm'))?.[0].slice(0, 250) ?? '';
-    assert.ok(line('Відмова').includes(defective) && line('Відмова').includes('REJECTED'));
-    assert.ok(line('Приймання').includes(fixed) && line('Приймання').includes('ACCEPTED'));
+    // Each verdict line of the README names its own candidate, under the current rules.
+    for (const [verdict, candidate] of [['REJECTED', defective], ['ACCEPTED', fixed]]) {
+      const line = new RegExp(`^${verdict} .*candidate ${candidate}  control ${control} `, 'm');
+      assert.match(read(TEXTS.readme), line, `README.md lacks the ${verdict} line of ${candidate}`);
+    }
   });
 
   test('the approvals are for the current files', () => {
