@@ -14,7 +14,7 @@ import { APP, FACTORY, WORKSPACE, answer, approvedHash, change, git, list, read,
 
 const WAIT_SECONDS = 600;
 const MODEL = 'gpt-6.3-astra';
-const EFFORT = 'high';
+const EFFORT = 'medium';
 
 const say = (text) => print(`[gate] ${text}\n`);
 const end = (code, text) => {
@@ -121,6 +121,7 @@ Earlier FE-checker reviews of this story: ${number > 1 ? `${REVIEWS}/${us.id}_*.
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     print(output.slice(-1500));
     if (/model_not_found|not supported when using Codex/.test(output)) end(2, `Codex cannot use ${MODEL}. Stop and tell the human. Do not use another model.`);
+    if (/hit your usage limit/i.test(output)) end(2, 'the Codex usage limit is reached, so there is no review. Stop and tell the human, with the reset time shown above. Do not run it again before then.');
     end(1, `there is no review: Codex ended with exit code ${result.status}. Log the failure, then run it again.`);
   }
   const text = readFileSync(draft, 'utf8');

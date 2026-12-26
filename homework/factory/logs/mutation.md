@@ -141,3 +141,90 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | alerts-statistic/src/app/alerts.ts:48 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 3a7c1da92f67, with the same app code; see the reason there |
 | alerts-statistic/src/app/kyiv-time.ts:47 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 3a7c1da92f67, with the same app code; see the reason there |
 | alerts-statistic/src/app/kyiv-time.ts:60 | StringLiteral: ```` | Survived | None needed: the same mutant as in change 3a7c1da92f67, with the same app code; see the reason there |
+
+## US-003, change d9507d973bec
+
+- **Date:** 2026-12-26T16:17:56.417Z
+- **Story hash:** ee632a4ca303bda5017db8fe2952dd15c58c50a1f7ae0b6134e060e316417472
+- **Change hash:** d9507d973becd8e820906fda780e5153855fc37f50f449627b615ea188fe89ed
+- **Files:** src/app/alert-history.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/kyiv-time.ts, src/app/questions.ts, src/app/ranking.ts, src/app/worst-day.ts, src/app/worst-days.ts
+- **Result:** Stryker could not run (exit code 1). 18:18:09 (20032) ERROR Stryker Unexpected error occurred while running Stryker ExecaError: Command failed with exit code 1: npx --no -- ng test --dump-virtual-files "--watch=false" X [ERROR] TS2322: Type 'string[] | ({ label?: undefined; value?: undefined; } | { label: string; value: string; } | undefined)[] | undefined' is not assignable to type 'readonly Ranked[]'.\r at getFinalError (file:///D:/Education/External/AI/SoftwareFactories/2026-fwdays-software-factories-homework/homework/alerts-sta
+
+## US-003, change 5d8cb6111321
+
+- **Date:** 2026-12-26T16:19:41.412Z
+- **Story hash:** ee632a4ca303bda5017db8fe2952dd15c58c50a1f7ae0b6134e060e316417472
+- **Change hash:** 5d8cb6111321fee9377bcdd7ebf155ee3346b8b8b81575b10dd66fc77c598232
+- **Files:** src/app/alert-history.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/kyiv-time.ts, src/app/questions.ts, src/app/ranking.ts, src/app/worst-day.ts, src/app/worst-days.ts
+- **Score:** 89.4% (161 of 180 mutants caught)
+- **Not usable:** 9
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/worst-day.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line is not reached. The component is shown only when the history is loaded, and the service sets the complete days before that state. The line is there for the type, which allows no days |
+| alerts-statistic/src/app/worst-day.ts:16 | ConditionalExpression: `false` | Survived | None needed: the line is not reached. The component is shown only when the history is loaded, and the service sets the complete days before that state. The line is there for the type, which allows no days |
+| alerts-statistic/src/app/alert-history.ts:10 | StringLiteral: `""` | Survived | None needed: the same mutant as `alert-history.ts:9` in US-002 change d7f6b7f590ad, where FE-maker gives the reason (the line moved down by one) |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same result. The two differ only for equal texts, and then both give the same text |
+| alerts-statistic/src/app/days.ts:22 | ConditionalExpression: `false` | Survived | Test added: `US-003-AC1: lists the rows of the example from records listed from newest to oldest` (and `in a mixed order`) |
+| alerts-statistic/src/app/days.ts:26 | MethodExpression: `earliest` | Survived | Test added: `US-003-AC1: counts from the day after an earliest record at 23:30 in Kyiv` (and `at 00:30`). Caught on a computer in America/New_York and in Europe/Kyiv; in UTC the mutant gives the same day |
+| alerts-statistic/src/app/days.ts:39 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same totals. The added entry has no day, and `undefined` is never within the complete days, so it is left out |
+| alerts-statistic/src/app/days.ts:43 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same totals. The loop then also cuts the last day at its following midnight: one part up to that midnight and one negative part back to the end, which add up to the same. It only costs a midnight calculation |
+| alerts-statistic/src/app/format.ts:2 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:3 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:7 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:8 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:9 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:10 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:12 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/format.ts:13 | StringLiteral: `""` | Survived | Test added: `US-003-AC1: names the months ... in the dates` (4 cases, all 12 months) |
+| alerts-statistic/src/app/kyiv-time.ts:41 | MethodExpression: `new Date(kyivTime(instant)).toISOString()` | Survived | None needed: the same day. The only caller passes the text to `addDays`, which reads the full ISO text too and cuts it to the date after subtracting a day |
+| alerts-statistic/src/app/kyiv-time.ts:52 | StringLiteral: `""` | Survived | None needed: the text of the thrown error is never shown or logged, the same reason as in US-002 change d7f6b7f590ad |
+| alerts-statistic/src/app/kyiv-time.ts:65 | StringLiteral: ```` | Survived | None needed: the text of the thrown error is never shown or logged, the same reason as in US-002 change d7f6b7f590ad |
+
+## US-003, change c81fcf51793b
+
+- **Date:** 2026-12-26T16:28:42.924Z
+- **Story hash:** ee632a4ca303bda5017db8fe2952dd15c58c50a1f7ae0b6134e060e316417472
+- **Change hash:** c81fcf51793b3bd4e7cf1cc0bd03f26fc9cde5a2c4c02d05f16092be0a6c1c55
+- **Files:** src/app/alert-history.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/kyiv-time.ts, src/app/questions.ts, src/app/ranking.ts, src/app/worst-day.ts, src/app/worst-days.ts
+- **Score:** 95.0% (171 of 180 mutants caught)
+- **Not usable:** 9
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/worst-day.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/worst-day.ts:16 | ConditionalExpression: `false` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/alert-history.ts:10 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:39 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:43 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:41 | MethodExpression: `new Date(kyivTime(instant)).toISOString()` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:52 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:65 | StringLiteral: ```` | Survived | None needed: the same mutant as in change 5d8cb6111321, with the same app code; see the reason there |
+
+## US-003, change b1b52ab14d0b
+
+- **Date:** 2026-12-26T18:55:21.839Z
+- **Story hash:** ee632a4ca303bda5017db8fe2952dd15c58c50a1f7ae0b6134e060e316417472
+- **Change hash:** b1b52ab14d0bf0df60ee1dc24383293b2630e36b6e60861aaee5ea222735ff8c
+- **Files:** src/app/alert-history.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/kyiv-time.ts, src/app/questions.ts, src/app/ranking.ts, src/app/worst-day.ts, src/app/worst-days.ts
+- **Score:** 95.0% (171 of 180 mutants caught)
+- **Not usable:** 9
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/worst-day.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/worst-day.ts:16 | ConditionalExpression: `false` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/alert-history.ts:10 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/days.ts:39 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/days.ts:43 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:41 | MethodExpression: `new Date(kyivTime(instant)).toISOString()` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:52 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/kyiv-time.ts:65 | StringLiteral: ```` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "US-003_r1_b1b52ab14d0b",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T19:01:07.940Z",
+  "story": {
+    "id": "US-003",
+    "path": "factory/stories/US-003.md",
+    "sha256": "ee632a4ca303bda5017db8fe2952dd15c58c50a1f7ae0b6134e060e316417472"
+  },
+  "change": {
+    "sha256": "b1b52ab14d0bf0df60ee1dc24383293b2630e36b6e60861aaee5ea222735ff8c",
+    "baseCommit": "a93c45e6071247891d6081d7b62fac715080f034",
+    "summary": "Shows on the first tab the three complete days with the highest total alert time, with alerts split at midnight in Kyiv time, and remembers at each load which days are complete. Human decisions that apply: 0009 (complete days, split at midnight, later day first for equal totals), 0011 item 2 (26 and 27 February 2022 with 24 hours each may be shown as the worst days for now), 0013 (deliberate breaks as red runs for absence and guard tests). Technical decision 0016 defines the time of loading and the earliest record; a history without alert time on complete days is out of scope of the story.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/alert-history.ts",
+        "status": "modified",
+        "sha256": "66a14fc65030dd6a6536de588d96070e7807a81c4019be85836b06f3d62f4f38"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "e329402bbba5a52b9cc107676ab0b63d888e3ddec16a28c65c6b2b4979f74f43"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "e3c3ea7bf1e1387adb810db570f70129354ba63f8a7327713a8f88b089189471"
+      },
+      {
+        "path": "alerts-statistic/src/app/days.ts",
+        "status": "added",
+        "sha256": "083d45f8d743d9a83059c33120f310c473f20361e7e08de6503db0a4f2e074c7"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "added",
+        "sha256": "3cbb4bb1a63a63745d9d253e21a21fdec74194633783ebc13f874748d6872100"
+      },
+      {
+        "path": "alerts-statistic/src/app/kyiv-time.ts",
+        "status": "modified",
+        "sha256": "57b3ab7690dbec2f1f1c3ab69e89df6a602eb50d412d7dc6cd2131b06ad5852e"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "efb18ea2c60a59c14e734cb3072742442e09453cac3bab2a8cd60d802bbbb5eb"
+      },
+      {
+        "path": "alerts-statistic/src/app/ranking.ts",
+        "status": "added",
+        "sha256": "0fd138b5afd9b6d52cfd4f4b595a415b484382d039492b0dfe10acd280e39e94"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-day.spec.ts",
+        "status": "added",
+        "sha256": "530449ca445e7d75b2e3a744a4db5bd4e2aafcf3345ae7fd096ea1a642b4e926"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-day.ts",
+        "status": "added",
+        "sha256": "e2685d45e90353cc4381b4db431530c409576254ec436c2e0cdcf0962c8e9c7f"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-days.ts",
+        "status": "added",
+        "sha256": "c28663863b61a0d90eba298406650b584e803a68a4bc6bd9adac741474f45005"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 13,
+      "passed": 119,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 8
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-003_2_b1b52ab14d0b.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-003_loaded-live_b1b52ab14d0b.png"
+    ]
+  },
+  "previousRequest": null
+}

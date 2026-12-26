@@ -54,7 +54,7 @@ test('FE-checker gets facts only and runs read-only', () => {
   put('alerts-statistic/src/count.ts', 'export const count = 2;\n');
   reviewed();
   const prompt = get('prompt.txt');
-  assert.match(prompt, /-m gpt-6\.3-astra .*model_reasoning_effort=high .*--sandbox read-only .*approval_policy=never/);
+  assert.match(prompt, /-m gpt-6\.3-astra .*model_reasoning_effort=medium .*--sandbox read-only .*approval_policy=never/);
   for (const fact of [hash(), sha(STORY), BASE, 'added: alerts-statistic/src/count.ts', '"name":"unit-tests"']) assert.ok(prompt.includes(fact), fact);
 });
 
@@ -64,6 +64,10 @@ test('objections and unusable reviews stop the change', () => {
   assert.match(gate('review', 'US-001').text, /there is no review/);
   plan({ codexError: 'model_not_found' });
   assert.equal(gate('review', 'US-001').status, 2);
+  plan({ codexError: 'ERROR: You’ve hit your usage limit. Try again at 8:46 PM.' });
+  const limited = gate('review', 'US-001');
+  assert.equal(limited.status, 2);
+  assert.match(limited.text, /usage limit is reached/);
   plan({ review: 'OBJECTIONS: 2\n' });
   assert.equal(gate('review', 'US-001').status, 1);
   assert.match(gate(...SEND).text, /2 objection\(s\)/);

@@ -5,7 +5,7 @@ FE-checker runs in Codex, not Claude Code, so this file replaces an agent defini
 | Setting | Value |
 | --- | --- |
 | Model | `gpt-6.3-astra` |
-| Reasoning effort | `high` |
+| Reasoning effort | `medium` |
 | Sandbox | `read-only` |
 | Approvals | `never`, so it cannot ask to leave the sandbox |
 | Codex CLI | 0.177.1 or later |
@@ -21,7 +21,7 @@ node factory/scripts/gate.mjs review US-001
 The script holds the settings above. It starts only if the pre-review gate passed for exactly this change, uses a new Codex run each time, and gives FE-checker facts only: the story, the hashes, the changed files, the TDD log, the gate results and the mutation results.
 
 - The review is saved as `reviews/fe-checker/US-<number>_<review number>_<change hash, first 12 characters>.md`. No role can change it. Record responses to its findings in a separate file in `reviews/`.
-- Exit code 0 means no objections, 1 means objections or no usable review, and 2 means that the model is not available: stop and tell the human. Do not use another model.
+- Exit code 0 means no objections, 1 means objections or no usable review, and 2 means that the model is not available or the Codex usage limit is reached: stop and tell the human. Do not use another model.
 - If there is no usable review, log the failure and run it again. The script never repairs an answer.
 
 ## Instructions for FE-checker
@@ -50,7 +50,7 @@ OBJECTIONS: 1
 
 - **Story:** US-001, <full story hash>
 - **Change hash:** <full change hash>
-- **Reviewer:** FE-checker, gpt-6.3-astra, high
+- **Reviewer:** FE-checker, gpt-6.3-astra, medium
 - **Date:** YYYY-MM-DD
 
 ## Objections

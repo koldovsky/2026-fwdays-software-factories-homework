@@ -77,7 +77,7 @@ The human runs the factory from Claude Desktop with `homework/` as the workspace
 | PO-agent | Opus 5.6 / High | Refines human intent, asks questions, writes and versions user stories | Write code, call the APIs of data sources |
 | Architect-agent | Opus 5.6 / High | Sets architecture, plans, writes decision records, orchestrates implementation, writes review requests, commits approved changes | Mark its own work accepted, write or edit review answers, commit without a valid PASS, push |
 | FE-maker | Sonnet 5.6 / Medium | Writes the tests first, then implements the Angular app | Edit stories, acceptance criteria, reviews, the gate script or its results |
-| FE-checker | GPT Astra 6.3 / High | Reviews FE-maker's code and tests; its result is recorded in `reviews/` | Fix the code it reviews |
+| FE-checker | GPT Astra 6.3 / Medium | Reviews FE-maker's code and tests; its result is recorded in `reviews/` | Fix the code it reviews |
 | External reviewer | Set outside the factory | Answers each review request with PASS or FAIL and comments | Change the code or the request |
 | Human | n/a | Provides intent, approves stories, handles escalations, pushes | n/a |
 

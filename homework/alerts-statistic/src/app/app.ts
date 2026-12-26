@@ -3,10 +3,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AlertHistory } from './alert-history';
-import { QUESTIONS } from './questions';
+import { QUESTIONS, WORST_DAY } from './questions';
+import { WorstDay } from './worst-day';
 
 @Component({
-  imports: [MatButtonModule, MatListModule, MatProgressSpinnerModule],
+  imports: [MatButtonModule, MatListModule, MatProgressSpinnerModule, WorstDay],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -14,6 +15,7 @@ import { QUESTIONS } from './questions';
 export class App {
   protected readonly history = inject(AlertHistory);
   protected readonly questions = QUESTIONS;
+  protected readonly worstDay = WORST_DAY;
   protected readonly selected = signal<string>(QUESTIONS[0]);
 
   constructor() {

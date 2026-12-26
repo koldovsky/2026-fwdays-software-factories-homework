@@ -37,3 +37,30 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | template `app.html` (whole file) | `12773ecd70ed` | `AL`: US-002-AC1, AC3, AC4; `app.spec.ts`: US-001-AC1 to AC5; `AL`: US-002-AC10 | `6d0d83cf0c85` |
 | `alerts-statistic/proxy.conf.json` (whole file), with `angular.json` | `f7de42515622` | no unit test; checked by hand with the live API (the Architect-agent's screenshot) | `6d0d83cf0c85` |
 | `alerts-statistic/stryker.config.mjs` | - | no unit test; used by the mutation run | `6d0d83cf0c85` |
+
+## US-003
+
+`WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `CompleteDays` (`days.ts`) | `70663fd57a96` | `WD`: US-003-AC1, AC3, AC4 | `b1b52ab14d0b` |
+| `DAY` (`days.ts`) | `867f56e99b2a` | `WD`: US-003-AC1, AC4 | `b1b52ab14d0b` |
+| `addDays` (`days.ts`) | `458d82fbef24` | `WD`: US-003-AC1, AC4 (days in Kyiv, over the changes of the clocks) | `b1b52ab14d0b` |
+| `completeDays` (`days.ts`) | `d960d5230096` | `WD`: US-003-AC1 (earliest record, day of loading, time of the answer), AC3, AC4, AC5 | `b1b52ab14d0b` |
+| `DayPart` (`days.ts`) | `8a43b4152cce` | `WD`: US-003-AC4 | `b1b52ab14d0b` |
+| `partsByDay` (`days.ts`) | `1b37f1709c07` | `WD`: US-003-AC1, AC4, AC5 | `b1b52ab14d0b` |
+| `MONTHS` (`format.ts`) | `87309956d6fb` | `WD`: US-003-AC1, AC4 | `b1b52ab14d0b` |
+| `formatDay` (`format.ts`) | `c7af62d7f8a7` | `WD`: US-003-AC1 to AC5 | `b1b52ab14d0b` |
+| `formatDuration` (`format.ts`) | `893e8e77191c` | `WD`: US-003-AC1 (half a minute, under an hour, 59 min 30 s), AC4 | `b1b52ab14d0b` |
+| `worstDays` (`worst-days.ts`) | `23a0c43da82f` | `WD`: US-003-AC1 to AC5 | `b1b52ab14d0b` |
+| `Ranked` (`ranking.ts`) | `fcf2a0de6f32` | type check; `WD`: US-003-AC1 | `b1b52ab14d0b` |
+| `Ranking` (`ranking.ts`) | `277502c4536e` | `WD`: US-003-AC1 (headings, rows), AC6 | `b1b52ab14d0b` |
+| `WorstDay` (`worst-day.ts`) | `9306b5f97233` | `WD`: US-003-AC1 to AC6; screenshot `US-003_loaded-live_b1b52ab14d0b.png` | `b1b52ab14d0b` |
+| `kyivDayOf` (`kyiv-time.ts`) | `8127940adc38` | `WD`: US-003-AC1 (loaded at 23:59 and 00:00 in Kyiv, three time zones) | `b1b52ab14d0b` |
+| `AlertHistory` (`alert-history.ts`) | `d1b6a0283f90` | `WD`: US-003-AC1, AC6; `alert-history.spec.ts`, `app.loading.spec.ts`: US-002 | `b1b52ab14d0b` |
+| `AlertHistory.load` (`alert-history.ts`) | `44073e45b950` | `WD`: US-003-AC1 (time of the answer, read before the records; same rows after midnight), AC6; `app.loading.spec.ts`: US-002-AC1 to AC4 | `b1b52ab14d0b` |
+| `App` (`app.ts`) | `67122e48a636` | `WD`: US-003-AC1, AC6; `app.spec.ts`: US-001-AC1 to AC5; `app.loading.spec.ts`: US-002 | `b1b52ab14d0b` |
+| `WORST_DAY` (`questions.ts`) | `94a69f56ed8a` | `WD`: US-003-AC1; `app.spec.ts`: US-001-AC1, AC2 | `b1b52ab14d0b` |
+| `QUESTIONS` (`questions.ts`) | `604c5ff637e5` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `b1b52ab14d0b` |
+| template `app.html` (whole file) | `e329402bbba5` | `WD`: US-003-AC1, AC6; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `b1b52ab14d0b` |

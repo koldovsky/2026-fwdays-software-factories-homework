@@ -36,6 +36,11 @@ function kyivTime(instant: number): number {
   );
 }
 
+// The day in Kyiv at this instant, as `YYYY-MM-DD`.
+export function kyivDayOf(instant: number): string {
+  return new Date(kyivTime(instant)).toISOString().slice(0, 10);
+}
+
 // The instant of this Kyiv date and time. In the hour that comes twice it is the first one.
 // Throws for a time that the clocks skip: it does not exist.
 function instantOf(time: number): number {

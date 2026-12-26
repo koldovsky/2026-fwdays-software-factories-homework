@@ -18,5 +18,10 @@
       <p role="alert">The alert history could not be loaded.</p>
       <button matButton="filled" type="button" (click)="history.load()">Retry</button>
     }
+    @case ('loaded') {
+      @if (selected() === worstDay) {
+        <app-worst-day />
+      }
+    }
   }
 </main>

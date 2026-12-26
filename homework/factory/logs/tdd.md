@@ -220,3 +220,121 @@ To show that these two tests can fail, the line of `instantOf` that returns the 
   - conversion test: `AssertionError: expected [] to deeply equal [ { …(4) } ]`
   - App test: `AssertionError: expected <p _ngcontent-a-c938288707 …(1)></p> to be null` (the error message is shown)
 - The counter counted this run as attempt 1 for each test (in `failures.md`), because both had passed once. After the undo all tests passed, 73 of 73.
+
+## US-003
+
+Story version ee632a4ca303. All tests are in `alerts-statistic/src/app/worst-day.spec.ts` and go through `App`. `WD` below is the describe `App worst day by total alert time`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York>`.
+
+### Step 1: which days count
+
+Red run before any code (`-- --include=src/app/worst-day.spec.ts`). Test file SHA-256 `16eb90fd92e8028f08630bdb7423a3a1146d34ed46d69da182fe070047624128`. Every failure is the test's own `toEqual` on the rows of the table: the app shows no table yet, so the rows are `[]`.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-003-AC3 | `WD > US-003-AC3: without the alerts of 5 and 12 May, lists only 2 May and 9 May` | `AssertionError: expected [] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(1) ]` |
+| US-003-AC1 | `WD > US-003-AC1: counts the day of the first alert when an end record without an alert is from an earlier day` | `AssertionError: expected [] to deeply equal [ [ '1', '29 April 2024', …(1) ], …(1) ]` |
+| US-003-AC1 | `WD > US-003-AC1: takes the time of loading from the arrival of the answer, not from the request` | `AssertionError: expected [] to deeply equal [ [ '1', '19 May 2024', …(1) ] ]` |
+| US-003-AC1 | `WD > TZ > US-003-AC1: loaded on 19 May at 23:59 in Kyiv, does not count 19 May` (3 cases) | `AssertionError: expected [] to deeply equal [ [ '1', '18 May 2024', '2 h 0 min' ] ]` |
+| US-003-AC1 | `WD > TZ > US-003-AC1: loaded on 20 May at 00:00 in Kyiv, counts 19 May` (3 cases) | `AssertionError: expected [] to deeply equal [ [ '1', '18 May 2024', …(1) ], …(1) ]` |
+
+### Step 2: splitting, order, limit and forms
+
+One red run before the step 2 code (`-- --include=src/app/worst-day.spec.ts`), with the step 1 code in place: totals by the day an alert started, in the order of the records, all of them, as "h min". Test file SHA-256 `24a8f0cf405d20aad3d3e15be2bf500a6777fecdc2e849231d99669de9caabf8`. Every failure is the test's own assertion.
+
+| Criterion | Test (full name) | Failure | Why |
+| --- | --- | --- | --- |
+| US-003-AC1 | `WD > US-003-AC1: lists for the example exactly the three rows of the story, with their headings` | `AssertionError: expected [ [ '1', '2 May 2024', …(1) ], …(3) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` | no split, no order, no limit |
+| US-003-AC2 | `WD > US-003-AC2: with an alert on 14 May, lists 2, 14 and 9 May, and not 6 May with the same total` | `AssertionError: expected [ [ '1', '2 May 2024', …(1) ], …(4) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` | no order, no limit |
+| US-003-AC4 | `WD > US-003-AC4: gives 30 April its 5 hours of an alert that began before the first complete day` | `AssertionError: expected [ '1', '2 May 2024', '4 h 30 min' ] to deeply equal [ '1', '30 April 2024', '5 h 0 min' ]` | no split |
+| US-003-AC5 | `WD > US-003-AC5: does not count an alert that has not ended, and keeps the rows of the example` | `AssertionError: expected [ [ '1', '2 May 2024', …(1) ], …(3) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` | no split, no order, no limit |
+| US-003-AC5 | `WD > US-003-AC5: gives 19 May its part of an alert that ran into the day of loading and has ended` | `AssertionError: expected [ [ '1', '19 May 2024', '2 h 0 min' ] ] to deeply equal [ [ '1', '19 May 2024', '1 h 0 min' ] ]` | no split |
+| US-003-AC3 | `WD > US-003-AC3: does not list a day without alert time, on which an alert began and ended at once` | `AssertionError: expected [ …(2) ] to deeply equal [ [ '1', '2 May 2024', '1 h 0 min' ] ]` | a day with a total of 0 is listed |
+| US-003-AC1 | `WD > US-003-AC1: orders totals that are written alike by their real length` | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` | rows in the order of the records |
+| US-003-AC1 | `WD > US-003-AC1: rounds half a minute up, and writes a duration under an hour in minutes only` | `AssertionError: expected [ [ '1', '1 May 2024', …(1) ], …(2) ] to deeply equal [ …(3) ]` | "0 h 44 min", no order |
+| US-003-AC1 | `WD > US-003-AC1: shows the table only on its tab, and the same rows after midnight` | `AssertionError: expected <table mat-table …(2)>…(3)</table> to be null` | the table is shown on every tab |
+| US-003-AC4 | `WD > TZ > US-003-AC4: splits an alert over three days, and gives the middle day its full length` (3 cases) | `AssertionError: expected [ [ '1', '1 May 2024', '28 h 0 min' ] ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` | no split |
+| US-003-AC4 | `WD > TZ > US-003-AC4: gives 31 March, when the clocks go forward, its real length` (3 cases) | `AssertionError: expected [ [ '1', '30 March 2024', …(1) ] ] to deeply equal [ Array(3) ]` | no split |
+| US-003-AC4 | `WD > TZ > US-003-AC4: gives 27 October, when the clocks go back, its real length` (3 cases) | `AssertionError: expected [ [ '1', '26 October 2024', …(1) ] ] to deeply equal [ …(3) ]` | no split |
+
+`WD > US-003-AC4: gives nothing to the day that begins when an alert ends at 00:00` **passed at this run**: the step 1 code counts by the day an alert started. It is a guard test; its deliberate break is below.
+
+**Guard test, deliberate break** (decision 0013). Test of US-003-AC4 with a normal red run: `WD > US-003-AC4: gives 30 April its 5 hours of an alert that began before the first complete day`.
+
+- Guard test: `WD > US-003-AC4: gives nothing to the day that begins when an alert ends at 00:00`
+- Broken: in `worstDays` (`worst-days.ts`), the line `.filter(({ ms }) => ms > 0)` was taken out, so that the part of length 0 on 3 May is listed. One run with `-- --include=src/app/worst-day.spec.ts --filter=ends.at.00`, undone at once; the file then had the same SHA-256 as before (`c28663863b61`).
+- Test file SHA-256 `24a8f0cf405d20aad3d3e15be2bf500a6777fecdc2e849231d99669de9caabf8` (not changed)
+- Failure: `AssertionError: expected [ …(2) ] to deeply equal [ [ '1', '2 May 2024', '2 h 0 min' ] ]`
+- The counter counted it as attempt 1 (in `failures.md`), because the test had passed once.
+
+### Step 3: US-003-AC6
+
+`WD > US-003-AC6: shows no list while loading, after a failure and during a retry, and shows it after success` checks that something is absent. It **passed at its first run** (`-- --include=src/app/worst-day.spec.ts --filter=US-003-AC6`). Test file SHA-256 `4934e093e960ce3377b6b735d332ad2664ad663070a25d66e3761b89f02071d6`.
+
+**Deliberate break** (decision 0013), one run with the same options, then undone at once:
+
+- Broken: in `app.html`, `<app-worst-day />` was moved out of the `@case ('loaded')` to after the `@switch`, so that it is shown in every state; in `ranking.ts`, `@if (rows().length)` became `@if (true)`, so that the table is there without rows.
+- Test file SHA-256 `4934e093e960ce3377b6b735d332ad2664ad663070a25d66e3761b89f02071d6` (not changed)
+- Failure, at the first `toBeNull` (while loading): `AssertionError: expected <table mat-table …(2)>…(3)</table> to be null`
+- After the undo, `app.html` (`e329402bbba5`) and `ranking.ts` (`0fd138b5afd9`) had the same SHA-256 as before. The counter counted the run as attempt 1 (in `failures.md`), because the test had passed once.
+
+### Step 4: two tests split (Architect-agent's follow-up, to close evidence gaps before the gates)
+
+The app code did not change. Test file `worst-day.spec.ts`: SHA-256 before `4934e093e960ce3377b6b735d332ad2664ad663070a25d66e3761b89f02071d6`, after `d6d594b87e07dd08cb176462f619647a1a0dd230154e4c4461e8feb408f82bdf`. All 32 cases of the file passed with the new tests on the unchanged code.
+
+| Replaced test | Replaced by | Why |
+| --- | --- | --- |
+| `WD > US-003-AC1: shows the table only on its tab, and the same rows after midnight` | `WD > US-003-AC1: shows the table of this question only on its own tab` and `WD > US-003-AC1: shows the same rows after midnight, because the history was not loaded again` | The red run of step 2 failed on the first half only; the midnight check had never been seen to fail |
+| `WD > US-003-AC6: shows no list while loading, after a failure and during a retry, and shows it after success` | `WD > US-003-AC6: shows no list while the history is loading`, `WD > US-003-AC6: shows no list after loading failed` and `WD > US-003-AC6: shows no list during a retry, and shows it after success` | The break of step 3 failed at the first check, so the other two had never been seen to fail |
+
+What changed in the checks:
+
+- "Only on its own tab" now clicks all nine other tabs (before: two), uses the rows of the example, and also checks the table and its rows after the return.
+- It now looks for the table of this question, by its headings "Place", "Date" and "Total alert time", anywhere on the page, so that later stories can put other tables on other tabs. **This is narrower in one way:** before, any table under the heading on the two tabs failed the test.
+- The midnight test makes the same assertions as before, with the same data.
+- The three AC6 tests make the same `toBeNull` checks as before; the failure test also checks that the error message is shown, and the other two that the progress indicator is.
+
+**Deliberate breaks** (decision 0013), one run each on test file `d6d594b87e07…`, each undone at once. The changed files then had the same SHA-256 as before: `app.html` `e329402bbba5`, `ranking.ts` `0fd138b5afd9`, `worst-day.ts` `8b7eb9cfab3c`. The counter counted each failure as attempt 1 for its test (in `failures.md`).
+
+1. Tests of absence, US-003-AC6 (`--filter=US-003-AC6`). Broken: `<app-worst-day />` moved out of the `@case ('loaded')` to after the `@switch` in `app.html`, and `@if (rows().length)` made `@if (true)` in `ranking.ts`. All three failed, each on its own `toBeNull`:
+   - `... while the history is loading` (line 290): `AssertionError: expected <table mat-table …(2)>…(3)</table> to be null`
+   - `... after loading failed` (line 305): the same message
+   - `... during a retry, and shows it after success` (line 314): the same message
+2. New form of the tab test, US-003-AC1 (`--filter=only.on.its.own.tab`). Broken: `@if (selected() === worstDay)` taken away in `app.html`, so that the component is on every tab. Failure at `toHaveLength(0)` (line 258): `AssertionError: expected [ <table mat-table …(2)>…(3)</table> ] to have a length of +0 but got 1`
+3. **Guard test**, US-003-AC1 midnight (`--filter=same.rows.after.midnight`); AC1 tests with a normal red run are those of steps 1 and 2. Broken: in `worst-day.ts`, the last complete day was taken from the clock when the rows are shown (`new Date(Date.now() - 86_400_000)`) in place of the day kept at the load. Failure at the second assertion on the rows (line 283), after the clock moved: `AssertionError: expected [ [ '1', '20 May 2024', …(1) ], …(1) ] to deeply equal [ [ '1', '2 May 2024', '3 h 0 min' ] ]`
+
+### Step 5: guard tests for surviving mutants (mutation run of change 5d8cb6111321)
+
+The app code did not change. Test file `worst-day.spec.ts`, SHA-256 `da445bc4db1993252fa0bf76b4ccc17be486e5cf6484edcc6a9e15b624ad82c3`. All 44 cases of the file passed at their first run on the unchanged code, so these are **guard tests** (decision 0013). Tests of US-003-AC1 with a normal red run are those of steps 1 and 2. Each break was one run, undone at once; the changed file then had the same SHA-256 as before (`days.ts` `083d45f8d743`, `format.ts` `3cbb4bb1a63a`). The counter counted each failure as attempt 1 or 2 for its test (in `failures.md`).
+
+| Guard test | Deliberate break | Failure |
+| --- | --- | --- |
+| `WD > US-003-AC1: lists the rows of the example from records listed from newest to oldest` | `days.ts`: `at.kyiv < found` made `false`, so the first record counts as the earliest (`--filter=from.records.listed`) | `AssertionError: expected [] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` |
+| `WD > US-003-AC1: lists the rows of the example from records listed in a mixed order` | the same run | `AssertionError: expected [ …(2) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]` |
+| `WD > US-003-AC1: names the months ... in the dates` (4 cases) | `format.ts`: the names January, February, June, July, August, September, November and December made `''` (`--filter=names.the.months`) | all 4 cases: `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` (the month is missing in the dates) |
+| `WD > TZ > US-003-AC1: counts from the day after an earliest record at 23:30 in Kyiv` and `... at 00:30 in Kyiv` (6 cases) | two runs with `--filter=earliest.record.at`, see below | see below |
+
+The two breaks of the earliest-record tests, both in `completeDays` (`days.ts`):
+
+1. The mutant, `addDays(earliest.slice(0, 10), 1)` made `addDays(earliest, 1)`. It failed **only two of the six cases**: `America/New_York` at 23:30 (`AssertionError: expected [] to deeply equal [ [ '1', '30 April 2024', …(1) ] ]`) and `Europe/Kyiv` at 00:30 (`AssertionError: expected [ Array(2) ] to deeply equal [ [ '1', '30 April 2024', …(1) ] ]`). The other four passed: with the computer in UTC the mutant gives the same day at any time.
+2. So that every case has a failure of its own, `addDays(earliest.slice(0, 10), 1)` was made `addDays(earliest.slice(0, 10), 0)`: the day of the earliest record counts. All six failed with `AssertionError: expected [ Array(2) ] to deeply equal [ [ '1', '30 April 2024', …(1) ] ]`.
+
+### Step 6: FE-checker review 1 (change c81fcf51793b)
+
+**O2: the time of loading.** Red run before the fix (`-- --include=src/app/worst-day.spec.ts --filter=before.its.records.are.read`). Test file SHA-256 `8343062c3256a59d0ab0bff97639752141379fdb79e4a04ae4dd753e411af023`.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-003-AC1 | `WD > US-003-AC1: takes the time of loading when the answer arrives, before its records are read` | `AssertionError: expected [ [ '1', '18 May 2024', …(1) ], …(1) ] to deeply equal [ [ '1', '18 May 2024', '2 h 0 min' ] ]` |
+
+It failed on the assertion about the rows: 19 May was counted. The assertion before it, that the getter which moves the clock during the reading had run, passed.
+
+Fix: in `AlertHistory.load` the clock is read as the first thing in `map`, before the records are read and converted. All 46 cases of the file passed after the fix, with test file SHA-256 `530449ca445e7d75b2e3a744a4db5bd4e2aafcf3345ae7fd096ea1a642b4e926` (which also has the O1 test below).
+
+**O1: an unfinished alert.** Guard test (decision 0013); US-003-AC5 tests with a normal red run are those of step 2. It passed at its first run on the unchanged `worst-days.ts`.
+
+- Guard test: `WD > US-003-AC5: does not count an unfinished alert that would win if it ran until midnight`
+- Broken: in `worstDays` (`worst-days.ts`), an alert without an end was treated as ending at `2024-05-20 00:00:00`. One run with `-- --include=src/app/worst-day.spec.ts --filter=US-003-AC5`, undone at once; the file then had the same SHA-256 as before (`c28663863b61`).
+- Test file SHA-256 `530449ca445e7d75b2e3a744a4db5bd4e2aafcf3345ae7fd096ea1a642b4e926`
+- Failure: `AssertionError: expected [ [ '1', '19 May 2024', …(1) ], …(2) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]`
+- In the same run the older `WD > US-003-AC5: does not count an alert that has not ended, and keeps the rows of the example` still passed, as the review said. It is kept, because it holds the example of the story.
+- The counter counted the failure as an attempt (in `failures.md`), because the test had passed once.
