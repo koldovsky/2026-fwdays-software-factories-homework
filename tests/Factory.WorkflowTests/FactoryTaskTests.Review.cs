@@ -81,7 +81,8 @@ public partial class FactoryTaskTests
         Assert.Equal(HttpStatusCode.Conflict, (await AnswerAsync(id, question, TaskAnswer.Retry)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await AnswerAsync(id, question, TaskAnswer.Approve)).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await AnswerAsync(id, question, TaskAnswer.Approve)).StatusCode);
-        Assert.Equal(task.Attempts[^1].CommitSha, (await GetAsync(id)).CommitSha);
+        var done = await WaitAsync(id, t => t.Stage == TaskStage.Done);
+        Assert.Equal(task.Attempts[^1].CommitSha, done.CommitSha);
     }
 
     [PostgresFact]

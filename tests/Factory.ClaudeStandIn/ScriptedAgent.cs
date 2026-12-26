@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 // Behaves like Claude Code or Codex, without a model. The task on standard input is a script with one
 // step per line, and each step is reported as a tool call, its result included. A step starting with "first:"
-// runs only on a task's first attempt, one starting with "retry:" only when the factory tells of an earlier one.
+// runs only on a task's first attempt, one starting with "retry:" only when the factory tells of an earlier one,
+// one starting with "merged:" only when the factory names a commit to merge.
 // A setup task's assignment starts with the factory's own brief, so its script is the owner's notes.
 internal static class ScriptedAgent
 {
@@ -88,6 +90,9 @@ internal static class ScriptedAgent
                 line = line[6..];
             else if (line.StartsWith("first:", StringComparison.Ordinal) || line.StartsWith("retry:", StringComparison.Ordinal))
                 continue;
+            var named = Regex.Match(assignment, "git merge ([0-9a-f]{40,64})");
+            if (line.StartsWith("merged:", StringComparison.Ordinal))
+                line = named.Success ? line[7..] : "";
             if (string.IsNullOrWhiteSpace(line))
                 continue;
             var parts = line.Trim().Split(' ', 2);
@@ -111,6 +116,11 @@ internal static class ScriptedAgent
                 case "commit":
                     Git("add", "--all");
                     Git("commit", "--quiet", "--message", value);
+                    break;
+                case "merge":
+                    // The commit the factory names, if it names one. Its side wins where both changed a line.
+                    if (named.Success)
+                        Git("merge", "--quiet", "--no-edit", "-X", "theirs", named.Groups[1].Value);
                     break;
                 case "stash":
                     Git("stash", "push", "--quiet", "--include-untracked");

@@ -17,7 +17,8 @@ public interface IFactoryTasks
     Task<AnswerResult> AnswerAsync(Guid taskId, Guid questionId, TaskAnswer answer, string? comment = null,
         CancellationToken token = default);
 
-    // Stops the task and any agent working on it. False when the task is unknown, done or already cancelled.
+    // Stops the task and any agent working on it. False when the task is unknown, done, already cancelled or being
+    // merged.
     Task<bool> CancelAsync(Guid taskId, CancellationToken token = default);
 
     // Moves tasks on: one is worked on at a time, the oldest first. Slow steps run inside this call, and calling
@@ -28,8 +29,9 @@ public interface IFactoryTasks
 // Setup drafts project commands. Holdout drafts private checks for one public request.
 public enum TaskKind { Code, Setup, Holdout }
 
-// The columns of the board.
-public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Done }
+// The columns of the board. Merge: a coding task's commit has passed everything and is going onto the integration
+// branch. Done: a coding task's commit is on it.
+public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Merge, Done }
 
 public enum TaskState { Active, WaitingForHuman, Cancelled }
 
@@ -42,23 +44,28 @@ public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 // Approval: drafted commands all pass and wait for the owner. Failing: the project does not pass one of them.
 // Setup: the agent found no command that could be a check.
 // Review: no valid verdict. Disagreement: the last permitted round still has blocking comments.
-public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing, Review, Disagreement }
+// Merge: the commit cannot go onto the integration branch until the owner does something.
+public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing, Review, Disagreement, Merge }
 
 public sealed record TaskSummary(Guid TaskId, Guid ProjectId, TaskKind Kind, string Title, TaskStage Stage,
     TaskState State, DateTimeOffset CreatedAt);
 
-// Holdout has no candidate. On a completed Code task CommitSha is the verified commit.
+// Holdout has no candidate. On a completed Code task CommitSha is the verified commit, and MergedInto names the
+// branch of CandidateRepository that holds it.
 public sealed record TaskDetails(Guid TaskId, Guid ProjectId, TaskKind Kind, string Text, TaskStage Stage,
     TaskState State, DateTimeOffset CreatedAt, string? BaseSha, string? BaselineEvidence, string? CommitSha,
     string? CandidateRepository, string Branch, TaskQuestionDetails? Question,
-    IReadOnlyList<TaskAttemptDetails> Attempts, Guid? HoldoutTaskId = null, string? HoldoutVersion = null);
+    IReadOnlyList<TaskAttemptDetails> Attempts, Guid? HoldoutTaskId = null, string? HoldoutVersion = null,
+    string? MergedInto = null);
 
 public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind, string Prompt);
 
-// RunState is null until the attempt's agent run exists. CostUsd is the agent's own estimate.
+// RunState is null until the attempt's agent run exists. CostUsd is the agent's own estimate. MergeOf marks a merge
+// the factory made of that commit, which has no run.
 public sealed record TaskAttemptDetails(Guid RunId, int Number, string? RunState, IReadOnlyList<string> Problems,
     string? CommitSha, string? Verdict, string? VerdictReason, string? EvidencePath, string? Model, decimal? CostUsd,
-    long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent, IReadOnlyList<ReviewDetails> Reviews);
+    long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent, IReadOnlyList<ReviewDetails> Reviews,
+    string? MergeOf = null);
 
 public enum ReviewOutcome { Pending, Accepted, ChangesRequested, Unavailable, Invalid, Stopped }
 public sealed record ReviewComment(bool Blocking, string Text);

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Factory.Infrastructure.Local;
+using Factory.Module.Execution.Contracts;
 using Factory.Module.Execution.Persistence;
 
 namespace Factory.Module.Execution.Features.Agents;
@@ -7,6 +8,12 @@ namespace Factory.Module.Execution.Features.Agents;
 // The run's clone: made before the agent starts and inspected after it has ended.
 internal static class AgentWorkspace
 {
+    public static string CandidateRepository(string dataDirectory, Guid projectId) =>
+        Path.Combine(Path.GetFullPath(dataDirectory), "projects", projectId.ToString("N"), "candidates.git");
+
+    // Where the factory leaves a commit it made or accepted for a task's clone.
+    public static string IncomingRef(Guid taskId) => $"refs/heads/incoming/{taskId:N}";
+
     // A clone with no remote, on its own branch, after the project's setup command. A task's later writers reuse
     // it as it was left, and what setup changed is remembered beside it.
     public static async Task<(string StartingSha, string[] Baseline)> PrepareAsync(AgentRun run, string? since,
@@ -18,8 +25,12 @@ internal static class AgentWorkspace
         if (prepared != null)
         {
             if (File.Exists(prepared))
-                return (since ?? throw new InvalidOperationException("A later run needs the commit to build on."),
-                    JsonSerializer.Deserialize<string[]>(await File.ReadAllBytesAsync(prepared, token))!);
+            {
+                if (since == null)
+                    throw new InvalidOperationException("A later run needs the commit to build on.");
+                await TakeInAsync(run, since, token);
+                return (since, JsonSerializer.Deserialize<string[]>(await File.ReadAllBytesAsync(prepared, token))!);
+            }
             // Left by a run that failed before any agent saw it.
             LocalDirectory.Delete(work);
         }
@@ -29,6 +40,7 @@ internal static class AgentWorkspace
         if (!clone.Succeeded)
             throw new AgentPreparationException($"The repository could not be cloned. {clone.Output.Trim()}");
 
+        await TakeInAsync(run, run.Base, token);
         var sha = await LocalRepository.FindCommitAsync(work, run.Base, token)
             ?? throw new AgentPreparationException($"The repository has no commit '{run.Base}'.");
         await GitAsync(work, token, "checkout", "--quiet", "-b", run.Branch, sha);
@@ -51,6 +63,19 @@ internal static class AgentWorkspace
         if (prepared != null)
             await File.WriteAllBytesAsync(prepared, JsonSerializer.SerializeToUtf8Bytes(baseline), token);
         return (since ?? sha, baseline);
+    }
+
+    // Accepted work is not in the project's repository. Only the one branch is fetched, so that the clone receives
+    // no other task's unaccepted work.
+    private static async Task TakeInAsync(AgentRun run, string commit, CancellationToken token)
+    {
+        if (run.TaskId is not { } task || !System.IO.Directory.Exists(run.CandidateRepository) ||
+            await LocalRepository.FindCommitAsync(run.WorkDirectory, commit, token) != null)
+            return;
+        var incoming = IncomingRef(task);
+        if ((await RunAsync(run.CandidateRepository, token, "rev-parse", "--verify", "--quiet", incoming)).ExitCode == 0)
+            await GitAsync(run.WorkDirectory, token, "fetch", "--quiet", "--no-tags", run.CandidateRepository,
+                $"+{incoming}:refs/heads/{IntegrationRequest.Branch}");
     }
 
     // What the clone holds now. A commit that builds on the start is kept, finished or not.

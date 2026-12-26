@@ -1,6 +1,6 @@
 # Implementation handoff
 
-**Next · Step 7.5.** Add [automatic local integration](plan.md#task-merges-and-delivery). [Step 7](memory.md#plan-step-7--review--26-december-2026) adds opt-in review after verification. [Step 6](memory.md#plan-step-6--second-provider--26-december-2026) added Codex and [paired KBD-01 replay](../README.md#replay-kbd-01). Check the pending private suite decision before any live comparison. [Step 5](memory.md#plan-step-5--holdout-tests--26-december-2026) added private suites that the owner approves before use. Filesystem isolation comes in Step 12.
+**Next · Step 8.** The [control panel](plan.md#steps). [Step 7.5](memory.md#plan-step-75--local-integration--26-december-2026) merges accepted work onto `factory/work-in-progress`. The panel has to show the `Merge` stage and controller merge attempts. [Step 7](memory.md#plan-step-7--review--26-december-2026) adds opt-in review after verification. [Step 6](memory.md#plan-step-6--second-provider--26-december-2026) added Codex and [paired KBD-01 replay](../README.md#replay-kbd-01). Check the pending private suite decision before any live comparison. [Step 5](memory.md#plan-step-5--holdout-tests--26-december-2026) added private suites that the owner approves before use. Filesystem isolation comes in Step 12.
 
 The [setup agent](memory.md#plan-step-4--setup-agent--26-december-2026) and the [C#](KBD-01-CSharp.md) and [Python](KBD-01-Python.md) coding tasks passed their live proofs. The Unicode distance rule remains open. The controller [creates and migrates](memory.md#plan-step-3--database--25-december-2026) the database on the installed PostgreSQL. The [current plan](plan.md#steps) starts at 1. Steps 1 to 9o below document the earlier work.
 
@@ -8,7 +8,7 @@ The proof runs showed that the owner's `CLAUDE.md` is loaded and that the agent 
 
 Work in the Git root of `2026-fwdays-software-factories-homework` on `homework`. The workspace may open one directory above it. The original course example was moved to [`.example/`](../.example/README.md) in `acfee7e`. Leave the teaching example, `review/` and `.github/` intact.
 
-**Roadmap update · 26 December 2026.** [Step 7.5](plan.md#task-merges-and-delivery) will add automatic local merges before the control panel. Step 13 will deliver one external PR per top-level request. Step 3 still saves verified commits separately.
+**Roadmap update · 26 December 2026.** [Step 7.5](plan.md#task-merges-and-delivery) added automatic local merges before the control panel. Step 13 will deliver one external PR per top-level request.
 
 ## How to work together
 

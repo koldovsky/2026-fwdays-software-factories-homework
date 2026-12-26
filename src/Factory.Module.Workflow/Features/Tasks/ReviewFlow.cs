@@ -56,7 +56,7 @@ internal static class ReviewFlow
     {
         var attempt = task.LatestAttempt!;
         if (attempt.Verdict != Verdict.Passed || pending.CommitSha != attempt.CommitSha ||
-            author.CommitSha != pending.CommitSha || author.RunId != attempt.Id)
+            author.CommitSha != (attempt.MergeOf ?? pending.CommitSha) || author.RunId != task.AuthorAttempt!.Id)
             throw new InvalidOperationException("Review does not match the checked attempt.");
 
         var review = pending with
@@ -93,7 +93,7 @@ internal static class ReviewFlow
         }
         if (review.Outcome == ReviewOutcome.Accepted)
         {
-            task.Stage = TaskStage.Done;
+            task.Stage = TaskStage.Merge;
             return;
         }
         if (review.Outcome != ReviewOutcome.ChangesRequested)

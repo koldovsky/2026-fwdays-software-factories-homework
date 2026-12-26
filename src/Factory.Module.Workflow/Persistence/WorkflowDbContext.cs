@@ -112,7 +112,7 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         var task = modelBuilder.Entity<FactoryTask>();
         task.ToTable("agent_tasks");
         task.HasKey(x => x.Id);
-        task.Ignore(x => x.LatestAttempt).Ignore(x => x.OpenQuestion);
+        task.Ignore(x => x.LatestAttempt).Ignore(x => x.AuthorAttempt).Ignore(x => x.OpenQuestion);
         task.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         task.Property(x => x.ProjectId).HasColumnName("project_id");
         task.Property(x => x.CreatedVersionId).HasColumnName("created_version_id");
@@ -128,6 +128,7 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         task.Property(x => x.Draft).HasColumnName("draft");
         task.Property(x => x.HoldoutTaskId).HasColumnName("holdout_task_id");
         task.Property(x => x.HoldoutVersion).HasColumnName("holdout_version");
+        task.Property(x => x.MergedSha).HasColumnName("merged_sha");
 
         var attempt = modelBuilder.Entity<TaskAttempt>();
         attempt.ToTable("agent_attempts");
@@ -141,6 +142,7 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         attempt.Property(x => x.RunState).HasColumnName("run_state").HasConversion<string>();
         attempt.Property(x => x.Problems).HasColumnName("problems");
         attempt.Property(x => x.CommitSha).HasColumnName("commit_sha");
+        attempt.Property(x => x.MergeOf).HasColumnName("merge_of");
         attempt.Property(x => x.CheckId).HasColumnName("check_id");
         attempt.Property(x => x.VerificationVersionId).HasColumnName("verification_version_id");
         attempt.Property(x => x.RequirementsVersion).HasColumnName("requirements_version");

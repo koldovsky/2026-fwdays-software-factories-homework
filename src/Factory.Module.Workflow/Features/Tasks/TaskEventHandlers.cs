@@ -23,7 +23,7 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
         {
             var reviewer = await runs.GetAsync(message.RunId, cancellationToken)
                 ?? throw new InvalidOperationException("The reviewer run is missing.");
-            var author = await runs.GetAsync(checkedAttempt.Id, cancellationToken)
+            var author = await runs.GetAsync(task.AuthorAttempt!.Id, cancellationToken)
                 ?? throw new InvalidOperationException("The checked writer run is missing.");
             ReviewFlow.Complete(task, review, reviewer, author,
                 await projects.GetCurrentAsync(task.ProjectId, cancellationToken));
@@ -106,7 +106,7 @@ internal sealed class TaskCheckedHandler(ICandidateVerifier verifier, IProjectRe
             if (current == null)
                 task.Ask(TaskQuestionKind.Check, "Project unavailable. Restore the project and retry, or stop?");
             else
-                task.Stage = current.Settings.Agent?.Review == null ? TaskStage.Done : TaskStage.AiReview;
+                task.Stage = current.Settings.Agent?.Review == null ? TaskStage.Merge : TaskStage.AiReview;
         }
         else if (report.Reason == "HoldoutFailed")
         {

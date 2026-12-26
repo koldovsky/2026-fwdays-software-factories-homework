@@ -12,7 +12,7 @@ namespace Factory.Module.Workflow.Features.Tasks;
 // Does what a task needs next: the first check of the project, an agent's run or the check of its commit.
 // Slow work runs outside any transaction. Each step first looks for what already happened, so it can be repeated.
 internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry projects, ICommitCheck commits,
-    IAgentRuns runs, ICandidateVerifier verifier, ILogger<TaskAdvance> logger)
+    IAgentRuns runs, ICandidateVerifier verifier, IIntegrationBranch integration, ILogger<TaskAdvance> logger)
 {
     public async Task AdvancePendingAsync(CancellationToken token)
     {
@@ -69,6 +69,9 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             case TaskStage.AiReview:
                 await StartReviewAsync(task, token);
                 break;
+            case TaskStage.Merge:
+                await MergeAsync(task, token);
+                break;
         }
     }
 
@@ -85,8 +88,16 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         // Drafting needs only a readable base. The coding task runs the project's baseline before implementation.
         var drafting = task.Kind != TaskKind.Code;
         var commands = drafting ? new CheckCommands(null, ["exit 0"], Timeout(source)) : Commands(source);
+        // Accepted work counts from the first check on. A setup drafts the commands of the project as its owner has it.
+        var start = task.Kind == TaskKind.Setup ? new StartPoint(source.Repository, source.Base)
+            : await integration.StartAsync(Integration(task, source), token);
+        if (start.Problem != null)
+        {
+            await AskAsync(task.Id, TaskStage.ToDo, TaskQuestionKind.Baseline, start.Problem, token);
+            return;
+        }
         var report = await commits.CheckAsync(new CommitCheckRequest(task.ProjectId, current.VersionId,
-            source.Repository, source.Base, commands, task.DataDirectory), token);
+            start.Repository, start.Revision, commands, task.DataDirectory), token);
         await ChangeAsync(task.Id, TaskStage.ToDo, locked =>
         {
             locked.BaselineEvidence = report.EvidencePath;
@@ -164,9 +175,10 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             return; // A follower or the durable completion event will finish this run.
 
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
-        var author = await runs.GetAsync(attempt.Id, token);
+        var author = await runs.GetAsync(task.AuthorAttempt!.Id, token);
         if (current?.Settings.Agent is not { Review: not null } agent || author == null ||
-            author.Agent != agent.Name || attempt.Verdict != Verdict.Passed || attempt.CommitSha != author.CommitSha)
+            author.Agent != agent.Name || attempt.Verdict != Verdict.Passed ||
+            (attempt.MergeOf ?? attempt.CommitSha) != author.CommitSha)
         {
             await AskAsync(task.Id, TaskStage.AiReview, TaskQuestionKind.Review,
                 "The author or review settings changed. Restore the settings and retry, or stop?", token);
@@ -208,7 +220,7 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         var pinned = await projects.GetVersionAsync(task.ProjectId, attempt.VerificationVersionId!.Value, token);
         var source = pinned?.Settings.Source
             ?? throw new InvalidOperationException("The recorded settings have no project commands.");
-        var run = await runs.GetAsync(attempt.Id, token)
+        var run = await runs.GetAsync(task.AuthorAttempt!.Id, token)
             ?? throw new InvalidOperationException("The attempt has no run.");
         await verifier.VerifyCommitAsync(run.CandidateRepository, task.DataDirectory,
             new VerificationRequest(task.ProjectId, task.Id, attempt.CheckId, attempt.VerificationVersionId.Value,
@@ -217,6 +229,44 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
                 Commands = Commands(source), HoldoutVersion = task.HoldoutVersion
             }, token);
     }
+
+    // Only a commit that passed everything gets here. The branch moves to it, or what the branch would hold is
+    // judged first.
+    private async Task MergeAsync(FactoryTask task, CancellationToken token)
+    {
+        var current = await projects.GetCurrentAsync(task.ProjectId, token);
+        if (current?.Settings.Source is not { } source)
+        {
+            await AskAsync(task.Id, TaskStage.Merge, TaskQuestionKind.Project, TaskMessages.NoProject, token);
+            return;
+        }
+        var commit = task.LatestAttempt!.CommitSha!;
+        var result = await integration.MergeAsync(Integration(task, source), commit, token);
+        await ChangeAsync(task.Id, TaskStage.Merge, locked =>
+        {
+            switch (result.Outcome)
+            {
+                case MergeOutcome.Merged:
+                    locked.MergedSha = commit;
+                    locked.Stage = TaskStage.Done;
+                    break;
+                case MergeOutcome.Combined:
+                    locked.JudgeMerge(result.Sha!, result.Onto!, current.VersionId,
+                        CheckVersions.ProjectCommands(locked.HoldoutVersion));
+                    break;
+                case MergeOutcome.Conflict:
+                    locked.BaseSha = result.Onto;
+                    locked.NextAttempt(result.Onto!, TaskMessages.Conflict(result.Onto!));
+                    break;
+                default:
+                    locked.Ask(TaskQuestionKind.Merge, result.Problem!);
+                    break;
+            }
+        }, token);
+    }
+
+    private static IntegrationRequest Integration(FactoryTask task, ProjectSource source)
+        => new(task.ProjectId, task.Id, source.Repository, source.Base, task.DataDirectory);
 
     // Review the actual bytes that would run. Nothing in the draft is executed before approval.
     private async Task ReviewHoldoutAsync(FactoryTask task, CancellationToken token)

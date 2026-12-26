@@ -65,10 +65,10 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             run = current ?? run;
             var report = await verifier.FindAsync(attempt.CheckId, token);
             attempts.Add(new(attempt.Id, attempt.Number, current?.State.ToString(), current?.Problems ?? [],
-                current?.CommitSha, attempt.Verdict?.ToString(), attempt.VerdictReason,
-                report?.EvidencePath ?? attempt.CheckEvidence,
+                attempt.MergeOf == null ? current?.CommitSha : attempt.CommitSha, attempt.Verdict?.ToString(),
+                attempt.VerdictReason, report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
-                current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? []));
+                current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? [], attempt.MergeOf));
         }
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
@@ -77,7 +77,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             task.Kind == TaskKind.Holdout ? null : run?.CandidateRepository,
             $"factory/{task.Id:N}",
             question == null ? null : new(question.Id, question.Kind, question.Prompt), attempts,
-            task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion);
+            task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion,
+            task.MergedSha == null ? null : IntegrationRequest.Branch);
     }
 
     public async Task<IReadOnlyList<TaskSummary>> ListAsync(CancellationToken token)
@@ -137,7 +138,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             else
                 question.AnswerVersionId = await SaveSetupAsync(task, current!, token);
             task.State = TaskState.Active;
-            task.Stage = TaskStage.Done;
+            // Only a coding task has a commit to merge.
+            task.Stage = task.Kind == TaskKind.Code ? TaskStage.Merge : TaskStage.Done;
         }
         else
             Resume(task, question, answer, comment);
@@ -204,7 +206,9 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         await using (var transaction = await db.Database.BeginTransactionAsync(token))
         {
             var task = await db.LockFactoryTaskAsync(taskId, token);
-            if (task is null || task.Stage == TaskStage.Done || task.State == TaskState.Cancelled)
+            // A merge takes a moment, and the branch may already have moved.
+            if (task is null || task.Stage == TaskStage.Done || task.State == TaskState.Cancelled ||
+                task is { Stage: TaskStage.Merge, State: TaskState.Active })
                 return false;
             task.State = TaskState.Cancelled;
             var attempt = task.LatestAttempt;

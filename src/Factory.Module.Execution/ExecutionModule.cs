@@ -28,6 +28,7 @@ public static class ExecutionModule
             .AddSingleton<ICodingAgent, CodexAgent>()
             .AddSingleton<AgentProcesses>()
             .AddScoped<IAgentRuns, AgentRuns>()
+            .AddSingleton<IIntegrationBranch, IntegrationBranch>()
             .AddSingleton<IImplementationWorkspace, ImplementationWorkspace>()
             .AddSingleton<IAgentRunner, MockAgentRunner>()
             .AddSingleton<IMockBillingProbe, MockBillingProbe>()

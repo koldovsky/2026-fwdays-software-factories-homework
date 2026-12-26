@@ -1,4 +1,5 @@
 using Factory.Module.Execution.Contracts;
+using Factory.Module.Execution.Features.Agents;
 
 namespace Factory.Module.Execution.Persistence;
 
@@ -48,7 +49,7 @@ internal sealed class AgentRun
     public string WorkDirectory => Path.Combine(TaskDirectory ?? Directory, "work");
     public string Branch => $"factory/{TaskId ?? Id:N}";
     // Results live apart from the source repository, so a later clone does not receive them.
-    public string CandidateRepository => Path.Combine(DataDirectory, "projects", ProjectId.ToString("N"), "candidates.git");
+    public string CandidateRepository => AgentWorkspace.CandidateRepository(DataDirectory, ProjectId);
 
     public bool Ended => State is not (AgentRunState.Preparing or AgentRunState.Running or AgentRunState.Collecting);
 }

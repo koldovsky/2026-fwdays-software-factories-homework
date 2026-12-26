@@ -107,6 +107,10 @@ class Metadata(unittest.TestCase):
                     reviews = $reviews
                 }
                 Write-Host "$author $($results[-1].verdict) $($code.commitSha)"
+                # The next author starts from the same empty package, not from this one's accepted work.
+                if ($code.mergedInto) {
+                    git -C $code.candidateRepository update-ref -d "refs/heads/$($code.mergedInto)"
+                }
             }
         }
     }

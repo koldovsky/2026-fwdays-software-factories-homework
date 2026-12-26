@@ -145,6 +145,8 @@ public partial class FactoryTaskTests
             Assert.Equal(draft.Text, await AssignmentAsync(task.Attempts[0]));
             Assert.All(task.Attempts, attempt => Assert.Equal(author, attempt.Agent));
             Assert.Equal(["HoldoutFailed", "HoldoutsPassed"], task.Attempts.Select(a => a.VerdictReason));
+            // The next author starts from the same commit, not from this one's accepted work.
+            await GitAsync(task.CandidateRepository!, default, "update-ref", "-d", $"refs/heads/{task.MergedInto}");
         }
     }
 

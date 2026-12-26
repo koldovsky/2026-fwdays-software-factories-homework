@@ -17,6 +17,14 @@ internal static class TaskMessages
     public static string LimitReached(int attempts) =>
         $"{attempts} attempts did not produce a verified commit. Retry grants one more attempt. Or stop the task?";
 
+    public static string TakeIn(string sha) =>
+        $"Other work was accepted while you worked. Commit {sha} merges it with yours and is in your clone. " +
+        $"Run `git merge {sha}` before anything else.\n";
+
+    public static string Conflict(string onto) =>
+        $"Other work was accepted while you worked, and it conflicts with yours. Commit {onto} holds it and is " +
+        $"in your clone. Run `git merge {onto}`, resolve the conflicts so that both changes work, and commit.\n";
+
     public static string HoldoutBrief(string request) => $$"""
         Draft private acceptance tests for the following public request. Do not implement the request.
         Reply only with JSON, no markdown, under 20000 characters, in this format:

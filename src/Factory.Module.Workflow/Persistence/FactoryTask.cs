@@ -1,6 +1,7 @@
 using Factory.Module.Execution.Contracts;
 using Factory.Module.Verification.Contracts;
 using Factory.Module.Workflow.Contracts;
+using Factory.Module.Workflow.Features.Tasks;
 
 namespace Factory.Module.Workflow.Persistence;
 
@@ -16,7 +17,8 @@ internal sealed class FactoryTask
     public DateTimeOffset CreatedAt { get; private set; }
     public TaskStage Stage { get; set; } = TaskStage.ToDo;
     public TaskState State { get; set; } = TaskState.Active;
-    // The commit the project's checks passed on before any agent worked. Every attempt builds on it.
+    // What the task's change is measured against. The checks passed on it before any agent worked. When newer work
+    // was accepted while the task ran, it becomes that work.
     public string? BaseSha { get; set; }
     public string? BaselineEvidence { get; set; }
     // Attempts a person allowed beyond the project's limit.
@@ -26,10 +28,14 @@ internal sealed class FactoryTask
     // The approved draft and the digest of its private file, fixed when the coding task is created.
     public Guid? HoldoutTaskId { get; init; }
     public string? HoldoutVersion { get; init; }
+    // The commit that went onto the integration branch. Null until a coding task is merged.
+    public string? MergedSha { get; set; }
     public List<TaskAttempt> Attempts { get; } = [];
     public List<TaskQuestion> Questions { get; } = [];
 
     public TaskAttempt? LatestAttempt => Attempts.MaxBy(a => a.Number);
+    // The last attempt an agent worked on. Later ones may be merges the factory made of its commit.
+    public TaskAttempt? AuthorAttempt => Attempts.Where(a => a.MergeOf == null).MaxBy(a => a.Number);
     public TaskQuestion? OpenQuestion => State == TaskState.WaitingForHuman ? Questions.MaxBy(q => q.Sequence) : null;
 
     public void Ask(TaskQuestionKind kind, string prompt)
@@ -41,15 +47,34 @@ internal sealed class FactoryTask
     // The work must go beyond the given commit. A failed check travels with the attempts until a new verdict.
     public void NextAttempt(string sinceSha, string? checkFailure)
     {
+        // The factory made this commit, so the author's clone has to take it in before building on it.
+        if (LatestAttempt is { MergeOf: not null } merged && merged.CommitSha == sinceSha)
+            checkFailure = TaskMessages.TakeIn(sinceSha) + checkFailure;
         Attempts.Add(new TaskAttempt
         {
             Number = (LatestAttempt?.Number ?? 0) + 1, SinceSha = sinceSha, CheckFailure = checkFailure
         });
         Stage = TaskStage.InProgress;
     }
+
+    // A checked commit merged with newer accepted work. Nothing has judged the result, so it gets the checks and
+    // the review again, without an agent. It is not the author's work and does not use up the limit.
+    public void JudgeMerge(string mergeSha, string onto, Guid versionId, CheckVersions versions)
+    {
+        var previous = LatestAttempt!;
+        Attempts.Add(new TaskAttempt
+        {
+            Number = previous.Number + 1, SinceSha = onto, MergeOf = previous.MergeOf ?? previous.CommitSha,
+            CommitSha = mergeSha, VerificationVersionId = versionId,
+            RequirementsVersion = versions.RequirementsVersion, CheckerVersion = versions.CheckerVersion
+        });
+        GrantedAttempts++;
+        BaseSha = onto;
+        Stage = TaskStage.Checks;
+    }
 }
 
-// One agent run and the judgement of what it left. Its ID is the run's ID.
+// One commit and its judgement: what an agent run left, or a merge the factory made. A run has the attempt's ID.
 internal sealed class TaskAttempt
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
@@ -63,6 +88,8 @@ internal sealed class TaskAttempt
     public AgentRunState? RunState { get; set; }
     public string[] Problems { get; set; } = [];
     public string? CommitSha { get; set; }
+    // Set when the factory made CommitSha by merging this commit of the author. No agent ran.
+    public string? MergeOf { get; init; }
     // Names one judgement of the commit. A repeated judgement gets a new one.
     public Guid CheckId { get; set; } = Guid.CreateVersion7();
     public Guid? VerificationVersionId { get; set; }

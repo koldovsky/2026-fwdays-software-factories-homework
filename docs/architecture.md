@@ -547,7 +547,7 @@ A task asks when the checks fail on the unchanged project, the attempts are used
 What remains open:
 
 - Without an attached [holdout](#step-5-of-the-plan-holdout-tests), a passing verdict covers only the project's commands, run on the tests in the agent's commit.
-- A finished commit is stored separately, so the next task starts from the source's base without it. [Step 7.5](plan.md#task-merges-and-delivery) will let dependent tasks start from the integrated result.
+- [Step 7.5](#step-75-of-the-plan--automatic-internal-merges) adds a merge after the last gate, so the next task starts from the accepted work.
 - An exhausted subscription looks like a failed run. It uses up the attempts and then asks.
 - Project settings cannot be edited over HTTP. A [setup task](#step-4-of-the-plan-the-setup-agent) can replace the commands.
 
@@ -624,3 +624,38 @@ For [projects with a reviewer](../README.md#review-a-checked-commit), Workflow m
 [ReviewFlow](../src/Factory.Module.Workflow/Features/Tasks/ReviewFlow.cs) requires a structured summary and an explicit blocking flag for every comment. Optional comments remain visible. A blocking comment sends the author back to the same working clone, with the checked SHA as the starting point. Each revision must pass verification again. A failed launch can use an explicitly configured alternate model in the same round. A malformed review cannot accept a commit. Retrying review leaves the original author and verification evidence intact.
 
 At the round limit the owner sees the author's final message, reviewer assessment and blockers. The decision applies to the checked commit. The author attempt budget can also pause a task earlier. The tests use deterministic agents, so they establish routing and recovery independently of model judgment.
+
+## Step 7.5 of the plan · Automatic internal merges
+
+A coding task whose commit passed everything moves to `Merge`. [`IntegrationBranch`](../src/Factory.Module.Execution/Features/IntegrationBranch.cs) moves `factory/work-in-progress`, and only then is the task `Done`. The branch lives in the project's bare candidate repository under the data directory, which the owner chose over writing into the project's repository. The project's repository is only read, so a URL works like a local path.
+
+```mermaid
+flowchart LR
+    Gates["Checks, holdouts and review"] -->|all pass| Merge
+    Merge -->|commit holds the base and the branch| Done
+    Merge -->|newer work merges cleanly| Checks
+    Merge -->|newer work conflicts| InProgress
+    Merge -->|base and branch conflict| HumanQuestion["Owner question"]
+```
+
+| Rule | Why |
+| --- | --- |
+| The branch moves only to a commit that holds the current base and everything accepted | The branch then always is something that was checked as it is |
+| A merge the controller makes is a new attempt with `mergeOf`, without an agent | A verdict, a review and an approval cover one commit. The merge of two good commits can still fail |
+| Such an attempt does not count towards the limit | It is not the author's work |
+| A conflict, or a merged commit that fails, goes to the author, whose work must then contain the named commit | Git decides whether the agent really took the other work in |
+| The branch is updated only if it is still where it was read | A concurrent change is never overwritten |
+| A commit already on the branch counts as merged | A controller that died between the update and its own record repeats nothing |
+| An agent's clone comes from the project, plus the one commit it has to build on | It does not receive other tasks' unaccepted work |
+
+A new task starts from the base, the branch, or a merge of both when they have diverged. The project's checks run on that commit before any agent. A holdout draft inspects the same commit. A setup task reads the base only, because it drafts commands for the project as you have it. The task's `baseSha` is what its change is measured against. It becomes the newer accepted work when the task has to take that in, and the reviewer diffs from there.
+
+No event was added. The merge is a step of the task itself, like the first check.
+
+What remains open:
+
+- One branch per project. A branch per request in a repository shared with other developers belongs to [Stage 6](plan.md#stage-6--large-existing-projects).
+- The data directory holds the only copy of accepted work until you fetch it.
+- Tasks that were Done before this step are not merged.
+- A merged commit that fails its checks goes to the author, even when the base itself brought the failure.
+- Merging checks out the whole tree in a temporary worktree, within the 60-second limit of each Git command.

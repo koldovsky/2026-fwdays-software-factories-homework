@@ -548,9 +548,10 @@ A task is written text for one project. The factory works through these stages. 
 | Checks | The project's commands run on the exact commit in a fresh clone, followed by any approved holdouts attached to this task |
 | AiReview | If configured, a second agent reviews the checked commit in a fresh clone |
 | HumanReview | A draft needs approval or the last allowed review round still has blocking findings |
-| Done | The commit passed the required checks and any configured review was resolved. The factory keeps it for later integration |
+| Merge | A coding task's commit passed everything and goes onto the project's [integration branch](#take-the-accepted-work) |
+| Done | A coding task's commit is on that branch, and the next task starts from it. A setup or holdout draft is approved |
 
-[Step 7.5](docs/plan.md#task-merges-and-delivery) will add automatic local merges so dependent tasks inherit accepted work. Step 13 will deliver one external PR per top-level request, with your approval of the exact final commit before merge.
+Step 13 will deliver one external PR per top-level request, with your approval of the exact final commit before merge.
 
 An unfinished run or a failed check goes to the next attempt, in the same clone, with a description of what was wrong. After 3 attempts, the default, the task asks you. One task is worked on at a time.
 
@@ -594,11 +595,37 @@ The settings are the [same keys](#check-a-projects-own-commands) as for `project
 | `POST /tasks/{taskId}/answers` with `{ "questionId": "…", "answer": "Retry" }` or `"Stop"` | Answer the open question |
 | `POST /tasks/{taskId}/cancel` with `{}` | Stop the task and its agent |
 
-Every POST must be `application/json`. When a task is Done, `commitSha` is on `branch` in `candidateRepository`. Read it with `git -C <candidateRepository> log -p <baseSha>..<commitSha>`.
+Every POST must be `application/json`. When a coding task is Done, `commitSha` is on the branch named in `mergedInto`, in `candidateRepository`. Read its change with `git -C <candidateRepository> log -p <baseSha>..<commitSha>`.
 
 Restarting the controller loses nothing: tasks carry on, and a running agent keeps running. A restart during a clone or setup costs that attempt.
 
 Test the loop without a model or cost. The [stand-in](tests/Factory.ClaudeStandIn/ScriptedAgent.cs) plays the agent.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests"
+```
+
+### Take the accepted work
+
+The factory keeps each project's accepted work on `factory/work-in-progress` in its own repository under the data directory. It never writes to your repository. Fetch the branch when you want it.
+
+```powershell
+$done = Invoke-RestMethod "$api/tasks/$($task.taskId)"    # stage is Done
+git -C D:/work/shop fetch $done.candidateRepository $done.mergedInto
+git -C D:/work/shop merge FETCH_HEAD
+```
+
+| What happened | What the factory does |
+| --- | --- |
+| You committed to the base since the last accepted task | The next task starts from your base and the accepted work merged together, checked like any base |
+| Both changed the same lines | The next task asks you. Merge the branch into your base as above, resolve, commit and answer `Retry` |
+| Another task was accepted while this one ran | The two are merged, and the new commit passes the checks, holdouts and review again, without an agent |
+| That merge conflicts, or the merged commit fails | The author gets another attempt that takes the other work in |
+| A check fails, a review blocks or a task is cancelled | The branch does not move |
+
+The data directory holds the only copy of the branch until you fetch it. [How merging works](docs/architecture.md#step-75-of-the-plan--automatic-internal-merges).
+
+Run the stand-in proof after building the solution.
 
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests"

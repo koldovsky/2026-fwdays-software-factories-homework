@@ -1,8 +1,8 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 7 are implemented. See [next session](#next-session) for pending live proof and local integration.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 7.5 are implemented. See [next session](#next-session) for pending live proofs.
 
-**Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). Step 7.5 adds local integration. Step 13 adds external delivery.
+**Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
 ## Direction set by the owner · 25 December 2026
 
@@ -141,7 +141,8 @@ The owner chose a factory-owned .NET build and exact output check for the Step 8
 
 **Agreed on 26 December 2026.** [Task merges and delivery](plan.md#task-merges-and-delivery) supersedes the earlier rule to open a draft PR after each internal task's first commit.
 
-- Use `factory/work-in-progress` in a new project's own repository. In an existing repository, use `factory/<feature-name>` or `factory/<task-id>` for each top-level request. All subtasks of that request share the integration branch.
+- **Where the branch lives (decided 26 December 2026, during Step 7.5):** in the factory's own repository for the project, not in the project's repository. The owner first picked their repository, then changed to the factory's copy.
+- Use `factory/work-in-progress` for a new project. In an existing repository, use `factory/<feature-name>` or `factory/<task-id>` for each top-level request. All subtasks of that request share the integration branch.
 - **Step 7.5.** Agents commit in their own clones. The controller automatically merges the checked and reviewed result locally once any required human approval is in place. If the branch moves, recheck the combined result and renew approvals for the new SHA. Dependent tasks use the integrated commit.
 - **Step 13.** Keep one external PR per top-level request. Publishing requires permission. Only the controller may merge the PR after the owner approves the exact final SHA. Release is a separate decision.
 - Keep project PRs separate from the [single upstream homework submission](../assignment.md).
@@ -540,6 +541,16 @@ The owner asked to commit Step 6 and proceed to Step 7. Commit `01d8750` contain
 
 [Paired KBD-01 replay with review](../README.md#review-a-checked-commit) took 45.97 seconds on Windows. The Codex stand-in accepted `5868ec4` from the Claude stand-in. The roles reversed for `c15ae14`. Both ran the same saved Python implementation, with one approved fixture and two successful project commands. This proves routing and SHA binding. Whether a live reviewer catches the planted change is unproven. No paid Step 7 call was made.
 
+## Plan Step 7.5 · Local integration · 26 December 2026
+
+The owner asked to build Step 7.5 and to leave Step 7 as it is, although it may not be fully tested. An accepted coding task now [merges onto `factory/work-in-progress`](../README.md#take-the-accepted-work) before it is `Done`, and the next task starts from there. See the [design](architecture.md#step-75-of-the-plan--automatic-internal-merges). One Workflow migration.
+
+Choices made while building, not discussed with the owner: a `Merge` stage, a controller merge recorded as an attempt that does not count towards the limit, a conflict that does count, your base merged into the start of the next task, setup tasks reading the base only, and no cancel while a merge is running.
+
+Verified on Windows on 26 December 2026 with the stand-in and disposable PostgreSQL. The build had zero warnings and errors. The suite has 215 tests. In three sequential parts, 213 passed and two failed. One failure was a comparison test that expected two authors to start from the same commit, which now needs the branch removed between them, as the replay script does too. The other was `Review_resumes_after_restart_without_another_reviewer`: it stops the controller after the reviewer's input file appears, which is just before the run is recorded, so the run can be lost and the fallback reviews. Both passed on rerun. The race is in the Step 7 test and was left. Offline, 61 passed and 154 were skipped. The [KBD-01 replay](../README.md#replay-kbd-01) passed with both providers and review. The eight new tests caught one defect before this: with the base and the branch diverged, the merge step repeated without end.
+
+Not shown: a real model resolving a conflict or repairing a merged commit, a remote repository, a large repository or Linux. No OS-specific code changed. No model was called.
+
 ## Next session
 
-The Step 6 live comparison awaits the owner's private suite decision. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [7.5 · automatic local integration](plan.md#task-merges-and-delivery). The proposed Unicode distance unit is code points, pending owner confirmation.
+The Step 6 live comparison awaits the owner's private suite decision. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [8 · control panel](plan.md#steps). The proposed Unicode distance unit is code points, pending owner confirmation.

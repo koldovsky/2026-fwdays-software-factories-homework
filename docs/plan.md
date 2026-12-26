@@ -107,7 +107,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | 5 · Holdout tests · **implemented and proven offline** 26 December 2026 | [Attach approved private tests](../README.md#judge-a-task-with-private-tests) to a task. A failure tells the author which public requirement broke | The stand-in hardcoded the visible examples, failed the holdout and repaired the commit. The [Python replay](../README.md#replay-kbd-01) passed. Local filesystem access remains shared until Step 12 |
 | 6 · Second provider · **implemented and proven offline** 26 December 2026 | Run Codex as well as Claude Code, with the same task, limits and checks | [KBD-01 replay](../README.md#replay-kbd-01) passed through both CLI protocols. See [live progress](memory.md#plan-step-6--second-provider--26-december-2026) |
 | 7 · Review by the other provider · **implemented offline** 26 December 2026 | Send checked commits to a configured second provider. Send blocking comments to the author until acceptance or the round limit. See [review](#review-by-another-provider) | [Scripted proof](../README.md#review-a-checked-commit) covers the planted change and unresolved disagreement. Live reviewer judgment needs a separate go-ahead |
-| 7.5 · Automatic internal merges · **agreed** | Merge eligible tasks locally into the [integration branch](#task-merges-and-delivery) before dependent tasks start | A second task builds on the first task's change. A rejected change leaves the branch untouched. No push or PR occurs |
+| 7.5 · Automatic internal merges · **implemented and proven offline** 26 December 2026 | Merge eligible tasks locally into the [integration branch](#task-merges-and-delivery) before dependent tasks start | A second task builds on the first task's change. A rejected change leaves the branch untouched. No push or PR occurs. See [merging](../README.md#take-the-accepted-work) |
 
 ### Stage 3 · Control panel
 
@@ -184,7 +184,7 @@ Three protections are not rare cases, so they stay: limits on time and attempts,
 | Rounds between author and reviewer | 7 | 3, then you decide |
 | Whether "create the tasks" uses a model | 11 | [No](#planning-a-new-project), ordinary code |
 | Whether Jira calls the factory or the factory asks Jira | 16 | The factory asks every minute or so. A webhook needs an address that Jira can reach from outside |
-| How tasks merge | 7.5 | **Decided:** automatic local integration and [one external PR per top-level request](#task-merges-and-delivery) in Step 13 |
+| How tasks merge | 7.5 | **Decided:** automatic local integration on a branch in [the factory's own repository](#task-merges-and-delivery), and one external PR per top-level request in Step 13 |
 | Who pushes and opens the external PR | 13 | We propose that the controller handle publication as well as merging |
 
 The earlier question of what a crash means is answered by the new priorities: a crash is a failed check.
@@ -197,6 +197,8 @@ The earlier question of what a crash means is answered by the new priorities: a 
 | --- | --- | --- |
 | New project with its own repository | `factory/work-in-progress` | The skeleton, database and API tasks all contribute to `factory/work-in-progress` |
 | Existing repository shared with other developers | `factory/<feature-name>` or `factory/<task-id>` per top-level request | `factory/export-reports` or `factory/TEAM-123` |
+
+**Where the branch lives (decided by the owner on 26 December 2026).** In the factory's own repository for the project, under the data directory. The factory never writes to the project's repository, and you fetch the branch when you want it. Only `factory/work-in-progress` is built. A branch per request in a shared repository comes with Stage 6.
 
 **Step 7.5 · Local integration.** Each agent commits in its own task clone. Only the controller advances the integration branch. It does so automatically once the combined result passes project checks, holdouts, AI review and any required human review. Step 9 adds risk-based selection for human review.
 

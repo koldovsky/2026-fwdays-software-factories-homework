@@ -383,6 +383,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("kind");
 
+                    b.Property<string>("MergedSha")
+                        .HasColumnType("text")
+                        .HasColumnName("merged_sha");
+
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
@@ -472,6 +476,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                     b.Property<Guid?>("ConfigurationVersionId")
                         .HasColumnType("uuid")
                         .HasColumnName("configuration_version_id");
+
+                    b.Property<string>("MergeOf")
+                        .HasColumnType("text")
+                        .HasColumnName("merge_of");
 
                     b.Property<int>("Number")
                         .HasColumnType("integer")
