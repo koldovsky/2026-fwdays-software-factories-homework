@@ -1,0 +1,73 @@
+# Самооцінка фабрики BOOK-01
+
+**Правило оцінки.** 2 — відмову бачили на контрольному збої, її записано, а механізм вирішує в справжній команді фабрики. 1 — механізм частковий, або того, що він охороняє, тут насправді ще не було. 0 — механізму немає або це лише речення в промпті. н/з — не застосовується, з поясненням. Оцінку знижують, якщо доказу бракує, і ніколи не піднімають за наміром.
+
+**Клас змін:** одна функція в одному файлі, без збережених даних.
+
+Інструкція та опис дрилів: `booking-factory/README.md`.
+
+## 1. Намір
+
+- 1.1 | 2 | booking-factory/proof/drills.json: D01 APPROVAL_STALE після зміни вимоги
+- 1.2 | 2 | booking-factory/proof/drills.json: D02 RULE_WITHOUT_CASE, правило без прикладів
+- 1.3 | н/з | booking-factory/README.md: один клас змін, порівнювати два плани нема чим
+
+## 2. Контекст
+
+- 2.1 | 2 | booking-factory/proof/drills.json: D37 CLEAN_COPY_FAILED без файла в копії
+- 2.2 | 2 | booking-factory/proof/drills.json: D15 CONTEXT_TOO_LARGE, запусків 0
+- 2.3 | 2 | booking-factory/proof/drills.json: D30 ALREADY_RELEASED після відновлення
+- 2.4 | 0 | booking-factory/README.md: рев'юера в чистому контексті не побудовано
+
+## 3. Керування
+
+- 3.1 | 2 | booking-factory/proof/drills.json: D03 COUNTEREXAMPLE, попри «done» виконавця
+- 3.2 | 1 | booking-factory/proof/drills.json: D14 holdout не стартує; платного рев'юера немає
+- 3.3 | 2 | booking-factory/proof/drills.json: D04 STOPPED, D06 ATTEMPTS_EXHAUSTED
+
+## 4. Перевірка
+
+- 4.1 | 2 | booking-factory/proof/drills.json: D08 COUNTEREXAMPLE за порядок id
+- 4.2 | 1 | booking-factory/proof/drills.json: D09, D10; відмови читання самим CLI не бачили
+- 4.3 | 2 | booking-factory/proof/drills.json: D11 REPORT_MISSING, релізу немає
+- 4.4 | 0 | booking-factory/README.md: незалежного рев'ю з відомим дефектом немає
+- 4.5 | 2 | booking-factory/proof/drills.json: D12 COUNTEREXAMPLE, відкриті 4/4, holdout ні
+- 4.6 | 1 | booking-factory/tests/executor.test.mjs: свої відповіді лише між спробами
+- 4.7 | 2 | booking-factory/proof/drills.json: D18 STRUCTURE_VIOLATION, D19 UNSAFE_CONTENT
+
+## 5. Довіра
+
+- 5.1 | 2 | booking-factory/proof/drills.json: D16 ROLE_TOO_POWERFUL з аргументів, запусків 0
+- 5.2 | 1 | booking-factory/proof/drills.json: D10 ACCESS_DENIED; мережу не обмежено
+- 5.3 | 2 | booking-factory/proof/drills.json: D13 RELEASE_DIGEST_MISMATCH
+- 5.4 | 2 | booking-factory/proof/drills.json: D22 CONFIG_REVIEW_STALE, запусків 0
+
+## 6. Прозорість
+
+- 6.1 | 2 | booking-factory/proof/drills.json: D23 RECORD_INVALID, D19 UNSAFE_CONTENT
+- 6.2 | 1 | booking-factory/proof/demo-defective.json: вимога, дайджест, вердикт; без рев'ю
+- 6.3 | 1 | booking-factory/proof/drills.json: D34, D35; платної спроби з ціною не було
+- 6.4 | 0 | booking-factory/README.md: зведення й сирого логу для звірки немає
+
+## 7. Автономія
+
+- 7.1 | 1 | booking-factory/proof/drills.json: D09 змішану зміну відхилено; рівень один
+- 7.2 | 0 | booking-factory/README.md: відкату й власника сигналів немає
+- 7.3 | 1 | booking-factory/proof/qualification.json: повтори локально, не в CI
+
+## 8. Люди
+
+- 8.1 | 1 | booking-factory/tests/executor.test.mjs: прийнятий блокує старт; черги немає
+- 8.2 | 0 | booking-factory/README.md: другий інженер зміну не пояснював
+- 8.3 | 2 | booking-factory/proof/drills.json: D17 LIMIT_WITHOUT_OWNER
+
+## 9. Еволюція
+
+- 9.1 | 2 | booking-factory/proof/drills.json: D38 QUALIFICATION_FAILED, D39 _STALE
+- 9.2 | 0 | booking-factory/README.md: повторюваного дефекту ще не було
+- 9.3 | 2 | booking-factory/proof/drills.json: D41a–c, без механізму дефект проходить
+- 9.4 | 0 | booking-factory/README.md: другого адаптера немає
+
+## Рішення
+
+**Довіряємо тепер:** що контролер відхиляє відому помилку, приймає виправлену версію за тими самими правилами й не видає проходу без чинного доказу. **Потребує людини:** погодження вимоги та рушія, платний запуск, дозвіл і реліз. **Наступний експеримент:** незалежний рев'юер із відомим дефектом і платна спроба з відомою вартістю, потім кандидат у контейнері без мережі.

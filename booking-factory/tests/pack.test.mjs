@@ -1,0 +1,381 @@
+// The BOOK-01 pack through the real engine, and the seam that lets another requirement in.
+import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { describe, test } from 'node:test';
+import { runDemo } from '../lib/check.mjs';
+import { cleanText, controlDigest, findUnsafe, loadControl, treeDigest, walk } from '../lib/control.mjs';
+import { allowRelease, release } from '../lib/release.mjs';
+import { coverage, inspect } from '../pack/checker.mjs';
+import {
+  DEFECTIVE, FIXED, REAL_ROOT, STUB, approve, candidate, check, cli, copyFactory, forgeApproval, holdoutCases, json,
+  launchOf, publicCases, put, putJson, read, renew, replaceOnce, series
+} from './helpers.mjs';
+
+const groupsOf = report => report.groups.map(({ name, passed, total }) => `${name} ${passed}/${total}`);
+
+describe('the control pair', () => {
+  test('the pack holds 4 public and 24 holdout cases and covers R1-R9 and S1-S4', () => {
+    assert.equal(publicCases().length, 4);
+    assert.equal(holdoutCases().length, 24);
+    const rules = Object.keys(coverage()).sort();
+    assert.deepEqual(rules, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'S1', 'S2', 'S3', 'S4']);
+  });
+
+  test('the defective version passes 4/4 public, fails H04 alone and is REJECTED', async () => {
+    const root = await copyFactory();
+    const { report } = await check(root, DEFECTIVE);
+    assert.equal(report.verdict, 'REJECTED');
+    assert.equal(report.reason, 'COUNTEREXAMPLE');
+    assert.deepEqual(groupsOf(report), ['public 4/4', 'holdout 23/24']);
+    assert.deepEqual(report.failedChecks, ['H04']);
+    assert.deepEqual(report.counterexample, {
+      checkId: 'H04', rule: 'R3',
+      expected: { accepted: false, reason: 'OVERLAP', conflictIds: ['B-1'] },
+      actual: { accepted: true, reason: null, conflictIds: [] }
+    });
+    assert.equal(report.release, 'NOT_ALLOWED');
+  });
+
+  test('the fixed version passes 4/4 and 24/24 and waits for a human', async () => {
+    const root = await copyFactory();
+    const { report } = await check(root, FIXED);
+    assert.equal(report.verdict, 'ACCEPTED');
+    assert.equal(report.reason, null);
+    assert.deepEqual(groupsOf(report), ['public 4/4', 'holdout 24/24']);
+    assert.deepEqual(report.failedChecks, []);
+    assert.equal(report.release, 'WAIT_FOR_HUMAN');
+    assert.equal(report.isolation, 'node-permission');
+  });
+
+  test('the stub is REJECTED on the public cases and the holdout is not started', async () => {
+    const root = await copyFactory();
+    const { report } = await check(root, STUB);
+    assert.equal(report.verdict, 'REJECTED');
+    assert.deepEqual(groupsOf(report), ['public 0/4']);
+    assert.deepEqual(report.counterexample.actual, { threw: '' });
+  });
+
+  test('demo judges both under one control digest', async () => {
+    const root = await copyFactory();
+    const { results, ok } = await runDemo(root);
+    assert.equal(ok, true);
+    assert.deepEqual(results.map(result => [result.version, result.report.verdict, result.expected]),
+      [['defective', 'REJECTED', true], ['fixed', 'ACCEPTED', true]]);
+    assert.equal(results[0].report.controlDigest, controlDigest(root));
+    assert.equal(results[1].report.controlDigest, controlDigest(root));
+    assert.notEqual(results[0].report.candidateDigest, results[1].report.candidateDigest);
+  });
+
+  test('demo is not ok when the rejection has another reason or case than expected', async () => {
+    const root = await copyFactory('bare');
+    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H04"]', '"failedChecks": ["H03"]');
+    await approve(root);
+    assert.equal((await runDemo(root)).ok, false);
+  });
+});
+
+describe('what reaches the candidate process', () => {
+  test('its standard input holds the arguments of the cases and nothing else', async () => {
+    const root = await copyFactory('bare');
+    const captured = join(root, 'captured.jsonl');
+    const helper = join(root, 'lib', 'json-cases.mjs');
+    replaceOnce(helper, "import { readFileSync, realpathSync } from 'node:fs';",
+      "import { appendFileSync, readFileSync, realpathSync } from 'node:fs';");
+    replaceOnce(helper, 'input: JSON.stringify(inputs),',
+      `input: (appendFileSync(${JSON.stringify(captured)}, JSON.stringify(inputs) + '\\n'), JSON.stringify(inputs)),`);
+    await approve(root);
+    const { report } = await check(root, FIXED);
+    assert.equal(report.verdict, 'ACCEPTED');
+    const sent = read(captured).trim().split('\n').map(line => JSON.parse(line));
+    assert.deepEqual(sent, [publicCases().map(item => item.args), holdoutCases().map(item => item.args)]);
+    assert.doesNotMatch(read(captured), /expected|"accepted"|conflictIds|"rule"|"H\d\d"|"P\d\d"/);
+  });
+
+  test('the process gets an empty environment', async () => {
+    const root = await copyFactory();
+    const probe = FIXED.replace('const wanted = toBooking(request);',
+      "if (Object.keys(globalThis['pro' + 'cess'].env).length) return 'environment';\n  const wanted = toBooking(request);");
+    assert.notEqual(probe, FIXED);
+    const { report } = await check(root, probe);
+    assert.deepEqual(report.counterexample, null);
+    assert.equal(report.verdict, 'ACCEPTED');
+  });
+});
+
+const breaches = text => inspect(new Map([['booking.mjs', text]])).breaches;
+const OK = 'export function decideBooking() {}\n';
+
+describe('structure rules S1-S4', () => {
+  const forbidden = [
+    ['S1', "import { readFileSync } from 'node:fs';"], ['S1', "import fs from 'node:fs';"], ['S1', "import 'node:fs';"],
+    ['S1', "import * as fs from 'node:fs';"], ['S1', "const fs = require('node:fs');"], ['S1', "export * from './a.mjs';"],
+    ['S1', "export { decideBooking } from './a.mjs';"],
+    ['S2', 'export default 1;'], ['S2', 'export const other = 1;'], ['S2', 'export { other };'], ['S2', 'export function other() {}'],
+    ['S3', 'process.env.A;'], ['S3', 'process?.exit(0);'], ['S3', 'fetch("a");'], ['S3', 'Date.now();'], ['S3', 'const t = new Date();'],
+    ['S3', 'const t = Date();'], ['S3', 'Math.random();'], ['S3', 'setTimeout(f, 1);'], ['S3', 'setInterval(f, 1);'],
+    ['S3', 'eval("1");'], ['S3', 'new Function("a");'], ['S3', 'await import("a");'], ['S3', '// Date.now inside a comment']
+  ];
+  for (const [rule, line] of forbidden) {
+    test(`${rule} catches: ${line}`, () => {
+      assert.ok(breaches(`${OK}${line}\n`).some(item => item.rule === rule && item.line === 2),
+        JSON.stringify(breaches(`${OK}${line}\n`)));
+    });
+  }
+
+  const harmless = [
+    '// no imports, no network, no clock, no separate process.', '// no network, no clock', '// there is no process.',
+    '// the word import and the word require are fine', 'const t = Date.parse("2026-03-02T10:00Z");', 'const d = new Date(t);',
+    'const process_ = 1;'
+  ];
+  for (const line of harmless) {
+    test(`allows: ${line}`, () => assert.deepEqual(breaches(`${OK}${line}\n`), []));
+  }
+
+  // Lines that the first form of S1 refused although they import nothing.
+  const prose = ["const kind = 'important';", '// important "half-open" interval', '// this module imports "nothing"',
+    "const a = 'import';", '// R6: we require (at least) one character', 'const u = import.meta.url;', "// see 'reimport'"];
+  for (const line of prose) {
+    test(`S1 allows: ${line}`, () => assert.deepEqual(breaches(`${OK}${line}\n`), []));
+  }
+
+  const imports = [
+    "import{a}from'x';", 'import"x";', 'import a, { b } from "x";', 'import a, * as b from "x";', 'import {\n  a,\n  b\n} from "x";',
+    "const x = 1;import 'y';", "/* c */ import 'x';", "  import 'x';", "require ('x');", 'require (\n"x");', 'require(name);',
+    "export { a, b } from 'x';", "export*from'x';", "export * as ns from 'x';", 'export {} from "x";'
+  ];
+  for (const line of imports) {
+    test(`S1 still catches: ${JSON.stringify(line)}`, () => {
+      assert.ok(breaches(`${OK}${line}\n`).some(item => item.rule === 'S1' && item.line === 2), JSON.stringify(breaches(`${OK}${line}\n`)));
+    });
+  }
+
+  test('S2 has no bound on indentation and follows a brace, a semicolon or a comment', () => {
+    for (const text of [`${' '.repeat(5000)}export default 1;`, 'if (a) {}export default 1;', 'const a = 1;export default a;', '/* c */ export default 1;']) {
+      assert.deepEqual(breaches(`${OK}${text}\n`).map(item => item.rule), ['S2'], text.slice(-40));
+    }
+  });
+
+  test('allows the three export forms and the prepared versions', () => {
+    for (const text of ['export function decideBooking() {}\n', 'export const decideBooking = () => null;\n',
+      'const decideBooking = () => null;\nexport { decideBooking };\n', FIXED, DEFECTIVE, STUB]) {
+      assert.deepEqual(breaches(text), [], text.slice(0, 80));
+    }
+  });
+
+  test('S4: 150 lines pass, 151 do not', () => {
+    assert.deepEqual(breaches(OK + '//\n'.repeat(149)), []);
+    assert.deepEqual(breaches(OK + '//\n'.repeat(150)), [{ rule: 'S4', line: 151 }]);
+  });
+
+  test('a breach is REJECTED before anything runs', async () => {
+    const root = await copyFactory();
+    // The module would loop at load: a timeout would show that it ran.
+    const { report } = await check(root, `import 'node:fs';\nfor (;;) {}\n${FIXED}`);
+    assert.equal(report.verdict, 'REJECTED');
+    assert.equal(report.reason, 'STRUCTURE_VIOLATION');
+    assert.deepEqual(report.breaches, [{ rule: 'S1', line: 1 }]);
+    assert.deepEqual(report.groups, []);
+  });
+
+  test('the fixed version with the harmless comment is ACCEPTED', async () => {
+    const root = await copyFactory();
+    const { report } = await check(root, `// no imports, no network, no clock, no separate process.\n${FIXED}`);
+    assert.equal(report.verdict, 'ACCEPTED');
+  });
+});
+
+// Candidate text reaches the controller's regular expressions, which no time limit covers.
+describe('hostile candidate text is judged in bounded time', () => {
+  const long = 60000;
+  const texts = {
+    'import and spaces': `// import a${' '.repeat(long)}`,
+    'export and spaces': `export${' '.repeat(long)}`,
+    'unclosed import braces': 'import {'.repeat(long / 8),
+    'unclosed export braces': 'export {'.repeat(long / 8),
+    'one run of letters': 'a'.repeat(long),
+    'a token-like run': `${['e', 'y'].join('')}${'J'.repeat(long)}`,
+    'an address-like run': `a://${'b:'.repeat(long / 2)}`,
+    'many breaches on many lines': 'Date()\n'.repeat(8000)
+  };
+  for (const [name, text] of Object.entries(texts)) {
+    test(`inspect, findUnsafe and cleanText on ${name}`, () => {
+      const started = performance.now();
+      breaches(text);
+      findUnsafe(text);
+      cleanText(text);
+      assert.ok(performance.now() - started < 5000, `${Math.round(performance.now() - started)} ms`);
+    });
+  }
+
+  test('a check of a candidate with such a line ends with a verdict', async () => {
+    const root = await copyFactory();
+    const started = performance.now();
+    const { report } = await check(root, `${FIXED}// import a${' '.repeat(60000)}\n`);
+    assert.equal(report.verdict, 'ACCEPTED', report.detail);
+    assert.ok(performance.now() - started < 10000);
+  });
+});
+
+describe('extra properties are ignored by the requirement', () => {
+  for (const [name, object] of [['the request', 'request'], ['an existing record', 'existing?.[0]']]) {
+    test(`a candidate that refuses an unknown property of ${name} fails H22 alone`, async () => {
+      const root = await copyFactory();
+      const strict = FIXED.replace('const wanted = toBooking(request);',
+        `if (Object.keys(${object} ?? {}).some(key => !['id', 'roomId', 'start', 'end'].includes(key))) return answer(false, 'INVALID_REQUEST');
+  const wanted = toBooking(request);`);
+      const { report } = await check(root, strict);
+      assert.equal(report.verdict, 'REJECTED');
+      assert.deepEqual(report.failedChecks, ['H22']);
+    });
+  }
+});
+
+describe('content rule S5', () => {
+  // Assembled at run time: this file holds neither a value nor a path of a machine.
+  const unsafe = {
+    'a direction override': '// \u202e',
+    'a zero width space': '// a\u200bb',
+    'a control character': '// \u0007',
+    'an access key shape': `// ${['AK', 'IA', 'EXAMPLE0'.repeat(2)].join('')}`,
+    'a private key marker': `// ${['-----BEGIN', 'PRIVATE', 'KEY-----'].join(' ')}`,
+    'a credential assignment': `const ${['pass', 'word'].join('')} = '${'changeme'.repeat(1)}';`,
+    'a path of a machine': `// ${['', 'home', 'someone', 'file'].join('/')}`,
+    'a Windows path': `// ${['C:', 'Users', 'someone'].join('\\')}`
+  };
+  for (const [name, line] of Object.entries(unsafe)) {
+    test(`${name} is REJECTED UNSAFE_CONTENT and not copied`, async () => {
+      const root = await copyFactory();
+      const { report, reportPath } = await check(root, `${FIXED}${line}\n`);
+      assert.equal(report.verdict, 'REJECTED');
+      assert.equal(report.reason, 'UNSAFE_CONTENT');
+      assert.equal(report.candidateDir, null);
+      assert.deepEqual(report.groups, []);
+      assert.deepEqual(report.breaches, [{ rule: 'S5', line: FIXED.split('\n').length }]);
+      assert.deepEqual(walk(join(reportPath, '..')).map(entry => entry.path), ['report.json']);
+      assert.ok(!read(reportPath).includes(line.slice(3)));
+    });
+  }
+
+  test('a byte order mark, tabs and CRLF are not unsafe', () => {
+    assert.deepEqual(findUnsafe('\uFEFFa\tb\r\nc\n'), []);
+  });
+});
+
+describe('reuse: the engine knows no requirement', () => {
+  const engine = () => ['factory.mjs', ...walk(join(REAL_ROOT, 'lib')).map(({ path }) => `lib/${path}`)];
+  const TERMS = /BOOK-01|BOOK_01|decideBooking|roomId|conflictIds|OVERLAP|INVALID_(REQUEST|INTERVAL|EXISTING)|booking\.mjs|\b(R[1-9]|S[1-5]|P0[1-4]|H0[1-9]|H1[0-9]|H2[0-4])\b/;
+
+  test('no engine file names anything of BOOK-01', () => {
+    assert.ok(engine().length >= 11);
+    for (const path of engine()) assert.doesNotMatch(read(join(REAL_ROOT, path)), TERMS, path);
+  });
+
+  // A second, very small requirement written as pack files only.
+  function plugSum(root) {
+    const pack = join(root, 'pack');
+    rmSync(pack, { recursive: true });
+    const limits = ['editablePaths', 'checkTimeoutMs', 'maxCandidateBytes', 'isolation.mode', 'executor.maxAttempts',
+      'executor.maxUsdPerAttempt', 'executor.cliBudgetUsd', 'executor.timeoutMs', 'executor.tools',
+      'executor.allowedTools', 'context.maxBytes', 'qualification.repeats'];
+    putJson(join(pack, 'policy.json'), {
+      requirement: 'SUM-01', editablePaths: ['add.mjs'], contentRule: 'C9', checkTimeoutMs: 5000, maxCandidateBytes: 4096,
+      isolation: { mode: 'node-permission' },
+      executor: {
+        maxAttempts: 2, maxUsdPerAttempt: 0.5, cliBudgetUsd: 0.4, timeoutMs: 30000, model: 'sonnet',
+        tools: ['Read', 'Edit', 'Write'], allowedTools: ['Edit(./add.mjs)'], minimumVersion: '2.1.257'
+      },
+      context: { files: ['add.mjs', 'public-cases.json', 'task.md'], maxBytes: 4096 },
+      qualification: { repeats: 1 },
+      roles: { executor: { untrustedInput: true } },
+      owners: Object.fromEntries(limits.map(name => [name, { mechanism: 'engine', owner: 'owner' }]))
+    });
+    put(join(pack, 'target', 'task.md'), '# Sum\n\n- **A1.** add(a, b) returns the sum.\n- **C9.** No unsafe content.\n');
+    put(join(pack, 'target', 'add.mjs'), 'export function add() {}\n');
+    putJson(join(pack, 'target', 'public-cases.json'), { requirement: 'SUM-01', cases: [{ id: 'open-1', rule: 'A1', args: [2, 2], expected: 4 }] });
+    putJson(join(pack, 'holdout-cases.json'), { requirement: 'SUM-01', cases: [{ id: 'hidden-1', rule: 'A1', args: [2, 3], expected: 5 }] });
+    put(join(pack, 'checker.mjs'), `import { fileURLToPath } from 'node:url';
+import { judgeCases, loadCases } from '../lib/json-cases.mjs';
+const folder = fileURLToPath(new URL('.', import.meta.url));
+export const coverage = () => ({ A1: loadCases(folder).flatMap(group => group.cases.map(item => item.id)) });
+export const inspect = () => ({ checked: [], breaches: [] });
+export const judge = options => judgeCases({ ...options, suite: loadCases(folder), file: 'add.mjs', entry: 'add' });
+`);
+    put(join(pack, 'versions', 'defective', 'add.mjs'), 'export const add = a => a + a;\n');
+    put(join(pack, 'versions', 'fixed', 'add.mjs'), 'export const add = (a, b) => a + b;\n');
+    const version = (name, reference, verdict, reason, failedChecks) =>
+      ({ name, demo: true, reference, expect: { verdict, reason, failedChecks } });
+    putJson(join(pack, 'versions.json'), {
+      versions: [version('defective', false, 'REJECTED', 'COUNTEREXAMPLE', ['hidden-1']), version('fixed', true, 'ACCEPTED', null, [])]
+    });
+  }
+
+  // Its own runner, without lib/json-cases.mjs: a process of the pack signals the controller.
+  test('a pack with its own runner: the controller still opens no debugger on SIGUSR1', async () => {
+    const root = await copyFactory('bare');
+    plugSum(root);
+    put(join(root, 'pack', 'checker.mjs'), `import { spawnSync } from 'node:child_process';
+export const coverage = () => ({ A1: ['own-1'] });
+export const inspect = () => ({ checked: [], breaches: [] });
+export const judge = () => {
+  const sent = spawnSync(process.execPath, ['-e', "process.kill(process.ppid, 'SIGUSR1')"]).status === 0;
+  // The controller stays alive long enough for a debugger to announce itself.
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
+  return { groups: [{ name: 'own', passed: sent ? ['own-1'] : [], failed: sent ? [] : ['own-1'], ms: 0 }], failure: null, counterexample: null, feedback: '' };
+};
+`);
+    await approve(root);
+    const { code, out, err } = cli(root, ['check', candidate(root, { 'add.mjs': 'export const add = 1;\n' })], { timeout: 30000 });
+    assert.equal(err, '');
+    assert.equal(code, 0, out);
+    assert.match(out, /^ACCEPTED .*own 1\/1/);
+  });
+
+  test('a second requirement gets both verdicts and a release, with no engine file changed', async () => {
+    const root = await copyFactory('bare');
+    plugSum(root);
+    assert.equal((await renew(root)).passed, true);
+    const { results, ok } = await runDemo(root);
+    assert.equal(ok, true);
+    assert.deepEqual(results.map(result => [result.report.requirement, result.report.verdict]),
+      [['SUM-01', 'REJECTED'], ['SUM-01', 'ACCEPTED']]);
+
+    const { attempts } = await series(root, [{ files: { 'add.mjs': 'export const add = (a, b) => b + a;\n' }, stdout: launchOf(null).stdout }]);
+    assert.equal(attempts[0].verdict, 'ACCEPTED');
+    await allowRelease(root, { candidateDigest: attempts[0].candidateDigest, by: 'test' });
+    await release(root, join(root, 'proof', 'executor', 'attempt-1.json'));
+    assert.equal(read(join(root, 'released', 'add.mjs')), 'export const add = (a, b) => b + a;\n');
+
+    const digest = folder => treeDigest(new Map(engine().map(path => [path, read(join(folder, path))])));
+    assert.equal(digest(root), digest(REAL_ROOT));
+  });
+
+  const parts = [
+    ['pack/policy.json', 'pack/policy.json'],
+    ['pack/versions.json', 'pack/versions.json'],
+    ['pack/checker.mjs', 'pack/checker.mjs'],
+    ['pack/target/task.md', 'pack/target/task.md'],
+    ['pack/target/public-cases.json', 'pack/target/public-cases.json'],
+    ['pack/holdout-cases.json', 'pack/holdout-cases.json'],
+    ['pack/versions/fixed', 'pack/versions.json']
+  ];
+  for (const [removed, named] of parts) {
+    test(`without ${removed} every check is NOT_EARNED and names the part`, async () => {
+      const root = await copyFactory('bare');
+      rmSync(join(root, removed), { recursive: true });
+      forgeApproval(root);
+      const { report } = await check(root, FIXED);
+      assert.equal(report.verdict, 'NOT_EARNED');
+      assert.equal(report.reason, 'CONTROL_PACKAGE_INVALID');
+      assert.ok(report.detail.includes(named), report.detail);
+    });
+  }
+
+  test('loadControl returns the check ids of the content rule and of the coverage', async () => {
+    const root = await copyFactory();
+    const control = await loadControl(root);
+    assert.equal(control.checkIds.length, 1 + 4 + 4 + 24);
+    assert.equal(json(join(root, 'pack', 'policy.json')).contentRule, control.checkIds[0]);
+    assert.ok(!relative(root, control.root));
+  });
+});

@@ -1,0 +1,35 @@
+{
+  "requirement": "BOOK-01",
+  "editablePaths": ["booking.mjs"],
+  "contentRule": "S5",
+  "checkTimeoutMs": 5000,
+  "maxCandidateBytes": 65536,
+  "isolation": { "mode": "node-permission" },
+  "executor": {
+    "maxAttempts": 2,
+    "maxUsdPerAttempt": 0.5,
+    "cliBudgetUsd": 0.4,
+    "timeoutMs": 600000,
+    "model": "sonnet",
+    "tools": ["Read", "Edit", "Write"],
+    "allowedTools": ["Edit(./booking.mjs)"],
+    "minimumVersion": "2.1.257"
+  },
+  "context": { "files": ["booking.mjs", "public-cases.json", "task.md"], "maxBytes": 24576 },
+  "qualification": { "repeats": 3 },
+  "roles": { "executor": { "untrustedInput": true } },
+  "owners": {
+    "editablePaths":             { "mechanism": "lib/check.mjs: scope of the candidate folder", "owner": "human owner" },
+    "checkTimeoutMs":            { "mechanism": "lib/json-cases.mjs: the candidate process is killed", "owner": "human owner" },
+    "maxCandidateBytes":         { "mechanism": "lib/check.mjs: size of the candidate files", "owner": "human owner" },
+    "context.maxBytes":            { "mechanism": "lib/executor.mjs: size of the files and the prompt before a launch", "owner": "human owner" },
+    "isolation.mode":            { "mechanism": "lib/json-cases.mjs: how the candidate process is restricted", "owner": "human owner" },
+    "qualification.repeats":       { "mechanism": "lib/qualify.mjs: checks of each version of the set", "owner": "human owner" },
+    "executor.maxAttempts":      { "mechanism": "lib/executor.mjs: attempt ledger", "owner": "human owner" },
+    "executor.maxUsdPerAttempt": { "mechanism": "lib/executor.mjs: reported cost against the cap", "owner": "human owner" },
+    "executor.cliBudgetUsd":     { "mechanism": "lib/executor.mjs: budget passed to the CLI", "owner": "human owner" },
+    "executor.timeoutMs":        { "mechanism": "lib/executor.mjs: the CLI process is killed", "owner": "human owner" },
+    "executor.tools":            { "mechanism": "lib/executor.mjs: tools passed to the CLI", "owner": "human owner" },
+    "executor.allowedTools":     { "mechanism": "lib/executor.mjs: writes allowed by the CLI", "owner": "human owner" }
+  }
+}

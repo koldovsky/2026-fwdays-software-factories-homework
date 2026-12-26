@@ -1,0 +1,70 @@
+// The checks of BOOK-01: structure rules S1 to S4 of the text, then public and holdout JSON
+// cases compared by exact value. S1 to S4 are maintainability rules, not isolation: they match
+// how a form is used, are easy to pass on purpose and count inside comments too.
+import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+import { judgeCases, loadCases } from '../lib/json-cases.mjs';
+
+const folder = fileURLToPath(new URL('.', import.meta.url));
+const REASONS = [null, 'OVERLAP', 'INVALID_REQUEST', 'INVALID_INTERVAL', 'INVALID_EXISTING'];
+
+function caseProblem({ args, expected }) {
+  if (args.length !== 2) return 'args must be [request, existing]';
+  const valid = isDeepStrictEqual(Object.keys(expected ?? {}).sort(), ['accepted', 'conflictIds', 'reason']) &&
+    typeof expected.accepted === 'boolean' && REASONS.includes(expected.reason) &&
+    Array.isArray(expected.conflictIds) && expected.conflictIds.every(id => typeof id === 'string');
+  return valid ? null : 'expected must be {accepted, reason, conflictIds}';
+}
+
+// Read again at each use; the engine compares the control digest once more after the check.
+const suite = () => loadCases(folder, caseProblem);
+
+const MAX_LINES = 150;
+// These patterns run in the controller over candidate text, so none of them may take more than a
+// moment: no two whitespace runs stand side by side and a brace list has a bounded length.
+// S1: import statements, require and re-exports. The word "require (" in prose is not a call.
+const IMPORTS = [
+  /(?<![\w$.'"`])import\b\s*(?:[\w$]+\s*(?:,\s*)?)?(?:(?:\{[^}]{0,4000}\}|\*\s*as\s+[\w$]+)\s*)?(?:from\s*)?['"]/g,
+  /\brequire\(|\brequire\s*\(\s*['"`]/g,
+  /\bexport\s*(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]{0,4000}\})\s*from\s*['"]/g
+];
+// S2: an export statement is one that starts a statement; only these two forms are allowed.
+const EXPORT = /export\b(?<=(?:^|[;}]|\*\/)[ \t]*export)/gm;
+const ALLOWED_EXPORT = /^export\s+(?:function|const)\s+decideBooking\b|^export\s*\{\s*decideBooking\s*(?:,\s*)?\}(?!\s*from\b)/;
+// S3: the forms listed in the text.
+const FORMS = [
+  /\bprocess\??\.[A-Za-z_$]/g, /\bfetch\s*\(/g, /\bDate\.now\b/g, /\bDate\s*\(\s*\)/g, /\bMath\.random\b/g,
+  /\bsetTimeout\b/g, /\bsetInterval\b/g, /\beval\s*\(/g, /\bFunction\s*\(/g, /\bimport\s*\(/g
+];
+
+const lineOf = (text, index) => text.slice(0, index).split('\n').length;
+
+function breachesOf(text) {
+  const found = [];
+  const add = (rule, patterns) => {
+    for (const pattern of patterns) for (const match of text.matchAll(pattern)) found.push({ rule, line: lineOf(text, match.index) });
+  };
+  add('S1', IMPORTS);
+  for (const match of text.matchAll(EXPORT)) {
+    if (!ALLOWED_EXPORT.test(text.slice(match.index))) found.push({ rule: 'S2', line: lineOf(text, match.index) });
+  }
+  add('S3', FORMS);
+  if (text.replace(/\n$/, '').split('\n').length > MAX_LINES) found.push({ rule: 'S4', line: MAX_LINES + 1 });
+  return found;
+}
+
+const STRUCTURE_RULES = ['S1', 'S2', 'S3', 'S4'];
+
+export function coverage() {
+  const covered = Object.fromEntries(STRUCTURE_RULES.map(rule => [rule, [rule]]));
+  for (const { id, rule } of suite().flatMap(group => group.cases)) (covered[rule] ??= []).push(id);
+  return covered;
+}
+
+export function inspect(files) {
+  return { checked: STRUCTURE_RULES, breaches: [...files.values()].flatMap(breachesOf) };
+}
+
+export function judge(options) {
+  return judgeCases({ ...options, suite: suite(), file: 'booking.mjs', entry: 'decideBooking' });
+}
