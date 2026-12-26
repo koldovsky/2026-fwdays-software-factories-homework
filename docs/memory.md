@@ -533,7 +533,7 @@ Implementation choices pending feedback include using the default file login for
 
 Windows built with no warnings or errors. All 45 selected tests passed against disposable PostgreSQL, including architecture, agent runs and factory tasks. Both scripted authors failed the same holdout and repaired it. The first Linux Docker run disconnected with an unexpected EOF. With the same image and an 800 MB container limit all 16 selected agent, architecture and comparison tests passed. No live Linux provider was used.
 
-The owner authorized a live subscription comparison on the synthetic Python task. Both CLI logins reported subscriptions. Claude Haiku produced a 13-check draft on the first run. Task `01a2b2eb-3951-773a-b431-6b8340e6e8e0` is waiting for approval. Keep the scripts and transcripts out of Git.
+The owner authorized a live subscription comparison on the synthetic Python task. Both CLI logins reported subscriptions. Claude Haiku produced a 13-check draft on the first run. The owner then asked to leave task `01a2b2eb-3951-773a-b431-6b8340e6e8e0` pending and finish Step 7 verification. The temporary controller was stopped without submitting an answer. Neither live coding run started. Keep the scripts and transcripts out of Git.
 
 ## Plan Step 7 · Review · 26 December 2026
 
@@ -551,6 +551,16 @@ Verified on Windows on 26 December 2026 with the stand-in and disposable Postgre
 
 Not shown: a real model resolving a conflict or repairing a merged commit, a remote repository, a large repository or Linux. No OS-specific code changed. No model was called.
 
+## Step 7 verification after local integration · 26 December 2026
+
+The [review tests](../tests/Factory.WorkflowTests/FactoryTaskTests.Review.cs) now wait for Execution to report `Running` for the recorded reviewer ID before restarting the controller or cancelling. The old file check could interrupt launch before the process identity was saved. No production behavior changed.
+
+Before Step 7.5, all seven review scenarios passed on rerun after correcting two tests to expect HTTP 409 for conflicting answers. The focused run passed 22 checks including architecture and validation. The separate offline suite passed 61 and skipped 146.
+
+On top of `fe08bd9`, Windows built without warnings or errors. Nine distinct cases passed with disposable PostgreSQL. The seven review scenarios and paired holdout repair ran together. The changed-merge approval test ran separately with a second pass of restart and cancellation. The [paired replay](../README.md#review-a-checked-commit) took 46.97 seconds. The Codex stand-in accepted `fce2a49` and the Claude stand-in accepted `3501f92`, each at the exact checked SHA. The full database suite and Linux were not rerun for this test-only change.
+
+Run the test harness and replay sequentially on this machine. Overlapping disposable clusters exhausted memory. A retry that redirected output inside the same PowerShell process stalled at cluster startup. The successful commands used separate `pwsh -NoProfile -File` invocations. The temporary clusters were stopped and removed. The live private suite remains pending.
+
 ## Next session
 
-The Step 6 live comparison awaits the owner's private suite decision. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [8 · control panel](plan.md#steps). The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [8 · control panel](plan.md#steps). The proposed Unicode distance unit is code points, pending owner confirmation.

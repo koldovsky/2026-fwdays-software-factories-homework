@@ -718,10 +718,11 @@ Use the [normal answers endpoint](#take-a-task-to-a-verified-commit). To exercis
 
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Review_|FullyQualifiedName~Invalid_review"
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~Codex_and_Claude|FullyQualifiedName~An_approval_does_not_cover_the_merged_commit"
 pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Agent both -Review
 ```
 
-The first command plants an unrequested file that passes every automated check. The scripted reviewer detects its presence, then accepts the repair. Another test leaves it in place for three rounds. The second command replays the Python answer with each provider reviewing the other. The summary omits comment text. Adding `-Live` requires separate authorization for paid calls.
+Run these commands sequentially. The first plants an unrequested file that passes every automated check. The scripted reviewer detects its presence, then accepts the repair. Another test leaves it in place for three rounds. The second command checks paired holdout repair and fresh review after a merge changes the SHA. The last replays the Python answer with each provider reviewing the other. The summary omits comment text. Adding `-Live` requires separate authorization for paid calls.
 
 ### Replay KBD-01
 

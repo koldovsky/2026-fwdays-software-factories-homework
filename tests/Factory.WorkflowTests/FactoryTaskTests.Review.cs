@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Factory.Module.Execution.Contracts;
 using Factory.Module.Workflow.Contracts;
 using Factory.Tests;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static Factory.Infrastructure.Local.LocalRepository;
 
@@ -146,12 +148,32 @@ public partial class FactoryTaskTests
         Assert.Equal(ReviewOutcome.Accepted, Assert.Single(done.Attempts[1].Reviews).Outcome);
     }
 
+    // The stdin file exists before the launch transaction commits. A restart in that window
+    // tests an abandoned preparation instead of recovery of an identified running process.
+    private async Task<Guid> WaitForRunningReviewerAsync(Guid taskId)
+    {
+        var task = await WaitAsync(taskId, t => t.Attempts is [{ Reviews.Count: 1 }]);
+        var runId = task.Attempts[0].Reviews[0].RunId;
+        await using var scope = controller!.Services.CreateAsyncScope();
+        var runs = scope.ServiceProvider.GetRequiredService<IAgentRuns>();
+        for (var wait = 0; wait < 300; wait++)
+        {
+            var report = await runs.GetAsync(runId);
+            if (report is not null && report.State != AgentRunState.Preparing)
+            {
+                Assert.Equal(AgentRunState.Running, report.State);
+                return runId;
+            }
+            await Task.Delay(100);
+        }
+        throw new TimeoutException($"Reviewer {runId} did not start.");
+    }
+
     [PostgresFact]
     public async Task Review_cancellation_stops_the_reviewer_and_never_grants_acceptance()
     {
         var id = await TaskAsync(await ReviewedProjectAsync(), "write slow-review.txt x\ncommit work");
-        await WaitAsync(id, t => t.Attempts is [{ Reviews.Count: 1 }] &&
-            File.Exists(Path.Combine(Data, "runs", t.Attempts[0].Reviews[0].RunId.ToString("N"), "stdin")));
+        await WaitForRunningReviewerAsync(id);
         Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync($"tasks/{id}/cancel", new { })).StatusCode);
         var cancelled = await WaitAsync(id, t => t.Attempts[0].Reviews[0].Outcome != ReviewOutcome.Pending);
         Assert.Equal(TaskState.Cancelled, cancelled.State);
@@ -163,13 +185,12 @@ public partial class FactoryTaskTests
     public async Task Review_resumes_after_restart_without_another_reviewer()
     {
         var id = await TaskAsync(await ReviewedProjectAsync(), "write slow-review.txt x\ncommit work");
-        var task = await WaitAsync(id, t => t.Attempts is [{ Reviews.Count: 1 }] &&
-            File.Exists(Path.Combine(Data, "runs", t.Attempts[0].Reviews[0].RunId.ToString("N"), "stdin")));
+        var runId = await WaitForRunningReviewerAsync(id);
         await StopControllerAsync();
         await StartControllerAsync();
         var done = await SettleAsync(id);
         Assert.Equal(TaskStage.Done, done.Stage);
-        Assert.Equal(task.Attempts[0].Reviews[0].RunId, Assert.Single(Assert.Single(done.Attempts).Reviews).RunId);
+        Assert.Equal(runId, Assert.Single(Assert.Single(done.Attempts).Reviews).RunId);
         Assert.Equal(2, await CountAsync("SELECT count(*) FROM execution.agent_runs"));
     }
 }
