@@ -1,36 +1,22 @@
 import { Component, computed, input } from '@angular/core';
-import { MatTableModule } from '@angular/material/table';
+import { AnswerTable, Row } from './answer-table';
 
 /** A row of a ranking: a text for each heading. Its place is its position in the list. */
-export type Ranked = readonly string[];
+export type Ranked = Row;
 
 @Component({
-  imports: [MatTableModule],
+  imports: [AnswerTable],
   selector: 'app-ranking',
-  template: `
-    @if (rows().length) {
-      <table mat-table [dataSource]="rows()">
-        <ng-container matColumnDef="place">
-          <th mat-header-cell *matHeaderCellDef>Place</th>
-          <td mat-cell *matCellDef="let row; let index = index">{{ index + 1 }}</td>
-        </ng-container>
-        @for (heading of headings(); track $index; let column = $index) {
-          <ng-container [matColumnDef]="'column' + column">
-            <th mat-header-cell *matHeaderCellDef>{{ heading }}</th>
-            <td mat-cell *matCellDef="let row">{{ row[column] }}</td>
-          </ng-container>
-        }
-        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
-      </table>
-    }
-  `,
+  template: `<app-answer-table [headings]="tableHeadings()" [rows]="tableRows()" />`,
 })
 export class Ranking {
   readonly headings = input.required<readonly string[]>();
   readonly rows = input.required<readonly Ranked[]>();
-  protected readonly columns = computed(() => [
-    'place',
-    ...this.headings().map((_, column) => `column${column}`),
+  protected readonly tableHeadings = computed<readonly string[]>(() => [
+    'Place',
+    ...this.headings(),
   ]);
+  protected readonly tableRows = computed<readonly Row[]>(() =>
+    this.rows().map((row, index) => [`${index + 1}`, ...row]),
+  );
 }

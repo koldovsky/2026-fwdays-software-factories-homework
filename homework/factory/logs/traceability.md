@@ -143,3 +143,26 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `QUESTIONS` (`questions.ts`) | `a6a697958dcd` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `1481749c123d` |
 | `App` (`app.ts`) | `db8d5ac9f2a6` | `WR`: US-007-AC1, AC2, AC7; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `1481749c123d` |
 | template `app.html` (whole file) | `5834f0a06596` | `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `1481749c123d` |
+
+## US-008
+
+`YD` = `yearly-duration.spec.ts`, `WR` = `weekday-ranking.spec.ts`, `AP` = `alert-free-period.spec.ts`, `LS` = `longest-streak.spec.ts`, `LA` = `longest-alert.spec.ts`, `WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `yearlyDurations` (`yearly-durations.ts`) | `6fd345cb4d1a` | `YD`: US-008-AC1 to AC5 | `ddcc05a807bf` |
+| `YearDurations` (`yearly-durations.ts`) | `11e843d8f542` | type check | `ddcc05a807bf` |
+| `completeYears` (`days.ts`) | `521201f5a810` | `YD`: US-008-AC1, AC5 | `ddcc05a807bf` |
+| `CompleteYear` (`days.ts`) | `7109cdc447e3` | type check | `ddcc05a807bf` |
+| `formatYear` (`format.ts`) | `57d2a1c98895` | `YD`: US-008-AC1, AC5 | `ddcc05a807bf` |
+| `formatChange` (`format.ts`) | `af1258843868` | `YD`: US-008-AC2 | `ddcc05a807bf` |
+| `changeFrom` (`yearly-duration.ts`) | `9ca6d09ec408` | `YD`: US-008-AC2, AC4 | `ddcc05a807bf` |
+| `YearlyDuration` (`yearly-duration.ts`) | `a21a1ab88722` | `YD`: US-008-AC1 to AC6; screenshot `US-008_yearly-live_ddcc05a807bf.png` | `ddcc05a807bf` |
+| `AnswerTable` (`answer-table.ts`) | `e25eeadd4eab` | `YD`: US-008-AC1, AC2, AC6; `WD`: US-003; `LA`: US-004; `LS`: US-005; `AP`: US-006; `WR`: US-007 | `ddcc05a807bf` |
+| `Row` (`answer-table.ts`) | `7b357d719e04` | type check | `ddcc05a807bf` |
+| `Ranking` (`ranking.ts`) | `49fe1152a913` | `WD`: US-003; `LA`: US-004; `LS`: US-005; `AP`: US-006; `WR`: US-007; screenshot `US-008_ranking-live_ddcc05a807bf.png` | `ddcc05a807bf` |
+| `Ranked` (`ranking.ts`) | `a35ace4835ed` | type check | `ddcc05a807bf` |
+| `YEARLY_DURATION` (`questions.ts`) | `00d3195f0f97` | `YD`: US-008-AC1; `app.spec.ts`: US-001-AC1, AC2 | `ddcc05a807bf` |
+| `QUESTIONS` (`questions.ts`) | `8b2b1d55cb01` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `ddcc05a807bf` |
+| `App` (`app.ts`) | `f7616aae8cd3` | `YD`: US-008-AC1, AC2, AC6; `WR`: US-007; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `ddcc05a807bf` |
+| template `app.html` (whole file) | `5145b19b870b` | `YD`: US-008-AC1, AC6; `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `ddcc05a807bf` |

@@ -19,6 +19,9 @@ export const WEEKDAY_PROBABILITY = 'Days of the week by alert probability';
 /** The label of tab 7. */
 export const WEEKDAY_AVERAGE = 'Days of the week by average total alert time';
 
+/** The label of tab 8. */
+export const YEARLY_DURATION = 'Average alert duration by year';
+
 export const QUESTIONS: readonly string[] = [
   WORST_DAY,
   LONGEST_ALERT,
@@ -27,7 +30,7 @@ export const QUESTIONS: readonly string[] = [
   STREAK_WITH_ALERTS,
   WEEKDAY_PROBABILITY,
   WEEKDAY_AVERAGE,
-  'Average alert duration by year',
+  YEARLY_DURATION,
   'Compare a date with yearly averages',
   'Statistics for a date',
 ];

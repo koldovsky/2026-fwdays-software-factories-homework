@@ -200,6 +200,7 @@ describe('App days of the week', () => {
       'Longest alert-free streak': ['Place,Dates,Length'],
       'Longest alert-free period': ['Place,Start,End,Length'],
       'Longest streak with alerts': ['Place,Dates,Length'],
+      'Average alert duration by year': ['Year,Average duration,Change from previous year'],
     };
     for (const label of OTHER_TABS) {
       app.select(label);

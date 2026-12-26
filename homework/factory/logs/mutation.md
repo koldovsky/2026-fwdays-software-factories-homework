@@ -332,3 +332,47 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | --- | --- | --- | --- |
 | alerts-statistic/src/app/weekday-ranking.ts:20 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `WeekdayRanking` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
 | alerts-statistic/src/app/weekday-ranking.ts:20 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `WeekdayRanking` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+
+## US-008, change db4f7c8abb1b
+
+- **Date:** 2026-12-26T21:29:06.095Z
+- **Story hash:** 5a1c33a6ced73bde6a90819df19335eafb8c313a7772eebebba1a2c1ec045e61
+- **Change hash:** db4f7c8abb1b0287874f133e9aa423a26748b874aa2f5d86abe99c92f7578f7e
+- **Files:** src/app/answer-table.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts, src/app/ranking.ts, src/app/yearly-duration.ts, src/app/yearly-durations.ts
+- **Score:** 96.7% (238 of 246 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/yearly-duration.ts:27 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | none needed: the line is never reached. The component is shown only in the state `loaded` (`app.html`), and `AlertHistory` sets `days` before it sets that state |
+| alerts-statistic/src/app/yearly-duration.ts:27 | ConditionalExpression: `false` | Survived | none needed: `days` is never `null` there, for the same reason as above, so the condition is always false |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | none needed: `<=` differs only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
+| alerts-statistic/src/app/days.ts:102 | EqualityOperator: `first >= last` | Survived | test added: `US-008-AC1: lists the year of a history with exactly one complete day, with the alert of that day` |
+| alerts-statistic/src/app/format.ts:79 | EqualityOperator: `part >= 0` | Survived | none needed: line 77 has already returned for a `part` of 0, so `>=` and `>` are the same here |
+| alerts-statistic/src/app/yearly-durations.ts:18 | EqualityOperator: `day <= days.first` | Survived | test added: `US-008-AC1: lists the year of a history with exactly one complete day, with the alert of that day` |
+| alerts-statistic/src/app/yearly-durations.ts:25 | ObjectLiteral: `{}` | Survived | none needed: the mutant makes `sum` and `count` `undefined` for a year without alerts. `count` is only tested for truth (`found.count ?` and `!count`, `!before?.count` in `yearly-duration.ts`), and `sum` is not read when it is false |
+
+## US-008, change ddcc05a807bf
+
+- **Date:** 2026-12-26T21:39:13.591Z
+- **Story hash:** 5a1c33a6ced73bde6a90819df19335eafb8c313a7772eebebba1a2c1ec045e61
+- **Change hash:** ddcc05a807bf6c46b4f4fa42e708b663efd568864b6c7efcbea8c619fcf93bc8
+- **Files:** src/app/answer-table.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts, src/app/ranking.ts, src/app/yearly-duration.ts, src/app/yearly-durations.ts
+- **Score:** 97.6% (240 of 246 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+The notes are those of FE-maker for change `db4f7c8abb1b`: these six mutants are the same, and only the test file changed since.
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/yearly-duration.ts:27 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | none needed: the line is never reached. The component is shown only in the state `loaded` (`app.html`), and `AlertHistory` sets `days` before it sets that state |
+| alerts-statistic/src/app/yearly-duration.ts:27 | ConditionalExpression: `false` | Survived | none needed: `days` is never `null` there, for the same reason as above, so the condition is always false |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | none needed: `<=` differs only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
+| alerts-statistic/src/app/format.ts:79 | EqualityOperator: `part >= 0` | Survived | none needed: line 77 has already returned for a `part` of 0, so `>=` and `>` are the same here |
+| alerts-statistic/src/app/yearly-durations.ts:25 | ObjectLiteral: `{}` | Survived | none needed: the mutant makes `sum` and `count` `undefined` for a year without alerts. `count` is only tested for truth (`found.count ?` and `!count`, `!before?.count` in `yearly-duration.ts`), and `sum` is not read when it is false |

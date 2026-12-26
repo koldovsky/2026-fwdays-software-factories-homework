@@ -89,3 +89,20 @@ export function alertTimeByDay(
   }
   return totals;
 }
+
+/** A calendar year that has a complete day. It is whole if all its days are complete. */
+export interface CompleteYear {
+  year: string;
+  whole: boolean;
+}
+
+/** The calendar years that have a complete day, oldest first. */
+export function completeYears({ first, last }: CompleteDays): CompleteYear[] {
+  // Without a complete day, the first and the last day can still be in one year.
+  if (first > last) return [];
+  const from = Number(first.slice(0, 4));
+  return Array.from({ length: Number(last.slice(0, 4)) - from + 1 }, (_, index) => {
+    const year = `${from + index}`;
+    return { year, whole: first <= `${year}-01-01` && last >= `${year}-12-31` };
+  });
+}

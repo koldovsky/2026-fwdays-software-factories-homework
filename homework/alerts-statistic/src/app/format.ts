@@ -61,3 +61,23 @@ export function formatPercentage(part: number, whole: number): string {
   // Multiplied first: 201 / 400 * 1000 comes out below 502.5.
   return `${(Math.round((part * 1000) / whole) / 10).toFixed(1)}%`;
 }
+
+/** "2024", or "2024 (incomplete)" if not all days of the year are complete. */
+export function formatYear(year: string, whole: boolean): string {
+  return whole ? year : `${year} (incomplete)`;
+}
+
+/**
+ * A change with its sign, such as "-50 min (-41.7%)": `part / count` milliseconds, and
+ * `part / base` as the fraction. No change is "0 min (0.0%)". Any other change from a base of
+ * 0 has no percentage. The size is rounded without the sign, so a change that rounds to 0 keeps
+ * it.
+ */
+export function formatChange(part: number, count: number, base: number): string {
+  // Also from a base of 0, which allows no division.
+  if (!part) return '0 min (0.0%)';
+  const sign = part > 0 ? '+' : '-';
+  const size = Math.abs(part);
+  const minutes = `${sign}${formatDuration(size / count)}`;
+  return base ? `${minutes} (${sign}${formatPercentage(size, base)})` : minutes;
+}

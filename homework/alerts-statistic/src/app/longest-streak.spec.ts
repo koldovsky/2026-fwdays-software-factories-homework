@@ -245,6 +245,7 @@ describe('App longest streaks', () => {
       'Days of the week by average total alert time': [
         'Place,Day of the week,Average total alert time',
       ],
+      'Average alert duration by year': ['Year,Average duration,Change from previous year'],
     };
     for (const label of OTHER_TABS) {
       app.select(label);

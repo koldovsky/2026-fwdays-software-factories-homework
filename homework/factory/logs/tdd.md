@@ -683,3 +683,113 @@ Red run: test file SHA-256 `ccb5ba51c4651cf8e3950330ff38fffe1cdaed148b6f147ee700
 | US-007-AC3 | `WR > US-007-AC3: rounds an exact half up, also when a division first would lose it` | `expected [ '1', 'Monday', '50.2%' ] to deeply equal [ '1', 'Monday', '50.3%' ]` |
 
 With this fix, `weekdayValues` leaves out a day of the week without a complete day by its count of 0, not by the value `NaN` as the note under "Refactoring" says. Afterwards `heading` (`weekday-ranking.ts`) got the type annotation `computed<string>`, with no change of behaviour and no new test, because Stryker could not build its copy: a mutant that emptied the function changed the inferred type and failed the template check.
+
+## US-008
+
+Story version 5a1c33a6ced7. The new tests are in `alerts-statistic/src/app/yearly-duration.spec.ts` and go through `App`. `YD` below is the describe `App average alert duration by year`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York>`.
+
+### Step 1: years and averages
+
+Red run before any code (`-- --include=src/app/yearly-duration.spec.ts`), through the counter. Test file SHA-256 `ceba14c7d56b7f04182eece3e9645ee8241d71e35fe63d2f71ae3e48a6576ba6`, 13 tests: 12 failed and 1 passed (the "no complete day" test, see "Marking of the tests that passed at their first run"). Every failure is the test's own `toEqual` on the first two columns of the rows: `expected [] to deeply equal [...]`, because the tab shows no table yet.
+
+| Criterion | Test (full name) |
+| --- | --- |
+| US-008-AC1 | `YD > US-008-AC1: lists for the example exactly the three years with their averages, oldest first` |
+| US-008-AC1 | `YD > US-008-AC1: does not mark a year whose first complete day is 1 January` |
+| US-008-AC1 | `YD > US-008-AC1: marks a year whose first complete day is after 1 January` |
+| US-008-AC1 | `YD > US-008-AC1: marks a year whose last complete day is before 31 December` |
+| US-008-AC1 | `YD > US-008-AC1: counts in full an alert of the last complete day that ends on the day of loading` |
+| US-008-AC1 | `YD > US-008-AC1: rounds an average to the nearest minute, half a minute up` |
+| US-008-AC3 | `YD > US-008-AC3: keeps the years and averages with an alert that has not ended, without the alert of 1 March` |
+| US-008-AC4 | `YD > US-008-AC4: shows "No alerts" for a year without alerts` |
+| US-008-AC5 | `YD > US-008-AC5: lists only 2023 and 2024 when the example is loaded on 1 January 2025` |
+| US-008-AC1 | `YD > TZ > US-008-AC1: takes the year of an alert from its date in Kyiv` (3 cases) |
+
+### Step 2: changes
+
+Red run before the step 2 code (`-- --include=src/app/yearly-duration.spec.ts`), with the step 1 code in place. Test file SHA-256 `a19949c29c0acfe945c194e8cc2a647176de43e35e855ed192bc4426a14a10e3`, 25 tests: 12 failed, each on its own `toEqual`, because the third column is missing; the 13 test cases of step 1, unchanged, passed.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-008-AC2 | `YD > US-008-AC2: lists for the example exactly the three changes, with the headings` | two headings, not three |
+| US-008-AC3 | `YD > US-008-AC3: keeps all three columns with an alert that has not ended, without the alert of 1 March` | rows of two columns |
+| US-008-AC4 | `YD > US-008-AC4: shows "–" as the change for a year without alerts and for the year after it` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: calculates the change from the averages before rounding` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: rounds half a minute of change away from zero` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: rounds half of a tenth of a percent of change away from zero` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: rounds half a minute of change between means that are no whole numbers` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: keeps the sign of a change that rounds to 0` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: writes no change between equal averages of different numbers of alerts as "0 min (0.0%)"` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: writes a change of an hour or more in hours and minutes` | rows of two columns |
+| US-008-AC2 | `YD > US-008-AC2: shows only the minutes of a change from an average of 0` | rows of two columns |
+| US-008-AC1 | `YD > US-008-AC1: shows the table on its own tab only, and the other tables stay on theirs` | `Year,Average duration` without the third heading |
+
+### Changes of existing tests
+
+Made with the step 2 code, as `design.md` names them: `longest-streak.spec.ts` (US-005-AC1), `alert-free-period.spec.ts` (US-006-AC1) and `weekday-ranking.spec.ts` (US-007-AC1) expected no table on the tab "Average alert duration by year". They now expect its headings there: one entry each in `ownHeadings`. Nothing else in them changed, and they did not fail at any run. Between the step 1 code and this change only the new spec file was run. SHA-256 after the change: `longest-streak.spec.ts` `af2b993c907618a69a82db9a189e52bdcb9686fc3d7ff6d2b02c88d9487d79eb`, `alert-free-period.spec.ts` `ac27d56ed1d01981e84f60daee6967b944694be0e9b7f30d65e3db5a13c9233f`, `weekday-ranking.spec.ts` `31ebc7338984a1b60abf99792edb91a674b91eaab7ef2f9197dbc2ea6721a545`. With the step 2 code and these changes all 244 tests passed.
+
+### Step 3: US-008-AC6, and deliberate breaks
+
+The 3 AC6 tests check that something is absent. They **passed at their first run**. Test file SHA-256 `d63591b6bdfb7db76462a63b9364ea1206aa23c9614590bb4de4235656ab0471`, 28 tests, which all runs below used. The tests of steps 1 and 2 did not change after their red runs.
+
+**Deliberate breaks** (decision 0013), run against the final code, one run each through the counter (`-- --include=src/app/yearly-duration.spec.ts --filter=<filter>`), each undone at once. After each, every file in `alerts-statistic/src/app/` had the same SHA-256 as before. The counter counted each failure as an attempt for its test (at most 3 of 5, for the AC1 example); the whole run afterwards passed with 247 tests.
+
+| Break (`--filter`) | Broken | Failed | Failure |
+| --- | --- | --- | --- |
+| `US-008-AC6` | `app.html`: `<app-yearly-duration />` moved after the `@switch`; `answer-table.ts`: `@if (rows().length)` made `@if (true)` | the 3 AC6 tests | each on its own `toBeNull` for the table |
+| `US-008-AC3` | `yearly-durations.ts`: an unfinished alert counts up to the time of loading | both AC3 tests | own `toEqual`: "8 h 9 min" for "1 h 17 min" |
+| `three.years` | `days.ts`: the day of loading is a complete day | `AC1: lists for the example exactly the three years ...` | own `toEqual`: "2 h 39 min" for "1 h 17 min" |
+| `lists.only.2023` | the same | `AC5: lists only 2023 and 2024 ...` | own `toEqual`: an extra row "2025 (incomplete)", "No alerts" |
+| `three.years` | `days.ts`: the day of the earliest record is a complete day | `AC1: lists for the example exactly the three years ...` | own `toEqual`: "4 h 40 min" for "2 h 0 min" |
+| `three.years` | `yearly-durations.ts`: an alert belongs to the year in which it ended | the same | own `toEqual`: "1 h 0 min" for 2023, "1 h 47 min" for 2024 |
+| `as.the.change` | `yearly-duration.ts`: the change skips a year without alerts and uses the one before it | `AC4: shows "–" as the change ...` | own `toEqual`: "-43 min (-35.8%)" for "–" |
+| `without.a.complete.day` | `days.ts`: `if (first > last) return [];` removed | `AC1: shows no list without a complete day ...` | own `toBeNull`: a table |
+| `before.rounding` | `yearly-duration.ts`: the change is the difference of the rounded averages | `AC2: calculates the change from the averages before rounding` | own `toEqual`: "+2 min (+3.3%)" for "+1 min (+1.7%)" |
+| `no.whole.numbers` | `yearly-duration.ts`: the change is the difference of two divided means | `AC2: ... between means that are no whole numbers` | own `toEqual`: "-1 min (-15.0%)" for "-2 min (-15.0%)" |
+| `rounds.to.0` | `format.ts`: a number that rounds to 0 has no sign | `AC2: keeps the sign of a change that rounds to 0` | own `toEqual`: "0 min (+0.5%)" for "+0 min (+0.5%)", and so on |
+| `its.date.in.Kyiv` | `yearly-durations.ts`: the year is that of the start in the computer's time zone | the TZ test in UTC and in America/New_York; it passed in Europe/Kyiv | own `toEqual`: "30 min" for "20 min", "No alerts" for "40 min" |
+| `on.its.own.tab.only` | `app.html`: `@if (selected() === yearlyDuration)` made `@if (true)` | `AC1: shows the table on its own tab only ...` | own `toEqual`: the headings of this tab on another tab |
+
+### Marking of the tests that passed at their first run
+
+5 tests of US-008 passed at their first run: the 4 below and the guard test added after mutation testing (last section). Every other new test has a normal red run in step 1 or 2.
+
+**Tests of absence** (decision 0013), 4 tests. Their deliberate break in step 3 counts as their red run.
+
+- `YD > US-008-AC1: shows no list without a complete day, also in the middle of a year` (step 1)
+- `YD > US-008-AC6: shows no list while the history is loading`
+- `YD > US-008-AC6: shows no list after loading failed`
+- `YD > US-008-AC6: shows no list during a retry, and shows it after success`
+
+The retry test also checks that something does appear: the rows after the retry succeeds. No break was aimed at that part; the same rows have a normal red run in step 2 (US-008-AC2).
+
+### Refactoring
+
+The table of `ranking.ts` moved to `answer-table.ts`; `Ranking` adds the column "Place" to it and keeps its inputs. The tests of US-003 to US-007 passed, with the changes of existing tests named above. Nothing was changed for the refactoring after the deliberate breaks. The one later change of the code is the fix below.
+
+### Fix found before the review: no change between two averages of 0
+
+`design.md` said that after an average of 0 only the minutes are shown, also when this year's average is 0 too. That contradicted requirement 8: no change is "0 min (0.0%)". The Architect-agent corrected `design.md` and decision 0020 point 3.
+
+The expected change of 2024 in `YD > US-008-AC2: shows only the minutes of a change from an average of 0` went from "0 min" to "0 min (0.0%)". The name and the row of 2025 ("+10 min") did not change. The expectation is stricter, not weaker.
+
+Red run before the code change (`-- --include=src/app/yearly-duration.spec.ts`), test file SHA-256 `ec00ec6b104627ca8399593940f17c5a824d45d74402d8b530abdcb6087c2e50`: 1 failed, 27 passed. Own `toEqual`: "0 min" for "0 min (0.0%)". The counter counted it as attempt 1 for this test, because the test existed already.
+
+Code: `formatChange` in `format.ts` returns "0 min (0.0%)" for no change, before any division. Then `eslint`, `typecheck`, all 247 unit tests and `build` passed. Because the fix changed `formatChange`, the break `rounds.to.0` was run again against the new code: the same test failed on its own `toEqual`, and every file in `src/app/` had the same SHA-256 afterwards. All unit tests passed after it. The other breaks were not run again.
+
+### Guard test for two surviving mutants
+
+Mutation testing of change `db4f7c8abb1b` left `days.ts`: `first >= last` and `yearly-durations.ts`: `day <= days.first` alive: no test had exactly one complete day with an alert on it. One guard test was added (decision 0013):
+
+- `YD > US-008-AC1: lists the year of a history with exactly one complete day, with the alert of that day`. US-008-AC1 has a test with a normal red run: `YD > US-008-AC1: lists for the example exactly the three years with their averages, oldest first` (step 1).
+
+It **passed at its first run**. Test file SHA-256 `91896cb5cf2dcdcfcfc3a1885218bb7d26f2799314357ecdadc79a3773c160ea`, 29 tests, which both runs below used. No other test changed, and no code changed.
+
+**Deliberate breaks**, one run each through the counter (`-- --include=src/app/yearly-duration.spec.ts --filter=exactly.one.complete.day`), each undone at once. After each, every file in `alerts-statistic/src/app/` had the same SHA-256 as before.
+
+| Broken | Failure |
+| --- | --- |
+| `days.ts`: `if (first > last)` made `if (first >= last)` | own `toEqual`: no row |
+| `yearly-durations.ts`: `day < days.first` made `day <= days.first` | own `toEqual`: "No alerts" for "1 h 0 min" |
+
+With this test, US-008 has 29 test cases, and 5 of them passed at their first run: the 4 tests of absence named above and this guard test. The other counts above are those of the time of their runs.
