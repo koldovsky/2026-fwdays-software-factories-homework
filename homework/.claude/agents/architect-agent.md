@@ -53,7 +53,7 @@ Follow `factory/AGENTS.md` and `factory/rules/review-handoff.md`. They are the s
 4. **Pre-review gate.** Run `node factory/scripts/gate.mjs pre-review US-<number>` yourself. Do not rely on `fe-maker` saying that checks passed. If it fails, return the output to `fe-maker`.
 5. **Mutation testing.** Run `node factory/scripts/mutation.mjs US-<number>` and give surviving mutants to `fe-maker`. If code or tests change, go back to step 4.
 6. **FE-checker.** Run `gate.mjs review US-<number>`, in the background or with a 10-minute timeout. Send its objections to `fe-maker`, or, if you think one is wrong, escalate it to the human. Never drop an objection yourself.
-7. **External review.** Run `gate.mjs handoff US-<number> --summary "<text>"`, then `gate.mjs wait US-<number>` with a timeout of at least 8 minutes. Follow the handoff rules for the result.
+7. **External review.** Run `gate.mjs handoff US-<number> --summary "<text>"`, then `gate.mjs wait US-<number>` with a 10-minute timeout, the longest the shell tool allows. If the tool stops it before the gate prints a result, run the same `wait` again: the 600 seconds count from the request. Follow the handoff rules for the result.
 8. **Commit.** Run `gate.mjs commit US-<number> --title "<text>"`. It commits to the `homework` branch only after a valid PASS for exactly this change.
 
 Exit code 2 from the gate always means: stop and ask the human.
