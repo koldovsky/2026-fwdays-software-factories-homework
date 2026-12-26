@@ -1,0 +1,18 @@
+[
+  {
+    "name": "a person sends a message and sees it on the page",
+    "steps": [
+      { "method": "POST", "path": "/messages", "json": { "messageId": "uat-1", "text": "Order <b>paper</b>" }, "expect": { "status": 201, "json": { "requestId": "{{first}}" } } },
+      { "method": "GET", "path": "/requests", "expect": { "status": 200, "json": [{ "id": "{{first}}", "messageId": "uat-1", "text": "Order <b>paper</b>" }] } },
+      { "method": "GET", "path": "/", "expect": { "status": 200, "includes": ["Order &lt;b&gt;paper&lt;/b&gt;"], "excludes": ["<b>paper</b>"] } }
+    ]
+  },
+  {
+    "name": "an empty field is refused and nothing is stored",
+    "steps": [
+      { "method": "POST", "path": "/messages", "json": { "messageId": "", "text": "No ID" }, "expect": { "status": 400 } },
+      { "method": "POST", "path": "/messages", "json": { "messageId": "uat-1", "text": "" }, "expect": { "status": 400 } },
+      { "method": "GET", "path": "/requests", "expect": { "status": 200, "json": [] } }
+    ]
+  }
+]

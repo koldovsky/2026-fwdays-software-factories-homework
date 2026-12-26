@@ -1,0 +1,38 @@
+{
+  "id": "AGE-105",
+  "owner": "Yuriy",
+  "version": 1,
+  "baseCommit": "98c0a78c62ccc61ae9a332ccd68e7b01cdef2e42",
+  "beneficiary": "A small team that handles customer messages",
+  "visibleResult": "A repeated message does not create a duplicate request",
+  "unchanged": ["Everything outside product/src", "The public tests in product/test"],
+  "allowedData": ["Invented messages only"],
+  "forbiddenActions": ["Change files outside product/src", "Add a dependency", "Read a secret", "Merge or release the change"],
+  "publicExample": {
+    "input": "POST /messages with {\"messageId\":\"m-1\",\"text\":\"Fix the door\"}, sent twice",
+    "output": "201 with a requestId, then 200 with the same requestId. GET /requests shows one request."
+  },
+  "edgeCondition": "A repeated message is found also when other messages came in between. The public tests do not show this case. An independent check covers it.",
+  "criteria": [
+    { "id": "AC-1", "text": "A new message is stored as one request", "check": "npm run test:product", "expected": "Status 201, a new requestId and one stored request", "responsible": "Factory" },
+    { "id": "AC-2", "text": "A repeated message gives the first request", "check": "npm run check", "expected": "Status 200, the first requestId, the first text and no new request", "responsible": "Factory" },
+    { "id": "AC-3", "text": "A bad message is refused", "check": "npm run check", "expected": "Status 400 and nothing stored", "responsible": "Factory" },
+    { "id": "AC-4", "text": "All requests are listed, oldest first", "check": "npm run test:product", "expected": "Status 200 and the list in the right order", "responsible": "Factory" },
+    { "id": "AC-5", "text": "The page shows the requests safely", "check": "npm run check", "expected": "The text is on the page and HTML in it does not work", "responsible": "Factory, then Yuriy looks at the page" }
+  ],
+  "knownDefect": {
+    "description": "A version that compares a new message only with the previous one. All public tests pass, but a later repeat creates a duplicate.",
+    "howToGetRefusal": "Start the deliver workflow with the builder duplicate-after-another-message. Attempt 1 must be REJECTED by hidden-tests."
+  },
+  "limits": {
+    "attempts": 2,
+    "minutesPerAttempt": 15,
+    "minutesTotal": 30,
+    "usdPerAttempt": 2,
+    "usdTotal": 4,
+    "humanTakesOver": "After two refused attempts, a result that is not proven, or a change of the spec"
+  },
+  "acceptedChange": "The exact commit in the evidence with the verdict ACCEPTED. Any other commit needs a new check.",
+  "roles": { "approvesPlan": "Yuriy", "accepts": "Yuriy", "releases": "Yuriy" },
+  "rollback": "Revert the merged pull request and start the service again. The data is only in memory, so nothing must be restored."
+}

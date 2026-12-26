@@ -1,0 +1,21 @@
+{
+  "name": "delivery-fab",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18 <23"
+  },
+  "scripts": {
+    "gate": "node factory/gate.ts",
+    "check": "node --disable-sigusr1 factory/check.ts",
+    "drill": "node --disable-sigusr1 factory/drill.ts",
+    "release-check": "node factory/report.ts release",
+    "test:product": "node --test 'product/test/*.test.ts'",
+    "test": "node --test 'factory/test/*.test.ts'",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

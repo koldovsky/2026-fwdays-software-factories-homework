@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a repeat after another message is still a repeat",
+    "steps": [
+      { "method": "POST", "path": "/messages", "json": { "messageId": "a", "text": "one" }, "expect": { "status": 201, "json": { "requestId": "{{a}}" } } },
+      { "method": "POST", "path": "/messages", "json": { "messageId": "b", "text": "two" }, "expect": { "status": 201, "json": { "requestId": "{{b}}" } } },
+      { "method": "POST", "path": "/messages", "json": { "messageId": "a", "text": "one" }, "expect": { "status": 200, "json": { "requestId": "{{a}}" } } },
+      { "method": "GET", "path": "/requests", "expect": { "status": 200, "json": [
+        { "id": "{{a}}", "messageId": "a", "text": "one" },
+        { "id": "{{b}}", "messageId": "b", "text": "two" }
+      ] } }
+    ]
+  },
+  {
+    "name": "a text that is not a string is refused",
+    "steps": [
+      { "method": "POST", "path": "/messages", "json": { "messageId": "a", "text": 7 }, "expect": { "status": 400 } },
+      { "method": "GET", "path": "/requests", "expect": { "status": 200, "json": [] } }
+    ]
+  }
+]

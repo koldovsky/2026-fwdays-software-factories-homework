@@ -1,0 +1,34 @@
+{
+  "id": "AGE-107",
+  "target": "dashboard",
+  "allowedFiles": ["lib/token-math.ts"],
+  "owner": "Yuriy",
+  "version": 1,
+  "baseCommit": "6a3c92c04c311a0e9efcdca5423a3e11b5a45172",
+  "beneficiary": "The owner of the dashboard, who reads token numbers once a week",
+  "visibleResult": "999,500 tokens show as 1.0M, not 1000K",
+  "unchanged": ["Every other file of the dashboard", "Stored numbers, totals and percentages"],
+  "allowedData": ["Invented token numbers only"],
+  "forbiddenActions": ["Change another file", "Add a dependency", "Read private usage data or a secret", "Merge or release the change"],
+  "publicExample": {
+    "input": "A day with 999,500 tokens",
+    "output": "The page shows 1.0M as the total. Today it shows 1000K."
+  },
+  "edgeCondition": "There is more than one border between units. The public tests do not show a border. An independent check covers them.",
+  "criteria": [
+    { "id": "AC-1", "text": "The first border shows millions", "check": "npm run check", "expected": "999,500 shows 1.0M and 999,499 shows 999K", "responsible": "Factory" },
+    { "id": "AC-2", "text": "Every border selects the unit after rounding", "check": "npm run check", "expected": "No number with a unit goes above its limit", "responsible": "Factory" },
+    { "id": "AC-3", "text": "All other values stay the same", "check": "npm run check", "expected": "The existing tests of the dashboard pass", "responsible": "Factory" }
+  ],
+  "knownDefect": {
+    "description": "A fix that repairs only the border between thousands and millions. All public tests pass, but another border is still wrong.",
+    "howToGetRefusal": "Start the deliver workflow with the planted defect for the dashboard. Attempt 1 must be REJECTED by hidden-tests."
+  },
+  "limits": {
+    "attempts": 2, "minutesPerAttempt": 15, "minutesTotal": 30, "usdPerAttempt": 2, "usdTotal": 4,
+    "humanTakesOver": "After two refused attempts, a result that is not proven, or a change of the spec"
+  },
+  "acceptedChange": "The exact commit in the evidence with the verdict ACCEPTED. Any other commit needs a new check.",
+  "roles": { "approvesPlan": "Yuriy", "accepts": "Yuriy", "releases": "Yuriy" },
+  "rollback": "Revert the merged pull request in the dashboard. The change affects only shown text, so no data must be restored."
+}

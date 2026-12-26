@@ -1,0 +1,46 @@
+{
+  "type": "object",
+  "required": ["findings"],
+  "additionalProperties": false,
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "file", "quote", "problem", "steps"],
+        "additionalProperties": false,
+        "properties": {
+          "severity": { "enum": ["high", "medium", "low"] },
+          "file": { "type": "string" },
+          "quote": { "type": "string" },
+          "problem": { "type": "string" },
+          "files": { "type": "object" },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["method", "path", "expect"],
+              "additionalProperties": false,
+              "properties": {
+                "method": { "type": "string" },
+                "path": { "type": "string" },
+                "json": {},
+                "raw": { "type": "string" },
+                "expect": {
+                  "type": "object",
+                  "required": ["status"],
+                  "additionalProperties": false,
+                  "properties": { "status": { "type": "integer" },
+                    "json": {},
+                    "includes": { "type": "array", "items": { "type": "string" } },
+                    "excludes": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

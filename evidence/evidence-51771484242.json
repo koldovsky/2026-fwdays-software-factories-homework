@@ -1,0 +1,97 @@
+{
+  "ticket": "AGE-105",
+  "verdict": "ACCEPTED",
+  "decidedBy": null,
+  "approvedHash": "0c4d16fdc831cb69b4d074d625faea753963ce0b91f1b91b19ee3376df77867b",
+  "startedBy": "ybilodray",
+  "event": "workflow_dispatch",
+  "base": "6cff54e1af4492e87335cbea00b0afb26dee1db5",
+  "candidate": "3f5f4a96681d1a407402b9871c375af5591f5d5c",
+  "builder": "fixture duplicate-after-another-message, no AI",
+  "builderModel": null,
+  "checkerVersion": "6cff54e1af4492e87335cbea00b0afb26dee1db5",
+  "hiddenCasesSha256": "0548284db76c1c440f84439b1c09584658e59e91815caf27bc615a64cd73ee2b",
+  "node": "v22.24.0",
+  "run": "https://github.com/ybilodray/delivery-fab/actions/runs/51771484242",
+  "runAttempt": 1,
+  "checks": [
+    {
+      "name": "scope",
+      "result": "passed",
+      "detail": "changed: product/src/server.ts",
+      "startedAt": "2026-12-25T10:37:38.355Z",
+      "milliseconds": 11
+    },
+    {
+      "name": "types",
+      "result": "passed",
+      "detail": "no type errors",
+      "startedAt": "2026-12-25T10:37:38.366Z",
+      "milliseconds": 489
+    },
+    {
+      "name": "public-tests",
+      "result": "passed",
+      "detail": "5/5 passed",
+      "startedAt": "2026-12-25T10:37:38.855Z",
+      "milliseconds": 1178
+    },
+    {
+      "name": "hidden-tests",
+      "result": "passed",
+      "detail": "7/7 passed",
+      "startedAt": "2026-12-25T10:37:40.033Z",
+      "milliseconds": 1262
+    },
+    {
+      "name": "uat",
+      "result": "passed",
+      "detail": "2/2 passed",
+      "startedAt": "2026-12-25T10:37:41.295Z",
+      "milliseconds": 340
+    },
+    {
+      "name": "ai-review",
+      "result": "passed",
+      "detail": "0 findings, no high finding was reproduced",
+      "startedAt": "2026-12-25T10:38:14.155Z",
+      "milliseconds": 43
+    }
+  ],
+  "review": {
+    "reviewer": "claude-opus-5-6",
+    "costUsdEstimate": 0.1084338,
+    "findings": []
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "verdict": "REJECTED",
+      "decidedBy": "hidden-tests",
+      "candidate": "27e76b631f66c9096fa7785a7c55303a02a51e12",
+      "builderCostUsdEstimate": 0,
+      "reviewCostUsdEstimate": 0
+    },
+    {
+      "attempt": 2,
+      "verdict": "ACCEPTED",
+      "decidedBy": null,
+      "candidate": "3f5f4a96681d1a407402b9871c375af5591f5d5c",
+      "builderCostUsdEstimate": 0,
+      "reviewCostUsdEstimate": 0.1084338
+    }
+  ],
+  "costUsdEstimate": {
+    "known": 0.1084,
+    "complete": true
+  },
+  "linear": {
+    "url": null,
+    "claim": "not used",
+    "finish": "not used"
+  },
+  "release": {
+    "state": "not released, a person decides",
+    "branch": "factory/AGE-105-51771484242-1"
+  }
+}

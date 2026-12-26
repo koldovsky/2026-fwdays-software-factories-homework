@@ -1,0 +1,17 @@
+{
+  "total_cost_usd": 0,
+  "structured_output": {
+    "findings": [
+      {
+        "severity": "high",
+        "file": "product/src/server.ts",
+        "quote": "const known = requests.find((entry) =>",
+        "problem": "Two IDs that differ only in upper and lower case are treated as the same message.",
+        "steps": [
+          { "method": "POST", "path": "/messages", "json": { "messageId": "a", "text": "one" }, "expect": { "status": 201 } },
+          { "method": "POST", "path": "/messages", "json": { "messageId": "A", "text": "two" }, "expect": { "status": 201 } }
+        ]
+      }
+    ]
+  }
+}

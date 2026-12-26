@@ -1,0 +1,37 @@
+# Delivery Fab: self-assessment
+
+- 1.1 | 2 | delivery-fab/factory/test/gate.test.ts: changed ticket or spec voids the approval
+- 1.2 | 2 | delivery-fab/factory/test/gate.test.ts: a criterion without a check is refused
+- 1.3 | 0 |
+- 2.1 | 1 | delivery-fab/tickets and factory/prompts; every run starts from a clean checkout
+- 2.2 | 1 | delivery-fab/AGENTS.md; factory/test/task.test.ts: builder gets product and spec only
+- 2.3 | 1 | EVIDENCE.md: state is in Linear and run artifacts; resume not rehearsed
+- 2.4 | 2 | delivery-fab/factory/test/review.test.ts: reviewer gets spec, change and results only
+- 3.1 | 2 | delivery-fab/factory/test/report.test.ts: unfinished attempt is never ACCEPTED
+- 3.2 | 2 | evidence/evidence-51771484242.json: attempt 1 ends at hidden tests, US$0; video 0:13
+- 3.3 | 2 | video 2:59, run 51955444410: stop switch on, no attempt started; limits in workflows
+- 4.1 | 2 | evidence/evidence-51771484242.json: exact tests reject before any model; video 0:13
+- 4.2 | 2 | delivery-fab/factory/test/check.test.ts: outside edits rejected, hidden shows count
+- 4.3 | 2 | delivery-fab/factory/test/check.test.ts: missing evidence is never a pass
+- 4.4 | 2 | EVIDENCE.md run 51693489439: clean reviewer found and reproduced a planted bug
+- 4.5 | 2 | evidence-51771484242: 27e76b6 rejected by hidden tests after public passed; video 0:13
+- 4.6 | 1 | delivery-fab/factory/uat.json: factory runs user steps; builder cannot run the app
+- 4.7 | 1 | delivery-fab/factory/targets.ts: format and lint for the dashboard; no refusal seen
+- 5.1 | 1 | delivery-fab/.github/workflows/attempt.yml: builder has file tools, no shell
+- 5.2 | 1 | delivery-fab/factory/check.ts: paths are limited; network egress is not
+- 5.3 | 2 | delivery-fab/factory/test/report.test.ts: release check refuses another SHA
+- 5.4 | 1 | delivery-fab/.github/workflows: actions pinned to SHA; agents cannot change CI
+- 6.1 | 1 | evidence/*.json: run ID, check start times, durations, verdicts; no secrets
+- 6.2 | 1 | evidence/*.json: hash, base, commit, checks, review by run ID; video 2:11
+- 6.3 | 1 | evidence/evidence-51771484242.json: cost is summed over both attempts
+- 6.4 | 1 | video 0:13, 0:29, 2:59; evidence/: verdicts with times; no rollback record
+- 7.1 | 0 |
+- 7.2 | 1 | delivery-fab/tickets/AGE-107/ticket.json: rollback is written, not rehearsed
+- 7.3 | 0 |
+- 8.1 | 0 |
+- 8.2 | 0 |
+- 8.3 | 1 | delivery-fab/README.md: a mechanism for each limit; the owner is responsible
+- 9.1 | 0 |
+- 9.2 | 1 | delivery-fab/factory/test/check.test.ts: a review finding became a regression test
+- 9.3 | 2 | delivery-fab npm run drill: without AI review a case bug passes; run 51693489439
+- 9.4 | 2 | video 1:48 and 2:23; second app: runs 51942186392 REJECTED, 51944489795 ACCEPTED
