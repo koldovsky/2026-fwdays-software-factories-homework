@@ -418,3 +418,92 @@ The app code did not change. Test file `longest-alert.spec.ts`, SHA-256 `2545d10
 | `LA > US-004-AC1: counts an alert that started on the first complete day` | `day < days.first` made `day <= days.first` (`on.the.first.complete.day`) | own `toEqual` (line 277): `AssertionError: expected [] to deeply equal [ [ '1', '30 April 2024', …(1) ] ]` |
 
 A first try of the first break, without `durationMs!`, did not compile, so no test ran. It is not evidence about the test. The counter counted it as attempt 1 of `US-004 unit-tests`.
+
+## US-005
+
+Story version 259d4269d177. The new tests are in `alerts-statistic/src/app/longest-streak.spec.ts` and go through `App`. `LS` below is the describe `App longest streaks`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York>`.
+
+### Step 1: kinds of days and streaks
+
+Red run before any code (`-- --include=src/app/longest-streak.spec.ts`), all 5 tests failed. Test file SHA-256 `c1f953f369d92c84d0abae487cb0887e529db3e10f275ff1d34e2a84cdaaaa3f`. Every failure is the test's own `toEqual` on the rows: `expected [] to deeply equal [...]`, because the tab shows no table yet.
+
+| Criterion | Test (full name) |
+| --- | --- |
+| US-005-AC4 | `LS > US-005-AC4: without the alerts of 10, 16 and 17 June, lists only two streaks with alerts` |
+| US-005-AC5 | `LS > US-005-AC5: does not count an alert that has not ended, when there is room for its day` |
+| US-005-AC2 | `LS > US-005-AC2: begins a streak on the first complete day, with an alert from the day of the earliest record` |
+| US-005-AC2 | `LS > US-005-AC2: counts the last complete day of an alert into the day of loading, not that day` |
+| US-005-AC2 | `LS > US-005-AC2: counts the days between the midnights of one long alert` |
+
+The AC5 test of this step leaves out the alert of 21 June, as AC5 does. With that record in the data, the alert of 20 June would have an end.
+
+### Change of an existing test (`app.spec.ts`)
+
+With the step 1 code, `App > US-001-AC4: has only the list and then the result area, and keeps all tabs after every click` failed (attempt 1, in `failures.md`). Its helper `render()` loaded one alert of 5 February 2024 and ran with the real clock, so "Longest alert-free streak" now has a streak of 1054 days to show. The test expects only the tab's label in the result area. US-001 puts the answers out of its scope ("Later stories add them to the result area. Until then it shows only the heading").
+
+Change: only the record of the fixture in `render()`, now `2100-02-05 10:00:00`, so that there is no complete day and no answer. No assertion changed, and no test was removed or skipped. `render()` is used by all tests of the file. SHA-256 after the change `d3f8231fb2b75879b4e5c69cb33d5f30ff44ed52e4169d66c5ed4c7ed1206a12`. All 142 tests then passed.
+
+### Step 2: order, limit and forms
+
+A first try did not compile (`.sort()` widened the type of a list of alerts in the AC3 test), so no test ran and it is not a red run. The counter counted it as attempt 1 of `US-005 unit-tests`. The `.sort()` was removed; the app sorts the records itself.
+
+Red run before the step 2 code (`-- --include=src/app/longest-streak.spec.ts`), with the step 1 code in place: all streaks in the order of time, always written "first – last" and "N days". Test file SHA-256 `d93efe5f80dfcbbc596dacd106f5bbde400f0012b22b3c944504cd09db596c66`. 6 tests failed, each on its own `toEqual` on the rows; the 5 tests of step 1 and the 9 clock change cases passed.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-005-AC1 | `LS > US-005-AC1: lists for the example exactly the three alert-free streaks of the story, with their headings` | `AssertionError: expected [ …(5) ] to deeply equal [ …(3) ]` |
+| US-005-AC2 | `LS > US-005-AC2: lists for the example exactly the three streaks with alerts of the story, with their headings` | `AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]` |
+| US-005-AC3 | `LS > US-005-AC3: gives the day that begins when an alert ends at midnight nothing of it, on both tabs` | the same form: more rows than three |
+| US-005-AC5 | `LS > US-005-AC5: keeps both lists of the example with an alert that has not ended on the last complete day` | the same form: more rows than three |
+| US-005-AC2 | `LS > US-005-AC2: of four streaks of the same length, lists the latest three, the latest first` | the same form: more rows than three |
+| US-005-AC1 | `LS > US-005-AC1: shows each of the two tables on its own tab only, and the other tables stay on theirs` | the same form: more rows than three |
+
+### Step 3: US-005-AC6, and deliberate breaks
+
+The AC6 tests check that something is absent. All 6 (3 tests on each of the two tabs) **passed at their first run**, as did the clock change tests in step 2. Test file SHA-256 `c08be0a960b19860b31cded3203713e88e5644f7e00638b0996d381f69f8c512`, which all runs below used.
+
+**Deliberate breaks** (decision 0013), one run each with the named `--filter` through the counter, each undone at once. After them `days.ts`, `streaks.ts`, `app.html` and `ranking.ts` had the same SHA-256 as before. The counter counted each failure as an attempt for its test (in `failures.md`); all 163 tests then passed.
+
+Red runs of tests that passed at their first run:
+
+| Test (`--filter`) | Broken | Failure |
+| --- | --- | --- |
+| 6 tests `LS > on the tab "<either tab>" > US-005-AC6: ...` (`US-005-AC6`) | `app.html`: both `<app-longest-streak />` moved out of `@case ('loaded')` to after the `@switch`; `ranking.ts`: `@if (rows().length)` made `@if (true)` | each on its own `toBeNull` for the table: `expected <table mat-table …(2)>…(3)</table> to be null` |
+| 3 cases `LS > TZ > US-005-AC1: ... over 31 March ...` (`over.31.March`) | `streaks.ts`: the number of days is the hours between the midnights / 24, rounded down | own `toEqual`, `expected [ [ '1', …(2) ] ] to deeply equal [ [ '1', …(2) ] ]` |
+| 3 cases `LS > TZ > US-005-AC1: ... over 27 October ...` (`over.27.October`) | the same, rounded up | the same form |
+| 3 cases `LS > TZ > US-005-AC1: ... a new year and 29 February` (`over.a.new.year`) | `streaks.ts`: 29 February is not counted | the same form |
+
+Tests about something left out, and rules that the red runs of steps 1 and 2 had not seen fail. Each has a red run above:
+
+| Test (`--filter`) | Broken | Failure |
+| --- | --- | --- |
+| both `LS > US-005-AC5` tests (`US-005-AC5`) | `days.ts`: an alert without an end counts for the day it started | the test with room: `expected [ …(3) ] to deeply equal [ …(2) ]` (the row of 20 June appears); the test with the example: own `toEqual` on the rows of the first list |
+| `LS > US-005-AC2: counts the last complete day ... not that day` (`into.the.day.of.loading`) | `days.ts`: the day of loading is a complete day | own `toEqual` |
+| `LS > US-005-AC2: begins a streak on the first complete day ...` (`day.of.the.earliest.record`) | `days.ts`: the day of the earliest record is a complete day | own `toEqual` |
+| the same test, second run | `days.ts`: an alert that began before the first complete day is not counted | `expected [ [ '1', '2 June 2024', '1 day' ] ] to deeply equal [ [ '1', …(2) ] ]` |
+| `LS > US-005-AC2: counts the days between the midnights ...` (`between.the.midnights`) | `days.ts`: `partsByDay` gives only the first and the last day | `expected [ …(2) ] to deeply equal [ [ '1', …(2) ] ]` |
+| `LS > US-005-AC3: ...` (`US-005-AC3`) | `days.ts`: `ms > 0` made `ms >= 0` | own `toEqual` |
+| `LS > US-005-AC1: shows each of the two tables on its own tab only ...` (`on.its.own.tab.only`) | `app.html`: `@if (selected() === alertFreeStreak)` made `@if (true)` | `expected [ 'Place,Dates,Length', …(1) ] to deeply equal [ 'Place,Dates,Length' ]` |
+| `LS > US-005-AC2: of four streaks of the same length ...` (`of.four.streaks`) | `days.ts`: of equal ones the earlier first | own `toEqual` |
+
+### Refactoring
+
+The alert time of each complete day moved from `worst-days.ts` into `alertTimeByDay` in `days.ts` (step 1). The order and the limit of three became `topThree` in `days.ts`, used by `topThreeDays` and `longestStreaks` (step 2). The tests of US-003 and US-004 did not change and passed.
+
+### Marking of the tests that passed at their first run (FE-checker review 1, O1)
+
+Added after the review. It changes no recorded run, hash or failure above. 15 test cases of US-005 passed at their first run; every other new test has a normal red run in step 1 or 2.
+
+**Guard tests** (decision 0013), 9 cases. They guard behaviour that the step 1 code already had: the dates are counted as dates. US-005-AC1 has a test with a normal red run, `LS > US-005-AC1: lists for the example exactly the three alert-free streaks of the story, with their headings` (step 2, the same run in which these cases first ran). Their deliberate breaks are in step 3.
+
+- `LS > TZ > US-005-AC1: counts the dates of a streak over 31 March, a day of 23 hours` (3 cases)
+- `LS > TZ > US-005-AC1: counts the dates of a streak over 27 October, a day of 25 hours` (3 cases)
+- `LS > TZ > US-005-AC1: counts the dates of a streak over a new year and 29 February` (3 cases)
+
+**Tests of absence** (decision 0013), 6 cases, on each of the two tabs. Their deliberate break in step 3 counts as their red run.
+
+- `LS > on the tab "<either tab>" > US-005-AC6: shows no list while the history is loading`
+- `LS > on the tab "<either tab>" > US-005-AC6: shows no list after loading failed`
+- `LS > on the tab "<either tab>" > US-005-AC6: shows no list during a retry, and shows it after success`
+
+The retry test also checks that something does appear: the rows after the retry succeeds. That part is not a check of absence, and no break aimed at it: it passed because the code of steps 1 and 2 already showed the table. The same rows have a normal red run in the step 2 tests of US-005-AC1 and AC2.

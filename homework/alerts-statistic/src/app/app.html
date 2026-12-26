@@ -25,6 +25,12 @@
       @if (selected() === longestAlert) {
         <app-longest-alert />
       }
+      @if (selected() === alertFreeStreak) {
+        <app-longest-streak [withAlerts]="false" />
+      }
+      @if (selected() === streakWithAlerts) {
+        <app-longest-streak [withAlerts]="true" />
+      }
     }
   }
 </main>

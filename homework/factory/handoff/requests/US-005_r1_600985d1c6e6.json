@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "US-005_r1_600985d1c6e6",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T20:01:59.102Z",
+  "story": {
+    "id": "US-005",
+    "path": "factory/stories/US-005.md",
+    "sha256": "259d4269d177672bbedbfa1961ad87d856d347f08bd916fc9994b72174d1231a"
+  },
+  "change": {
+    "sha256": "600985d1c6e6e68caf432539800899f94f606a380321dea65cac29b0bd55299c",
+    "baseCommit": "8379e0dd81c66e799a76e46d864ea038a5a03f6a",
+    "summary": "Shows on the tabs 'Longest alert-free streak' and 'Longest streak with alerts' the three longest runs of complete days without and with alerts, and moves the shared day totals and the limit of three into days.ts without changing the results of US-003 and US-004. In app.spec.ts (US-001) only the fixture record changed, to a date without complete days, because a tab now has an answer; no assertion changed. Human decisions that apply: 0009 (complete days, an alert over midnight counts for both days, later one first for equal results), 0011 item 2 (the unusual alert from 25 to 28 February 2022 stays in the data, so the streak from 26 February 2022 includes it), 0013 (deliberate breaks as red runs for absence and guard tests). A history in which all complete days are of the same kind is out of scope of the story.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "fd0fae604b511a40588d08ad61275d0e8540a91e52cde357da995f140ccbdde1"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.spec.ts",
+        "status": "modified",
+        "sha256": "d3f8231fb2b75879b4e5c69cb33d5f30ff44ed52e4169d66c5ed4c7ed1206a12"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "bd53cf8dd4387f912aaa954e49265b91acafafaccdd558afa890ce5b49b4b5cf"
+      },
+      {
+        "path": "alerts-statistic/src/app/days.ts",
+        "status": "modified",
+        "sha256": "84d0c091ed5ab285bfa8cd2df0e247a7c485d1e5ddc758407c31747507d382b1"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "modified",
+        "sha256": "3230c9b8d939d6dad149c99fc44741d1245a898a4f1d3d28e666f08152589fce"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.spec.ts",
+        "status": "added",
+        "sha256": "c08be0a960b19860b31cded3203713e88e5644f7e00638b0996d381f69f8c512"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.ts",
+        "status": "added",
+        "sha256": "fb0bcc5b5ef3deff122405911209ea68288e28f0e71c507f68ce6d9a8560fc44"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "75dc146897a1d01c9bf960c20678e9fd42777446b68a4148a95ab0ac3d7cc651"
+      },
+      {
+        "path": "alerts-statistic/src/app/streaks.ts",
+        "status": "added",
+        "sha256": "264d1191b0595bbf4da5ebb9c97586e8c73801eca3a516fae7093339abd91ba1"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-days.ts",
+        "status": "modified",
+        "sha256": "b264548c0f880ec7f27ae0f55a81dea78fd1ede21b29047068906dc62ef9c6aa"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 18,
+      "passed": 163,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 10
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-005_2_600985d1c6e6.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-005_alert-free-live_600985d1c6e6.png",
+      "factory/reviews/screenshots/US-005_with-alerts-live_600985d1c6e6.png"
+    ]
+  },
+  "previousRequest": null
+}

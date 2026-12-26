@@ -80,3 +80,25 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `QUESTIONS` (`questions.ts`) | `91eed5626054` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `8faaab0e606f` |
 | `App` (`app.ts`) | `721fdd0df3df` | `LA`: US-004-AC1, AC5; `WD`: US-003; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8faaab0e606f` |
 | template `app.html` (whole file) | `68bbd7592658` | `LA`: US-004-AC1, AC5; `WD`: US-003-AC1, AC6; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8faaab0e606f` |
+
+## US-005
+
+`LS` = `longest-streak.spec.ts`, `LA` = `longest-alert.spec.ts`, `WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `longestStreaks` (`streaks.ts`) | `555251c3b5ec` | `LS`: US-005-AC1 to AC5 | `600985d1c6e6` |
+| `Streak` (`streaks.ts`) | `f6927830858c` | type check; `LS`: US-005-AC1, AC2 | `600985d1c6e6` |
+| `LongestStreak` (`longest-streak.ts`) | `6ccbb117bb7c` | `LS`: US-005-AC1 to AC6; screenshots `US-005_alert-free-live_600985d1c6e6.png`, `US-005_with-alerts-live_600985d1c6e6.png` | `600985d1c6e6` |
+| `alertTimeByDay` (`days.ts`) | `7e7dad052d39` | `LS`: US-005-AC2, AC3, AC5; `WD`: US-003-AC1 to AC5 | `600985d1c6e6` |
+| `addDays` (`days.ts`, now exported) | `5f82be7cf083` | `LS`: US-005-AC1, clock changes | `600985d1c6e6` |
+| `topThree` (`days.ts`) | `96f9bbe38807` | `LS`: US-005-AC1, AC2 (order, later of equal ones, three at most); `WD`: US-003-AC1, AC2; `LA`: US-004-AC1 | `600985d1c6e6` |
+| `topThreeDays` (`days.ts`) | `3e8652685997` | `WD`: US-003-AC1, AC2; `LA`: US-004-AC1, AC2 | `600985d1c6e6` |
+| `worstDays` (`worst-days.ts`) | `782647921b5e` | `WD`: US-003-AC1 to AC5 | `600985d1c6e6` |
+| `formatDayRange` (`format.ts`) | `3c3c4d1997fb` | `LS`: US-005-AC1, AC3 (one date) | `600985d1c6e6` |
+| `formatDayCount` (`format.ts`) | `26b638811326` | `LS`: US-005-AC1, AC3 ("1 day") | `600985d1c6e6` |
+| `ALERT_FREE_STREAK` (`questions.ts`) | `dd723de95df9` | `LS`: US-005-AC1; `app.spec.ts`: US-001-AC1, AC2 | `600985d1c6e6` |
+| `STREAK_WITH_ALERTS` (`questions.ts`) | `3666ab7ff3e5` | `LS`: US-005-AC2; `app.spec.ts`: US-001-AC1, AC2 | `600985d1c6e6` |
+| `QUESTIONS` (`questions.ts`) | `0136a2c4c34e` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `600985d1c6e6` |
+| `App` (`app.ts`) | `cae95ae1b288` | `LS`: US-005-AC1, AC6; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `600985d1c6e6` |
+| template `app.html` (whole file) | `fd0fae604b51` | `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `600985d1c6e6` |

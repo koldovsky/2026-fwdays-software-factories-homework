@@ -268,3 +268,21 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
 | alerts-statistic/src/app/days.ts:47 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
 | alerts-statistic/src/app/days.ts:51 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
+
+## US-005, change 600985d1c6e6
+
+- **Date:** 2026-12-26T19:50:37.844Z
+- **Story hash:** 259d4269d177672bbedbfa1961ad87d856d347f08bd916fc9994b72174d1231a
+- **Change hash:** 600985d1c6e6e68caf432539800899f94f606a380321dea65cac29b0bd55299c
+- **Files:** src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/longest-streak.ts, src/app/questions.ts, src/app/streaks.ts, src/app/worst-days.ts
+- **Score:** 97.2% (139 of 143 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/longest-streak.ts:18 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `LongestStreak` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/longest-streak.ts:18 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `LongestStreak` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: no difference in behaviour. In `completeDays` the two differ only when `at.kyiv` equals `found`, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:60 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: no difference in behaviour. `partsByDay` is called only by `alertTimeByDay`. The added text has no `ms` and no `day`, so `ms > 0` is false there and nothing is added to any day |

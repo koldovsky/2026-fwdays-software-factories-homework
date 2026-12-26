@@ -25,3 +25,13 @@ export function formatDuration(ms: number): string {
   const hours = Math.floor(minutes / 60);
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
+
+/** "6 June 2024 – 9 June 2024" from the first and the last day, or one date if they are the same. */
+export function formatDayRange(first: string, last: string): string {
+  return first === last ? formatDay(first) : `${formatDay(first)} – ${formatDay(last)}`;
+}
+
+/** "4 days" or "1 day". */
+export function formatDayCount(count: number): string {
+  return count === 1 ? '1 day' : `${count} days`;
+}

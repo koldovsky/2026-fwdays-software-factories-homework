@@ -1,4 +1,4 @@
-import { AlertRecord } from './alerts';
+import { Alert, AlertRecord } from './alerts';
 import { kyivDayOf, Moment, toMoment } from './kyiv-time';
 
 // A day is the date in Kyiv as a text `YYYY-MM-DD`. Such texts sort in the order of time.
@@ -12,7 +12,7 @@ export interface CompleteDays {
 const DAY = 24 * 60 * 60 * 1000;
 
 // Counts dates, written as if they were UTC: a day in Kyiv can last 23 or 25 hours.
-function addDays(day: string, count: number): string {
+export function addDays(day: string, count: number): string {
   return new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
 }
 
@@ -34,12 +34,25 @@ export interface DayPart {
   ms: number;
 }
 
+/**
+ * The three items with the highest sizes, highest first. Of equal ones, the one with the later day.
+ */
+export function topThree<T>(
+  items: readonly T[],
+  size: (item: T) => number,
+  day: (item: T) => string,
+): T[] {
+  return [...items].sort((a, b) => size(b) - size(a) || day(b).localeCompare(day(a))).slice(0, 3);
+}
+
 /** The three days with the highest values, highest first; of equal ones the later. */
 export function topThreeDays(days: ReadonlyMap<string, number>): DayPart[] {
-  return [...days]
-    .map(([day, ms]) => ({ day, ms }))
-    .sort((a, b) => b.ms - a.ms || b.day.localeCompare(a.day))
-    .slice(0, 3);
+  const parts = [...days].map(([day, ms]) => ({ day, ms }));
+  return topThree(
+    parts,
+    ({ ms }) => ms,
+    ({ day }) => day,
+  );
 }
 
 /** An alert cut at each midnight in Kyiv. */
@@ -55,4 +68,23 @@ export function partsByDay(start: Moment, end: Moment): DayPart[] {
   }
   parts.push({ day: lastDay, ms: end.instant - from });
   return parts;
+}
+
+/** The alert time of each complete day that has some. An alert without an end gives none. */
+export function alertTimeByDay(
+  alerts: readonly Alert[],
+  days: CompleteDays,
+): ReadonlyMap<string, number> {
+  const totals = new Map<string, number>();
+  for (const { start, end } of alerts) {
+    if (!end) continue;
+    // Split first: an alert that began or ends outside the complete days still gives its part.
+    for (const { day, ms } of partsByDay(start, end)) {
+      // An alert that ends at midnight gives nothing to the day that begins then.
+      if (ms > 0 && day >= days.first && day <= days.last) {
+        totals.set(day, (totals.get(day) ?? 0) + ms);
+      }
+    }
+  }
+  return totals;
 }

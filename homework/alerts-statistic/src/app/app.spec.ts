@@ -34,10 +34,11 @@ function texts(element: Element) {
 
 async function render() {
   const fixture = TestBed.createComponent(App);
-  // The history must have arrived, or `whenStable()` waits for ever.
+  // The history must have arrived, or `whenStable()` waits for ever. Its only record is later
+  // than any run of the test, so there is no complete day and no tab has an answer to show.
   TestBed.inject(HttpTestingController)
     .expectOne('/api/air-alert/history')
-    .flush({ items: [{ state: 1, causes: [], created_at: '2024-02-05 10:00:00' }] });
+    .flush({ items: [{ state: 1, causes: [], created_at: '2100-02-05 10:00:00' }] });
   await fixture.whenStable();
   return { fixture, page: fixture.nativeElement as HTMLElement };
 }
