@@ -5,7 +5,7 @@
 - 1.1 | 2 | factory/test_factory.py: test_changed_requirement_voids_approval
 - 1.2 | 1 | factory/factory.py: порожній набір кейсів дає NOT_EARNED, окремого тесту немає
 - 1.3 | 0
-- 2.1 | 1 | README.md: вимога, кейси й контролер у репозиторії, запуск із чистої копії ще не перевірено
+- 2.1 | 1 | README.md: вимога, кейси й контролер у репозиторії, тести, calibrate і check пройшли в чистому git clone
 - 2.2 | 1 | projects/tf-guard/task.md: одна коротка картка задачі
 - 2.3 | 1 | factory/factory.py: стан у runs/tf-guard/ledger.jsonl, відновлення після збою не перевірено
 - 2.4 | 0
