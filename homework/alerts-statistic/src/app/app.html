@@ -10,4 +10,13 @@
 </mat-selection-list>
 <main>
   <h1>{{ selected() }}</h1>
+  @switch (history.state()) {
+    @case ('loading') {
+      <mat-progress-spinner mode="indeterminate" aria-label="Loading the alert history" />
+    }
+    @case ('failed') {
+      <p role="alert">The alert history could not be loaded.</p>
+      <button matButton="filled" type="button" (click)="history.load()">Retry</button>
+    }
+  }
 </main>

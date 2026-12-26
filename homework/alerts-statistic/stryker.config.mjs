@@ -4,7 +4,8 @@
 export default {
   testRunner: 'vitest',
   buildCommand: 'npx --no -- ng test --dump-virtual-files --watch=false',
-  vitest: { configFile: 'vitest.stryker.config.mjs', related: false },
+  // Processes, not threads: some tests change the time zone, which has no effect in a thread.
+  vitest: { configFile: 'vitest.stryker.config.mjs', related: false, pool: 'forks' },
   mutate: ['src/**/*.ts', '!src/**/*.spec.ts', '!src/main.ts', '!src/app/app.config.ts', '!src/app/app.routes.ts'],
   ignorers: ['angular'],
   ignorePatterns: ['/dist', '/reports', '/coverage', '/.angular', '/.vscode'],

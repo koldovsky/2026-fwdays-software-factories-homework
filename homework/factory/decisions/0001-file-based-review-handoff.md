@@ -18,4 +18,4 @@ The naming and format are in [rules/review-handoff.md](../rules/review-handoff.m
 
 - This replaces the Factory-controller section of Vision.docx, which has not been edited.
 - The verdict comes from outside the factory session and is tied to exact story and change hashes.
-- Work stops whenever the external reviewer is not running or needs more than 450 seconds.
+- Work stops whenever the external reviewer is not running or needs more than 450 seconds (600 since [decision 0015](0015-external-review-wait.md)).

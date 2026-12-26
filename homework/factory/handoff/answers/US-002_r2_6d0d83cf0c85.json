@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "requestId": "US-002_r2_6d0d83cf0c85",
+  "storySha256": "435282697066135aa8a872e47460c3ae926f88796da29000dcbecee372ce9174",
+  "changeSha256": "6d0d83cf0c85d14a9e69c5c5eea2c1d8fec24dac440e6d5883ca1ce66be3a026",
+  "verdict": "PASS",
+  "reviewer": "FactoryVerificationHarness external reviewer",
+  "model": "gpt-6.3-astra (high)",
+  "answeredAt": "2026-12-26T15:59:49.149Z",
+  "comments": []
+}

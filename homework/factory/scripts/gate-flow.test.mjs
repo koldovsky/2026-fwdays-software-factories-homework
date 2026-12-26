@@ -90,12 +90,12 @@ test('an invalid answer goes to the human', () => {
   }
 });
 
-test('no answer within 450 seconds goes to the human', () => {
+test('no answer within 600 seconds goes to the human', () => {
   const request = sent();
-  put(`factory/handoff/requests/${request.id}.json`, { ...request, createdAt: new Date(Date.now() - 449_000).toISOString() });
+  put(`factory/handoff/requests/${request.id}.json`, { ...request, createdAt: new Date(Date.now() - 599_000).toISOString() });
   const r = gate('wait', 'US-001');
   assert.equal(r.status, 2);
-  assert.match(r.text, /within 450 seconds/);
+  assert.match(r.text, /within 600 seconds/);
   assert.equal(gate(...SEND).status, 2, 'no second request without the human');
   assert.equal(gate(...SEND, '--resend', 'Send it again').status, 0);
 });

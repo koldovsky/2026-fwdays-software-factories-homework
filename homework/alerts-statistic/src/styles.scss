@@ -5,7 +5,7 @@ html {
   @include mat.theme(
     (
       color: mat.$azure-palette,
-      typography: Roboto,
+      typography: (Roboto, sans-serif),
       density: 0,
     )
   );

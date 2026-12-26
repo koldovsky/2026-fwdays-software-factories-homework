@@ -3,7 +3,7 @@
 //   node factory/scripts/gate.mjs pre-review US-001
 //   node factory/scripts/gate.mjs review US-001                      (starts FE-checker)
 //   node factory/scripts/gate.mjs handoff US-001 --summary "<text>"  (checks, then writes the request)
-//   node factory/scripts/gate.mjs wait US-001                        (up to 450 seconds)
+//   node factory/scripts/gate.mjs wait US-001                        (up to 600 seconds)
 //   node factory/scripts/gate.mjs commit US-001 --title "<text>"
 // Exit codes: 0 passed, 1 not passed, 2 stop and ask the human, 64 wrong use.
 import { spawnSync } from 'node:child_process';
@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { print } from '../hooks/shared.mjs';
 import { APP, FACTORY, WORKSPACE, answer, approvedHash, change, git, list, read, requests, short, story, writeJson } from './gate-lib.mjs';
 
-const WAIT_SECONDS = 450;
+const WAIT_SECONDS = 600;
 const MODEL = 'gpt-6.3-astra';
 const EFFORT = 'high';
 

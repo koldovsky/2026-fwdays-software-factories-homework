@@ -1,0 +1,8 @@
+{
+  "/api/air-alert/history": {
+    "target": "https://kyiv.digital",
+    "changeOrigin": true,
+    "secure": true,
+    "pathRewrite": { "^/api": "/open-api" }
+  }
+}

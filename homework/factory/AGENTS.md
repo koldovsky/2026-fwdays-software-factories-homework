@@ -99,7 +99,7 @@ If a role's model is unavailable, stop and tell the human. Do not substitute ano
 3. **Implement with TDD.** FE-maker works on one approved story at a time, following the TDD cycle below.
 4. **Pre-review gate.** All static checks pass and all unit tests are green. On failure, return to step 3. FE-checker never starts on a red gate.
 5. **Review.** FE-checker receives the story, the diff, the TDD evidence and the gate results, but not FE-maker's reasoning. Each finding needs a file, a line and a way to reproduce it. If FE-checker has any objection, return to step 3, and run the pre-review gate again before the next review.
-6. **External review.** When FE-checker has no objections and the handoff gate passes, the Architect-agent writes a request file and waits up to 450 seconds for the answer file. The names, format and waiting rules are in [rules/review-handoff.md](rules/review-handoff.md).
+6. **External review.** When FE-checker has no objections and the handoff gate passes, the Architect-agent writes a request file and waits up to 600 seconds for the answer file. The names, format and waiting rules are in [rules/review-handoff.md](rules/review-handoff.md).
    - **PASS:** go to step 7.
    - **FAIL:** reflect on every comment, then return to step 3. If FE-maker disagrees with a comment, it asks the Architect-agent first; if both disagree with it, escalate to the human.
    - **No valid answer in time:** stop and escalate to the human.
@@ -117,6 +117,10 @@ FE-maker writes every test, always before the code it covers:
 3. **Refactor.** Clean up while all tests stay green.
 
 Every acceptance criterion has at least one test that names its ID. Save each red run in `logs/tdd.md` with the criterion ID, the test, the test file's hash and the failure message.
+
+A test that checks that something does *not* happen can pass at its first run, because nothing does it yet. Then break the code on purpose for one run, so that the test fails on its own assertion, and undo the change at once. Record that failure in `logs/tdd.md`, marked as a deliberate break with what was broken. It counts as the red run. It does not replace the red run of a test that can fail before the code exists. See [decision 0013](decisions/0013-red-runs-for-absence-tests-and-tab-screenshots.md).
+
+The same applies to a test added later to guard behaviour that already exists, for example for a surviving mutant, an edge case or a review comment. It is allowed only if the criterion already has a test with a normal red run. Mark it in `logs/tdd.md` as a guard test. The only exception is a new criterion that just writes down what the app already does: its first test may be a guard test too, and the entry says so.
 
 Because the same agent writes the tests and the code, FE-checker must confirm that:
 
@@ -152,7 +156,7 @@ Version stories by the SHA-256 of their text. On any change, save the new text a
 | `pre-review US-001` | Runs ESLint, the type check and all unit tests. All must pass, and at least one test must run |
 | `review US-001` | Starts FE-checker, only if the pre-review gate passed for exactly this change |
 | `handoff US-001 --summary "<text>"` | Checks everything below, runs the build, and writes the review request |
-| `wait US-001` | Waits up to 450 seconds for the answer and checks it |
+| `wait US-001` | Waits up to 600 seconds for the answer and checks it |
 | `commit US-001 --title "<text>"` | Commits, only with a valid PASS for exactly this change |
 
 `hash` shows the changed files and the change hash; any role may use it. Exit code 0 means passed, 1 not passed, and 2 stop and ask the human.
@@ -180,7 +184,7 @@ If a hook blocks a call, report it. Do not look for another way to do the same t
 
 ## Verification
 
-- Verify UI changes with screenshots in addition to tests. Start the app with `npx --no -- ng serve` in `alerts-statistic/`, then run `node factory/scripts/screenshot.mjs US-<number> <name> http://localhost:4200/<path>`. It saves the image in `reviews/screenshots/`. Look at the image, and take a new one when the code changes.
+- Verify UI changes with screenshots in addition to tests. Start the app with `npx --no -- ng serve` in `alerts-statistic/`, then run `node factory/scripts/screenshot.mjs US-<number> <name> http://localhost:4200/<path>`. It saves the image in `reviews/screenshots/`. To capture another tab, add `--tab "<label>"`: the script clicks the tab with exactly that label and fails if it is not selected afterwards. To show the result for a date, add `--date "<text>"`: the script types the text into the only input field and leaves the field. Look at the image, and take a new one when the code changes.
 - An environment failure is not evidence that a check caught a defect. Record the two separately.
 
 ## Records
@@ -206,7 +210,7 @@ After 5 failed attempts at the same task or test, stop and ask the human in the 
 
 Run checks only with `node factory/hooks/attempts.mjs run US-<number> <check>`, which counts the attempts. A hook stops the Architect-agent and FE-maker at the limit. What counts, and how the human's answer is recorded, is in [rules/escalation.md](rules/escalation.md).
 
-Also stop and ask the human when a review request gets no valid answer within 450 seconds. This does not count as a failed attempt. Do the same when FE-maker and the Architect-agent both disagree with a review comment.
+Also stop and ask the human when a review request gets no valid answer within 600 seconds. This does not count as a failed attempt. Do the same when FE-maker and the Architect-agent both disagree with a review comment.
 
 ## Open items
 

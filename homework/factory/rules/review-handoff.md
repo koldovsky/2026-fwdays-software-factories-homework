@@ -100,13 +100,13 @@ An answer is valid only if it follows this format, its name matches the request,
 
 ## Waiting
 
-Wait at most **450 seconds** from the moment the request file appears, checking about every 5 seconds.
+Wait at most **600 seconds** from the moment the request file appears, checking about every 5 seconds. If the tool that runs `wait` stops it earlier, run the same command again: the time counts from the request, so it does not start over.
 
 | What happens | What to do |
 | --- | --- |
 | Valid `PASS` | Recalculate the change hash. If it still matches, go to the next step. If not, the answer no longer applies: run the gates again and send a new request. |
 | Valid `FAIL` | Follow "After a FAIL" below. |
-| No answer after 450 seconds | Stop and escalate to the human. |
+| No answer after 600 seconds | Stop and escalate to the human. |
 | Invalid answer | Stop and escalate to the human. Do not guess the verdict or repair the file. |
 
 Do not change the code while waiting. If an answer arrives after the escalation, show it to the human and let them decide.

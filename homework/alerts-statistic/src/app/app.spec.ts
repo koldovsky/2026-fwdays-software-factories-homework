@@ -1,4 +1,6 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatSelectionListHarness } from '@angular/material/list/testing';
 import { App } from './app';
@@ -32,6 +34,10 @@ function texts(element: Element) {
 
 async function render() {
   const fixture = TestBed.createComponent(App);
+  // The history must have arrived, or `whenStable()` waits for ever.
+  TestBed.inject(HttpTestingController)
+    .expectOne('/api/air-alert/history')
+    .flush({ items: [{ state: 1, causes: [], created_at: '2024-02-05 10:00:00' }] });
   await fixture.whenStable();
   return { fixture, page: fixture.nativeElement as HTMLElement };
 }
@@ -45,6 +51,12 @@ const selected = (page: HTMLElement) =>
 const heading = (page: HTMLElement) => text(page.querySelector('main h1'));
 
 describe('App', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+  });
+
   it('US-001-AC1: shows exactly 10 tabs with the labels of the story, in order', async () => {
     const { page } = await render();
 

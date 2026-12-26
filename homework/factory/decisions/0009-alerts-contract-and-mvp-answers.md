@@ -17,7 +17,7 @@ Source: `https://kyiv.digital/open-api/air-alert/history`
 | Request | A request to this address returns the whole collection. There are no pages |
 | Format | XML or JSON, depending on the request headers. Only the XML form was shown |
 | `state` | 0: no alert. 1: alert started |
-| `causes` | 0 to 4 of `missile`, `drone`, `ballistic`, `massive-drone`. "causes empty when the alert ends, as I see" |
+| `causes` | 0 to 4 of `missile`, `drone`, `ballistic`, `massive-drone`. "causes empty when the alert ends, as I see". A record with more than four causes still loads: see [decision 0014](0014-number-of-causes-in-a-record.md) |
 | `created_at` | Start or end of the alert, depending on `state`, in Kyiv time ("Yes, Kyiv time") |
 
 The human's sample, cut off after two records:
