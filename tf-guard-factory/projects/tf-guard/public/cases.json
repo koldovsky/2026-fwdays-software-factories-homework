@@ -1,0 +1,77 @@
+[
+ {
+  "name": "create",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "SAFE",
+   "blocked": [],
+   "review": []
+  }
+ },
+ {
+  "name": "update",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "update"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "REVIEW",
+   "blocked": [],
+   "review": [
+    "null_resource.a"
+   ]
+  }
+ },
+ {
+  "name": "delete",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.b",
+     "change": {
+      "actions": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "no-op"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [
+    "null_resource.b"
+   ],
+   "review": []
+  }
+ }
+]
