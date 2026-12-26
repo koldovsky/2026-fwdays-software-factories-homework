@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "US-004_r1_8faaab0e606f",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T19:28:51.353Z",
+  "story": {
+    "id": "US-004",
+    "path": "factory/stories/US-004.md",
+    "sha256": "8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187"
+  },
+  "change": {
+    "sha256": "8faaab0e606fd32360c0f5d0d9c6fb1024cdcb4e4d5b9abea22446a019e82133",
+    "baseCommit": "ca50cfb1bea30c178292dbb379c1db1570141a94",
+    "summary": "Shows on the second tab the three different complete days with the longest single alert that started on them, with its full duration, and moves the shared order and limit of three out of the code of US-003 without changing its behaviour. Human decisions that apply: 0009 (complete days, an alert over midnight belongs to the day it started, later day first for equal durations), 0011 item 2 (the unusual alert from 25 to 28 February 2022 stays in the data; it started on the day of the earliest record, which is not a complete day, so this list does not show it), 0013 (deliberate breaks as red runs for absence and guard tests). A history without an ended alert on a complete day is out of scope of the story.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "68bbd7592658ee19cadf1c2a766a787dffaf2be3871518f1f81cca9ca4e6fe65"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "a3df9b54cc8f394359dd599cf7b6e86b563027289ec1d31684dbbb806e6cd30c"
+      },
+      {
+        "path": "alerts-statistic/src/app/days.ts",
+        "status": "modified",
+        "sha256": "e515fefc1e8f8294f03f243a16d811704a9391a375296dcc79293956781d63ba"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-alert.spec.ts",
+        "status": "added",
+        "sha256": "2545d10a193ea4a4cccac5b1f1caf8d6d919aa6075072b6ef77c78be06266812"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-alert.ts",
+        "status": "added",
+        "sha256": "a7c9c52bc8ed8de70366b5b534a41b5f8db45caa48c81b5c315e1dad3441d63a"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-alerts.ts",
+        "status": "added",
+        "sha256": "236ef155a50e57ceab97a72ad2fe387d9556fba260c12dfc6f7307867e5bf175"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "4fa968980f4d2c602474da6bb75e2de609ac57ff21b4825c04857bb96b320e37"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-days.ts",
+        "status": "modified",
+        "sha256": "d9845418df80f9ad9bc1bf7680505f8193a0f4b8fe04ef8bcb77452718321ee2"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 12,
+      "passed": 137,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 8
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-004_1_8faaab0e606f.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-004_loaded-live_8faaab0e606f.png"
+    ]
+  },
+  "previousRequest": null
+}

@@ -1,9 +1,12 @@
 /** The label of tab 1: the page shows its answer on that tab. */
 export const WORST_DAY = 'Worst day by total alert time';
 
+/** The label of tab 2. */
+export const LONGEST_ALERT = 'Day with the longest single alert';
+
 export const QUESTIONS: readonly string[] = [
   WORST_DAY,
-  'Day with the longest single alert',
+  LONGEST_ALERT,
   'Longest alert-free streak',
   'Longest alert-free period',
   'Longest streak with alerts',

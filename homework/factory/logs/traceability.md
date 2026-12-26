@@ -64,3 +64,19 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `WORST_DAY` (`questions.ts`) | `94a69f56ed8a` | `WD`: US-003-AC1; `app.spec.ts`: US-001-AC1, AC2 | `b1b52ab14d0b` |
 | `QUESTIONS` (`questions.ts`) | `604c5ff637e5` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `b1b52ab14d0b` |
 | template `app.html` (whole file) | `e329402bbba5` | `WD`: US-003-AC1, AC6; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `b1b52ab14d0b` |
+
+## US-004
+
+`LA` = `longest-alert.spec.ts`, `WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `longestAlerts` (`longest-alerts.ts`) | `ee77389043ff` | `LA`: US-004-AC1 to AC4 | `8faaab0e606f` |
+| `LongestAlert` (`longest-alert.ts`) | `8b861d31ba37` | `LA`: US-004-AC1 to AC5; screenshot `US-004_loaded-live_8faaab0e606f.png` | `8faaab0e606f` |
+| `topThreeDays` (`days.ts`) | `b60047ad348e` | `LA`: US-004-AC1 (order, later of equal ones, three at most), AC2; `WD`: US-003-AC1, AC2 | `8faaab0e606f` |
+| `DayPart` (`days.ts`, only its comment changed) | `8a43b4152cce` | type check; `LA`: US-004-AC1; `WD`: US-003-AC4 | `8faaab0e606f` |
+| `worstDays` (`worst-days.ts`) | `ca08f08b873f` | `WD`: US-003-AC1 to AC5 | `8faaab0e606f` |
+| `LONGEST_ALERT` (`questions.ts`) | `1668f3b95c7a` | `LA`: US-004-AC1; `app.spec.ts`: US-001-AC1, AC2 | `8faaab0e606f` |
+| `QUESTIONS` (`questions.ts`) | `91eed5626054` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `8faaab0e606f` |
+| `App` (`app.ts`) | `721fdd0df3df` | `LA`: US-004-AC1, AC5; `WD`: US-003; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8faaab0e606f` |
+| template `app.html` (whole file) | `68bbd7592658` | `LA`: US-004-AC1, AC5; `WD`: US-003-AC1, AC6; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8faaab0e606f` |

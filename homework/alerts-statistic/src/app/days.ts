@@ -28,10 +28,18 @@ export function completeDays(records: AlertRecord[], loadedAt: number): Complete
   };
 }
 
-/** The time of an alert on one day. */
+/** A time that belongs to one day. */
 export interface DayPart {
   day: string;
   ms: number;
+}
+
+/** The three days with the highest values, highest first; of equal ones the later. */
+export function topThreeDays(days: ReadonlyMap<string, number>): DayPart[] {
+  return [...days]
+    .map(([day, ms]) => ({ day, ms }))
+    .sort((a, b) => b.ms - a.ms || b.day.localeCompare(a.day))
+    .slice(0, 3);
 }
 
 /** An alert cut at each midnight in Kyiv. */

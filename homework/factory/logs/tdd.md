@@ -338,3 +338,83 @@ Fix: in `AlertHistory.load` the clock is read as the first thing in `map`, befor
 - Failure: `AssertionError: expected [ [ '1', '19 May 2024', …(1) ], …(2) ] to deeply equal [ [ '1', '2 May 2024', …(1) ], …(2) ]`
 - In the same run the older `WD > US-003-AC5: does not count an alert that has not ended, and keeps the rows of the example` still passed, as the review said. It is kept, because it holds the example of the story.
 - The counter counted the failure as an attempt (in `failures.md`), because the test had passed once.
+
+## US-004
+
+Story version 8749e4fd7498. All tests are in `alerts-statistic/src/app/longest-alert.spec.ts` and go through `App`, on the tab "Day with the longest single alert". `LA` below is the describe `App day with the longest single alert`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York>`.
+
+### Step 1: which alerts count, one row for a day
+
+Red run before any code (`-- --include=src/app/longest-alert.spec.ts`), all 7 cases failed. Test file SHA-256 `e1c55c88aea929e6ace02f1465b99cfa3b1d8c0468593d9d2e9c5e22f84e75a5`. Every failure is the test's own assertion: the tab shows no table yet.
+
+| Criterion | Test (full name) | Failure | Why |
+| --- | --- | --- | --- |
+| US-004-AC3 | `LA > US-004-AC3: without the alerts of 9 and 14 May, lists only 2 May and 5 May` | `AssertionError: expected [] to deeply equal [ …(2) ]` | no table |
+| US-004-AC1 | `LA > US-004-AC1: gives a day its longest alert, also when that is not its first or last one` | `AssertionError: expected [] to deeply equal [ [ '1', '2 May 2024', '3 h 0 min' ] ]` | no table |
+| US-004-AC1 | `LA > US-004-AC1: gives nothing to the day on which an alert of the day of the earliest record ended` | `AssertionError: expected [] to deeply equal [ [ '1', '2 May 2024', '1 h 0 min' ] ]` | no table |
+| US-004-AC1 | `LA > US-004-AC1: shows the table of this question on its own tab only, and the first tab keeps its own` | `AssertionError: expected [] to have a length of 1 but got +0` | no table |
+| US-004-AC2 | `LA > TZ > US-004-AC2: gives 30 March the real length of an alert into 31 March, when the clocks go forward` (3 cases) | `AssertionError: expected [] to deeply equal [ [ '1', '30 March 2024', …(1) ] ]` | no table |
+
+The rules these tests name were not seen to fail at this run. Their deliberate breaks are in step 3 below.
+
+### Step 2: order, limit and forms
+
+One red run of the whole file before the step 2 code (`-- --include=src/app/longest-alert.spec.ts`), with the step 1 code in place: the longest alert of each day, in the order of the records, all of them. Test file SHA-256 `666e6d53c976df8b39f206d2e5980bdb992052044416c364fdf872c80bb996d4`. The six new tests failed, each on its own `toEqual` on the rows; the 7 cases of step 1 passed.
+
+| Criterion | Test (full name) | Failure | Why |
+| --- | --- | --- | --- |
+| US-004-AC1 | `LA > US-004-AC1: lists for the example exactly the three rows of the story, with their headings` | `AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]` | no order, no limit |
+| US-004-AC2 | `LA > US-004-AC2: with an alert from 19 May into the day of loading, lists it first and drops 14 May` | `AssertionError: expected [ …(5) ] to deeply equal [ [ '1', '19 May 2024', …(1) ], …(2) ]` | no order, no limit |
+| US-004-AC4 | `LA > US-004-AC4: does not count an alert that has not ended, and keeps the rows of the example` | `AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]` | no order, no limit |
+| US-004-AC4 | `LA > US-004-AC4: does not count an unfinished alert that would win if it ran until midnight` | `AssertionError: expected [ …(4) ] to deeply equal [ …(3) ]` | no order, no limit |
+| US-004-AC1 | `LA > US-004-AC1: orders durations that are written alike by their real length` | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` | rows in the order of the records |
+| US-004-AC1 | `LA > US-004-AC1: rounds half a minute up, and writes a duration under an hour in minutes only` | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` | rows in the order of the records |
+
+Where a failure is only about order or the limit, the rule the test names is broken on purpose in step 3.
+
+### Step 3: US-004-AC5, and deliberate breaks of the named rules
+
+The three AC5 tests check that something is absent. All three **passed at their first run** (`-- --include=src/app/longest-alert.spec.ts --filter=US-004-AC5`), with the code of step 2. Test file SHA-256 `301ac866277439a6aedc362c6556d78056135bc8dfe0fd5545183a1703652f21`, which all runs below used.
+
+**Deliberate breaks** (decision 0013), one run each with the named filter, each undone at once. The changed files then had the same SHA-256 as before: `longest-alerts.ts` `236ef155a50e`, `days.ts` `e515fefc1e8f`, `app.html` `68bbd7592658`, `ranking.ts` `0fd138b5afd9`, `format.ts` `3cbb4bb1a63a`. The counter counted each failure as attempt 1 or 2 for its test (in `failures.md`).
+
+AC5, the red run of these three tests:
+
+| Criterion | Test (full name) | Broken | Failure |
+| --- | --- | --- | --- |
+| US-004-AC5 | `LA > US-004-AC5: shows no list while the history is loading` | `app.html`: `<app-longest-alert />` moved out of `@case ('loaded')` to after the `@switch`; `ranking.ts`: `@if (rows().length)` made `@if (true)` | own `toBeNull` (line 231): `AssertionError: expected <table mat-table …(2)>…(3)</table> to be null` |
+| US-004-AC5 | `LA > US-004-AC5: shows no list after loading failed` | the same run | own `toBeNull` (line 246): the same message |
+| US-004-AC5 | `LA > US-004-AC5: shows no list during a retry, and shows it after success` | the same run | own `toBeNull` (line 255): the same message |
+
+Rules that the red runs of steps 1 and 2 had not seen fail. Each test has a red run above.
+
+| Test | Rule broken, and how (`--filter`) | Failure |
+| --- | --- | --- |
+| `LA > US-004-AC1: shows the table of this question on its own tab only, ...` | on other tabs: `app.html` `@if (selected() === longestAlert)` made `@if (true)` (`on.its.own.tab.only`) | `AssertionError: expected [ <table mat-table …(2)>…(3)</table> ] to have a length of +0 but got 1` (line 156) |
+| `LA > US-004-AC1: gives a day its longest alert, ...` | the first alert of a day is kept, not the longest (`also.when.that.is.not`) | `AssertionError: expected [ [ '1', '2 May 2024', '1 h 0 min' ] ] to deeply equal [ [ '1', '2 May 2024', '3 h 0 min' ] ]` |
+| `LA > US-004-AC1: gives nothing to the day on which an alert of the day of the earliest record ended` | an alert belongs to the day it ended (`the.earliest.record.ended`) | `AssertionError: expected [ Array(2) ] to deeply equal [ [ '1', '2 May 2024', '1 h 0 min' ] ]` |
+| the same test | a second run: alerts before the first complete day count (`day < days.first` taken out) | the same message |
+| `LA > TZ > US-004-AC2: gives 30 March the real length ...` (3 cases) | an alert belongs to the day it ended (`clocks.go.forward`) | `AssertionError: expected [ [ '1', '31 March 2024', …(1) ] ] to deeply equal [ [ '1', '30 March 2024', …(1) ] ]` |
+| the same 3 cases | a second run: the duration is the difference of the times on the wall, 7 h (`clocks.go.forward`) | `AssertionError: expected [ [ '1', '30 March 2024', …(1) ] ] to deeply equal [ [ '1', '30 March 2024', …(1) ] ]` |
+| `LA > US-004-AC4: ... would win if it ran until midnight` | an unfinished alert runs until the next midnight (`US-004-AC4`). The test with the story's data passed, as the plan expected | `AssertionError: expected [ [ '1', '19 May 2024', …(1) ], …(2) ] to deeply equal [ …(3) ]` |
+| both `LA > US-004-AC4` tests | an unfinished alert runs until the time of loading (`US-004-AC4`) | both: `AssertionError: expected [ [ '1', '19 May 2024', …(1) ], …(2) ] to deeply equal [ …(3) ]` |
+| `LA > US-004-AC1: lists for the example exactly the three rows ...` | the day of loading counts (`day > days.last` taken out) (`exactly.the.three.rows`) | `AssertionError: expected [ [ '1', '20 May 2024', …(1) ], …(2) ] to deeply equal [ …(3) ]` |
+| the same test | a second run: of equal durations the earlier day comes first (`days.ts`) | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` |
+| `LA > US-004-AC2: with an alert from 19 May into the day of loading, ...` | an alert that ended on the day of loading does not count (`into.the.day.of.loading`) | `AssertionError: expected [ …(3) ] to deeply equal [ [ '1', '19 May 2024', …(1) ], …(2) ]` |
+| `LA > US-004-AC1: orders durations that are written alike by their real length` | the order uses whole minutes (`days.ts`) (`written.alike`) | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` |
+| `LA > US-004-AC1: rounds half a minute up, ...` | `format.ts`: `Math.round` made `Math.floor` (`rounds.half`) | `AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]` |
+
+### Refactoring
+
+After step 2 was green (all 132 tests), the order and the limit of three moved from `worst-days.ts` and `longest-alerts.ts` into `topThreeDays` in `days.ts`, and all 132 tests passed again. `worstDays` still leaves out days with a total of 0 before it. No test of an earlier story changed.
+
+### Step 4: guard tests for two surviving mutants (mutation run of change 05bb15226ce9)
+
+The app code did not change. Test file `longest-alert.spec.ts`, SHA-256 `2545d10a193ea4a4cccac5b1f1caf8d6d919aa6075072b6ef77c78be06266812`. All 18 cases of the file passed at their first run on the unchanged code, so the two new tests are **guard tests** (decision 0013). US-004-AC4 and US-004-AC1 have tests with a normal red run in steps 1 and 2. Each break is the mutant itself, one run with the named filter, undone at once; `longest-alerts.ts` then had the same SHA-256 as before (`236ef155a50e`). The counter counted each failure as attempt 1 (in `failures.md`).
+
+| Guard test | Deliberate break in `longest-alerts.ts` (`--filter`) | Failure |
+| --- | --- | --- |
+| `LA > US-004-AC4: does not list a day whose only alert has not ended, when there is room for it` | `durationMs === null` made `false`, with `durationMs!` so that it compiles (`only.alert.has.not.ended`) | own `toEqual` (line 268): `AssertionError: expected [ …(2) ] to deeply equal [ [ '1', '2 May 2024', '1 h 0 min' ] ]` |
+| `LA > US-004-AC1: counts an alert that started on the first complete day` | `day < days.first` made `day <= days.first` (`on.the.first.complete.day`) | own `toEqual` (line 277): `AssertionError: expected [] to deeply equal [ [ '1', '30 April 2024', …(1) ] ]` |
+
+A first try of the first break, without `durationMs!`, did not compile, so no test ran. It is not evidence about the test. The counter counted it as attempt 1 of `US-004 unit-tests`.

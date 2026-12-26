@@ -228,3 +228,43 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | alerts-statistic/src/app/kyiv-time.ts:41 | MethodExpression: `new Date(kyivTime(instant)).toISOString()` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
 | alerts-statistic/src/app/kyiv-time.ts:52 | StringLiteral: `""` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
 | alerts-statistic/src/app/kyiv-time.ts:65 | StringLiteral: ```` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+
+## US-004, change 05bb15226ce9
+
+- **Date:** 2026-12-26T19:19:53.119Z
+- **Story hash:** 8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187
+- **Change hash:** 05bb15226ce9db78e9a38ef346015959dfa11e22dd57b59c07c56809d4d916ef
+- **Files:** src/app/app.ts, src/app/days.ts, src/app/longest-alert.ts, src/app/longest-alerts.ts, src/app/questions.ts, src/app/worst-days.ts
+- **Score:** 93.3% (97 of 104 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/longest-alert.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line is not reached. `LongestAlert` is shown only when the history is loaded, and the service sets the complete days before that state. The line is there for the type, which allows no days. The same case as `worst-day.ts:16` in change 5d8cb6111321 |
+| alerts-statistic/src/app/longest-alert.ts:16 | ConditionalExpression: `false` | Survived | None needed: the line is not reached. `LongestAlert` is shown only when the history is loaded, and the service sets the complete days before that state. The line is there for the type, which allows no days. The same case as `worst-day.ts:16` in change 5d8cb6111321 |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same mutant as in change 5d8cb6111321, on an unchanged line; see the reason there |
+| alerts-statistic/src/app/days.ts:47 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same mutant as `days.ts:39` in change 5d8cb6111321; the line moved down. `partsByDay` is still used only by `worstDays`, which leaves out an entry without a day |
+| alerts-statistic/src/app/days.ts:51 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same mutant as `days.ts:43` in change 5d8cb6111321; the line moved down. The extra parts of `partsByDay` still add up to the same total in `worstDays`, its only user |
+| alerts-statistic/src/app/longest-alerts.ts:12 | ConditionalExpression: `false` | Survived | Guard test added: `US-004-AC4: does not list a day whose only alert has not ended, when there is room for it` (the mutant replaced `durationMs === null`) |
+| alerts-statistic/src/app/longest-alerts.ts:12 | EqualityOperator: `day <= days.first` | Survived | Guard test added: `US-004-AC1: counts an alert that started on the first complete day` |
+
+## US-004, change 8faaab0e606f
+
+- **Date:** 2026-12-26T19:24:55.818Z
+- **Story hash:** 8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187
+- **Change hash:** 8faaab0e606fd32360c0f5d0d9c6fb1024cdcb4e4d5b9abea22446a019e82133
+- **Files:** src/app/app.ts, src/app/days.ts, src/app/longest-alert.ts, src/app/longest-alerts.ts, src/app/questions.ts, src/app/worst-days.ts
+- **Score:** 95.2% (99 of 104 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/longest-alert.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
+| alerts-statistic/src/app/longest-alert.ts:16 | ConditionalExpression: `false` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:47 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
+| alerts-statistic/src/app/days.ts:51 | EqualityOperator: `day <= lastDay` | Survived | None needed: the same mutant as in change 05bb15226ce9, with the same app code; see the reason there |
