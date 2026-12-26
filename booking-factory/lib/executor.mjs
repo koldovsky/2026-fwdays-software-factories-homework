@@ -31,9 +31,12 @@ export function buildArgs(policy) {
     '--tools', tools.join(','),
     '--strict-mcp-config',
     '--setting-sources', '',
-    '--settings', JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true } }),
+    // No hooks, even if the empty value above did not keep the user's settings out.
+    '--settings', JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true }, disableAllHooks: true }),
     '--permission-mode', 'dontAsk',
     '--allowed-tools', allowedTools.join(','),
+    // --tools does not restrict MCP tools, and a server built into the CLI can load anyway.
+    '--disallowed-tools', 'mcp__*',
     '--max-budget-usd', String(cliBudgetUsd),
     '--model', model,
     '--no-session-persistence'
@@ -192,6 +195,26 @@ function changesIn(workspace, before) {
     .map(path => cleanText(path, 200)).sort();
 }
 
+const hasUnsafeContent = files => [...files.values()].some(bytes => findUnsafe(bytes.toString('utf8')).length);
+
+const storeFiles = (folder, files) => {
+  for (const [path, bytes] of files) writeBytes(join(folder, path), bytes, { flag: 'wx' });
+};
+
+const candidateFolder = number => `proof/executor/attempt-${number}`;
+
+// For an attempt that succeeded without a cost: the same scope and content rules as for a
+// checked candidate. Returns what the record names, or null when nothing was changed.
+function keepUnpriced({ root, control, workspace, startDigest, number }) {
+  const { base, policy } = control;
+  const candidate = readCandidate(workspace, { base, ...policy, complete: true });
+  if (candidate.digest === startDigest) return null;
+  if (hasUnsafeContent(candidate.files)) throw new Refusal('UNSAFE_CONTENT');
+  const kept = candidateFolder(number);
+  storeFiles(join(root, kept), candidate.files);
+  return { candidateDir: kept, candidateDigest: candidate.digest };
+}
+
 async function runAttempt({ root, control, args, command, env, version, number, files, prompt }) {
   const { policy, base } = control;
   const limits = policy.executor;
@@ -210,6 +233,7 @@ async function runAttempt({ root, control, args, command, env, version, number, 
   let workspace = null;
   let stderr = '';
   let launched = null;
+  let unpriced = null;
   const launchStage = status => stageRecord(report.runId, 'launch', 'executor', status, opened.startedAt, launched ?? new Date().toISOString());
   try {
     workspace = makeWorkspace(files);
@@ -219,16 +243,23 @@ async function runAttempt({ root, control, args, command, env, version, number, 
     const { reason, answer, ...result } = readResult(raw, limits);
     Object.assign(executor, result);
     executor.workspaceChanges = changesIn(workspace, files);
+    const startDigest = treeDigest(new Map([...files].filter(([path]) => editable(policy.editablePaths, path))));
+    // COST_UNKNOWN means that the CLI reported success, so the work was most likely paid for: it
+    // is kept for a later check. The attempt stays as it is; nothing is checked or accepted.
+    if (reason === 'COST_UNKNOWN') {
+      try {
+        unpriced = keepUnpriced({ root, control, workspace, startDigest, number });
+      } catch (error) {
+        throw new Refusal(reason, `the candidate was not kept: ${toRefusal(error).reason}`);
+      }
+    }
     if (reason) throw new Refusal(reason);
 
     const candidate = readCandidate(workspace, { base, ...policy, complete: true });
-    const startDigest = treeDigest(new Map([...files].filter(([path]) => editable(policy.editablePaths, path))));
     if (candidate.digest === startDigest) throw new Refusal('NO_CHANGE', 'the candidate is the one the attempt started with');
     // A paid candidate survives a stop or a changed rule in the git-ignored run folder, so that
     // it can be checked later. Unsafe content is not kept even there.
-    if (![...candidate.files.values()].some(bytes => findUnsafe(bytes.toString('utf8')).length)) {
-      for (const [path, bytes] of candidate.files) writeBytes(join(root, 'runs', 'launch', report.runId, path), bytes, { flag: 'wx' });
-    }
+    if (!hasUnsafeContent(candidate.files)) storeFiles(join(root, 'runs', 'launch', report.runId), candidate.files);
     assertNotStopped(root);
 
     const checked = await checkCandidate({ root, source: workspace, role: 'executor' });
@@ -239,9 +270,8 @@ async function runAttempt({ root, control, args, command, env, version, number, 
     }
     // A candidate without a snapshot is never copied into the committed records.
     if (report.candidateDir !== null && report.candidateDigest === candidate.digest) {
-      const kept = `proof/executor/attempt-${number}`;
-      for (const [path, bytes] of candidate.files) writeBytes(join(root, kept, path), bytes, { flag: 'wx' });
-      report.candidateDir = kept;
+      report.candidateDir = candidateFolder(number);
+      storeFiles(join(root, report.candidateDir), candidate.files);
     } else {
       report.candidateDir = null;
     }
@@ -250,6 +280,7 @@ async function runAttempt({ root, control, args, command, env, version, number, 
     report.candidateDir = null;
     conclude(report, 'NOT_EARNED', refusal.reason, refusal.detail);
   }
+  if (unpriced) Object.assign(report, unpriced);
   // The launch passed if the CLI itself answered as required; what it wrote is judged after.
   report.stages = [launchStage(launched && !LAUNCH_REASONS.includes(report.reason) ? 'passed' : 'failed'), ...report.stages];
   const record = { ...report, ...opened, controlDigest: report.controlDigest ?? control.controlDigest, executor };
@@ -302,6 +333,10 @@ export async function runSeries({ root, command = DEFAULT_COMMAND }) {
 
 // The same launcher and arguments with an empty configuration folder: no login is visible,
 // so nothing can be charged. The expected answer is the CLI's own login failure.
+// Only its text tells that failure from any other error of the CLI, so the stable start of the
+// text is matched; a CLI that words it differently fails the rehearsal.
+const NOT_LOGGED_IN = 'Not logged in';
+
 export async function rehearse({ root, command = DEFAULT_COMMAND }) {
   const folders = [];
   try {
@@ -324,7 +359,7 @@ export async function rehearse({ root, command = DEFAULT_COMMAND }) {
     const raw = launch({ command, args, input: prompt, cwd: workspace, env, timeoutMs: limits.timeoutMs });
     const { reason, answer, costUsd } = readResult(raw, limits);
     // A reported cost means the call was charged, so it was not the expected login failure.
-    const ok = reason === 'EXECUTOR_FAILED' && costUsd === null;
+    const ok = reason === 'EXECUTOR_FAILED' && costUsd === null && answer.startsWith(NOT_LOGGED_IN);
     return { ok, reason, version, answer, costUsd, stderr: cleanText(raw.stderr.slice(-500)) };
   } catch (error) {
     const refusal = toRefusal(error);

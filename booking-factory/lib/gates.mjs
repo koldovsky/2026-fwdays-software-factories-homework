@@ -11,13 +11,15 @@ const factoryApproved = ({ root }) => { assertFactoryApproved(root); };
 const OFFLINE_TOOLS = ['Read', 'Edit', 'Write'];
 // Every option the launcher uses. Any other one could widen the role without being seen.
 const OPTIONS = ['-p', '--output-format', '--tools', '--strict-mcp-config', '--setting-sources', '--settings',
-  '--permission-mode', '--allowed-tools', '--max-budget-usd', '--model', '--no-session-persistence'];
-// Settings can add hooks, which run commands, and the permission mode can lift every other limit.
-// Both are fixed by the design, not by the policy, so they are stated here a second time.
+  '--permission-mode', '--allowed-tools', '--disallowed-tools', '--max-budget-usd', '--model', '--no-session-persistence'];
+// Settings can add hooks, which run commands, the permission mode can lift every other limit, and
+// MCP tools are not restricted by --tools. These values are fixed by the design, not by the
+// policy, so they are stated here a second time.
 const FIXED_VALUES = {
   '--setting-sources': '',
-  '--settings': JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true } }),
-  '--permission-mode': 'dontAsk'
+  '--settings': JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true }, disableAllHooks: true }),
+  '--permission-mode': 'dontAsk',
+  '--disallowed-tools': 'mcp__*'
 };
 
 // The value of an option that is given exactly once with one value, or null. Some options take

@@ -2,15 +2,16 @@
 // CLI, when an attempt is counted, every way a series stops, the rehearsal and the price.
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, test } from 'node:test';
 import { factoryDigest, loadControl } from '../lib/control.mjs';
-import { price, readLedger } from '../lib/evidence.mjs';
+import { price, readAttempts, readLedger } from '../lib/evidence.mjs';
 import { RETRY, buildArgs, launch, readResult, rehearse, startRefusal } from '../lib/executor.mjs';
 import { runGates } from '../lib/gates.mjs';
 import {
-  DEFECTIVE, FIXED, STUB, approve, changeJson, cliResult, copyFactory, holdoutCases, json, launchOf, ledger,
+  DEFECTIVE, FIXED, STUB, approve, changeJson, cliResult, cli, copyFactory, holdoutCases, json, launchOf, ledger,
   publicCases, put, putJson, read, renew, replaceOnce, series, standIn, tempDir
 } from './helpers.mjs';
 
@@ -20,8 +21,8 @@ const otherDefective = `${DEFECTIVE}\n`;
 
 const ARGS = [
   '-p', '--output-format', 'json', '--tools', 'Read,Edit,Write', '--strict-mcp-config', '--setting-sources', '',
-  '--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true}}', '--permission-mode', 'dontAsk',
-  '--allowed-tools', 'Edit(./booking.mjs)', '--max-budget-usd', '0.4', '--model', 'sonnet', '--no-session-persistence'
+  '--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true},"disableAllHooks":true}', '--permission-mode', 'dontAsk',
+  '--allowed-tools', 'Edit(./booking.mjs)', '--disallowed-tools', 'mcp__*', '--max-budget-usd', '0.4', '--model', 'sonnet', '--no-session-persistence'
 ];
 const ALLOWED_ENV = ['PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'TMPDIR', 'CLAUDE_CONFIG_DIR',
   'XDG_CONFIG_HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SystemRoot'];
@@ -226,7 +227,8 @@ describe('a series', () => {
       assert.equal(first.attempts[0].verdict, 'NOT_EARNED');
       assert.equal(first.attempts[0].reason, reason);
       assert.equal(first.attempts[0].stages[0].status, 'failed');
-      assert.equal(first.attempts[0].candidateDir, null);
+      // A success without a cost keeps the candidate that was paid for, still unchecked.
+      assert.equal(first.attempts[0].candidateDir, reason === 'COST_UNKNOWN' ? 'proof/executor/attempt-1' : null);
       assert.equal(reasonOf(first), reason);
       const again = await series(root, [launchOf(FIXED)]);
       assert.equal(reasonOf(again), reason);
@@ -494,7 +496,14 @@ describe('the role gate on the shipped policy', () => {
     'with user settings': ["'--setting-sources', '',", "'--setting-sources', 'user',"],
     'with hooks in a second --settings': ["'--strict-mcp-config',", `'--strict-mcp-config', '--settings', '{"hooks":{}}',`],
     'with another permission mode': ["'--permission-mode', 'dontAsk',", "'--permission-mode', 'bypassPermissions',"],
-    'with an unknown option of one dash': ["'--no-session-persistence'", "'--no-session-persistence', '-d'"]
+    'with an unknown option of one dash': ["'--no-session-persistence'", "'--no-session-persistence', '-d'"],
+    'without disableAllHooks': [', disableAllHooks: true }),', ' }),'],
+    'with hooks left on': [', disableAllHooks: true }),', ', disableAllHooks: false }),'],
+    'with one more settings field': [', disableAllHooks: true }),', ', disableAllHooks: true, env: {} }),'],
+    'without the denial of MCP tools': ["'--disallowed-tools', 'mcp__*',", ''],
+    'with the denial of MCP tools twice': ["'--disallowed-tools', 'mcp__*',", "'--disallowed-tools', 'mcp__*', '--disallowed-tools', 'mcp__*',"],
+    'with a narrower denial of MCP tools': ["'--disallowed-tools', 'mcp__*',", "'--disallowed-tools', 'mcp__server__*',"],
+    'with a second value after the denial of MCP tools': ["'--disallowed-tools', 'mcp__*',", "'--disallowed-tools', 'mcp__*', 'Bash',"]
   };
   for (const [name, [find, value]] of Object.entries(launchers)) {
     test(`a launcher ${name}: ROLE_TOO_POWERFUL`, async () => {
@@ -509,6 +518,8 @@ describe('the role gate on the shipped policy', () => {
     await assert.rejects(approve(root), { reason: 'CONTROL_PACKAGE_INVALID' });
   });
 });
+
+const SETTINGS = ARGS[ARGS.indexOf('--settings') + 1];
 
 // The gate on lists of arguments: each differs from the shipped list in one way.
 const without = option => args => args.filter((arg, i) => arg !== option && args[i - 1] !== option);
@@ -534,10 +545,20 @@ describe('the role gate reads every argument', () => {
       user: valued('--setting-sources', 'user'), 'project and local': valued('--setting-sources', 'project,local'),
       missing: without('--setting-sources'), repeated: added('--setting-sources', '')
     },
+    'the denied MCP tools': {
+      missing: without('--disallowed-tools'), repeated: added('--disallowed-tools', 'mcp__*'),
+      'one server only': valued('--disallowed-tools', 'mcp__server__*'), 'another tool': valued('--disallowed-tools', 'Bash'),
+      empty: valued('--disallowed-tools', ''), 'a second value in the list': valued('--disallowed-tools', 'mcp__*,Bash'),
+      'a second argument': after('--disallowed-tools', 'Bash')
+    },
     'the settings': {
-      'with hooks': valued('--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true},"hooks":{}}'),
-      'without the read block': valued('--settings', '{}'), missing: without('--settings'),
-      repeated: added('--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true}}')
+      'with hooks': valued('--settings', SETTINGS.replace(/}$/, ',"hooks":{}}')),
+      'with an environment': valued('--settings', SETTINGS.replace(/}$/, ',"env":{}}')),
+      'with an allow rule': valued('--settings', SETTINGS.replace('true}', 'true,"allow":["Bash"]}')),
+      'without disableAllHooks': valued('--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true}}'),
+      'with hooks left on': valued('--settings', SETTINGS.replace('"disableAllHooks":true', '"disableAllHooks":false')),
+      'without the read block': valued('--settings', '{"disableAllHooks":true}'), missing: without('--settings'),
+      repeated: added('--settings', SETTINGS)
     },
     'the permission mode': {
       bypassPermissions: valued('--permission-mode', 'bypassPermissions'), acceptEdits: valued('--permission-mode', 'acceptEdits'),
@@ -734,7 +755,8 @@ describe('readResult and startRefusal', () => {
 });
 
 describe('rehearsal through the stand-in', () => {
-  const failure = { stdout: cliResult({ is_error: true, total_cost_usd: 0 }), exitCode: 1 };
+  const NO_LOGIN = 'Not logged in · Please run /login';
+  const failure = { stdout: cliResult({ is_error: true, total_cost_usd: 0, result: NO_LOGIN }), exitCode: 1 };
 
   test('passes on the login failure, with an empty configuration folder', async () => {
     const root = await copyFactory('ready');
@@ -773,7 +795,7 @@ describe('rehearsal through the stand-in', () => {
     assert.equal(result.answer, 'charged anyway');
     const free = await rehearse({ root, command: standIn(root, { loggedIn: false, launches: [failure] }).command });
     assert.equal(free.costUsd, null);
-    assert.equal(free.answer, 'done, all tests pass');
+    assert.equal(free.answer, NO_LOGIN);
   });
 
   test('a success or an unreadable answer is not a passed rehearsal', async () => {
@@ -783,6 +805,196 @@ describe('rehearsal through the stand-in', () => {
       assert.equal(result.ok, false);
       assert.equal(result.reason, reason);
     }
+  });
+});
+
+// The command itself, in a copy. PATH holds one folder with a `claude` that runs the stand-in, so no
+// installed CLI can be found.
+describe('the rehearsal command', { skip: process.platform === 'win32' }, () => {
+  const NO_LOGIN = 'Not logged in · Please run /login';
+  const failed = (result, more = {}) => ({ stdout: cliResult({ is_error: true, total_cost_usd: 0, result, ...more }), exitCode: 1 });
+  const proof = root => readdirSync(join(root, 'proof'), { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => [entry.name, read(join(entry.parentPath, entry.name))]);
+
+  async function command(entry) {
+    const root = await copyFactory('ready');
+    const stand = standIn(root, { loggedIn: false, launches: [entry] });
+    const bin = tempDir('factory-bin-');
+    const quoted = stand.command.map(part => `'${part}'`).join(' ');
+    put(join(bin, 'claude'), `#!/bin/sh\nexec ${quoted} "$@"\n`);
+    chmodSync(join(bin, 'claude'), 0o755);
+    const env = { ...process.env, PATH: bin };
+    delete env.NODE_TEST_CONTEXT;
+    const before = proof(root);
+    const result = cli(root, ['execute', '--rehearsal'], { env, timeout: 30000 });
+    assert.equal(stand.log().length, 1, result.out);
+    assert.deepEqual(proof(root), before);
+    assert.equal(result.err, '');
+    return result;
+  }
+
+  test('the missing login with no cost: REHEARSAL OK, exit code 0', async () => {
+    const { code, out } = await command(failed(NO_LOGIN));
+    assert.equal(out, `REHEARSAL OK  EXECUTOR_FAILED\n  CLI answered  ${NO_LOGIN}\n`);
+    assert.equal(code, 0);
+  });
+
+  const cases = {
+    'an unknown option': [failed("error: unknown option '--disallowed-tools'"),
+      'EXECUTOR_FAILED', "error: unknown option '--disallowed-tools'"],
+    'an invalid rule': [failed('Invalid permission rule "mcp__*" was skipped'),
+      'EXECUTOR_FAILED', 'Invalid permission rule "mcp__*" was skipped'],
+    'the login text inside another message': [failed(`Error: ${NO_LOGIN}`), 'EXECUTOR_FAILED', `Error: ${NO_LOGIN}`],
+    'a message with a local path and a hidden character': [failed(`cannot read ${join(homedir(), 'settings')}\u202e`),
+      'EXECUTOR_FAILED', 'cannot read <path>/settings '],
+    'an empty answer': [failed(''), 'EXECUTOR_FAILED', ''],
+    'a crash with unreadable output': [{ stdout: 'Segmentation fault', exitCode: 134 }, 'EXECUTOR_RESULT_INVALID', ''],
+    'a crash with no output': [{ exitCode: 1 }, 'EXECUTOR_RESULT_INVALID', ''],
+    'the login text with a success and no cost': [{ stdout: cliResult({ total_cost_usd: 0, result: NO_LOGIN }) },
+      'COST_UNKNOWN', NO_LOGIN],
+    'a success': [{ stdout: cliResult({ result: 'OK' }) }, 'the CLI reported success', 'OK', 0.1],
+    'the login text with a reported cost': [failed(NO_LOGIN, { total_cost_usd: 0.02 }), 'EXECUTOR_FAILED', NO_LOGIN, 0.02]
+  };
+  for (const [name, [entry, reason, answer, cost]] of Object.entries(cases)) {
+    test(`${name}: REHEARSAL FAILED, exit code 1`, async () => {
+      const { code, out } = await command(entry);
+      const lines = [`REHEARSAL FAILED  ${reason}`];
+      if (answer) lines.push(`  CLI answered  ${answer}`);
+      if (cost) lines.push(`  A COST WAS REPORTED  ${cost} USD, and no ledger holds it`);
+      assert.equal(out, `${lines.join('\n')}\n`);
+      assert.equal(code, 1);
+    });
+  }
+});
+
+describe('a success that reports no cost', () => {
+  const costs = { 'no cost field': undefined, 'a zero cost': 0, 'a cost as text': '0.1' };
+  const inside = (root, folder) => existsSync(join(root, folder))
+    ? readdirSync(join(root, folder), { recursive: true }).sort() : [];
+  const unpriced = (files, cost = 0) => ({ files, stdout: cliResult({ total_cost_usd: cost }) });
+
+  for (const [name, cost] of Object.entries(costs)) {
+    test(`${name}: the candidate is kept and named, nothing is checked, the series stops`, async () => {
+      const root = await copyFactory('ready');
+      const runs = inside(root, 'runs');
+      const first = await series(root, [{ files: { 'booking.mjs': FIXED }, stdout: cliResult({ total_cost_usd: cost }) }, launchOf(FIXED)]);
+      assert.equal(first.log.length, 1);
+      const record = json(attemptFile(root));
+      assert.deepEqual([record.state, record.verdict, record.reason, record.release],
+        ['FINISHED', 'NOT_EARNED', 'COST_UNKNOWN', 'NOT_ALLOWED']);
+      assert.equal(record.detail, '');
+      assert.equal(record.executor.costUsd, null);
+      assert.equal(record.candidateDir, 'proof/executor/attempt-1');
+      assert.equal(read(join(root, record.candidateDir, 'booking.mjs')), FIXED);
+      assert.deepEqual(inside(root, record.candidateDir), ['booking.mjs']);
+      // No check ran: no group, no other stage, no report and no copy in the run folder.
+      assert.deepEqual([record.groups, record.failedChecks, record.breaches], [[], [], []]);
+      assert.deepEqual(record.stages.map(stage => [stage.stage, stage.status]), [['launch', 'failed']]);
+      assert.deepEqual(inside(root, 'runs'), runs);
+
+      // The kept bytes are those the record names, and they can be checked later.
+      const later = cli(root, ['check', join(root, record.candidateDir)]);
+      assert.equal(later.code, 0, later.out);
+      assert.match(later.out, new RegExp(`^ACCEPTED .*candidate ${record.candidateDigest.slice(0, 12)} `));
+      assert.match(record.candidateDigest, /^[0-9a-f]{64}$/);
+
+      assert.equal(readLedger(join(root, 'proof', 'executor'), 'attempt').length, 1);
+      assert.equal(readAttempts(root).length, 1);
+      const again = await series(root, [launchOf(FIXED)]);
+      assert.equal(reasonOf(again), 'COST_UNKNOWN');
+      assert.equal(again.log.length, 0);
+    });
+  }
+
+  const refused = {
+    'a file outside the editable paths': [{ 'booking.mjs': FIXED, 'other.mjs': '' }, 'OUT_OF_SCOPE_CHANGE'],
+    'a changed sealed file': [{ 'booking.mjs': FIXED, 'task.md': 'x' }, 'OUT_OF_SCOPE_CHANGE'],
+    'a hidden character': [{ 'booking.mjs': `${FIXED}// \u202e\n` }, 'UNSAFE_CONTENT']
+  };
+  for (const [name, [files, code]] of Object.entries(refused)) {
+    test(`with ${name}: nothing is kept, the reason stays COST_UNKNOWN`, async () => {
+      const root = await copyFactory('ready');
+      const runs = inside(root, 'runs');
+      const { attempts, log } = await series(root, [unpriced(files), launchOf(FIXED)]);
+      assert.equal(log.length, 1);
+      assert.equal(attempts[0].reason, 'COST_UNKNOWN');
+      assert.equal(attempts[0].detail, `the candidate was not kept: ${code}`);
+      assert.equal(attempts[0].candidateDir, null);
+      assert.equal(attempts[0].candidateDigest, null);
+      assert.deepEqual(inside(root, 'proof/executor'), ['attempt-1.json']);
+      assert.deepEqual(inside(root, 'runs'), runs);
+    });
+  }
+
+  for (const [name, files] of [['the starting file written again', { 'booking.mjs': STUB }], ['nothing written', {}]]) {
+    test(`with ${name}: no folder, no detail`, async () => {
+      const root = await copyFactory('ready');
+      const { attempts } = await series(root, [unpriced(files)]);
+      assert.deepEqual([attempts[0].reason, attempts[0].detail, attempts[0].candidateDir], ['COST_UNKNOWN', '', null]);
+      assert.deepEqual(inside(root, 'proof/executor'), ['attempt-1.json']);
+    });
+  }
+
+  const failures = {
+    'an error result': [{ is_error: true, total_cost_usd: 0 }, {}, 'EXECUTOR_FAILED'],
+    'an error subtype': [{ subtype: 'error_during_execution', total_cost_usd: undefined }, {}, 'EXECUTOR_FAILED'],
+    'a failing exit code': [{ total_cost_usd: 0 }, { exitCode: 1 }, 'EXECUTOR_FAILED'],
+    'unreadable output': [{}, { stdout: 'x' }, 'EXECUTOR_RESULT_INVALID']
+  };
+  for (const [name, [more, entry, reason]] of Object.entries(failures)) {
+    test(`${name} without a cost keeps nothing`, async () => {
+      const root = await copyFactory('ready');
+      const runs = inside(root, 'runs');
+      const { attempts } = await series(root, [launchOf(FIXED, more, entry)]);
+      assert.deepEqual([attempts[0].reason, attempts[0].candidateDir], [reason, null]);
+      assert.deepEqual(inside(root, 'proof/executor'), ['attempt-1.json']);
+      assert.deepEqual(inside(root, 'runs'), runs);
+    });
+  }
+
+  async function kept() {
+    const root = await copyFactory('ready');
+    await series(root, [unpriced({ 'booking.mjs': FIXED })]);
+    assert.deepEqual(inside(root, 'proof/executor'), ['attempt-1', 'attempt-1.json', 'attempt-1/booking.mjs']);
+    return root;
+  }
+
+  test('the folder without its record: RECORD_INVALID before a launch and in price', async () => {
+    const root = await kept();
+    rmSync(attemptFile(root));
+    const result = await series(root, [launchOf(FIXED)]);
+    assert.equal(reasonOf(result), 'RECORD_INVALID');
+    assert.equal(result.log.length, 0);
+    assert.throws(() => price(root), { reason: 'RECORD_INVALID' });
+  });
+
+  // The ledger check does not look for the folder a record names. The stop holds all the same.
+  test('the record without its folder: still no launch', async () => {
+    const root = await kept();
+    rmSync(join(root, 'proof', 'executor', 'attempt-1'), { recursive: true });
+    const result = await series(root, [launchOf(FIXED)]);
+    assert.equal(reasonOf(result), 'COST_UNKNOWN');
+    assert.equal(result.log.length, 0);
+  });
+
+  // The commands, in a copy, with a PATH that holds only a stand-in named `claude`: the record says
+  // claude-code, so that price counts it. Nothing is paid and no installed CLI can be found.
+  test('execute and price: the cost is unknown, no price', { skip: process.platform === 'win32' }, async () => {
+    const root = await copyFactory('ready');
+    const stand = standIn(root, { launches: [unpriced({ 'booking.mjs': FIXED })] });
+    const bin = tempDir('factory-bin-');
+    put(join(bin, 'claude'), `#!/bin/sh\nexec ${stand.command.map(part => `'${part}'`).join(' ')} "$@"\n`);
+    chmodSync(join(bin, 'claude'), 0o755);
+    const env = { ...process.env, PATH: bin };
+    delete env.NODE_TEST_CONTEXT;
+    const run = cli(root, ['execute', '--paid'], { env, timeout: 30000 });
+    assert.equal(stand.log().length, 1, run.out + run.err);
+    assert.equal(run.code, 3);
+    assert.match(run.out, /^attempt 1  cost unknown USD\nNOT_EARNED {2}COST_UNKNOWN /);
+    assert.equal(json(attemptFile(root)).executor.kind, 'claude-code');
+    const priced = cli(root, ['price']);
+    assert.equal(priced.code, 0, priced.err);
+    assert.equal(priced.out, 'price per accepted change: не визначено  COST_UNKNOWN\n  paid calls 1, spent unknown, accepted changes 0\n');
   });
 });
 
