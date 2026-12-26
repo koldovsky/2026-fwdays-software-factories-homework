@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "evaluators/acceptance.mjs": "c30f9cd78a7d5841bb840ac9c8030fa6edb21823a8b246267e9ec79c9fdb7e45",
+    "evaluators/lint.mjs": "4c0e4bd77359d8bd04e01bccdde50dfe1e9bd3ae778c60985e9a284dce248180",
+    "profile.json": "1e30c615e42eeace1f327045112d9cd8663fd5a41178d5ec0afdccc82dfb427e",
+    "task.json": "7234b15264f3a15aade63471a70c2b956cb3189ce65f25d1ea1a3a41abb6cf03"
+  },
+  "digest": "f903c643b36bfca312a19bb3a0469cd0cb41debf0de084bcc0b52821ba3adeb8"
+}

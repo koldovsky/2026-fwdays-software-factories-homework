@@ -1,0 +1,115 @@
+.shell { max-width: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 3rem); }
+
+.masthead {
+  padding-block: 2rem 2.6rem;
+  background: linear-gradient(110deg, #102c30, #194844);
+  color: #fff;
+  border-bottom: 4px solid #65cdb0;
+}
+
+.brand {
+  color: #a9e3d3;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+h1, h2, h3, p { margin: 0; }
+h1 { margin-block: .6rem; font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.035em; }
+.disclosure { color: #cde5e1; }
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.side-panels { display: grid; min-width: 0; gap: 1.25rem; }
+.panel { background: white; border: 1px solid #d5e0de; border-radius: .75rem; }
+.panel-heading { padding: 1rem 1.15rem; border-bottom: 1px solid #dce5e4; }
+.panel h2 { font-size: 1.1rem; line-height: 1.35; }
+.opportunity-heading, .watchlist-heading { display: flex; align-items: center; gap: .55rem; }
+.opportunity-heading h2, .watchlist-heading h2 { margin-right: auto; }
+.sector-label, .count { color: #415e5b; font-size: .8rem; font-weight: 650; }
+
+select, .add-button {
+  min-height: 2.5rem;
+  padding: .45rem .65rem;
+  border: 1px solid #829d98;
+  border-radius: .4rem;
+  background: #fff;
+  color: #154e47;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.opportunity + .opportunity, .founder + .founder, .watchlist-item + .watchlist-item {
+  border-top: 1px solid #e0e9e7;
+}
+
+.opportunity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .85rem;
+  padding: 1.1rem 1.15rem;
+}
+
+.symbol {
+  width: 3rem;
+  padding-block: .55rem;
+  border-radius: .4rem;
+  background: #e6f4f0;
+  color: #18574d;
+  font: 700 .7rem ui-monospace, monospace;
+  text-align: center;
+}
+
+h3 { font-size: 1rem; }
+.sector, .founder p, .watchlist-item span { color: #425f5b; font-size: .8rem; }
+.thesis { margin-block: .45rem .65rem; color: #354e4a; font-size: .88rem; line-height: 1.5; }
+.signals { display: flex; flex-wrap: wrap; gap: .35rem; }
+.badge {
+  padding: .2rem .45rem;
+  border-radius: .25rem;
+  background: #edf2f1;
+  color: #36534e;
+  font-size: .72rem;
+  font-weight: 650;
+}
+.conviction { background: #dff3ea; color: #145845; }
+.risk-high, .warning { background: #fff2dd; color: #763c12; }
+.add-button { cursor: pointer; white-space: nowrap; }
+.add-button:hover { background: #e6f4f0; }
+
+.watchlist-body, .founder { padding: .85rem 1.15rem; }
+.empty, .watchlist-item { font-size: .88rem; }
+.watchlist-item { display: flex; justify-content: space-between; gap: .5rem; padding-block: .45rem; }
+.warning { margin-top: .55rem; padding: .55rem .65rem; border-radius: .4rem; font-size: .85rem; }
+.founder p { margin-top: .2rem; }
+.founder .founder-company { color: #145845; font-weight: 700; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .65rem .5rem; text-align: left; }
+th:first-child { padding-left: 1.15rem; }
+th:last-child, td:last-child { padding-right: 1.15rem; }
+thead { color: #415e5b; background: #f4f8f7; }
+tbody tr { border-top: 1px solid #e0e9e7; }
+td { white-space: nowrap; }
+.gain { color: #146044; font-weight: 700; }
+
+@media (max-width: 60rem) {
+  .dashboard { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 36rem) {
+  .opportunity-heading { flex-wrap: wrap; }
+  .opportunity-heading h2 { width: 100%; }
+  .opportunity { grid-template-columns: auto minmax(0, 1fr); }
+  .add-button { grid-column: 2; justify-self: start; white-space: normal; }
+}

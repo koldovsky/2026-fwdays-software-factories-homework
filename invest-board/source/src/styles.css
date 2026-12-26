@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f1f5f4;
+  color: #172e2e;
+  font-family: system-ui, sans-serif;
+}
+
+button, select { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid #08786d;
+  outline-offset: 3px;
+}

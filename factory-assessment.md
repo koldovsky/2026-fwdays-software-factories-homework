@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 2 | 2	control-v4/ sealed via node bin/factory.mjs seal --control ../control-v4 (policyDigest: f903c643b36bfca312a19bb3a0469cd0cb41debf0de084bcc0b52821ba3adeb8). Editing sealed control/ was rejected by the runner, requiring a new versioned bundle
+- 1.2 | 2 | control-v4/task.json maps every requirement (R0–R4) to executable checks (lint → control-v4/evaluators/lint.mjs, acceptance → control-v4/evaluators/acceptance.mjs) with explicit expectedCases.
+- 1.3 | 0 | Single software-change profile used for this slice; no separate low-risk vs. high-risk planning profiles configured.
+- 2.1 | 2 | control-v4/, source/, factory.json, and proof-pack.md allow reproducing both run-invest-defect-01 (failed) and run-invest-accept-01 (passed) from a clean checkout without chat history.
+- 2.2 | 1 | control-v4/task.json declares explicit context files (app.ts, app.html, app.css, app.spec.ts, eslint.config.mjs), though no automated input-manifest audit proves other workspace files were unread.
+- 2.3 | 1 | project-factory-next writes atomic runs/<id>/run.json state transitions and supports recover, but an interrupted-run resume test was not executed.
+- 2.4 | 1 | lint.mjs and acceptance.mjs run in separate processes against the built candidate without author chat; no separate LLM code-reviewer model was run.
+- 3.1 | 2 | project-factory-next determines passed/failed strictly from lint.mjs and acceptance.mjs exit codes + JSON report schemas bound to candidateDigest (run-invest-defect-01 failed with exit code 1)
+- 3.2 | 1 | control-v4/task.json orders preparation (ng build) → lint (eslint src) → acceptance (dependsOn: ["lint"]), though no dedicated lint-failure fault run was recorded.
+- 3.3 | 1 | budget: { maxAttempts: 2, agentTimeoutMs: 600000 } and check timeoutMs: 60000 enforced (run-codex-invest-01 stopped after 2 attempts); manual cancellation was not tested.
+- 4.1 | 2 | control-v4/evaluators/acceptance.mjs checks exact DOM counts (10 opportunities, 10 momentum rows, >=4 founders, watchlistCount === 1), Big-Tech text, filter reduction, and duplicate-warning text.
+- 4.2 | 1 | control-v4/ and runs/ live outside source/ and are SHA-256 sealed; Codex runs with --sandbox workspace-write --cd <candidateDir>, but manual runs and evaluators share the same Windows OS user.
+- 4.3 | 2 | runs/run-invest-defect-01 and runs/run-invest-accept-01 store SHA-256–bound evidence.json, attemptManifest, process.json, eslint-output.txt, and acceptance-summary.json.
+- 4.4 | 0 | 
+- 4.5 | 2 | Combines ng build, eslint + angular-eslint, Karma (ng test, 4/4), and Playwright E2E (acceptance.mjs). Removing the duplicate guard in run-invest-defect-01 passed build and lint, but was caught by Playwright E2E.
+- 4.6 | 2 | Playwright inspects the locally served dist/source/browser build using synthetic investment data (proof-pack.md); no production credentials or live market endpoints exist.
+- 4.7 | 1 | source/eslint.config.mjs enforces no-explicit-any: 'error', no-unused-vars, and angular-eslint accessibility via control-v4/evaluators/lint.mjs; no deliberate lint-error fault run was recorded.
+- 5.1 | 1 | Codex runs with network_access=false, approval_policy="never", and stripped GitHub/factory tokens (adapters.mjs); no automated trifecta capability validator was run.
+- 5.2 | 1 | Codex uses --sandbox workspace-write with network disabled, but manual runs and evaluators run under the same Windows OS user without container/VM isolation.
+- 5.3 | 2 | Both run-invest-defect-01 and run-invest-accept-01 output releaseAuthorized: false, preserving separate human release authority bound to candidateDigest.
+- 5.4 | 0 | Local repository without GitHub branch protection or CODEOWNERS enforcement.
+- 6.1 | 1 | runs/<id>/run.json and builder.json record run/attempt/stage events and bounded stdout/stderr; no synthetic secret-redaction canary test was run.
+- 6.2 | 2 | proof-pack.md and runs/run-invest-accept-01/run.json link investment-decision-dashboard → commit 7602074 → candidateDigest 6ce1bcf... → policyDigest f903c64... → evidenceDigest 7669db7... → passed.
+- 6.3 | 1 | project-factory-next rejects --max-budget-usd for Codex (unsupported by Codex CLI) and project-factory-dashboard displays unknown cost as unknown rather than $0
+- 6.4 | 2 | Both run-invest-defect-01 (failed) and run-invest-accept-01 (passed) are preserved in runs/, summarized in proof-pack.md, and viewable in project-factory-dashboard
+- 7.1 | 0 | 
+- 7.2 | 0 | 
+- 7.3 | 0 | 
+- 8.1 | 0 | 
+- 8.2 | 2 | 2	proof-pack.md starts with Not Verified scope limits, lists verified criteria, exact reproduction command, and rollback (git revert 7602074)
+- 8.3 | 1 | control-v4 sealing and releaseAuthorized: false assign gate/release ownership to the operator; no automated escalation routing exists.
+- 9.1 | 0 | 
+- 9.2 | 2 | The duplicate-watchlist defect (run-invest-defect-01) is permanently encoded in control-v4/evaluators/acceptance.mjs (sector-filter-and-watchlist), rejecting the faulty candidate and accepting 7602074
+- 9.3 | 0 | 
+- 9.4 | 1 | control-v4/task.json reuses the same project-factory-next contract across two Angular tasks (request-queue-dedup and investment-decision-dashboard), though not yet tested on a second language/stack.

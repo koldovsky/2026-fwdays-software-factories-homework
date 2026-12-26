@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Fwdays Angular Investment Factory",
+  "tasks": [
+    {
+      "id": "investment-decision-dashboard",
+      "candidate": "source",
+      "control": "control-v4",
+      "policyDigest": "f903c643b36bfca312a19bb3a0469cd0cb41debf0de084bcc0b52821ba3adeb8",
+      "approved": true
+    }
+  ]
+}
