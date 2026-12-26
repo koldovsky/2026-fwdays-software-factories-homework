@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "requirement": "BOOK-01",
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268",
+  "report": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+  "recheck": {
+    "verdict": "ACCEPTED",
+    "groups": [
+      {
+        "name": "public",
+        "passed": 4,
+        "total": 4,
+        "ms": 22
+      },
+      {
+        "name": "holdout",
+        "passed": 24,
+        "total": 24,
+        "ms": 18
+      }
+    ],
+    "finishedAt": "2026-12-26T13:07:55.042Z"
+  },
+  "allowedBy": "vitalii",
+  "startedAt": "2026-12-26T13:07:55.042Z",
+  "releasedAt": "2026-12-26T13:07:55.043Z",
+  "stages": [
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:54.995Z",
+      "finishedAt": "2026-12-26T13:07:54.997Z",
+      "status": "passed"
+    },
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:54.997Z",
+      "finishedAt": "2026-12-26T13:07:54.997Z",
+      "status": "passed"
+    },
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:54.997Z",
+      "finishedAt": "2026-12-26T13:07:54.999Z",
+      "status": "passed"
+    },
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:54.999Z",
+      "finishedAt": "2026-12-26T13:07:55.021Z",
+      "status": "passed"
+    },
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:55.021Z",
+      "finishedAt": "2026-12-26T13:07:55.039Z",
+      "status": "passed"
+    },
+    {
+      "runId": "c6a9dcbd-1c03-4018-a6cf-f00cf3a6e65c",
+      "stage": "release",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:07:55.042Z",
+      "finishedAt": "2026-12-26T13:07:55.043Z",
+      "status": "passed"
+    }
+  ],
+  "state": "FINISHED"
+}

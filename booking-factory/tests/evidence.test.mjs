@@ -2,11 +2,12 @@
 // the records do not back is a failing test. It reads the real folder and writes nothing. It
 // fails until a human has approved, `evidence` has written proof/ and the texts are filled in.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
-import { readCandidate } from '../lib/check.mjs';
-import { REASONS, controlDigest, factoryDigest, walk } from '../lib/control.mjs';
+import { editable, readCandidate } from '../lib/check.mjs';
+import { REASONS, controlDigest, factoryDigest, treeDigest, walk } from '../lib/control.mjs';
+import { price } from '../lib/evidence.mjs';
 import { REAL_ROOT, json, read } from './helpers.mjs';
 
 const REPOSITORY = join(REAL_ROOT, '..');
@@ -134,6 +135,22 @@ describe('digests and reports', () => {
     assert.equal(load('permits/factory-approval.json').factoryDigest, factoryDigest(REAL_ROOT));
   });
 
+  const releases = () => records('released', 'release').filter(record => record.state === 'FINISHED')
+    .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
+
+  // released/ holds the release records beside the released files. As `release` reads its result
+  // back, the digest is that of the files in the editable paths; nothing else may be there.
+  const releasedDigest = () => {
+    const { editablePaths } = json(here('pack/policy.json'));
+    const files = new Map();
+    for (const { path, regular } of walk(here('released'))) {
+      assert.ok(regular, `released/${path} is not a regular file`);
+      if (editable(editablePaths, path)) files.set(path, readFileSync(here(`released/${path}`)));
+      else assert.match(path, /^release-[1-9]\d*\.json$/, `released/${path} is neither a released file nor a release record`);
+    }
+    return treeDigest(files);
+  };
+
   const candidateDigest = folder => {
     const base = new Map(walk(here('pack/target')).map(({ path }) => [path, Buffer.from(read(here(`pack/target/${path}`)))]));
     return readCandidate(here(folder), { base, ...json(here('pack/policy.json')) }).digest;
@@ -167,10 +184,53 @@ describe('digests and reports', () => {
   // Paid records may be older than the last approval; they still have to match their bytes.
   test('every kept candidate matches the digest of its record', () => {
     for (const record of records('proof/executor', 'attempt')) {
+      if (record.verdict === 'ACCEPTED') {
+        assert.equal(record.candidateDir, `proof/executor/attempt-${record.attempt}`, `attempt ${record.attempt} keeps no candidate`);
+      }
       if (record.candidateDir) assert.equal(record.candidateDigest, candidateDigest(record.candidateDir), record.candidateDir);
     }
-    const releases = records('released', 'release').filter(record => record.state === 'FINISHED')
-      .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
-    if (releases.length) assert.equal(releases.at(-1).candidateDigest, candidateDigest('released'));
+    const release = releases().at(-1);
+    if (release) assert.equal(release.candidateDigest, releasedDigest(), 'released/ differs from its record');
+  });
+
+  test('every release is of an accepted attempt, and the permit allows the last one', () => {
+    const attempts = records('proof/executor', 'attempt');
+    const finished = releases();
+    for (const release of finished) {
+      const attempt = attempts.find(record => record.runId === release.report);
+      assert.ok(attempt, `no attempt record has the report id ${release.report}`);
+      assert.deepEqual([attempt.verdict, attempt.candidateDigest, attempt.controlDigest, attempt.requirement],
+        ['ACCEPTED', release.candidateDigest, release.controlDigest, release.requirement]);
+      assert.equal(release.recheck.verdict, 'ACCEPTED');
+      assert.ok(release.recheck.groups.length > 0 && release.recheck.groups.every(group => group.passed === group.total));
+    }
+    const last = finished.at(-1);
+    if (!last) return;
+    const permit = load('permits/release.json');
+    assert.deepEqual([permit.candidateDigest, permit.controlDigest, permit.requirement, permit.allowedBy],
+      [last.candidateDigest, last.controlDigest, last.requirement, last.allowedBy]);
+    assert.ok(permit.allowedAt <= last.startedAt, 'the release started before it was allowed');
+  });
+
+  // Amounts with three or more decimals are measured ones; the limits have two.
+  test('the cost and the price in the texts are those of the attempt records', () => {
+    const paid = records('proof/executor', 'attempt').filter(record => record.executor?.kind === 'claude-code');
+    for (const record of paid.filter(item => item.executor.costUsd !== null)) {
+      const { costUsd, limits } = record.executor;
+      assert.ok(costUsd > 0 && costUsd <= limits.maxUsdPerAttempt, `attempt ${record.attempt}: ${costUsd} USD`);
+    }
+    const { usd, totalUsd, calls, accepted } = price(REAL_ROOT);
+    assert.equal(calls, paid.length);
+    const amounts = [usd, totalUsd, ...paid.map(record => record.executor.costUsd)].filter(amount => amount > 0);
+    for (const path of Object.values(TEXTS)) {
+      for (const [, shown] of read(path).matchAll(/(\d+\.\d{3,}) ?USD/g)) {
+        const places = shown.split('.')[1].length;
+        assert.ok(amounts.some(amount => amount.toFixed(places) === shown), `${path}: ${shown} USD is in no record`);
+      }
+    }
+    if (usd !== null) {
+      assert.equal(usd, totalUsd / accepted);
+      assert.ok(read(TEXTS.readme).includes(`${usd.toFixed(4)} USD`), `README.md lacks the price ${usd.toFixed(4)} USD`);
+    }
   });
 });

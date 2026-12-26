@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+  "requirement": "BOOK-01",
+  "node": "v22.23.1",
+  "role": "executor",
+  "startedAt": "2026-12-26T13:05:58.223Z",
+  "finishedAt": "2026-12-26T13:06:10.984Z",
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268",
+  "candidateDir": "proof/executor/attempt-1",
+  "isolation": "node-permission",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 21
+    },
+    {
+      "name": "holdout",
+      "passed": 24,
+      "total": 24,
+      "ms": 22
+    }
+  ],
+  "failedChecks": [],
+  "counterexample": null,
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "launch",
+      "role": "executor",
+      "startedAt": "2026-12-26T13:05:58.223Z",
+      "finishedAt": "2026-12-26T13:06:10.930Z",
+      "status": "passed"
+    },
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:06:10.937Z",
+      "finishedAt": "2026-12-26T13:06:10.938Z",
+      "status": "passed"
+    },
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:06:10.938Z",
+      "finishedAt": "2026-12-26T13:06:10.939Z",
+      "status": "passed"
+    },
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:06:10.939Z",
+      "finishedAt": "2026-12-26T13:06:10.939Z",
+      "status": "passed"
+    },
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:06:10.939Z",
+      "finishedAt": "2026-12-26T13:06:10.960Z",
+      "status": "passed"
+    },
+    {
+      "runId": "81ffd96f-7ed8-4f4f-a50e-611b3ce10eb7",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-26T13:06:10.960Z",
+      "finishedAt": "2026-12-26T13:06:10.982Z",
+      "status": "passed"
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "detail": "",
+  "release": "WAIT_FOR_HUMAN",
+  "attempt": 1,
+  "executor": {
+    "kind": "claude-code",
+    "version": "2.1.358",
+    "attempt": 1,
+    "limits": {
+      "maxAttempts": 2,
+      "maxUsdPerAttempt": 0.5,
+      "cliBudgetUsd": 0.4,
+      "timeoutMs": 600000
+    },
+    "tools": {
+      "available": "Read,Edit,Write",
+      "allowed": "Edit(./booking.mjs)"
+    },
+    "costUsd": 0.0484867,
+    "exit": "success",
+    "turns": 5,
+    "permissionDenials": [],
+    "modelsUsed": [
+      "claude-sonnet-5-6"
+    ],
+    "workspaceChanges": [
+      "booking.mjs"
+    ],
+    "claim": "I wrote `decideBooking` in `booking.mjs`, replacing the stub. I couldn't run it, because I only have file tools here, so neither the public cases nor anything else has been tested.\n\nI checked it by reading the code against `task.md`:\n\n- **Check order (R6–R9):** it validates the request, then the interval, then every entry in `existing` (including other rooms), and only then looks for conflicts.\n- **Overlaps (R2–R5):** end times are exclusive, so back-to-back bookings are allowed. Conflict ids ke",
+    "feedback": "input [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T13:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T10:30Z\",\"end\":\"2026-03-02T11:30Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"OVERLAP\",\"conflictIds\":[\"B-1\"]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T11:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"INVALID_INTERVAL\",\"conflictIds\":[]}"
+  },
+  "state": "FINISHED"
+}
