@@ -1,0 +1,9 @@
+{"time":"2026-12-26T14:46:58.133Z","actor":"probe.mjs","stage":"sandbox","status":"isolated"}
+{"time":"2026-12-26T14:47:12.176Z","actor":"po","stage":"task","status":"received"}
+{"time":"2026-12-26T14:47:13.963Z","actor":"agent","stage":"plan","status":"proposed"}
+{"time":"2026-12-26T14:47:31.877Z","actor":"po","stage":"scope","status":"confirmed 1"}
+{"time":"2026-12-26T14:47:34.446Z","actor":"agent","stage":"texts","status":"written"}
+{"time":"2026-12-26T14:47:34.975Z","actor":"check.mjs","stage":"checks","status":"ACCEPTED"}
+{"time":"2026-12-26T14:47:42.894Z","actor":"po","stage":"texts","status":"accepted"}
+{"time":"2026-12-26T14:47:42.898Z","actor":"controller","stage":"target","status":"replaced"}
+{"time":"2026-12-26T14:47:42.899Z","actor":"controller","stage":"decision","status":"ACCEPTED"}

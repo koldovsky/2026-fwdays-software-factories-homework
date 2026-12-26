@@ -1,0 +1,24 @@
+{
+  "id": "20261226T143213Z-5e91",
+  "action": "run",
+  "started": "2026-12-26T14:32:13.250Z",
+  "seconds": 85.445,
+  "verdict": "ACCEPTED",
+  "reason": "",
+  "changed": 1,
+  "costUsd": 0.027055999999999997,
+  "before": "39af70df13968aafbd4ddf7bc21b52daa4a8ea0a492d40e97d5b80e41c79e954",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "model": "claude-sonnet-5-6",
+  "holdout": "немає",
+  "task": "6af1c3066c16fcc8ede1be7fced8c6b499a2aa2022e08855461bde24c9bba1ee",
+  "errors": {},
+  "changes": [
+    {
+      "key": "security.audit_log_viewed",
+      "before": "Адміністратор [actor]: переглянуто аудіт лог за період [date_from] – [date_to]",
+      "after": "Адміністратор [actor]: переглянуто журнал аудиту за період [date_from] – [date_to]"
+    }
+  ],
+  "after": "a3eb1cbed2fd5c5bb47630c2b3ba729a544adf26a010b87e65735de52ca122fe"
+}

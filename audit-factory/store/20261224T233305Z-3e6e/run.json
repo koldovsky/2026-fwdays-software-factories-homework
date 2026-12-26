@@ -1,0 +1,12 @@
+{
+  "id": "20261224T233305Z-3e6e",
+  "action": "rollback",
+  "started": "2026-12-24T23:33:05.528Z",
+  "seconds": 0.005,
+  "verdict": "ROLLED_BACK",
+  "reason": "стан перед раном 20261224T232248Z-24eb",
+  "changed": 1,
+  "costUsd": 0,
+  "before": "4c0811b56dae27373e0cc34d67ad679601ac15acd50573455bb86d4a5eab7e85",
+  "after": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a"
+}

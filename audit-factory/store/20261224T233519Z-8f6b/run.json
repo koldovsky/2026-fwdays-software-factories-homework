@@ -1,0 +1,16 @@
+{
+  "id": "20261224T233519Z-8f6b",
+  "action": "run",
+  "started": "2026-12-24T23:35:19.136Z",
+  "seconds": 4.141,
+  "verdict": "ERROR",
+  "reason": "агент не відповів: error_during_execution",
+  "changed": 0,
+  "costUsd": null,
+  "before": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "model": "claude-sonnet-5-6",
+  "holdout": "немає",
+  "task": "90aa128cc7bd628c75d3bac5f1a2f9ea5980fb41efe49cd5abd2fd141ed109ed",
+  "after": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a"
+}

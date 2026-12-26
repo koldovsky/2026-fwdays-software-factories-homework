@@ -1,0 +1,13 @@
+{
+  "id": "20261224T224254Z-af05",
+  "action": "check",
+  "started": "2026-12-24T22:42:54.464Z",
+  "seconds": 0.001,
+  "verdict": "ERROR",
+  "reason": "немає holdout-файла holdout.json. Як його написати: audit-factory/control/holdout.md",
+  "changed": 0,
+  "costUsd": 0,
+  "before": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "after": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a"
+}

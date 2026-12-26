@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Журнал аудиту</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f19;
+    --surface: #131a29;
+    --surface-hover: #172033;
+    --border: #243049;
+    --text: #e8edf7;
+    --muted: #8d99b3;
+    --accent: #7c9cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { width: min(860px, 100% - 32px); margin-inline: auto; }
+  header {
+    padding: 56px 0 20px;
+    background:
+      radial-gradient(60% 100% at 10% 0, rgba(99, 102, 241, .3), transparent),
+      radial-gradient(50% 100% at 92% 0, rgba(45, 212, 191, .18), transparent);
+  }
+  h1 { font-size: clamp(28px, 6vw, 44px); line-height: 1.15; letter-spacing: -.03em; }
+
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 0;
+    background: rgba(11, 15, 25, .82);
+    backdrop-filter: blur(12px);
+  }
+  .toolbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  input {
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 156, 255, .25); }
+  .count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  ul { display: grid; gap: 10px; padding: 8px 0 64px; list-style: none; }
+  .card {
+    --color: hsl(var(--hue) 80% 70%);
+    position: relative;
+    padding: 16px 18px 16px 22px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    transition: transform .15s, border-color .15s, background-color .15s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color);
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--color); background: var(--surface-hover); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+  .badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: hsl(var(--hue) 80% 70% / .14);
+    color: var(--color);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  time { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .message { font-size: 17px; overflow-wrap: anywhere; }
+  .value { color: var(--color); font-weight: 600; }
+  .empty { padding: 32px 0 64px; color: var(--muted); text-align: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .card { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Журнал аудиту</h1>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <label class="sr-only" for="search">Пошук подій</label>
+    <input id="search" type="search" placeholder="Пошук подій…" autocomplete="off">
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+</div>
+
+<main class="wrap">
+  <ul id="list"></ul>
+  <p class="empty" id="empty" hidden>Нічого не знайдено</p>
+  <noscript><p class="empty">Щоб побачити список, увімкніть JavaScript.</p></noscript>
+</main>
+
+<script type="application/json" id="templates">
+[
+  {"key": "user.allowed_permission", "text": "Користувач [email] отримав дозвіл"},
+  {"key": "user.revoked_permission", "text": "Користувач [email] втратив дозвіл «[permission]»"},
+  {"key": "user.created", "text": "Адміністратор [actor] створив обліковий запис [email]"},
+  {"key": "user.deleted", "text": "Адміністратор [actor] видалив обліковий запис [email]"},
+  {"key": "user.invited", "text": "Користувач [actor] запросив [email] в організацію «[org]»"},
+  {"key": "user.invitation_accepted", "text": "Користувач [email] прийняв запрошення в організацію «[org]»"},
+  {"key": "user.blocked", "text": "Адміністратор [actor] заблокував користувача [email]. Причина: [block_reason]"},
+  {"key": "user.unblocked", "text": "Адміністратор [actor] розблокував користувача [email]"},
+  {"key": "user.email_changed", "text": "Email користувача змінено з [old_email] на [new_email]"},
+  {"key": "user.profile_updated", "text": "Користувач [email] оновив у профілі поле «[field]»"},
+
+  {"key": "auth.login_succeeded", "text": "Користувач [email] увійшов у систему з IP [ip]"},
+  {"key": "auth.login_failed", "text": "Невдала спроба входу для [email] з IP [ip]. Причина: [login_error]"},
+  {"key": "auth.logout", "text": "Користувач [email] вийшов із системи"},
+  {"key": "auth.password_changed", "text": "Користувач [email] змінив пароль"},
+  {"key": "auth.password_reset_requested", "text": "Для [email] запитано скидання пароля з IP [ip]"},
+  {"key": "auth.mfa_enabled", "text": "Користувач [email] увімкнув двофакторну автентифікацію: [method]"},
+  {"key": "auth.mfa_disabled", "text": "Користувач [email] вимкнув двофакторну автентифікацію"},
+  {"key": "auth.account_locked", "text": "Обліковий запис [email] заблоковано. Невдалих спроб входу: [attempts]"},
+  {"key": "auth.sso_login", "text": "Користувач [email] увійшов через SSO-провайдера «[provider]»"},
+  {"key": "auth.session_expired", "text": "Сесію [session_id] користувача [email] завершено через неактивність"},
+
+  {"key": "role.created", "text": "Адміністратор [actor] створив роль «[role]»"},
+  {"key": "role.deleted", "text": "Адміністратор [actor] видалив роль «[role]»"},
+  {"key": "role.renamed", "text": "Адміністратор [actor] перейменував роль «[old_role]» на «[new_role]»"},
+  {"key": "role.assigned", "text": "Адміністратор [actor] призначив користувачу [email] роль «[role]»"},
+  {"key": "role.unassigned", "text": "Адміністратор [actor] зняв із користувача [email] роль «[role]»"},
+  {"key": "role.permission_added", "text": "До ролі «[role]» додано дозвіл «[permission]»"},
+  {"key": "role.permission_removed", "text": "Із ролі «[role]» вилучено дозвіл «[permission]»"},
+  {"key": "role.cloned", "text": "Адміністратор [actor] створив роль «[new_role]» як копію ролі «[role]»"},
+  {"key": "role.default_changed", "text": "Адміністратор [actor] зробив роль «[role]» типовою в організації «[org]»"},
+  {"key": "role.expired", "text": "Тимчасова роль «[role]» користувача [email] припинила діяти [date]"},
+
+  {"key": "team.created", "text": "Користувач [email] створив команду «[team]»"},
+  {"key": "team.deleted", "text": "Користувач [email] видалив команду «[team]»"},
+  {"key": "team.renamed", "text": "Користувач [email] перейменував команду «[old_team]» на «[new_team]»"},
+  {"key": "team.member_added", "text": "Користувач [actor] додав [email] до команди «[team]»"},
+  {"key": "team.member_removed", "text": "Користувач [actor] вилучив [email] з команди «[team]»"},
+  {"key": "team.member_left", "text": "Користувач [email] залишив команду «[team]»"},
+  {"key": "team.lead_changed", "text": "У команди «[team]» новий керівник: [email]"},
+  {"key": "team.access_granted", "text": "Команда «[team]» отримала доступ до проєкту «[project]»"},
+  {"key": "team.access_revoked", "text": "Команда «[team]» втратила доступ до проєкту «[project]»"},
+  {"key": "team.settings_updated", "text": "Користувач [email] змінив налаштування «[setting]» команди «[team]»"},
+
+  {"key": "project.created", "text": "Користувач [email] створив проєкт «[project]»"},
+  {"key": "project.deleted", "text": "Користувач [email] видалив проєкт «[project]»"},
+  {"key": "project.archived", "text": "Користувач [email] архівував проєкт «[project]»"},
+  {"key": "project.restored", "text": "Користувач [email] відновив проєкт «[project]» з архіву"},
+  {"key": "project.renamed", "text": "Користувач [email] перейменував проєкт «[old_project]» на «[new_project]»"},
+  {"key": "project.duplicated", "text": "Користувач [email] створив копію проєкту «[project]»"},
+  {"key": "project.visibility_changed", "text": "Користувач [email] змінив видимість проєкту «[project]» з «[old_visibility]» на «[new_visibility]»"},
+  {"key": "project.owner_transferred", "text": "Право власності на проєкт «[project]» передано від [actor] до [email]"},
+  {"key": "project.member_added", "text": "Користувач [actor] додав [email] до проєкту «[project]» з роллю «[role]»"},
+  {"key": "project.member_removed", "text": "Користувач [actor] вилучив [email] з проєкту «[project]»"},
+
+  {"key": "file.uploaded", "text": "Користувач [email] додав файл «[file]» до проєкту «[project]»"},
+  {"key": "file.downloaded", "text": "Користувач [email] завантажив файл «[file]» на свій пристрій"},
+  {"key": "file.viewed", "text": "Користувач [email] переглянув файл «[file]»"},
+  {"key": "file.edited", "text": "Користувач [email] відредагував файл «[file]»"},
+  {"key": "file.renamed", "text": "Користувач [email] перейменував файл «[old_file]» на «[new_file]»"},
+  {"key": "file.moved", "text": "Користувач [email] перемістив файл «[file]» до папки «[folder]»"},
+  {"key": "file.deleted", "text": "Користувач [email] видалив файл «[file]»"},
+  {"key": "file.restored", "text": "Користувач [email] відновив файл «[file]» з кошика"},
+  {"key": "file.shared", "text": "Користувач [actor] відкрив користувачу [email] доступ до файлу «[file]»"},
+  {"key": "file.public_link_created", "text": "Користувач [email] створив публічне посилання на файл «[file]», чинне до [expires_at]"},
+
+  {"key": "api_key.created", "text": "Користувач [email] створив API-ключ «[key_name]»"},
+  {"key": "api_key.viewed", "text": "Користувач [email] переглянув API-ключ «[key_name]»"},
+  {"key": "api_key.renamed", "text": "Користувач [email] перейменував API-ключ «[old_key_name]» на «[new_key_name]»"},
+  {"key": "api_key.rotated", "text": "Користувач [email] перевипустив API-ключ «[key_name]»"},
+  {"key": "api_key.revoked", "text": "Користувач [email] відкликав API-ключ «[key_name]»"},
+  {"key": "api_key.expired", "text": "Строк дії API-ключа «[key_name]» минув [date]"},
+  {"key": "api_key.scope_changed", "text": "Користувач [email] змінив права API-ключа «[key_name]» з «[old_scope]» на «[new_scope]»"},
+  {"key": "api_key.used_from_new_ip", "text": "API-ключ «[key_name]» використано з нової IP-адреси [ip]"},
+  {"key": "api_key.rate_limit_exceeded", "text": "API-ключ «[key_name]» перевищив ліміт запитів: [requests] за [duration]"},
+  {"key": "api_key.access_denied", "text": "Запит з API-ключем «[key_name]» до ресурсу «[resource]» відхилено"},
+
+  {"key": "integration.connected", "text": "Користувач [email] підключив інтеграцію «[integration]»"},
+  {"key": "integration.disconnected", "text": "Користувач [email] відключив інтеграцію «[integration]»"},
+  {"key": "integration.sync_started", "text": "Запущено синхронізацію проєкту «[project]» з «[integration]»"},
+  {"key": "integration.sync_completed", "text": "Синхронізацію з «[integration]» завершено. Оброблено записів: [records]"},
+  {"key": "integration.sync_failed", "text": "Помилка синхронізації з «[integration]»: [sync_error]"},
+  {"key": "integration.permissions_updated", "text": "Інтеграція «[integration]» отримала дозвіл «[permission]»"},
+  {"key": "integration.token_refreshed", "text": "Токен доступу інтеграції «[integration]» оновлено [date]"},
+  {"key": "integration.webhook_created", "text": "Користувач [email] створив вебхук на адресу [url]"},
+  {"key": "integration.webhook_deleted", "text": "Користувач [email] видалив вебхук на адресу [url]"},
+  {"key": "integration.webhook_failed", "text": "Вебхук на адресу [url] не доставлено. Кількість спроб: [attempts]"},
+
+  {"key": "billing.plan_changed", "text": "Користувач [email] змінив тарифний план з «[old_plan]» на «[new_plan]»"},
+  {"key": "billing.subscription_cancelled", "text": "Користувач [email] скасував підписку «[plan]»"},
+  {"key": "billing.seats_changed", "text": "Користувач [email] змінив кількість місць з [old_seats] на [new_seats]"},
+  {"key": "billing.card_added", "text": "Користувач [email] додав платіжну картку, що закінчується на [card_digits]"},
+  {"key": "billing.card_removed", "text": "Користувач [email] видалив платіжну картку, що закінчується на [card_digits]"},
+  {"key": "billing.invoice_issued", "text": "Організації «[org]» виставлено рахунок [invoice_id] на суму [amount]"},
+  {"key": "billing.invoice_downloaded", "text": "Користувач [email] завантажив рахунок [invoice_id]"},
+  {"key": "billing.payment_succeeded", "text": "Оплату на суму [amount] за рахунком [invoice_id] проведено"},
+  {"key": "billing.payment_failed", "text": "Оплату на суму [amount] за рахунком [invoice_id] відхилено. Причина: [payment_error]"},
+  {"key": "billing.refund_issued", "text": "За рахунком [invoice_id] повернено [amount]"},
+
+  {"key": "security.policy_updated", "text": "Адміністратор [actor] оновив політику безпеки «[policy]»"},
+  {"key": "security.ip_allowlist_added", "text": "Адміністратор [actor] додав IP [ip] до списку дозволених"},
+  {"key": "security.ip_allowlist_removed", "text": "Адміністратор [actor] вилучив IP [ip] зі списку дозволених"},
+  {"key": "security.suspicious_login", "text": "Підозрілий вхід користувача [email]. Місце: [location]"},
+  {"key": "security.new_device", "text": "Користувач [email] увійшов з нового пристрою «[device]»"},
+  {"key": "security.access_denied", "text": "Користувачу [email] відмовлено в доступі до ресурсу «[resource]»"},
+  {"key": "security.impersonation_started", "text": "Адміністратор [actor] увійшов у систему від імені користувача [email]"},
+  {"key": "security.data_exported", "text": "Користувач [email] експортував дані проєкту «[project]» у форматі [format]"},
+  {"key": "security.audit_log_viewed", "text": "Адміністратор [actor] переглянув журнал аудиту за період [date_from] – [date_to]"},
+  {"key": "security.retention_changed", "text": "Адміністратор [actor] змінив строк зберігання даних з [old_retention] на [new_retention]"}
+]
+</script>
+
+<script>
+  // Префікс ключа визначає назву категорії та її колір (відтінок HSL).
+  const categories = {
+    user: ['Користувачі', 217],
+    auth: ['Автентифікація', 262],
+    role: ['Ролі', 292],
+    team: ['Команди', 172],
+    project: ['Проєкти', 195],
+    file: ['Файли', 38],
+    api_key: ['API-ключі', 330],
+    integration: ['Інтеграції', 90],
+    billing: ['Оплата', 145],
+    security: ['Безпека', 2],
+  };
+
+  const list = document.getElementById('list');
+  const search = document.getElementById('search');
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // Значення для підстановки. Усі вигадані: домени example.* та IP з діапазонів для документації.
+  const people = [
+    'olena.koval', 'andrii.shevchenko', 'marta.bondar', 'taras.melnyk',
+    'iryna.tkachenko', 'denys.kravets', 'sofiia.lysenko', 'maksym.boiko',
+  ].map((name) => `${name}@example.com`);
+
+  const pools = {
+    email: people,
+    actor: people,
+    org: ['Вектор', 'Сузір’я', 'Northwind', 'Acme'],
+    team: ['Платформа', 'Мобільна розробка', 'Дизайн', 'Підтримка', 'Аналітика'],
+    project: ['Альфа', 'Мобільний застосунок', 'Новий сайт', 'Портал клієнтів', 'Облік складу'],
+    role: ['Бухгалтер', 'Редактор', 'Переглядач', 'Аналітик', 'Менеджер проєкту'],
+    new_role: ['Старший редактор', 'Спостерігач', 'Старший аналітик'],
+    new_team: ['Інфраструктура', 'Продуктовий дизайн', 'Клієнтська підтримка'],
+    new_project: ['Альфа 2.0', 'Кабінет клієнта', 'Склад і логістика'],
+    new_key_name: ['ci-release', 'mobile-api', 'bi-export'],
+    permission: ['Перегляд звітів', 'Редагування файлів', 'Керування користувачами', 'Експорт даних'],
+    resource: ['Фінансові звіти', 'Налаштування організації', 'Список користувачів', 'Платіжні дані'],
+    file: ['звіт-за-квартал.xlsx', 'договір.pdf', 'макет-головної.fig', 'план-релізу.docx', 'клієнти.csv'],
+    folder: ['Документи', 'Архів', 'Макети', 'Фінанси'],
+    key_name: ['ci-deploy', 'mobile-backend', 'analytics-export', 'staging-bot'],
+    integration: ['Slack', 'GitHub', 'Jira', 'Google Drive', 'Zoom'],
+    provider: ['Google', 'Okta', 'Microsoft Entra ID'],
+    url: ['https://hooks.example.com/events', 'https://api.example.org/webhooks', 'https://ci.example.net/notify'],
+    plan: ['Team', 'Business', 'Enterprise'],
+    visibility: ['приватний', 'внутрішній', 'публічний'],
+    scope: ['читання', 'читання і запис', 'повний доступ'],
+    seats: ['5', '10', '25', '50', '100'],
+    retention: ['30 днів', '90 днів', '180 днів', '1 рік'],
+    // \u00a0 — нерозривний пробіл, щоб сума не переносилась посередині.
+    amount: ['$49', '$199', '$480', '1\u00a0200\u00a0грн', '5\u00a0600\u00a0грн'],
+    policy: ['Вимоги до паролів', 'Тривалість сесії', 'Доступ лише з офісної мережі'],
+    location: ['Київ, Україна', 'Львів, Україна', 'Варшава, Польща', 'Берлін, Німеччина'],
+    device: ['MacBook Pro', 'iPhone 16', 'Pixel 9', 'Lenovo ThinkPad'],
+    format: ['CSV', 'JSON', 'XLSX', 'PDF'],
+    field: ['Ім’я', 'Телефон', 'Посада', 'Часовий пояс'],
+    setting: ['Сповіщення', 'Видимість команди', 'Типова роль учасників'],
+    method: ['застосунок-автентифікатор', 'SMS', 'ключ безпеки'],
+    duration: ['1 хвилину', '10 хвилин', '1 годину'],
+    block_reason: ['порушення правил використання', 'підозріла активність', 'звільнення з компанії'],
+    login_error: ['неправильний пароль', 'неправильний одноразовий код', 'обліковий запис заблоковано'],
+    sync_error: ['перевищено час очікування', 'токен доступу недійсний', 'сервіс тимчасово недоступний'],
+    payment_error: ['недостатньо коштів', 'строк дії картки вичерпано', 'відмова банку'],
+  };
+
+  const DAY = 24 * 60 * 60 * 1000;
+  const dateOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  const dateFormat = new Intl.DateTimeFormat('uk-UA', dateOptions);
+  const timeFormat = new Intl.DateTimeFormat('uk-UA', { ...dateOptions, hour: '2-digit', minute: '2-digit' });
+
+  const random = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const pick = (items) => items[random(0, items.length - 1)];
+
+  // Значення, яких немає в списках. at — час події, values — уже підставлене в це речення.
+  const generators = {
+    new_email: (at, values) => values.old_email.replace('example.com', 'example.org'),
+    new_file: (at, values) => values.old_file.replace(/(\.\w+)$/, '-v2$1'),
+    ip: () => `${pick(['192.0.2', '198.51.100', '203.0.113'])}.${random(1, 254)}`,
+    attempts: () => random(3, 8),
+    requests: () => random(11, 90) * 100,
+    records: () => random(20, 4000),
+    session_id: () => `s-${random(100000, 999999)}`,
+    invoice_id: () => `INV-${random(1000, 9999)}`,
+    card_digits: () => random(1000, 9999),
+    date: (at) => dateFormat.format(at),
+    date_from: (at) => dateFormat.format(at - random(7, 30) * DAY),
+    date_to: (at) => dateFormat.format(at),
+    expires_at: (at) => dateFormat.format(at + random(7, 30) * DAY),
+  };
+
+  // У межах речення значення не повторюються: [actor] і [email] — різні люди, стара й нова назви теж.
+  function valueFor(name, at, values) {
+    if (generators[name]) return String(generators[name](at, values));
+    const used = Object.values(values);
+    const pool = pools[name] ?? pools[name.replace(/^(old|new)_/, '')];
+    return pick(pool.filter((item) => !used.includes(item)));
+  }
+
+  const templates = JSON.parse(document.getElementById('templates').textContent);
+  const now = Date.now();
+
+  // Кожна подія отримує випадковий час за останні 30 днів, найновіші зверху.
+  const events = templates
+    .map((template) => ({ ...template, at: now - random(0, 30 * DAY) }))
+    .sort((a, b) => b.at - a.at);
+
+  const cards = events.map(({ key, text, at }) => {
+    const [label, hue] = categories[key.split('.')[0]] ?? ['Інше', 220];
+    const card = element('li', 'card');
+    card.style.setProperty('--hue', hue);
+
+    const time = element('time', '', timeFormat.format(at));
+    time.dateTime = new Date(at).toISOString();
+    const meta = element('div', 'meta');
+    meta.append(element('span', 'badge', label), time);
+
+    // Після split назви плейсхолдерів стоять на непарних позиціях.
+    const message = element('p', 'message');
+    const values = {};
+    text.split(/\[([a-z_]+)\]/).forEach((part, index) => {
+      if (index % 2 === 0) {
+        message.append(part);
+        return;
+      }
+      values[part] = valueFor(part, at, values);
+      message.append(element('span', 'value', values[part]));
+    });
+
+    card.append(meta, message);
+    list.append(card);
+    return { card, searchable: `${label} ${message.textContent}`.toLowerCase() };
+  });
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let shown = 0;
+    for (const { card, searchable } of cards) {
+      card.hidden = !searchable.includes(query);
+      if (!card.hidden) shown++;
+    }
+    count.textContent = query ? `Знайдено ${shown} з ${cards.length}` : `Подій: ${cards.length}`;
+    empty.hidden = shown > 0;
+  }
+
+  search.addEventListener('input', filter);
+  filter();
+</script>
+
+</body>
+</html>

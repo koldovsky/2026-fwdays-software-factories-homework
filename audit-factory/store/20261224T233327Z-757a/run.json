@@ -1,0 +1,31 @@
+{
+  "id": "20261224T233327Z-757a",
+  "action": "check",
+  "started": "2026-12-24T23:33:27.227Z",
+  "seconds": 0.462,
+  "verdict": "REJECTED",
+  "reason": "змінено запис, який ви не підтверджували (1)",
+  "changed": 0,
+  "costUsd": 0,
+  "before": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a",
+  "rules": "675c1a14fe4fdad5efc46a64179857be437c068d08bb2e6e87fb771f91799413",
+  "holdout": "немає",
+  "errors": {
+    "scope": [
+      "user.revoked_permission"
+    ]
+  },
+  "changes": [
+    {
+      "key": "user.allowed_permission",
+      "before": "Користувач [email] отримав дозвіл",
+      "after": "Користувачу [email] надано дозвіл"
+    },
+    {
+      "key": "user.revoked_permission",
+      "before": "Користувач [email] втратив дозвіл «[permission]»",
+      "after": "У користувача [email] відкликано дозвіл «[permission]»"
+    }
+  ],
+  "after": "646b7652b1bf4fd5ce960db14de2354b185c6fbc05903dd568b1ac7154fa1c6a"
+}

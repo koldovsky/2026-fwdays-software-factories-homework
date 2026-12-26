@@ -1,0 +1,1 @@
+Користувач taras.melnyk@example.com перевипустив API-ключ «ci-deploy»
