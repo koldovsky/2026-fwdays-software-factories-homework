@@ -241,6 +241,10 @@ describe('App longest streaks', () => {
       'Worst day by total alert time': ['Place,Date,Total alert time'],
       'Day with the longest single alert': ['Place,Date,Longest alert'],
       'Longest alert-free period': ['Place,Start,End,Length'],
+      'Days of the week by alert probability': ['Place,Day of the week,Probability'],
+      'Days of the week by average total alert time': [
+        'Place,Day of the week,Average total alert time',
+      ],
     };
     for (const label of OTHER_TABS) {
       app.select(label);

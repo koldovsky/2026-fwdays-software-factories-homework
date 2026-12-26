@@ -593,3 +593,93 @@ The retry test also checks that something does appear: the rows after the retry 
 ### Refactoring
 
 The table of `ranking.ts` takes any number of text columns after "Place" (`headings`, and a row is a list of texts); `worst-day.ts`, `longest-alert.ts` and `longest-streak.ts` use that form. In `topThree` of `days.ts` the parameter `day` is now `time`; its behaviour is the same. The tests of US-003 to US-005 passed, with the one change in `longest-streak.spec.ts` named under step 1.
+
+## US-007
+
+`WR` = `alerts-statistic/src/app/weekday-ranking.spec.ts`, suite "App days of the week". `TZ` = "on a computer set to <zone>", for UTC, Europe/Kyiv and America/New_York.
+
+### Step 1: the probability tab, red run
+
+Test file SHA-256 `aad0e73647121e4be89624d672fae1afdcc81df4b08fb63c61656d1b905f2800`, 16 tests, run through the counter (`-- --include=src/app/weekday-ranking.spec.ts`) before any code for US-007. All 16 failed on their own assertion: there is no table.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-007-AC1 | `WR > US-007-AC1: lists for the example all seven days by their probability, with the headings` | `expected [] to deeply equal [ 'Place', 'Day of the week', …(1) ]` |
+| US-007-AC1 | `WR > US-007-AC1: does not count the day of loading, when it has no alert` | no rows |
+| US-007-AC1 | `WR > US-007-AC1: orders probabilities that are written alike by their real value` | no rows |
+| US-007-AC1 | `WR > US-007-AC1: gives the day that begins when an alert ends at midnight nothing of it, for the probability` | no rows |
+| US-007-AC1 | `WR > US-007-AC1: shows the probability table on its own tab only, and the other tables stay on theirs` | `expected [] to deeply equal [ 'Place,Day of the week,Probability' ]` |
+| US-007-AC3 | `WR > US-007-AC3: writes one Monday with an alert of three as 33.3%` | no rows |
+| US-007-AC3 | `WR > US-007-AC3: rounds half of a tenth of a percent up` | `expected undefined to deeply equal [ '1', 'Monday', '6.3%' ]` |
+| US-007-AC4 | `WR > US-007-AC4: counts two alerts on one day as one day with an alert` | `expected undefined to deeply equal [ '1', 'Monday', '50.0%' ]` |
+| US-007-AC5 | `WR > US-007-AC5: keeps the probabilities with an alert that has not ended, without the alert of 19 February` | no rows |
+| US-007-AC6 | `WR > US-007-AC6: keeps the probabilities when the first alert ends on the first complete day` | no rows |
+| US-007-AC1 | `WR > TZ > US-007-AC1: shows the right days of the week around the change to summer time` (3 cases) | no rows |
+| US-007-AC1 | `WR > TZ > US-007-AC1: shows the right days of the week around the change to winter time` (3 cases) | no rows |
+
+### Step 2: the average tab, red run
+
+Test file SHA-256 `5752d5427f7aec185f23cd5f4f75ad2cce982076dcb7156ad73c162a60bce735`, 28 tests (the 16 of step 1, unchanged, and 12 new), run through the counter (`-- --include=src/app/weekday-ranking.spec.ts`) after the code of step 1 and before any code for the average tab. The 12 new tests failed on their own assertion: there is no table on the average tab. The 16 tests of step 1 passed.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-007-AC2 | `WR > US-007-AC2: lists for the example all seven days by their average, with the headings` | `expected [] to deeply equal [ 'Place', 'Day of the week', …(1) ]` |
+| US-007-AC2 | `WR > US-007-AC2: orders averages that are written alike by their real value` | no rows |
+| US-007-AC1 | `WR > US-007-AC1: shows each of the two tables on its own tab, with its own rows and heading` | `expected +0 to be 1`: no table on the average tab |
+| US-007-AC4 | `WR > US-007-AC4: adds both alerts of one day to the total alert time` | `expected undefined to deeply equal [ '1', 'Monday', '45 min' ]` |
+| US-007-AC5 | `WR > US-007-AC5: keeps the averages with an alert that has not ended, without the alert of 19 February` | no rows |
+| US-007-AC6 | `WR > US-007-AC6: adds the part of an alert from the day of the earliest record to Monday` | no rows |
+| US-007-AC2 | `WR > TZ > US-007-AC2: gives a Sunday of 23 hours of alert 23 h 0 min` (3 cases) | no rows |
+| US-007-AC2 | `WR > TZ > US-007-AC2: gives a Sunday of 25 hours of alert 25 h 0 min` (3 cases) | no rows |
+
+After the code of step 1, the tests of tab isolation in `longest-streak.spec.ts` (US-005-AC1) and `alert-free-period.spec.ts` (US-006-AC1) got one entry each in `ownHeadings` for the probability tab, and after step 2 one for the average tab, as `design.md` says. Nothing else in them changed.
+
+### Step 3: US-007-AC7, and deliberate breaks
+
+The 6 AC7 tests check that something is absent. They **passed at their first run**. Test file SHA-256 `e83d1c9ba24690c7e4fff2ad671078c0a79e69fc20c43faaf40485aa9a7dbbdd`, 34 tests, which all runs below used. The tests of steps 1 and 2 did not change after their red runs.
+
+**Deliberate breaks** (decision 0013), one run each through the counter (`-- --include=src/app/weekday-ranking.spec.ts --filter=<filter>`), each undone at once. After each, `weekday-ranking.spec.ts`, `weekdays.ts`, `weekday-ranking.ts`, `days.ts`, `format.ts`, `ranking.ts`, `app.html`, `app.ts` and `questions.ts` had the same SHA-256 as before. The counter counted each failure as an attempt for its test (at most 3 of 5, for the probability test of AC5); the whole run afterwards passed.
+
+| Break (`--filter`) | Broken | Failed | Failure |
+| --- | --- | --- | --- |
+| `US-007-AC7` | `app.html`: both `<app-weekday-ranking>` moved after the `@switch`; `ranking.ts`: `@if (rows().length)` made `@if (true)` | the 6 AC7 tests | each on its own `toBeNull` for the table |
+| `US-007-AC5` | `days.ts`: an unfinished alert counts up to the time of loading | both AC5 tests (probability and average) | own `toEqual` on the rows |
+| `US-007-AC5` | `days.ts`: an unfinished alert makes its start day a day with an alert, without time | the probability test of AC5 | own `toEqual`. The average test of AC5 passed: a day with 0 ms does not change an average |
+| `US-007-AC[125]:.[ldk]` | `days.ts`: the day of loading is a complete day | `AC1: does not count the day of loading ...` and AC5 probability ("66.7%" for "100.0%"), AC2 example and AC5 average | own `toEqual`. `AC1: lists for the example ...` passed: with the alert of 19 February, Monday stays at 100.0% |
+| `US-007-AC[16]:.[lka]` | `days.ts`: the day of the earliest record is a complete day | AC1 example, both AC6 tests | own `toEqual` on the rows |
+| `ends.at.midnight` | `days.ts`: `ms > 0` made `ms >= 0` | `AC1: gives the day that begins when an alert ends at midnight ...` | own `toEqual` |
+| `written.alike` | `weekdays.ts`: the order uses the rounded values | the probability and the average test | own `toEqual`: Monday before Tuesday |
+| `on.a.computer` | `weekdays.ts`: `getDay()` instead of `getUTCDay()` | the 4 clock-change tests in America/New_York | own `toEqual`: "Friday" first instead of "Monday" (and the same on the average tab). The 8 cases in UTC and Europe/Kyiv passed |
+
+### Marking of the tests that passed at their first run
+
+6 tests of US-007 passed at their first run. Every other new test has a normal red run in step 1 or 2.
+
+**Tests of absence** (decision 0013), 6 tests. Their deliberate break in step 3 counts as their red run.
+
+- `WR > on the tab "Days of the week by alert probability" > US-007-AC7: shows no list while the history is loading`
+- `WR > on the tab "Days of the week by alert probability" > US-007-AC7: shows no list after loading failed`
+- `WR > on the tab "Days of the week by alert probability" > US-007-AC7: shows no list during a retry, and shows it after success`
+- `WR > on the tab "Days of the week by average total alert time" > US-007-AC7: shows no list while the history is loading`
+- `WR > on the tab "Days of the week by average total alert time" > US-007-AC7: shows no list after loading failed`
+- `WR > on the tab "Days of the week by average total alert time" > US-007-AC7: shows no list during a retry, and shows it after success`
+
+The retry tests also check that something does appear: the rows after the retry succeeds. No break aimed at that part; the same rows have a normal red run in steps 1 and 2.
+
+**Guard tests:** none.
+
+### Refactoring
+
+After the breaks, `weekdayValues` (`weekdays.ts`) leaves out a day of the week without a complete day by its value `NaN` instead of carrying the count along. No test changed. All unit tests passed afterwards. The breaks in `weekdays.ts` ran before this change.
+
+### Fix found by the Architect-agent before the review: an exact half rounded down
+
+`formatPercentage(fraction)` divided first and then multiplied: 201 of 400 days is 50.25%, but `Math.round(201 / 400 * 1000)` is 502. Decision 0019 rounds halves up. The test of 1 of 16 did not notice, because that fraction is exact in binary.
+
+Red run: test file SHA-256 `ccb5ba51c4651cf8e3950330ff38fffe1cdaed148b6f147ee700080c7b4e2b86`, 35 tests (the 34 earlier ones unchanged, and 1 new), through the counter (`-- --include=src/app/weekday-ranking.spec.ts`), before the code of the fix. The other 34 passed.
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-007-AC3 | `WR > US-007-AC3: rounds an exact half up, also when a division first would lose it` | `expected [ '1', 'Monday', '50.2%' ] to deeply equal [ '1', 'Monday', '50.3%' ]` |
+
+With this fix, `weekdayValues` leaves out a day of the week without a complete day by its count of 0, not by the value `NaN` as the note under "Refactoring" says. Afterwards `heading` (`weekday-ranking.ts`) got the type annotation `computed<string>`, with no change of behaviour and no new test, because Stryker could not build its copy: a mutant that emptied the function changed the inferred type and failed the template check.

@@ -48,3 +48,16 @@ export function formatDayRange(first: string, last: string): string {
 export function formatDayCount(count: number): string {
   return count === 1 ? '1 day' : `${count} days`;
 }
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** "Monday" for 0 to "Sunday" for 6. */
+export function formatWeekday(weekday: number): string {
+  return WEEKDAYS[weekday];
+}
+
+/** "33.3%" from a part and its whole, rounded to one decimal, half up. */
+export function formatPercentage(part: number, whole: number): string {
+  // Multiplied first: 201 / 400 * 1000 comes out below 502.5.
+  return `${(Math.round((part * 1000) / whole) / 10).toFixed(1)}%`;
+}

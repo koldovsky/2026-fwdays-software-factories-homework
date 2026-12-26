@@ -308,3 +308,27 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | alerts-statistic/src/app/worst-day.ts:16 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `WorstDay` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
 | alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: no difference in behaviour. In `completeDays`, `<` and `<=` differ only when `at.kyiv` equals `found`, and then both branches give the same text |
 | alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: no difference in behaviour. `partsByDay` is called only by `alertTimeByDay`. The added text has no `ms` and no `day`, so `ms > 0` is false there and nothing is added to any day |
+
+## US-007, change fbed1e503a73
+
+- **Date:** 2026-12-26T20:58:38.046Z
+- **Story hash:** 3571650c93fa951a5bf25909558a56dc4de7bb7db41b8111d002372e9c29039d
+- **Change hash:** fbed1e503a73306582a2a0fdafee617a49780e9a4a0f25d42195b2cf15dc6ac8
+- **Files:** src/app/app.ts, src/app/format.ts, src/app/questions.ts, src/app/weekday-ranking.ts, src/app/weekdays.ts
+- **Result:** Stryker could not run (exit code 1). 22:58:52 (33044) ERROR Stryker Unexpected error occurred while running Stryker ExecaError: Command failed with exit code 1: npx --no -- ng test --dump-virtual-files "--watch=false" X [ERROR] TS2322: Type 'string | undefined' is not assignable to type 'string'.\r at getFinalError (file:///D:/Education/External/AI/SoftwareFactories/2026-fwdays-software-factories-homework/homework/alerts-statistic/node_modules/execa/lib/return/final-error.js:6:9)
+
+## US-007, change 1481749c123d
+
+- **Date:** 2026-12-26T21:00:52.384Z
+- **Story hash:** 3571650c93fa951a5bf25909558a56dc4de7bb7db41b8111d002372e9c29039d
+- **Change hash:** 1481749c123deb306cb7f821fa7dcec49770f7846e96dd8a8cdb7de2e120f208
+- **Files:** src/app/app.ts, src/app/format.ts, src/app/questions.ts, src/app/weekday-ranking.ts, src/app/weekdays.ts
+- **Score:** 98.4% (127 of 129 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/weekday-ranking.ts:20 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `WeekdayRanking` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/weekday-ranking.ts:20 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `WeekdayRanking` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |

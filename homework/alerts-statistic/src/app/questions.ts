@@ -13,14 +13,20 @@ export const ALERT_FREE_PERIOD = 'Longest alert-free period';
 /** The label of tab 5. */
 export const STREAK_WITH_ALERTS = 'Longest streak with alerts';
 
+/** The label of tab 6. */
+export const WEEKDAY_PROBABILITY = 'Days of the week by alert probability';
+
+/** The label of tab 7. */
+export const WEEKDAY_AVERAGE = 'Days of the week by average total alert time';
+
 export const QUESTIONS: readonly string[] = [
   WORST_DAY,
   LONGEST_ALERT,
   ALERT_FREE_STREAK,
   ALERT_FREE_PERIOD,
   STREAK_WITH_ALERTS,
-  'Days of the week by alert probability',
-  'Days of the week by average total alert time',
+  WEEKDAY_PROBABILITY,
+  WEEKDAY_AVERAGE,
   'Average alert duration by year',
   'Compare a date with yearly averages',
   'Statistics for a date',

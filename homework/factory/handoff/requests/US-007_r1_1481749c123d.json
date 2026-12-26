@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "US-007_r1_1481749c123d",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T21:07:29.025Z",
+  "story": {
+    "id": "US-007",
+    "path": "factory/stories/US-007.md",
+    "sha256": "3571650c93fa951a5bf25909558a56dc4de7bb7db41b8111d002372e9c29039d"
+  },
+  "change": {
+    "sha256": "1481749c123deb306cb7f821fa7dcec49770f7846e96dd8a8cdb7de2e120f208",
+    "baseCommit": "1f15e96756127da59e2000040c57856d1630caa3",
+    "summary": "Shows on the tabs 'Days of the week by alert probability' and 'Days of the week by average total alert time' all seven days of the week in the ranking table, highest value before rounding first and equal values from Monday to Sunday. In longest-streak.spec.ts (US-005) and alert-free-period.spec.ts (US-006) the tests of tab isolation now expect the headings of these tables on their tabs; nothing else in them changed. Human decisions that apply: 0009 (complete days, an alert over midnight counts for both days, days without an alert count as 0 minutes in an average), 0011 item 2 (the unusual alert from 25 to 28 February 2022 stays in the data), 0013 (deliberate breaks as red runs for tests of absence). Technical decision 0019, by the Architect-agent and not the human: the day of the week is taken from the Kyiv date as text, and a percentage is rounded to one decimal with halves up, so 6.25% is '6.3%'. A history with less than one complete week is out of scope of the story. The files also include the human's confirmation, recorded in decision 0018, that times are cut to the minute.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/alert-free-period.spec.ts",
+        "status": "modified",
+        "sha256": "3adc504e406c20bf36ea8eef2b765dd7b514283c0f5984168d95bf0d7a019bcb"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "5834f0a06596740c2e30af3b5dc1786241ef62ca9153ed6fc85ac2facb200b5c"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "ef2394446170753cb3f5b1ed52923f4400ad6343af37c3ecc7dc57706294ff0b"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "modified",
+        "sha256": "706026798a98bbdcac7afe6254f2a54c364e970a95553d7ccfc9e111e5242502"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.spec.ts",
+        "status": "modified",
+        "sha256": "846220df77511fde8000eba74858a16f80af857dc3b78af22335da921af3bb6a"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "616e8c58d6d7b0d502f6a8f2fd372a015168e7169796d07d77fb9aa500b19762"
+      },
+      {
+        "path": "alerts-statistic/src/app/weekday-ranking.spec.ts",
+        "status": "added",
+        "sha256": "ccb5ba51c4651cf8e3950330ff38fffe1cdaed148b6f147ee700080c7b4e2b86"
+      },
+      {
+        "path": "alerts-statistic/src/app/weekday-ranking.ts",
+        "status": "added",
+        "sha256": "dc39053a14230b26ae92d194a999a968bd8158ef6cccd1439d7df4c80dcf7c2e"
+      },
+      {
+        "path": "alerts-statistic/src/app/weekdays.ts",
+        "status": "added",
+        "sha256": "ddca27650d86b1f8f2aacb358e5ee45bea69001960e23a6acac1142c239d4eec"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 10
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 10
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 17,
+      "passed": 219,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 10
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-007_1_1481749c123d.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-007_average-live_1481749c123d.png",
+      "factory/reviews/screenshots/US-007_probability-live_1481749c123d.png"
+    ]
+  },
+  "previousRequest": null
+}

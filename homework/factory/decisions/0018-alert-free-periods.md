@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-26
 - **Decided by:** Architect-agent, for US-006
-- **Status:** technical decision, open to the human's review
+- **Status:** technical decision, open to the human's review. The human confirmed point 2 on 2026-12-26 ("Keep them cut"): times are cut to the minute, not rounded. This also applies to the times in US-010
 
 ## Context
 

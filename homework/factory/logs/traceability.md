@@ -124,3 +124,22 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `QUESTIONS` (`questions.ts`) | `0d9484db5391` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `e365daf4b97b` |
 | `App` (`app.ts`) | `53990eb03eac` | `AP`: US-006-AC1, AC5; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `e365daf4b97b` |
 | template `app.html` (whole file) | `af164684558a` | `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `e365daf4b97b` |
+
+## US-007
+
+`WR` = `weekday-ranking.spec.ts`, `AP` = `alert-free-period.spec.ts`, `LS` = `longest-streak.spec.ts`, `LA` = `longest-alert.spec.ts`, `WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `weekdayValues` (`weekdays.ts`) | `9ac7b091fe47` | `WR`: US-007-AC1 to AC6 | `1481749c123d` |
+| `weekdayOf` (`weekdays.ts`) | `82f50e7023b5` | `WR`: US-007-AC1 and AC2 (clock changes, three time zones) | `1481749c123d` |
+| `WeekdayKind` (`weekdays.ts`) | `c9fb17983141` | type check | `1481749c123d` |
+| `WeekdayValue` (`weekdays.ts`) | `b12a9f376f05` | type check | `1481749c123d` |
+| `WeekdayRanking` (`weekday-ranking.ts`) | `7b6d7720c204` | `WR`: US-007-AC1 to AC7; screenshots `US-007_probability-live_1481749c123d.png`, `US-007_average-live_1481749c123d.png` | `1481749c123d` |
+| `formatWeekday` (`format.ts`) | `71ae39112a52` | `WR`: US-007-AC1, AC2 | `1481749c123d` |
+| `formatPercentage` (`format.ts`) | `c22cbff8fb5d` | `WR`: US-007-AC1, AC3, AC4 | `1481749c123d` |
+| `WEEKDAY_PROBABILITY` (`questions.ts`) | `5d7f4ef6399d` | `WR`: US-007-AC1; `app.spec.ts`: US-001-AC1, AC2 | `1481749c123d` |
+| `WEEKDAY_AVERAGE` (`questions.ts`) | `e9796544ab6e` | `WR`: US-007-AC2; `app.spec.ts`: US-001-AC1, AC2 | `1481749c123d` |
+| `QUESTIONS` (`questions.ts`) | `a6a697958dcd` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `1481749c123d` |
+| `App` (`app.ts`) | `db8d5ac9f2a6` | `WR`: US-007-AC1, AC2, AC7; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `1481749c123d` |
+| template `app.html` (whole file) | `5834f0a06596` | `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `1481749c123d` |

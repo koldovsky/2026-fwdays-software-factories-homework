@@ -34,6 +34,12 @@
       @if (selected() === streakWithAlerts) {
         <app-longest-streak [withAlerts]="true" />
       }
+      @if (selected() === weekdayProbability) {
+        <app-weekday-ranking kind="probability" />
+      }
+      @if (selected() === weekdayAverage) {
+        <app-weekday-ranking kind="average" />
+      }
     }
   }
 </main>

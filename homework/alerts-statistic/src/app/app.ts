@@ -12,8 +12,11 @@ import {
   LONGEST_ALERT,
   QUESTIONS,
   STREAK_WITH_ALERTS,
+  WEEKDAY_AVERAGE,
+  WEEKDAY_PROBABILITY,
   WORST_DAY,
 } from './questions';
+import { WeekdayRanking } from './weekday-ranking';
 import { WorstDay } from './worst-day';
 
 @Component({
@@ -25,6 +28,7 @@ import { WorstDay } from './worst-day';
     LongestAlert,
     LongestStreak,
     AlertFreePeriod,
+    WeekdayRanking,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -38,6 +42,8 @@ export class App {
   protected readonly alertFreeStreak = ALERT_FREE_STREAK;
   protected readonly alertFreePeriod = ALERT_FREE_PERIOD;
   protected readonly streakWithAlerts = STREAK_WITH_ALERTS;
+  protected readonly weekdayProbability = WEEKDAY_PROBABILITY;
+  protected readonly weekdayAverage = WEEKDAY_AVERAGE;
   protected readonly selected = signal<string>(QUESTIONS[0]);
 
   constructor() {
