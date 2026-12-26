@@ -1,0 +1,251 @@
+# Delivers one approved ticket. A person starts it and types the hash that the input gate printed.
+name: deliver
+run-name: deliver ${{ inputs.ticket }} (${{ inputs.builder }})
+on:
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: Ticket ID, the name of a folder in tickets/
+        required: true
+      approved_hash:
+        description: Hash that "npm run gate" printed. Typing it approves the ticket and the spec.
+        required: true
+      builder:
+        description: claude, or a planted defect for a test run without AI
+        type: choice
+        default: claude
+        options: [claude, duplicate-after-another-message, repeat-overwrites-text, empty-id-accepted, other-case-is-repeat, dashboard-only-first-border]
+      reviewer:
+        description: claude, or a fixed review for a test run without AI
+        type: choice
+        default: claude
+        options: [claude, fixture]
+permissions:
+  contents: read
+concurrency:
+  group: deliver
+jobs:
+  approve:
+    if: vars.FACTORY_STOP != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      hash: ${{ steps.task.outputs.hash }}
+      attempts: ${{ steps.task.outputs.attempts }}
+      minutes: ${{ steps.task.outputs.minutes }}
+      usd: ${{ steps.task.outputs.usd }}
+      edit: ${{ steps.task.outputs.edit }}
+      target: ${{ steps.locate.outputs.target }}
+      repository: ${{ steps.locate.outputs.repository }}
+      node: ${{ steps.locate.outputs.node }}
+      base: ${{ steps.locate.outputs.base }}
+      linear: ${{ steps.linear.outputs.linear }}
+      linear_url: ${{ steps.linear.outputs.linear_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - id: locate
+        env:
+          TICKET: ${{ inputs.ticket }}
+          APPROVED: ${{ inputs.approved_hash }}
+        run: node factory/task.ts "$TICKET" --approved "$APPROVED" --locate
+        shell: bash
+      # Another target lives in another repository. This job and finish are the only ones with its token.
+      - name: Get the target repository at the base commit
+        if: steps.locate.outputs.repository != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ steps.locate.outputs.repository }}
+          ref: ${{ steps.locate.outputs.base }}
+          token: ${{ secrets.DASHBOARD_TOKEN }}
+          path: .local/source
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pack the source without a Git login
+        if: steps.locate.outputs.repository != ''
+        run: |
+          if git -C .local/source config --local --get-regexp 'extraheader|insteadof|credential'; then exit 1; fi
+          tar -czf source.tgz -C .local/source .
+      - id: task
+        env:
+          TICKET: ${{ inputs.ticket }}
+          APPROVED: ${{ inputs.approved_hash }}
+          BUILDER: ${{ inputs.builder }}
+          SOURCE: ${{ steps.locate.outputs.repository == '' && '.' || '.local/source' }}
+        run: node factory/task.ts "$TICKET" --approved "$APPROVED" --builder "$BUILDER" --source "$SOURCE" --out task | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      # The build job never gets this artifact.
+      - name: Keep the source for the checking jobs
+        if: steps.locate.outputs.repository != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: source.tgz
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: task
+          path: task/
+          if-no-files-found: error
+      - name: Update Linear
+        id: linear
+        if: inputs.builder == 'claude'
+        continue-on-error: true
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          TICKET: ${{ inputs.ticket }}
+        run: node factory/linear.ts claim "$TICKET" --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  attempt-1:
+    needs: approve
+    uses: ./.github/workflows/attempt.yml
+    with:
+      attempt: 1
+      ticket: ${{ inputs.ticket }}
+      hash: ${{ needs.approve.outputs.hash }}
+      builder: ${{ inputs.builder }}
+      reviewer: ${{ inputs.reviewer }}
+      minutes: ${{ needs.approve.outputs.minutes }}
+      usd: ${{ needs.approve.outputs.usd }}
+      edit: ${{ needs.approve.outputs.edit }}
+      target: ${{ needs.approve.outputs.target }}
+      repository: ${{ needs.approve.outputs.repository }}
+      node: ${{ needs.approve.outputs.node }}
+      base: ${{ needs.approve.outputs.base }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      HOLDOUT_CASES: ${{ secrets.HOLDOUT_CASES }}
+      HOLDOUT_CASES_DASHBOARD: ${{ secrets.HOLDOUT_CASES_DASHBOARD }}
+
+  attempt-2:
+    needs: [approve, attempt-1]
+    if: needs.attempt-1.outputs.verdict == 'REJECTED' && needs.approve.outputs.attempts == '2'
+    uses: ./.github/workflows/attempt.yml
+    with:
+      attempt: 2
+      ticket: ${{ inputs.ticket }}
+      hash: ${{ needs.approve.outputs.hash }}
+      builder: ${{ inputs.builder }}
+      reviewer: ${{ inputs.reviewer }}
+      minutes: ${{ needs.approve.outputs.minutes }}
+      usd: ${{ needs.approve.outputs.usd }}
+      edit: ${{ needs.approve.outputs.edit }}
+      target: ${{ needs.approve.outputs.target }}
+      repository: ${{ needs.approve.outputs.repository }}
+      node: ${{ needs.approve.outputs.node }}
+      base: ${{ needs.approve.outputs.base }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      HOLDOUT_CASES: ${{ secrets.HOLDOUT_CASES }}
+      HOLDOUT_CASES_DASHBOARD: ${{ secrets.HOLDOUT_CASES_DASHBOARD }}
+
+  # Runs no agent and no product code. It is the only job that can write to the repository.
+  finish:
+    needs: [approve, attempt-1, attempt-2]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      REPOSITORY: ${{ needs.approve.outputs.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: .local/run
+      - name: Write the final evidence
+        id: report
+        env:
+          TICKET: ${{ inputs.ticket }}
+          RESULTS: ${{ needs.attempt-1.result }},${{ needs.attempt-2.result }}
+          LINEAR_CLAIM: ${{ needs.approve.outputs.linear }}
+          LINEAR_URL: ${{ needs.approve.outputs.linear_url }}
+        run: node factory/report.ts finish --ticket "$TICKET" --run .local/run --results "$RESULTS" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delivery-evidence
+          path: .local/delivery/
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Get the target repository
+        if: steps.report.outputs.verdict == 'ACCEPTED' && env.REPOSITORY != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.REPOSITORY }}
+          ref: ${{ needs.approve.outputs.base }}
+          token: ${{ secrets.DASHBOARD_TOKEN }}
+          path: .local/source
+          fetch-depth: 0
+          persist-credentials: false
+      # The checking jobs run candidate code, so their files are not trusted. This reads Git only.
+      - name: Check the files of the candidate before the push
+        id: guard
+        if: steps.report.outputs.verdict == 'ACCEPTED'
+        env:
+          TICKET: ${{ inputs.ticket }}
+          ATTEMPT: ${{ steps.report.outputs.attempt }}
+          CANDIDATE: ${{ steps.report.outputs.candidate }}
+          BASE: ${{ needs.approve.outputs.base }}
+        run: |
+          source=.
+          if [ -n "$REPOSITORY" ]; then source=.local/source; fi
+          git -C "$source" fetch --quiet "$PWD/.local/run/attempt-$ATTEMPT/candidate.bundle" candidate
+          node factory/report.ts guard --ticket "$TICKET" --source "$source" --base "$BASE" --head "$CANDIDATE"
+      - name: Open a pull request with the exact accepted commit
+        id: publish
+        if: steps.guard.outputs.verdict == 'ACCEPTED' && vars.FACTORY_STOP != '1'
+        env:
+          GH_TOKEN: ${{ needs.approve.outputs.repository == '' && github.token || secrets.DASHBOARD_TOKEN }}
+          CANDIDATE: ${{ steps.report.outputs.candidate }}
+          BRANCH: ${{ steps.report.outputs.branch }}
+        run: |
+          if [ -n "$REPOSITORY" ]; then source=.local/source base=main repository="$REPOSITORY"
+          else source=. base="$GITHUB_REF_NAME" repository="$GITHUB_REPOSITORY"; fi
+          gh auth setup-git
+          git -C "$source" push origin "$CANDIDATE:refs/heads/$BRANCH"
+          url=$(gh pr create --repo "$repository" --draft --base "$base" --head "$BRANCH" \
+            --title "$(cat .local/delivery/title.txt)" --body-file .local/delivery/summary.md) || {
+            url="$GITHUB_SERVER_URL/$repository/compare/$base...$BRANCH"
+            echo "::warning::GitHub did not let the factory open a pull request. Open it by hand: $url"
+          }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Pull request::$url"
+      - name: Update Linear
+        # A start that was not approved has claimed nothing, so it must not touch any issue.
+        if: ${{ !cancelled() && inputs.builder == 'claude' && needs.approve.result == 'success' }}
+        continue-on-error: true
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          TICKET: ${{ inputs.ticket }}
+          URL: ${{ steps.publish.outputs.url }}
+        run: node factory/linear.ts finish "$TICKET" --evidence .local/delivery/evidence.json --pull-request "$URL"
+      - name: Store the evidence again, with the Linear result
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: delivery-evidence
+          path: .local/delivery/
+          include-hidden-files: true
+          overwrite: true
+          if-no-files-found: error
+      - name: Show the verdict
+        env:
+          VERDICT: ${{ steps.guard.outputs.verdict || steps.report.outputs.verdict }}
+        run: |
+          echo "::notice title=Verdict::$VERDICT"
+          test "$VERDICT" = ACCEPTED
