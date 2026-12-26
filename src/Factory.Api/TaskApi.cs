@@ -13,7 +13,7 @@ internal static class TaskApi
     private sealed record NewTask(Guid ProjectId, string? Text = null, TaskKind Kind = TaskKind.Code,
         Guid? HoldoutTaskId = null);
     private sealed record NewAnswer(Guid QuestionId, TaskAnswer Answer, string? Comment = null);
-    private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null);
+    private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null, ReviewSettings? Review = null);
 
     public static void Map(WebApplication app, string dataDirectory)
     {
@@ -38,7 +38,7 @@ internal static class TaskApi
                     statusCode: StatusCodes.Status201Created);
             }));
 
-        // Change only the author. A comparison keeps the project's checks, limits and approved suites.
+        // A comparison keeps the project's checks, limits and approved suites.
         api.MapPost("/projects/{projectId:guid}/agent", async (Guid projectId, HttpRequest request,
             IProjectRegistry projects, CancellationToken token) => await HandleAsync(async () =>
         {
@@ -46,7 +46,11 @@ internal static class TaskApi
             var current = await projects.GetCurrentAsync(projectId, token)
                 ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
             var agent = current.Settings.Agent ?? new AgentSettings();
-            var settings = current.Settings with { Agent = agent with { Name = change.Agent, Model = change.Model } };
+            var updatedAgent = agent with
+            {
+                Name = change.Agent, Model = change.Model, Review = change.Review ?? agent.Review
+            };
+            var settings = current.Settings with { Agent = updatedAgent };
             var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
             return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
         }));

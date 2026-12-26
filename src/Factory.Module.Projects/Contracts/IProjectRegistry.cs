@@ -32,7 +32,12 @@ public sealed record ProjectSettings(
 
 // Which coding agent works on the project's tasks. Model and time limit are passed to it as they are.
 // A null model leaves the agent's own default.
-public sealed record AgentSettings(string Name = "claude-code", string? Model = null, int TimeLimitMinutes = 30);
+public sealed record AgentSettings(string Name = "claude-code", string? Model = null, int TimeLimitMinutes = 30,
+    ReviewSettings? Review = null);
+
+// Only an explicitly named reviewer may receive a project's commits. Fallback runs on the author's provider.
+public sealed record ReviewSettings(string Agent, string? Model = null, string? FallbackModel = null,
+    int RoundLimit = 3);
 
 // Where a project lives and how to judge a commit of it. Required by, and only used with, ProjectCommandsV1.
 // Setup and checks run through the system shell, so they can use any technology.

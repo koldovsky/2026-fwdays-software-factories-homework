@@ -38,6 +38,25 @@ internal static class ScriptedAgent
 
         // A recorded response belongs to the test harness, outside both agents' clones and prompts.
         var replay = Path.GetFullPath("../../../replay");
+        if (assignment.StartsWith("Review the checked commit", StringComparison.Ordinal))
+        {
+            // Judge what the reviewer can actually see in its checkout, independently of the prompt.
+            if (Value(args, "--model") == "offline-unavailable")
+                return 3;
+            if (File.Exists("slow-review.txt"))
+                await Task.Delay(6000);
+            var extra = File.Exists("unrequested.txt");
+            var reply = File.Exists("invalid-review.txt") ? "{}" : JsonSerializer.Serialize(new
+            {
+                summary = extra ? "Unexpected scope." : "Within scope.",
+                comments = extra
+                    ? new[] { new { blocking = true, text = "Remove the unrequested file." },
+                        new { blocking = false, text = "Consider a clearer name." } }
+                    : [new { blocking = false, text = "Consider a clearer name." }]
+            });
+            Finish(reply, 1);
+            return 0;
+        }
         if (assignment.StartsWith("Draft private acceptance tests", StringComparison.Ordinal))
         {
             var reply = await File.ReadAllTextAsync(Path.Combine(replay, "draft.json"));

@@ -486,6 +486,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("requirements_version");
 
+                    b.Property<string>("ReviewHistory")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("reviews");
+
                     b.Property<string>("RunState")
                         .HasColumnType("text")
                         .HasColumnName("run_state");

@@ -72,7 +72,11 @@ internal sealed class TaskAttempt
     public string? VerdictReason { get; set; }
     // A setup draft has no verification report, only this evidence file.
     public string? CheckEvidence { get; set; }
+    public ReviewHistory? ReviewHistory { get; set; }
 }
+
+// Replaced as a unit under the task lock. Failed reviewer launches stay alongside the eventual verdict.
+internal sealed record ReviewHistory(ReviewDetails[] Runs);
 
 internal sealed class TaskQuestion
 {

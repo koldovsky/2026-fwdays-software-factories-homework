@@ -2,6 +2,7 @@
 # Default to an offline replay of the recorded Python answer. Only -Live contacts a running factory.
 param(
     [switch] $Live,
+    [switch] $Review,
     [ValidateSet('claude-code','codex','both')][string] $Agent = 'claude-code',
     [string] $Candidate = (Join-Path $PSScriptRoot '../../KBD-01-Python/candidate'),
     [int] $Port = 5080,
@@ -27,6 +28,17 @@ function Wait-FactoryTask($id) {
     return $task
 }
 
+function Get-Reviewer($author) {
+    if (!$Review) { return $null }
+    if ($author -eq 'codex') { return @{ agent = 'claude-code'; model = 'haiku' } }
+    return @{ agent = 'codex' }
+}
+
+function Get-RunSummary($runs) {
+    $runs | Where-Object runState | Select-Object runId, agent, model, runState, commitSha, verdict,
+        verdictReason, inputTokens, outputTokens, @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } }
+}
+
 function Invoke-ConverterTask($api, $source) {
     # A committed skeleton lets the baseline pass before there is an implementation.
     git init --quiet -b main $source
@@ -47,6 +59,7 @@ class Metadata(unittest.TestCase):
     $project = Send-FactoryRequest projects @{
         name = "kbd-$([guid]::NewGuid())"; repository = $source; base = (git -C $source rev-parse HEAD)
         agent = $first; model = if ($first -eq 'claude-code') { 'haiku' }
+        review = Get-Reviewer $first
         checks = @('python -m compileall -q kbd tests', 'python -m unittest discover -s tests')
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
@@ -67,7 +80,7 @@ class Metadata(unittest.TestCase):
             foreach ($author in $authors) {
                 if ($author -ne $first) {
                     $project = Send-FactoryRequest "projects/$($project.projectId)/agent" @{
-                        versionId = $project.versionId; agent = $author
+                        versionId = $project.versionId; agent = $author; review = Get-Reviewer $author
                     }
                 }
                 $clock.Start()
@@ -79,20 +92,27 @@ class Metadata(unittest.TestCase):
                 $passed = $code.stage -eq 'Done' -and $code.holdoutVersion -eq $draft.holdoutVersion -and
                     $code.baseSha -eq $draft.baseSha -and $code.attempts.Count -gt 0 -and
                     !($code.attempts | Where-Object agent -ne $author)
+                $reviews = @($code.attempts.reviews | Where-Object runId | Select-Object runId, agent, model, round,
+                    commitSha, fallback, outcome, inputTokens, outputTokens,
+                    @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+                if ($Review) {
+                    $passed = $passed -and $reviews.Count -gt 0 -and $reviews[-1].outcome -eq 'Accepted' -and
+                        $reviews[-1].commitSha -eq $code.commitSha -and $reviews[-1].agent -ne $author
+                }
                 $results += [ordered]@{
                     agent = $author; codeTask = $id; commit = $code.commitSha; question = $code.question.kind
                     verdict = if ($passed) { 'Passed' } else { 'Incomplete' }
                     seconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
-                    attempts = @($code.attempts | Select-Object runId, agent, model, runState, commitSha, verdict,
-                        verdictReason, inputTokens, outputTokens, @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+                    attempts = @(Get-RunSummary $code.attempts)
+                    reviews = $reviews
                 }
                 Write-Host "$author $($results[-1].verdict) $($code.commitSha)"
             }
         }
     }
-    $attempts = @($draft.attempts | Where-Object runState | Select-Object runId, agent, model, runState,
-        inputTokens, outputTokens, @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+    $attempts = @(Get-RunSummary $draft.attempts)
     foreach ($result in $results) { $attempts += $result.attempts }
+    $allRuns = $attempts + @($results | ForEach-Object { $_.reviews })
     $result = [ordered]@{
         mode = if ($Live) { 'live' } else { 'offline' }
         recordedAnswer = if (!$Live) { $recording }
@@ -106,8 +126,8 @@ class Metadata(unittest.TestCase):
         authors = $results
         attempts = $attempts
         seconds = [math]::Round($clock.Elapsed.TotalSeconds, 2)
-        estimatedUsd = if (!$Live) { 0 } elseif ($attempts.Count -and !($attempts | Where-Object { $null -eq $_.estimatedUsd })) {
-            ($attempts | Measure-Object estimatedUsd -Sum).Sum
+        estimatedUsd = if (!$Live) { 0 } elseif ($allRuns.Count -and !($allRuns | Where-Object { $null -eq $_.estimatedUsd })) {
+            ($allRuns | Measure-Object estimatedUsd -Sum).Sum
         }
     }
     $result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $Report

@@ -112,6 +112,16 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
             if (!IsName(agent.Name) || agent.Model != null && !IsName(agent.Model))
                 throw new ArgumentException("An agent and a model are single words.", nameof(settings));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(agent.TimeLimitMinutes);
+            if (agent.Review is { } review)
+            {
+                if (!IsName(review.Agent) || review.Agent == agent.Name ||
+                    review.Model != null && !IsName(review.Model))
+                    throw new ArgumentException("Select a different agent for review.", nameof(settings));
+                if (review.FallbackModel is { } fallback &&
+                    (!IsName(fallback) || agent.Model == null || fallback == agent.Model))
+                    throw new ArgumentException("Fallback needs distinct, explicit author and fallback models.");
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(review.RoundLimit);
+            }
         }
     }
 

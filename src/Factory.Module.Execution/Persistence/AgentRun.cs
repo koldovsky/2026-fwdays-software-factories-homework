@@ -42,8 +42,9 @@ internal sealed class AgentRun
     public string[] Problems { get; set; } = [];
 
     public string Directory => Path.Combine(DataDirectory, "runs", Id.ToString("N"));
-    // A task keeps one clone for all its runs. Each run keeps its own output.
-    public string? TaskDirectory => TaskId is { } task ? Path.Combine(DataDirectory, "tasks", task.ToString("N")) : null;
+    // Writers share the task clone. Each reply, including a review, starts from its own exact checkout.
+    public string? TaskDirectory => !ReplyOnly && TaskId is { } task
+        ? Path.Combine(DataDirectory, "tasks", task.ToString("N")) : null;
     public string WorkDirectory => Path.Combine(TaskDirectory ?? Directory, "work");
     public string Branch => $"factory/{TaskId ?? Id:N}";
     // Results live apart from the source repository, so a later clone does not receive them.

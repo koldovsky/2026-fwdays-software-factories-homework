@@ -25,7 +25,7 @@ public interface IAgentRuns
 }
 
 // Setup runs in the clone before the agent starts and is bounded by CommandTimeout. TimeLimit bounds the agent.
-// Runs with the same TaskId share one clone: a later run continues where the earlier one stopped, without
+// Writers with the same TaskId share one clone: a later run continues where the earlier one stopped, without
 // cloning or setup. Its work must then build on Since and go beyond it.
 public sealed record AgentRunRequest(Guid RunId, Guid ProjectId, Guid ConfigurationVersionId, string Agent,
     string? Model, AgentBilling Billing, TimeSpan TimeLimit, string Repository, string Base, string? Setup,

@@ -62,7 +62,12 @@ public class ValidationTests
             new AgentSettings(Model: ""),
             new AgentSettings(Model: "--dangerous"),
             new AgentSettings(Model: "two words"),
-            new AgentSettings(TimeLimitMinutes: 0)
+            new AgentSettings(TimeLimitMinutes: 0),
+            new AgentSettings(Review: new("claude-code")),
+            new AgentSettings(Review: new("codex", RoundLimit: 0)),
+            new AgentSettings(Review: new("codex", Model: "--option")),
+            new AgentSettings(Review: new("codex", FallbackModel: "other")),
+            new AgentSettings(Model: "same", Review: new("codex", FallbackModel: "same"))
         })
             await Assert.ThrowsAnyAsync<ArgumentException>(() =>
                 projects.RegisterAsync("Mock", new ProjectSettings(1, Agent: agent)));

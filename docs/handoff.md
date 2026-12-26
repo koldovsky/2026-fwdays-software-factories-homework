@@ -1,6 +1,6 @@
 # Implementation handoff
 
-**Next · Step 7.** Add [review by the other provider](plan.md#review-by-another-provider). [Step 6](memory.md#plan-step-6--second-provider--26-december-2026) added Codex and [paired KBD-01 replay](../README.md#replay-kbd-01). See the checkpoint for the live comparison. [Step 5](memory.md#plan-step-5--holdout-tests--26-december-2026) added private suites that the owner approves before use. Filesystem isolation comes in Step 12.
+**Next · Step 7.5.** Add [automatic local integration](plan.md#task-merges-and-delivery). [Step 7](memory.md#plan-step-7--review--26-december-2026) adds opt-in review after verification. [Step 6](memory.md#plan-step-6--second-provider--26-december-2026) added Codex and [paired KBD-01 replay](../README.md#replay-kbd-01). Check the pending private suite decision before any live comparison. [Step 5](memory.md#plan-step-5--holdout-tests--26-december-2026) added private suites that the owner approves before use. Filesystem isolation comes in Step 12.
 
 The [setup agent](memory.md#plan-step-4--setup-agent--26-december-2026) and the [C#](KBD-01-CSharp.md) and [Python](KBD-01-Python.md) coding tasks passed their live proofs. The Unicode distance rule remains open. The controller [creates and migrates](memory.md#plan-step-3--database--25-december-2026) the database on the installed PostgreSQL. The [current plan](plan.md#steps) starts at 1. Steps 1 to 9o below document the earlier work.
 

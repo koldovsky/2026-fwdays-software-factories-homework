@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Factory.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -147,6 +148,9 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         attempt.Property(x => x.Verdict).HasColumnName("verdict").HasConversion<string>();
         attempt.Property(x => x.VerdictReason).HasColumnName("verdict_reason");
         attempt.Property(x => x.CheckEvidence).HasColumnName("check_evidence");
+        attempt.Property(x => x.ReviewHistory).HasColumnName("reviews").HasColumnType("jsonb").HasConversion(
+            history => JsonSerializer.Serialize(history, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<ReviewHistory>(json, JsonSerializerOptions.Web)!);
         attempt.HasIndex(x => new { x.TaskId, x.Number }).IsUnique();
         task.HasMany(x => x.Attempts).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Restrict);
 

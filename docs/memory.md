@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 6 are implemented. [Next session](#next-session) starts Step 7.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 7 are implemented. See [next session](#next-session) for pending live proof and local integration.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). Step 7.5 adds local integration. Step 13 adds external delivery.
 
@@ -530,10 +530,16 @@ Implementation choices pending feedback include using the default file login for
 
 [Offline KBD-01](../README.md#replay-kbd-01) used the same saved Step 3 answer, base, commands, approved synthetic suite and limits with both CLI formats. The stand-ins passed on commits `2e342f4` and `0aba090` in one attempt each, 31.28 seconds total. Their token numbers are synthetic.
 
-Windows built with no warnings or errors. All 45 selected tests passed against disposable PostgreSQL, including architecture, agent runs and factory tasks. Both scripted authors failed the same holdout and repaired it. The Linux Docker test is running separately.
+Windows built with no warnings or errors. All 45 selected tests passed against disposable PostgreSQL, including architecture, agent runs and factory tasks. Both scripted authors failed the same holdout and repaired it. The first Linux Docker run disconnected with an unexpected EOF. With the same image and an 800 MB container limit all 16 selected agent, architecture and comparison tests passed. No live Linux provider was used.
 
 The owner authorized a live subscription comparison on the synthetic Python task. Both CLI logins reported subscriptions. Claude Haiku produced a 13-check draft on the first run. Task `01a2b2eb-3951-773a-b431-6b8340e6e8e0` is waiting for approval. Keep the scripts and transcripts out of Git.
 
+## Plan Step 7 · Review · 26 December 2026
+
+The owner asked to commit Step 6 and proceed to Step 7. Commit `01d8750` contains the provider work. [Review](architecture.md#step-7-of-the-plan--review) follows the plan for fresh context, blocking comments and human resolution. Review is opt-in. The project names a second provider and can allow a different model on the author's provider if the first reviewer cannot run. These settings, the JSON reply format and manual retry after an invalid review are implementation choices pending feedback.
+
+[Paired KBD-01 replay with review](../README.md#review-a-checked-commit) took 45.97 seconds on Windows. The Codex stand-in accepted `5868ec4` from the Claude stand-in. The roles reversed for `c15ae14`. Both ran the same saved Python implementation, with one approved fixture and two successful project commands. This proves routing and SHA binding. Whether a live reviewer catches the planted change is unproven. No paid Step 7 call was made.
+
 ## Next session
 
-The owner requested Step 7 after the Step 6 commit. Add review by the other provider, with the planted extra change and unresolved disagreement proofs. The proposed Unicode distance unit is code points, pending owner confirmation.
+The Step 6 live comparison awaits the owner's private suite decision. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [7.5 · automatic local integration](plan.md#task-merges-and-delivery). The proposed Unicode distance unit is code points, pending owner confirmation.

@@ -68,7 +68,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 current?.CommitSha, attempt.Verdict?.ToString(), attempt.VerdictReason,
                 report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
-                current?.RunDirectory, current?.Agent));
+                current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? []));
         }
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
@@ -104,7 +104,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             return AnswerResult.AlreadyResolved;
         var allowed = answer == TaskAnswer.Stop || question.Kind switch
         {
-            TaskQuestionKind.Approval => answer is TaskAnswer.Approve or TaskAnswer.Reject,
+            TaskQuestionKind.Approval or TaskQuestionKind.Disagreement => answer is TaskAnswer.Approve or TaskAnswer.Reject,
             TaskQuestionKind.Failing => answer is TaskAnswer.Retry or TaskAnswer.Reject ||
                 // Something must be left to check.
                 answer == TaskAnswer.DropFailing && SetupDraft.FromJson(task.Draft!).Checks.Count > 0,
@@ -124,7 +124,12 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             task.State = TaskState.Cancelled;
         else if (answer is TaskAnswer.Approve or TaskAnswer.DropFailing)
         {
-            if (task.Kind == TaskKind.Holdout)
+            if (question.Kind == TaskQuestionKind.Disagreement)
+            {
+                if (task.LatestAttempt?.Verdict != Verdict.Passed)
+                    throw new InvalidOperationException("Only a checked commit can resolve a disagreement.");
+            }
+            else if (task.Kind == TaskKind.Holdout)
             {
                 if (await HoldoutSuite.LoadAsync(task.DataDirectory, task.Draft!, token) == null)
                     throw new ArgumentException("The proposed holdout is missing or changed. Reject to redraft.");
@@ -170,7 +175,9 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             // A person asked for this attempt, so it does not use up the limit.
             task.Draft = null;
             task.GrantedAttempts++;
-            if (task.Kind == TaskKind.Holdout)
+            if (kind == TaskQuestionKind.Disagreement)
+                task.NextAttempt(latest!.CommitSha!, $"The owner requested changes to {latest.CommitSha}: {comment}");
+            else if (task.Kind == TaskKind.Holdout)
                 task.NextAttempt(task.BaseSha!, $"The owner rejected the draft. Draft again. Owner feedback: {comment}");
             else
                 task.NextAttempt(latest!.CommitSha!, SetupMessages.SentBack(comment, question.Prompt));
@@ -193,20 +200,22 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
 
     public async Task<bool> CancelAsync(Guid taskId, CancellationToken token)
     {
-        TaskAttempt? attempt;
+        Guid? runId;
         await using (var transaction = await db.Database.BeginTransactionAsync(token))
         {
             var task = await db.LockFactoryTaskAsync(taskId, token);
             if (task is null || task.Stage == TaskStage.Done || task.State == TaskState.Cancelled)
                 return false;
             task.State = TaskState.Cancelled;
-            attempt = task.LatestAttempt;
+            var attempt = task.LatestAttempt;
+            runId = task.Stage == TaskStage.AiReview ? attempt?.ReviewHistory?.Runs.LastOrDefault()?.RunId :
+                attempt is { RunState: null } ? attempt.Id : null;
             await db.SaveChangesAsync(token);
             await transaction.CommitAsync(token);
         }
         db.ChangeTracker.Clear();
-        if (attempt is { RunState: null })
-            await runs.RequestStopAsync(attempt.Id, token);
+        if (runId.HasValue)
+            await runs.RequestStopAsync(runId.Value, token);
         return true;
     }
 

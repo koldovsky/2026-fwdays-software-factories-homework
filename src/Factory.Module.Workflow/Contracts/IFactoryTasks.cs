@@ -28,12 +28,12 @@ public interface IFactoryTasks
 // Setup drafts project commands. Holdout drafts private checks for one public request.
 public enum TaskKind { Code, Setup, Holdout }
 
-// The columns of the board. The AI and human reviews come with later steps of the plan.
+// The columns of the board.
 public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Done }
 
 public enum TaskState { Active, WaitingForHuman, Cancelled }
 
-// An Approval question takes Approve or Reject. A Failing one takes Retry, Reject or DropFailing, which saves only
+// Approval and Disagreement take Approve or Reject. Failing takes Retry, Reject or DropFailing, which saves only
 // the commands that passed. Every other question takes Retry. Stop answers any of them.
 public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 
@@ -41,7 +41,8 @@ public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 // Run: an attempt cannot start or was stopped. Project: the project's settings cannot be used.
 // Approval: drafted commands all pass and wait for the owner. Failing: the project does not pass one of them.
 // Setup: the agent found no command that could be a check.
-public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing }
+// Review: no valid verdict. Disagreement: the last permitted round still has blocking comments.
+public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing, Review, Disagreement }
 
 public sealed record TaskSummary(Guid TaskId, Guid ProjectId, TaskKind Kind, string Title, TaskStage Stage,
     TaskState State, DateTimeOffset CreatedAt);
@@ -57,4 +58,10 @@ public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind,
 // RunState is null until the attempt's agent run exists. CostUsd is the agent's own estimate.
 public sealed record TaskAttemptDetails(Guid RunId, int Number, string? RunState, IReadOnlyList<string> Problems,
     string? CommitSha, string? Verdict, string? VerdictReason, string? EvidencePath, string? Model, decimal? CostUsd,
-    long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent);
+    long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent, IReadOnlyList<ReviewDetails> Reviews);
+
+public enum ReviewOutcome { Pending, Accepted, ChangesRequested, Unavailable, Invalid, Stopped }
+public sealed record ReviewComment(bool Blocking, string Text);
+public sealed record ReviewDetails(Guid RunId, Guid VersionId, int Round, string CommitSha, string Agent,
+    string? Model, bool Fallback, ReviewOutcome Outcome, string? Summary = null, ReviewComment[]? Comments = null,
+    decimal? CostUsd = null, long? InputTokens = null, long? OutputTokens = null);

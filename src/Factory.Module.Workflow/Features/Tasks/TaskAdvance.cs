@@ -66,6 +66,9 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             case TaskStage.Checks:
                 await CheckCommitAsync(task, token);
                 break;
+            case TaskStage.AiReview:
+                await StartReviewAsync(task, token);
+                break;
         }
     }
 
@@ -151,6 +154,48 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         // A cancel that arrived before the run was recorded found nothing to stop.
         if (await db.FactoryTasks.AnyAsync(t => t.Id == task.Id && t.State == TaskState.Cancelled, token))
             await runs.RequestStopAsync(attempt.Id, token);
+    }
+
+    private async Task StartReviewAsync(FactoryTask task, CancellationToken token)
+    {
+        var attempt = task.LatestAttempt!;
+        var review = attempt.ReviewHistory?.Runs.LastOrDefault();
+        if (review?.Outcome == ReviewOutcome.Pending && await runs.GetAsync(review.RunId, token) != null)
+            return; // A follower or the durable completion event will finish this run.
+
+        var current = await projects.GetCurrentAsync(task.ProjectId, token);
+        var author = await runs.GetAsync(attempt.Id, token);
+        if (current?.Settings.Agent is not { Review: not null } agent || author == null ||
+            author.Agent != agent.Name || attempt.Verdict != Verdict.Passed || attempt.CommitSha != author.CommitSha)
+        {
+            await AskAsync(task.Id, TaskStage.AiReview, TaskQuestionKind.Review,
+                "The author or review settings changed. Restore the settings and retry, or stop?", token);
+            return;
+        }
+        if (review?.Outcome != ReviewOutcome.Pending || review.VersionId != current.VersionId)
+        {
+            if (!await ChangeAsync(task.Id, TaskStage.AiReview,
+                locked => review = ReviewFlow.Schedule(locked, current, fallback: false), token))
+                return;
+        }
+        try
+        {
+            await runs.StartAsync(new AgentRunRequest(review!.RunId, task.ProjectId, review.VersionId,
+                review.Agent, review.Model,
+                current.Settings.Billing == BillingMode.Api ? AgentBilling.ApiKey : AgentBilling.Subscription,
+                TimeSpan.FromMinutes(agent.TimeLimitMinutes), author.CandidateRepository, review.CommitSha,
+                null, Timeout(current.Settings.Source!), ReviewFlow.Brief(task, review), task.DataDirectory,
+                task.Id, ReplyOnly: true), token);
+        }
+        catch (ArgumentException)
+        {
+            // An unregistered provider has no run and will send no completion event.
+            await ChangeAsync(task.Id, TaskStage.AiReview,
+                locked => ReviewFlow.Complete(locked, review!, null, author, current), token);
+            return;
+        }
+        if (await db.FactoryTasks.AnyAsync(t => t.Id == task.Id && t.State == TaskState.Cancelled, token))
+            await runs.RequestStopAsync(review.RunId, token);
     }
 
     private async Task CheckCommitAsync(FactoryTask task, CancellationToken token)

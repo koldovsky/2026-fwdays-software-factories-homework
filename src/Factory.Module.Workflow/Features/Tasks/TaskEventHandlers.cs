@@ -17,6 +17,18 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
         if (envelope.Context.TaskId is not Guid taskId)
             return;
         var task = await db.LockFactoryTaskAsync(taskId, cancellationToken);
+        if (task is { Stage: TaskStage.AiReview, LatestAttempt: { } checkedAttempt } &&
+            checkedAttempt.ReviewHistory?.Runs.LastOrDefault() is { Outcome: ReviewOutcome.Pending } review &&
+            review.RunId == message.RunId)
+        {
+            var reviewer = await runs.GetAsync(message.RunId, cancellationToken)
+                ?? throw new InvalidOperationException("The reviewer run is missing.");
+            var author = await runs.GetAsync(checkedAttempt.Id, cancellationToken)
+                ?? throw new InvalidOperationException("The checked writer run is missing.");
+            ReviewFlow.Complete(task, review, reviewer, author,
+                await projects.GetCurrentAsync(task.ProjectId, cancellationToken));
+            return;
+        }
         var attempt = task?.Attempts.SingleOrDefault(a => a.Id == message.RunId);
         if (task is null || attempt is not { RunState: null })
             return;
@@ -58,7 +70,7 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
     }
 }
 
-internal sealed class TaskCheckedHandler(ICandidateVerifier verifier)
+internal sealed class TaskCheckedHandler(ICandidateVerifier verifier, IProjectRegistry projects)
     : IEventHandler<CandidateChecked, WorkflowDbContext>
 {
     public async Task HandleAsync(WorkflowDbContext db, CandidateChecked message, EventEnvelope envelope,
@@ -89,7 +101,13 @@ internal sealed class TaskCheckedHandler(ICandidateVerifier verifier)
                 $"Commit {attempt.CommitSha} could not be judged ({report.Reason}). Evidence: {report.EvidencePath}. " +
                 "Retry the check, or stop the task?");
         else if (report.Verdict == Verdict.Passed)
-            task.Stage = TaskStage.Done;
+        {
+            var current = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);
+            if (current == null)
+                task.Ask(TaskQuestionKind.Check, "Project unavailable. Restore the project and retry, or stop?");
+            else
+                task.Stage = current.Settings.Agent?.Review == null ? TaskStage.Done : TaskStage.AiReview;
+        }
         else if (report.Reason == "HoldoutFailed")
         {
             var requirement = await verifier.ReadFailedRequirementAsync(report, cancellationToken);

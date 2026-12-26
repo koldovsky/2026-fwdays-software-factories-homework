@@ -7,7 +7,7 @@ namespace Factory.Module.Execution.Features.Agents;
 // The run's clone: made before the agent starts and inspected after it has ended.
 internal static class AgentWorkspace
 {
-    // A clone with no remote, on its own branch, after the project's setup command. A task's later runs reuse
+    // A clone with no remote, on its own branch, after the project's setup command. A task's later writers reuse
     // it as it was left, and what setup changed is remembered beside it.
     public static async Task<(string StartingSha, string[] Baseline)> PrepareAsync(AgentRun run, string? since,
         string? setup, TimeSpan commandTimeout, CancellationToken token)

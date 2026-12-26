@@ -2,6 +2,8 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
+**Plan Step 7 · Review.** [Ask the other provider to review a checked commit](#review-a-checked-commit). Blocking findings go back to the author. A disagreement that lasts three rounds comes to you.
+
 **Plan Step 6 · Two providers.** [Choose Codex or Claude Code](#give-an-agent-a-task) for the same workflow. [Compare both on KBD-01](#replay-kbd-01) with one starting commit and one approved set of private tests.
 
 **Plan Steps 4 and 5.** A [setup task](#let-an-agent-draft-the-commands) drafts a new project's commands for your approval. A [holdout task](#judge-a-task-with-private-tests) drafts private checks for a public request.
@@ -544,13 +546,15 @@ A task is written text for one project. The factory works through these stages. 
 | ToDo | Waits its turn. The factory then runs the project's setup and checks on the unchanged project. If they fail, it asks you and starts no agent |
 | InProgress | An agent works in the task's own clone |
 | Checks | The project's commands run on the exact commit in a fresh clone, followed by any approved holdouts attached to this task |
-| Done | The commit passed. It is kept, not merged |
+| AiReview | If configured, a second agent reviews the checked commit in a fresh clone |
+| HumanReview | A draft needs approval or the last allowed review round still has blocking findings |
+| Done | The commit passed the required checks and any configured review was resolved. The factory keeps it for later integration |
 
 [Step 7.5](docs/plan.md#task-merges-and-delivery) will add automatic local merges so dependent tasks inherit accepted work. Step 13 will deliver one external PR per top-level request, with your approval of the exact final commit before merge.
 
 An unfinished run or a failed check goes to the next attempt, in the same clone, with a description of what was wrong. After 3 attempts, the default, the task asks you. One task is worked on at a time.
 
-**Done covers only the checks selected for this task.** By default these are the project's own commands. Attach [private tests](#judge-a-task-with-private-tests) to cover cases outside the commit. Review by another model comes in Step 7.
+**Done covers only the checks selected for this task.** By default these are the project's own commands. Attach [private tests](#judge-a-task-with-private-tests) to cover cases outside the commit and configure [review](#review-a-checked-commit) to catch changes outside the request.
 
 **This calls a paid model and lets it run any command with your user rights**, as [below](#give-an-agent-a-task). The API has no login and answers only this computer.
 
@@ -657,6 +661,40 @@ Run the stand-in proof after building the solution. A hardcoded implementation p
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~Holdout"
 ```
+
+### Review a checked commit
+
+Include `review` when registering a project to allow a second provider to see its code. The example uses Claude Code to write and Codex to review. Swap the agents and move `haiku` to the Claude Code side to reverse the roles. Omit `review` to keep the checks-only workflow.
+
+```json
+{
+  "name": "shop",
+  "repository": "D:/work/shop",
+  "base": "main",
+  "checks": ["npm test"],
+  "agent": "claude-code",
+  "model": "haiku",
+  "review": { "agent": "codex", "roundLimit": 3 }
+}
+```
+
+The same `review` object can accompany the versioned project agent edit. Omitting it on edit keeps the existing reviewer. Set `review.model` to choose a model. An optional `review.fallbackModel` authorizes a different model on the author's provider if the reviewer cannot run. This requires an explicit author model. Both providers use the project's billing mode and per-run time limit. Each reviewer call can incur charges.
+
+Inspect `attempts[].reviews` on `GET /tasks/<taskId>` for the SHA, provider, model, fallback flag, usage and comments. Only blocking comments trigger a repair. Each new commit goes through the project checks, any holdouts and a fresh review. The author attempt limit still applies. [How review recovers](docs/architecture.md#step-7-of-the-plan--review).
+
+| Question | Answers |
+| --- | --- |
+| `Review` | `Retry` reviews the same checked commit after a failed or invalid reply. `Stop` cancels |
+| `Disagreement` | Read both positions. `Approve` accepts this checked SHA. `Reject` with a comment gives the author another attempt. `Stop` cancels |
+
+Use the [normal answers endpoint](#take-a-task-to-a-verified-commit). To exercise the review loop with no provider credentials, build and run the [disposable PostgreSQL harness](#check-migration-ownership).
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Review_|FullyQualifiedName~Invalid_review"
+pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Agent both -Review
+```
+
+The first command plants an unrequested file that passes every automated check. The scripted reviewer detects its presence, then accepts the repair. Another test leaves it in place for three rounds. The second command replays the Python answer with each provider reviewing the other. The summary omits comment text. Adding `-Live` requires separate authorization for paid calls.
 
 ### Replay KBD-01
 
