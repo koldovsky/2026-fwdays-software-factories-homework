@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-26T17-43-50-747Z-98150751",
+  "verdict": "REJECTED",
+  "release": "WAIT_FOR_HUMAN",
+  "sha256": "13f8ed8af8e5f59c8b08d185015f940aed87004bb85c7ea8a80fdc39594e2363",
+  "caseBankSha256": "32c16b81786de77bffe2c09d604be197657637d7e1bf64638c0d3af672761ba9",
+  "checkerSha256": "b8e5d93d25483ff0bc003fedc4b6ccda80233387faef8ff62cf72102715c1015",
+  "groups": [
+    {
+      "name": "holdout",
+      "passed": 2,
+      "total": 3
+    }
+  ],
+  "failures": [
+    {
+      "id": "public-annual",
+      "passed": false,
+      "reason": "рік 1, поле interest"
+    }
+  ]
+}

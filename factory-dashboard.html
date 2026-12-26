@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Маршрут фабрики · CALC-01</title>
+  <style>
+    html{overflow-anchor:none;scroll-behavior:auto}
+    :root{font-family:system-ui,-apple-system,sans-serif;color:#20352a;background:#f2f5f1;line-height:1.5}*{box-sizing:border-box}body{margin:0}button{font:inherit}button:focus-visible{outline:3px solid #679aef;outline-offset:3px}[hidden]{display:none!important}
+    .top{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #d9e4da;box-shadow:0 2px 10px #20352a0c}.top-inner{max-width:960px;margin:auto;padding:14px 20px;display:flex;align-items:center;gap:18px}.brand{font-size:17px;font-weight:800;color:#205e39;white-space:nowrap}.top-progress{flex:1;min-width:0}.progress-label{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#52665a}.track{height:6px;background:#e4ece4;border-radius:9px;overflow:hidden;margin-top:5px}.fill{height:100%;background:#34794e;width:0}.jump{border:1px solid #c5d8c8;background:#f1f7f1;color:#245b38;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer}
+    main{max-width:960px;margin:auto;padding:24px 20px 60px}h1{font-size:clamp(25px,4vw,36px);line-height:1.18;margin:0 0 6px;color:#193e29}h2,h3,h4,p{margin:0}.intro{color:#596a5f;margin-bottom:22px}.step{scroll-margin-top:90px;border:1px solid #dce6dd;background:#fff;border-radius:15px;margin:0 0 12px;overflow:hidden}.step[data-state="current"]{border:2px solid #39805a;box-shadow:0 4px 16px #245d3510}.step[data-state="running"]{border:2px solid #4278ba}.step[data-state="blocked"]{border:2px solid #b76a26}.step-head{display:flex;align-items:center;gap:12px;padding:16px 19px}.number{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e9efe9;color:#52665a;font-size:13px;font-weight:800;flex-shrink:0}.step[data-state="done"] .number{background:#297447;color:white}.step[data-state="current"] .number{background:#297447;color:white}.step[data-state="running"] .number{background:#3468aa;color:white}.step-name{flex:1;min-width:0;font-size:19px;color:#23432e;line-height:1.3}.badge{font-size:11px;font-weight:750;padding:5px 9px;border-radius:20px;background:#edf1ed;color:#607066;white-space:nowrap}.step[data-state="current"] .badge,.step[data-state="done"] .badge{background:#e0f2e4;color:#205e39}.step[data-state="running"] .badge{background:#e5efff;color:#24558f}.step[data-state="blocked"] .badge{background:#fff0dc;color:#884916}
+    .step-body{border-top:1px solid #e6ece6;padding:18px 20px 20px;display:grid;gap:16px}.section-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#55705d;font-weight:800;margin-bottom:5px}.description{color:#405548;font-size:15px}.input-box,.report-box{border:1px solid #dce7dd;border-radius:9px;background:#f7faf7;padding:12px 14px;min-width:0}.input-box pre,.report-box pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:5px 0 0;max-height:420px;overflow:auto;color:#304438}.input-box pre{font-family:inherit;font-size:14px;max-height:260px}.action{justify-self:start;border:0;border-radius:9px;background:#286b45;color:white;font-weight:750;padding:11px 16px;cursor:pointer}.action:disabled{background:#e3e9e3;color:#657369;cursor:default}.report-box{background:#f8faf8}.report-box h4{font-size:13px;color:#30553c}.report-box[data-result="bad"]{border-color:#e6c4a6;background:#fff7ed}.report-box[data-result="live"]{border-color:#b7cceb;background:#eef5ff}.report-box[data-result="bad"] h4{color:#884916}.report-stack{display:grid;gap:9px}.metrics{font-size:12px;color:#586b5e}.empty{color:#68796d;font-size:13px}.next-note{font-size:13px;color:#56705e}.offline{color:#884916}
+    @media(max-width:600px){.top-inner{padding:10px 12px;gap:10px;flex-wrap:wrap}.brand{font-size:14px}.top-progress{min-width:110px}.jump{padding:5px 8px}main{padding:18px 10px 40px}.step-head{padding:12px}.step-body{padding:14px 12px}.step-name{font-size:16px}.badge{font-size:10px}.step{scroll-margin-top:115px}}
+  .step-metrics{padding:9px 19px;border-top:1px solid #e6ece6;background:#f8faf8}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-inner"><div class="brand">Factory walkthrough</div><div class="top-progress"><div class="progress-label"><span id="current-label">Підключення</span><span id="progress-label">0 / 14</span></div><div class="track"><div class="fill" id="fill"></div></div></div><button class="jump" id="jump" type="button">До поточного кроку ↓</button></div></header>
+  <main><h1>Маршрут фабрики</h1><p class="intro">Симулятор вкладу · CALC-01. Кожен крок показує вхід, дію та результат на цій сторінці.</p><p id="connection" class="offline" hidden>Немає з’єднання з фабрикою. Очікую відповіді.</p><div id="cards"></div></main>
+  <script>
+    if(location.protocol==='file:')location.replace('http://127.0.0.1:4173');
+    const steps = [
+        {title:'Достатність опису',status:'вхідна перевірка',summary:'Перед стартом Maker-а фабрика перевіряє, чи описано мету, входи, правила та видимий результат.',human:['Побачити, чому фрази «зроби нормальний калькулятор» недостатньо.','Порівняти її з конкретним описом CALC-01.'],factory:['Зупинити розмиту задачу й назвати відсутні частини.','Пропустити достатній опис до наступного етапу.'],evidence:'Негативний приклад: відмова через відсутні входи, правила й результат; позитивний приклад: повний опис проходить.',notice:'Maker ще не запускається, якщо з постановки не можна зрозуміти, що саме побудувати.',principles:['1.1','2.1','3.1','6.1'],metrics:['Нечіткий опис → STOP','Повний опис → PASS','LLM на цьому кроці: 0'],actions:[['Перевірити опис задачі','gate-1.4']]},
+        {title:'Постановка задачі',status:'готово',done:true,summary:'Людина описує видимий результат. У CALC-01 це таблиця росту вкладу на 10 років.',human:['Визначити поля, період прогнозу й порядок нарахування.','Погодити текст вимоги до запуску Maker-а.'],factory:['Зберегти ID та версію вимоги.','Порахувати SHA-256, щоб бачити зміну тексту.'],evidence:'target/task.md · CALC-01 v1.0',notice:'Зміна вимоги потребує нового погодження.',principles:['1.1','2.1','6.1'],metrics:['Вимога: CALC-01 v1.0','SHA вимоги: 126318ea9df7…','LLM: 0 токенів на цьому кроці'],actions:[['Відкрити поставлену задачу','view-task']]},
+        {title:'Погодження вимоги',status:'гейт готовий',done:true,summary:'Фабрика звіряє текст задачі з SHA, який погодила людина.',human:['Погодити саме цю версію CALC-01.','Якщо задача змінилася — погодити її знову.'],factory:['Порівняти фактичний і погоджений SHA.','Зупинити змінену задачу зі старим дозволом.'],evidence:'node factory.mjs test 1.1 · погоджений текст проходить, змінений зупиняється.',notice:'Це перевіряє цілісність постановки, не правильність коду.',principles:['1.1','3.1','6.1'],metrics:['Вхід: SHA вимоги','Вихід: PASS або STOP','На цьому кроці LLM не запускається'],actions:[['Запустити перевірку вимоги','gate-1.1']]},
+        {title:'Тестовий договір',status:'гейт готовий',done:true,summary:'До реалізації фіксуємо приклади: конкретний ввід і точний очікуваний результат.',human:['Перевірити формулу й публічні приклади.','Не дозволити Maker-у змінити очікувані відповіді.'],factory:['Переконатися, що задача пов’язана з тестами.','Зупинити крок, коли обов’язковий тест прибраний.'],evidence:'target/projection.test.mjs · публічні приклади; control/calc-cases.json · публічні демонстраційні приклади.',notice:'Maker отримує публічні тести. Контрольні приклади доступні в репозиторії, але не копіюються у workspace Maker-а.',principles:['1.2','4.1','4.2','6.2'],metrics:['Публічні: 5 тестів','Контрольні: 3 публічні кейси','Checker показує тільки кількість і збої'],actions:[['Перевірити зв’язок вимоги з тестами','gate-1.2']]},
+        {title:'Оцінка ризику й меж',status:'гейт готовий',done:true,summary:'Перед зміною формули фабрика вимагає глибші перевірки, ніж для тексту кнопки.',human:['Вибрати ризик і умови передачі людині.','Задати ліміт часу, повторів і зупинки.'],factory:['Поставити дешеві локальні гейти перед Maker-ом.','Зберігати результат кожного проходу.'],evidence:'node factory.mjs test 1.3 · синтетична перевірка політики.',notice:'Локальний run має тайм-аут 5 хвилин і кнопку зупинки; грошова ціна підписки невідома.',principles:['1.3','3.2','3.3','6.1'],metrics:['Тайм-аут одного процесу: 5 хв','Ліміт реалізацій Maker-а: 3','Ручна зупинка: кнопка «Зупинити»'],actions:[['Запустити перевірку ризику','gate-1.3']]},
+        {title:'Maker складає план',status:'готово',done:true,summary:'Codex CLI працює як Maker: отримує задачу та дозволені файли, повертає план без запису.',human:['Переглянути запланований файл і формулу.','Помітити припущення, які треба погодити.'],factory:['Створити окрему тимчасову копію.','Записати Run ID, лог, час і використані токени.'],evidence:'runs/maker/<Run ID>/plan.md · events.jsonl · status.json',notice:'Токени залишаються у звіті; грошову суму панель не показує.',principles:['2.2','3.2','3.3','6.1','6.3'],metrics:['Модель: Codex CLI','Tokenomics: input / cached input / output','Грошову вартість не показуємо'],actions:[['Запустити Maker-а на план','maker-plan']]},
+        {title:'Людина погоджує план',status:'дія людини',summary:'План стає дозволом на запис тільки після окремого кліку людини для цього Run ID.',human:['Звірити межі й файл, який змінюватиметься.','Погодити план або попросити новий.'],factory:['Перевірити, що план має статус PLAN_READY.','Прив’язати погодження до конкретного Run ID.'],evidence:'Погоджений план ID · час погодження · роль human.',notice:'Це локальний запис дії, не криптографічний підпис і не незалежний дозвіл на реліз.',principles:['3.1','5.3','6.1','8.3'],metrics:['Хто погоджує: людина','Що фіксуємо: Run ID + час','Реліз: окрема майбутня дія'],actions:[['Погодити показаний план','approve-plan']]},
+        {title:'Maker реалізує',status:'код готовий',done:true,summary:'Після погодження Codex створює код тільки в target/projection.mjs у тимчасовій копії.',human:['Переглянути кандидат перед перенесенням.','Перевірити логи, час і токени.'],factory:['Обмежити Maker одним дозволеним файлом.','Зупинити процес за тайм-аутом або кнопкою.'],evidence:'runs/maker/<Run ID>/target/projection.mjs · maker-result.md · usage.',notice:'Успішне повідомлення Maker-а не означає, що код прийнятий.',principles:['2.1','2.2','2.3','3.3','5.1','5.2','6.1','6.2','6.3'],metrics:['Спроби рахуються разом із невдалими','Tokenomics та час зберігаються за Run ID','Доларова ціна: н/д'],actions:[['Запустити реалізацію','maker-implement']]},
+        {title:'Перегляд і перенесення кандидата',status:'людський контроль',summary:'Людина дивиться на файл-кандидат. Кнопка переносить лише його у target/projection.mjs.',human:['Переглянути код кандидата.','Натиснути перенесення тільки після огляду.'],factory:['Показати SHA нового файла.','Не переносити інші зміни з тимчасової копії.'],evidence:'Diff/кандидат · SHA до й після перенесення · лог рішення.',notice:'Перенесення ще не є прийманням: далі запускаються тести й Checker.',principles:['4.3','4.4','6.2','6.4'],metrics:['Зміна: тільки projection.mjs','Рішення: людина','Evidence: точний SHA'],actions:[['Застосувати переглянутий файл Maker-а','apply-candidate']]},
+        {title:'Публічні тести · відмова',summary:'Для демо фабрика тимчасово вносить відомий дефект у робочий код і запускає справжні публічні тести. Після відмови маршрут зупиняється.',actions:[['Внести контрольний дефект','public-demo-inject'],['Запустити тести','public-tests-defect']]},
+        {title:'Maker виправляє після відмови',summary:'Maker отримує дефектний код і вивід невдалих публічних тестів. Фабрика застосовує нову версію та повторює тести.',actions:[['Повернути помилку Maker-у','maker-repair'],['Застосувати виправлення','apply-repair'],['Повторити публічні тести','public-tests']]},
+        {title:'Незалежний Checker',status:'перевірка holdout',summary:'Checker читає окремі контрольні дані й перевіряє результат для точного SHA кандидата.',human:['Перевірити PASS/REJECTED і причину.','Пам’ятати, що Checker не дозволяє реліз.'],factory:['Не включати control/ у контекст Maker-а.','Записати checker version, holdout count, SHA й лог.'],evidence:'runs/check/<ID>.json · правильна версія 3/3, дефектна 2/3.',notice:'Це навчальний локальний Checker; виконання кандидата поки не ізольоване від ОС.',principles:['4.1','4.2','4.3','4.5','4.6','4.7','6.2','6.4'],metrics:['Контрольний набір: 3 публічні кейси','Відомий дефект: REJECTED 2/3','Робочий кандидат: ACCEPTED 3/3'],actions:[['Перевірити відомий дефект','checker-defect'],['Перевірити робочий кандидат','checker']]},
+        {title:'Reviewer і повернення версії',status:'окремий агент',summary:'Reviewer отримує вимогу, критерії та diff у чистому контексті. Якщо він просить зміни або не може підтвердити вердикт, контролер відновлює попередній файл.',human:['Побачити конкретний finding: критерій, файл/рядок, відтворення, очікуване й фактичне.','У challenge натиснути кнопку відомого дефекту й перевірити автоматичне повернення.'],factory:['Запустити Reviewer-а окремо від Maker-а й не передавати йому план Maker-а.','Перед кожним перенесенням зберігати попередній SHA; при невдалому рев’ю повертати файл.'],evidence:'runs/reviewer/<ID>/review.md · runs/dashboard/rollbacks/<ID>/rollback.json.',notice:'Для навчального challenge попередній файл відновлюється автоматично; при зміні файла під час рев’ю контролер зупиняється, не перезаписуючи новішу роботу.',principles:['2.4','4.4','4.6','5.3','6.1','6.2','6.4','7.2','8.2'],metrics:['Reviewer input: вимога + diff + публічні докази','Відомий дефект має конкретний контрприклад','Не-APPROVE / помилка → rollback до збереженого SHA'],actions:[['Тимчасово внести відомий дефект (демо)','apply-demo-defect'],['Запустити незалежного Reviewer-а','reviewer-run']]},
+        {title:'Людське рев’ю та реліз',status:'реліз очікує',summary:'Навіть ACCEPTED і Reviewer APPROVE не публікують продукт автоматично. Власник релізу окремо дивиться докази й дозволяє конкретний SHA.',human:['Відкрити робочий калькулятор.','Попросити іншого інженера переглянути diff і докази.'],factory:['Зіставити рішення з конкретним SHA.','Записати HOLD; не публікувати автоматично.'],evidence:'Proof pack · відмова і приймання · незалежний reviewer · коротке відео.',notice:'Автор не має сам дозволяти власний реліз. Зараз кнопка тільки записує очікування незалежного рішення.',principles:['4.4','5.3','6.4','7.2','8.2','8.3'],metrics:['Прийняті зміни: 0 до незалежного дозволу','Грошову суму не показуємо; токени лишаються в обліку','Реліз: WAIT_FOR_HUMAN'],actions:[['Залишити реліз на незалежному рев’ю','release-hold']]}
+      ];
+    const $=s=>document.querySelector(s), cards=$('#cards');
+    const success=new Set(['PASS','EXPECTED_REJECTION','DEFECT_FOUND_AND_ROLLED_BACK','HOLD']);
+    const labels={PASS:'Пройдено',EXPECTED_REJECTION:'Очікувана відмова',FAIL:'Зупинено',RUNNING:'Виконується',DEFECT_FOUND_AND_ROLLED_BACK:'Відмова · код повернуто',REVIEW_FAILED_AND_ROLLED_BACK:'Зупинено · код повернуто',ROLLBACK_BLOCKED:'Повернення заблоковано',STOPPED:'Зупинено',HOLD:'Очікує рішення'};
+    let state=null,online=false,running=-1,error='',syncing=null;
+    const nodes=[], logCache=new Map();
+    function text(el,value){const s=String(value??'');if(el.textContent!==s)el.textContent=s;}
+    function latest(action){return state?.runs?.find(r=>r.action===action);}
+    function time(r){return Date.parse(r?.finished||r?.started||r?.id||'')||0;}
+    function good(a){return success.has(latest(a)?.status);}
+    function done(i){
+      if(!state)return false;
+      if(i===5)return Boolean(state.plan);
+      if(i===6)return Boolean(state.plan&&state.approvedPlanId===state.plan.id);
+      if(i===9)return good('public-demo-inject')&&latest('public-tests-defect')?.status==='EXPECTED_REJECTION'&&time(latest('public-tests-defect'))>time(latest('public-demo-inject'));
+      if(i===10)return good('maker-repair')&&good('apply-repair')&&good('public-tests')&&time(latest('public-tests'))>time(latest('apply-repair'));
+      if(i===11)return good('checker-defect')&&good('checker')&&time(latest('checker-defect'))>time(latest('public-tests'))&&time(latest('checker'))>time(latest('checker-defect'));
+      if(i===12)return good('apply-demo-defect')&&good('reviewer-run')&&time(latest('apply-demo-defect'))>time(latest('checker'))&&time(latest('reviewer-run'))>time(latest('apply-demo-defect'));
+      if(i===13)return good('release-hold')&&time(latest('release-hold'))>time(latest('reviewer-run'));
+      return steps[i].actions.every(([,a])=>success.has(latest(a)?.status));
+    }
+    function current(){if(running>=0)return running;const live=state?.busy&&state.runs.find(r=>r.status==='RUNNING');if(live){const i=steps.findIndex(s=>s.actions.some(([,a])=>a===live.action));if(i>=0)return i;}const i=steps.findIndex((_,n)=>!done(n));return i<0?steps.length-1:i;}
+    function input(i){
+      const sha=state?.currentCodeSha?.slice(0,12)||'ще немає';
+      switch(i){
+        case 0:return 'Опис CALC-01\nМета, вхідні дані, правила розрахунку й видимий результат.';
+        case 1:return state?.task||'Задача завантажується.';
+        case 2:return 'CALC-01 · погоджена версія вимоги та її SHA-256.\nЗмінений текст зі старим дозволом має бути зупинений.';
+        case 3:return 'CALC-01 · пов’язані публічні тести та контрольні очікування.';
+        case 4:return 'Тип зміни · формула розрахунку. План, числова репетиція та повернення версії.';
+        case 5:return 'Погоджена вимога CALC-01 і публічні тести. Maker готує план.';
+        case 6:return state?.plan?.text||'План з’явиться після попереднього кроку.';
+        case 7:return state?.plan?'Погоджений план · '+state.plan.id+'\n\n'+state.plan.text:'Потрібен погоджений план.';
+        case 8:return state?.candidate?'Кандидат · '+state.candidate.sha256.slice(0,12)+'\n\n'+state.candidate.text:'Кандидат з’явиться після Maker-а.';
+        case 9:return 'Робочий код · SHA '+sha+'\nПублічні тести та окремий контрольний дефект.';
+        case 10:return 'Невдалий публічний тест · '+(latest('public-tests-defect')?.output||'очікується')+'\n\nДефектний код · SHA '+sha;
+        case 11:return 'Кандидат · SHA '+sha+'\nОкремий публічний контрольний набір і дефект.';
+        case 12:return 'Вимога CALC-01, критерії, зміни коду й публічні докази. Контрольний дефект для демонстрації повернення.';
+        default:return 'Кандидат · SHA '+sha+'\nРезультати тестів, Checker і Reviewer.';
+      }
+    }
+    function createCards(){steps.forEach((step,i)=>{
+      const card=document.createElement('section');card.className='step';card.id='step-'+i;
+      card.innerHTML='<div class="step-head"><span class="number"></span><h2 class="step-name"></h2><span class="badge"></span></div><div class="step-body" hidden><div><div class="section-label">Опис</div><p class="description"></p></div><div class="input-box"><div class="section-label">Вхід</div><pre></pre></div><button class="action" type="button"></button><div class="reports"><div class="section-label">Виконання та звіт</div><div class="report-stack"></div><p class="empty">Дія ще не запускалася.</p></div></div><p class="metrics step-metrics"></p>';
+      text(card.querySelector('.number'),i+1);text(card.querySelector('.step-name'),step.title);text(card.querySelector('.description'),step.summary);
+      card.querySelector('.action').addEventListener('click',()=>execute(i));cards.append(card);nodes.push(card);
+    });}
+    async function fullLog(run){
+      if(!run.log)return run.output||'';
+      if(!logCache.has(run.log))logCache.set(run.log,fetch('/api/file/'+encodeURIComponent(run.log)).then(r=>r.ok?r.text():run.output||'').catch(()=>run.output||''));
+      return logCache.get(run.log);
+    }
+    function cleanLog(value){return String(value||'').split('\n').filter(line=>!line.includes('[локальний шлях приховано]')&&!line.includes('[системний шлях приховано]')&&!line.includes('[тимчасовий шлях приховано]')).join('\n');}
+    function reportText(run,raw=run.output){
+      let out=cleanLog(raw);
+      if((run.action==='checker'||run.action==='checker-defect')&&!out.includes('Звіт Checker ·')){
+        const sha=out.match(/код SHA ([a-f0-9]+)/)?.[1],verdict=out.includes('REJECTED')?'REJECTED':'ACCEPTED';
+        const report=state?.reports?.find(x=>x.report.sha256?.startsWith(sha||'no-sha')&&x.report.verdict===verdict)?.report;
+        if(report)out+='\n\nЗвіт Checker\n'+report.groups.map(g=>g.name+' · '+g.passed+'/'+g.total).join('\n')+'\n'+(report.failures||[]).map(f=>f.reason).join('\n')+'\nРеліз · '+report.release;
+      }
+      if(run.action==='maker-plan'&&run.makerRunId===state?.plan?.id&&state?.plan&&!out.includes(state.plan.text.trim()))out+='\n\nПлан Maker-а\n'+state.plan.text;
+      return out;
+    }
+    function renderReports(i,card){
+      const stack=card.querySelector('.report-stack'),empty=card.querySelector('.empty');
+      const actions=steps[i].actions.map(x=>x[1]);
+      const runs=(state?.runs||[]).filter(r=>actions.includes(r.action)).slice().reverse();
+      if(i===6&&done(i))runs.push({id:'approval',action:'approve-plan',status:'PASS',title:'Погоджено людиною',output:'План '+state.approvedPlanId+' погоджено.'});
+      empty.hidden=runs.length>0||running===i;const keys=new Set(runs.map(r=>r.id));if(running===i&&!runs.some(r=>r.status==='RUNNING'))keys.add('pending');if(error&&running<0&&current()===i)keys.add('error');
+      [...stack.children].forEach(n=>{if(!keys.has(n.dataset.id))n.remove();});
+      for(const run of runs){
+        let block=[...stack.children].find(n=>n.dataset.id===run.id);
+        if(!block){block=document.createElement('div');block.className='report-box';block.dataset.id=run.id;block.innerHTML='<h4></h4><pre></pre>';stack.append(block);}
+        block.dataset.result=run.status==='RUNNING'?'live':['FAIL','EXPECTED_REJECTION','REVIEW_FAILED_AND_ROLLED_BACK','ROLLBACK_BLOCKED','DEFECT_FOUND_AND_ROLLED_BACK','STOPPED'].includes(run.status)?'bad':'good';
+        text(block.querySelector('h4'),(labels[run.status]||run.status)+' · '+(run.title||run.action));
+        const pre=block.querySelector('pre');text(pre,block._fullText??(reportText(run)||'Очікую виводу…'));
+        if(run.status!=='RUNNING'&&run.log&&!block.dataset.loaded){block.dataset.loaded='1';fullLog(run).then(log=>{if(!block.isConnected)return;block._fullText=reportText(run,log);text(pre,block._fullText);});}
+      }
+      if(running===i&&!runs.some(r=>r.status==='RUNNING')){
+        let live=stack.querySelector('[data-id="pending"]');if(!live){live=document.createElement('div');live.className='report-box';live.dataset.id='pending';live.dataset.result='live';live.innerHTML='<h4>Виконується</h4><pre>Очікую відповіді фабрики…</pre>';stack.append(live);}
+      }
+      if(error&&running<0&&current()===i){let e=stack.querySelector('[data-id="error"]');if(!e){e=document.createElement('div');e.className='report-box';e.dataset.id='error';e.dataset.result='bad';e.innerHTML='<h4>Перехід зупинено</h4><pre></pre>';stack.append(e);}text(e.querySelector('pre'),error);}
+    }
+    function render(){
+      const active=current(),all=steps.every((_,i)=>done(i)),count=steps.filter((_,i)=>done(i)).length,busy=running>=0||Boolean(state?.busy);
+      text($('#current-label'),all?'Маршрут завершено':'Крок '+(active+1)+' · '+steps[active].title);text($('#progress-label'),count+' / '+steps.length);$('#fill').style.width=(count/steps.length)*100+'%';
+      $('#connection').hidden=online;$('#jump').disabled=!online||all;
+      nodes.forEach((card,i)=>{
+        const complete=done(i),visible=complete||i===active,failed=i===active&&Boolean(error||steps[i].actions.some(([,a])=>['FAIL','STOPPED','ROLLBACK_BLOCKED','REVIEW_FAILED_AND_ROLLED_BACK'].includes(latest(a)?.status)));
+        const mode=complete?'done':i===active&&busy?'running':failed?'blocked':i===active?'current':'future';card.dataset.state=mode;
+        text(card.querySelector('.number'),complete?'✓':i+1);text(card.querySelector('.badge'),{done:'Готово',running:'Виконується',blocked:'Зупинено',current:online?'Очікує дії':'Немає зв’язку',future:'У черзі'}[mode]);
+        card.querySelector('.step-body').hidden=!visible;
+        const metrics=card.querySelector('.metrics');const runs=(state?.runs||[]).filter(r=>steps[i].actions.some(([,a])=>a===r.action));const ids=new Set(runs.map(r=>r.makerRunId).filter(Boolean));const agents=[...(state?.makerRuns||[]),...(state?.reviewerRuns||[])].filter(r=>ids.has(r.id)||i===12&&r.appliedRunId===state?.lastAppliedRunId);const u=agents.reduce((s,r)=>({input:s.input+(r.usage?.inputTokens||0),cached:s.cached+(r.usage?.cachedInputTokens||0),output:s.output+(r.usage?.outputTokens||0)}),{input:0,cached:0,output:0});text(metrics,'Токени · input '+u.input+' · cached '+u.cached+' · output '+u.output);
+        if(visible){text(card.querySelector('.input-box pre'),input(i));const button=card.querySelector('.action');button.hidden=complete||i!==active;button.disabled=!online||busy;text(button,mode==='running'?'Триває виконання…':failed?'Повторити крок':i===9?'Показати відмову публічних тестів →':i===10?'Запустити повторне виправлення Maker-а →':steps[i].actions.length>1?'Виконати перевірки кроку →':steps[i].actions[0][0]+' →');renderReports(i,card);
+
+        }
+      });
+    }
+    function jump(){nodes[current()]?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+    async function sync(force=false){
+      if(syncing){if(!force)return syncing;await syncing;}
+      const request=(async()=>{try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error();const previous=current();state=await r.json();online=true;if(running<0&&current()!==previous)error='';}catch{online=false;}render();})();syncing=request;try{await request;}finally{if(syncing===request)syncing=null;}
+    }
+    async function execute(i){
+      if(!online||state?.busy||running>=0||i!==current()||done(i))return;
+      running=i;error='';render();let ok=true;
+      try{
+        for(const [,action] of steps[i].actions){
+          if(i===9&&action==='public-tests-defect'&&good(action)&&time(latest(action))>time(latest('public-demo-inject')))continue;
+          if(i===10){const failure=[latest('public-tests'),latest('public-tests-defect')].filter(r=>r&&['FAIL','EXPECTED_REJECTION'].includes(r.status)).sort((a,b)=>time(b)-time(a))[0];const repair=latest('maker-repair'),applied=latest('apply-repair');if(action==='maker-repair'&&good(action)&&time(repair)>time(failure))continue;if(action==='apply-repair'&&good(action)&&time(applied)>time(repair))continue;}
+          if(i===9&&action==='public-demo-inject'&&good(action)&&state?.rollbackState?.mode==='public-demo')continue;
+          if(i<9&&success.has(latest(action)?.status))continue;
+          const payload={};if(action==='approve-plan')payload.planId=state?.plan?.id;if(action==='maker-implement')payload.planId=state?.approvedPlanId;if(action==='apply-candidate'||action==='apply-repair')payload.runId=state?.candidate?.runId;
+          const r=await fetch('/api/run/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await r.json();await sync(true);
+          if(!r.ok||!['PASS','APPROVED','EXPECTED_REJECTION','DEFECT_FOUND_AND_ROLLED_BACK','HOLD'].includes(result.record?.status||result.status)){error=result.error||'Переглянь звіт кроку перед повтором.';ok=false;break;}
+        }
+      }catch{error='Не вдалося отримати відповідь фабрики.';ok=false;}
+      finally{running=-1;await sync(true);}
+    }
+    $('#jump').addEventListener('click',jump);createCards();render();sync();setInterval(()=>sync(),2500);
+  </script>
+</body>
+</html>

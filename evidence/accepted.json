@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-26T17-43-42-743Z-d98ff9a6",
+  "verdict": "ACCEPTED",
+  "release": "WAIT_FOR_HUMAN",
+  "sha256": "4fe20701324b2071ed701160e66038ab08a428f22f80a3075ea1ca4b5e54b8f1",
+  "caseBankSha256": "32c16b81786de77bffe2c09d604be197657637d7e1bf64638c0d3af672761ba9",
+  "checkerSha256": "b8e5d93d25483ff0bc003fedc4b6ccda80233387faef8ff62cf72102715c1015",
+  "groups": [
+    {
+      "name": "holdout",
+      "passed": 3,
+      "total": 3
+    }
+  ],
+  "failures": []
+}

@@ -1,49 +1,71 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { cases, digest, evaluate } from './control/evaluate.mjs';
+import { pathToFileURL } from 'node:url';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 
-process.chdir(fileURLToPath(new URL('.', import.meta.url)));
-const [mode, cost] = process.argv.slice(2);
-if (!['demo', 'check'].includes(mode) || (cost !== undefined && (!/^\d+(\.\d+)?$/.test(cost) || !Number.isFinite(Number(cost))))) {
-  throw new Error('node factory.mjs demo | node factory.mjs check [USD]');
-}
-const folder = `runs/${mode}`;
-const stopped = () => existsSync('STOP');
-const contract = digest(readFileSync('target/task.md'));
-const oracle = digest(JSON.stringify(cases));
-const series = `${folder}/${contract.slice(0, 12)}-${oracle.slice(0, 12)}`;
-mkdirSync(series, { recursive: true });
+const [command, stepId] = process.argv.slice(2);
 
-function run(source, maker, usd) {
-  const id = randomUUID();
-  const bytes = readFileSync(source);
-  const candidate = resolve(series, `${id}.mjs`);
-  writeFileSync(candidate, bytes, { flag: 'wx' });
-  const report = { id, started: new Date().toISOString(), maker, task: 'CSV-01', contract, oracle,
-    sha256: digest(bytes), usd, ...evaluate(candidate, cases, stopped) };
-  writeFileSync(`${series}/${id}.json`, JSON.stringify(report, null, 2), { flag: 'wx' });
-  console.log(report.verdict, report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total}`).join(' · '), report.release);
-  return report.verdict;
+if (command === 'check') {
+  const candidate = resolve(stepId || 'target/projection.mjs');
+  const { checkCandidate } = await import('./control/calc-check.mjs');
+  const report = await checkCandidate(candidate);
+  const id = `${new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')}-${randomUUID().slice(0, 8)}`;
+  const reportPath = resolve('runs/check', `${id}.json`);
+  await mkdir(dirname(reportPath), { recursive: true });
+  await writeFile(reportPath, JSON.stringify({ id, candidate, ...report }, null, 2) + '\n');
+  const group = report.groups[0];
+  console.log(`${report.verdict} · ${group.name} ${group.passed}/${group.total} · код SHA ${report.sha256.slice(0, 12)} · Checker ${report.checkerSha256.slice(0, 12)} · дозвіл на реліз: очікує людину`);
+  if (report.failures.length) console.log(`Перший збій: ${report.failures[0].reason}`);
+  console.log(`Звіт Checker · ${id}`);
+  for (const item of report.groups) console.log(`${item.name} · ${item.passed}/${item.total}`);
+  for (const failure of report.failures) console.log(`Причина · ${failure.reason}`);
+  if (report.verdict !== 'ACCEPTED') process.exitCode = 1;
+  process.exit();
 }
 
-if (mode === 'demo') {
-  const bad = run('control/broken.mjs', 'scripted:split', 0);
-  const good = stopped() ? null : run('control/fixed.mjs', 'scripted:parser', 0);
-  if (bad !== 'REJECTED' || good !== 'ACCEPTED') process.exitCode = 1;
-} else if (run('target/parse.mjs', 'external', cost === undefined ? null : Number(cost)) !== 'ACCEPTED') {
-  process.exitCode = 1;
+if (command !== 'test' || !['1.1', '1.2', '1.3', '1.4'].includes(stepId)) {
+  throw new Error('Usage: node factory.mjs test 1.1 | 1.2 | 1.3 | 1.4 | node factory.mjs check [candidate-path]');
 }
 
-const reports = readdirSync(series).filter(name => name.endsWith('.json')).map(name => JSON.parse(readFileSync(`${series}/${name}`))).sort((left, right) => left.started.localeCompare(right.started));
-const accepted = new Set(reports.filter(report => report.verdict === 'ACCEPTED').map(report => report.sha256)).size;
-const total = reports.every(report => report.usd !== null) ? reports.reduce((sum, report) => sum + report.usd, 0) : null;
-const money = amount => amount === null ? 'н/д' : '$' + amount.toFixed(4);
-const rows = reports.map(report => `<tr><td>${report.started.slice(0,19)} UTC<br>${report.maker}</td><td><a href="${report.id}.json">${report.sha256.slice(0,12)}</a></td><td>${report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total} · ${gate.ms} ms`).join('<br>') || '—'}</td><td class="${report.verdict}">${report.verdict}</td><td>${money(report.usd)}</td></tr>`).join('');
-writeFileSync(`${series}/index.html`, `<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>CSV-01 · Factory</title>
-<style>body{background:#0a111a;color:#eef5ff;font:17px/1.5 system-ui;margin:5% auto;width:min(1080px,92%)}h1{font-size:clamp(26px,4vw,48px);letter-spacing:-.04em}a,.ACCEPTED{color:#50e5ab}.REJECTED{color:#ff8292}small,.NOT_EARNED{color:#ffca73}div{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:15px 10px;border-bottom:1px solid #304050;white-space:nowrap}th{color:#94b3ce}p{color:#aec5d7}</style>
-<small>FWDAYS / CSV-01 / ${mode === 'demo' ? 'СЦЕНАРНИЙ ЗАПУСК' : 'ЗОВНІШНІЙ ВИКОНАВЕЦЬ'}</small><h1>${accepted} унікальних прийнятих версій · ${reports.length} запусків</h1>
-<p>Витрати на модель: ${money(total)} · На прийняту версію: ${money(accepted && total !== null ? total / accepted : null)} · Реліз очікує рішення людини</p>
-<div><table><tr><th>Запуск</th><th>SHA → звіт</th><th>Перевірки</th><th>Вердикт</th><th>Модель</th></tr>${rows}</table></div><p>Сума включає невдалі спроби. Повтор того самого коду не збільшує кількість прийнятих версій. Час стосується лише перевірок.</p></html>`);
-console.log(resolve(series, 'index.html'));
+const step = await import(pathToFileURL(new URL(`./steps/${stepId}.mjs`, import.meta.url).pathname));
+const approval = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('./approvals/requirement.json', import.meta.url), 'utf8'));
+
+function runCase(name, data, expected) {
+  const job = {
+    id: approval.id,
+    sha: approval.sha256,
+    task: data.task,
+    run: `${stepId}-${name}-${randomUUID()}`,
+  };
+  const result = step.check(structuredClone(job), structuredClone(data));
+  const passed = result.ok === expected;
+  const outcome = passed ? (result.ok ? 'PASS' : 'STOP (очікувана відмова)') : 'FAIL';
+  console.log(`${outcome} ${name} · ${result.ok ? 'пропущено' : 'зупинено'} · ${result.reason}`);
+  return passed;
+}
+
+const labels = {
+  '1.1': ['погоджена версія', 'змінена версія зі старим дозволом'],
+  '1.2': ['вимога з тестом', 'вимога без пов’язаного тесту'],
+  '1.3': ['низький ризик: текст кнопки', 'високий ризик: формула без відкату'],
+  '1.4': ['повний опис задачі', 'розмите формулювання без критеріїв'],
+}[stepId];
+
+const badPassed = runCase(labels[1], step.bad, false);
+const goodPassed = runCase(labels[0], step.good, true);
+
+if (stepId === '1.4') {
+  const task = await (await import('node:fs/promises')).readFile(new URL('./target/task.md', import.meta.url), 'utf8');
+  const result = step.validateTaskText(task);
+  console.log(`${result.ok ? 'PASS' : 'STOP'} CALC-01 · ${result.reason}`);
+  if (!result.ok) process.exitCode = 1;
+}
+
+if (stepId === '1.2') {
+  const tests = await (await import('node:fs/promises')).readFile(new URL('./target/projection.test.mjs', import.meta.url), 'utf8').catch(() => '');
+  const linked = /Requirement:\s*CALC-01\b/.test(tests) && /\btest\s*\(/.test(tests) && /\bassert\./.test(tests);
+  console.log(`${linked ? 'PASS' : 'STOP'} CALC-01 · ${linked ? 'є пов’язані публічні тести' : 'немає пов’язаних тестів з перевірками'}`);
+  if (!linked) process.exitCode = 1;
+}
+
+if (!goodPassed || !badPassed) process.exitCode = 1;

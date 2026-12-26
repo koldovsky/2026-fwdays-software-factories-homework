@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Симулятор вкладу</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-heading">
+        <p class="eyebrow">Планування заощаджень</p>
+        <h1>Як зростатиме мій вклад?</h1>
+        <p class="intro">Задай суму, ставку й щомісячне поповнення — подивись прогноз на 10 років.</p>
+      </header>
+
+      <form class="calculator-card" id="calc-form" aria-labelledby="form-title" novalidate>
+        <h2 id="form-title">Параметри вкладу</h2>
+        <div class="form-grid">
+          <label class="field">
+            <span>Початкова сума</span>
+            <span class="input-wrap"><input id="initial-amount" type="number" min="0" step="0.01" value="10000" inputmode="decimal"><span class="unit">грн</span></span>
+          </label>
+          <label class="field">
+            <span>Відсоткова ставка</span>
+            <span class="input-wrap"><input id="rate" type="number" min="0" step="0.01" value="12" inputmode="decimal"><span class="unit">%</span></span>
+          </label>
+          <label class="field">
+            <span>Період ставки</span>
+            <select id="rate-period"><option value="annual" selected>Річна</option><option value="monthly">Місячна</option></select>
+          </label>
+          <label class="field">
+            <span>Поповнення щомісяця</span>
+            <span class="input-wrap"><input id="monthly-contribution" type="number" min="0" step="0.01" value="1000" inputmode="decimal"><span class="unit">грн</span></span>
+          </label>
+        </div>
+        <button type="submit">Порахувати прогноз</button>
+        <p class="preview-note" id="form-message" aria-live="polite"></p>
+      </form>
+
+      <section class="results-card" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Результат</p>
+            <h2 id="results-title">Зростання вкладу</h2>
+          </div>
+          <span class="period-badge">10 років</span>
+        </div>
+        <p class="preview-note" id="result-summary">Зміни параметри й натисни «Порахувати прогноз».</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Рік</th><th>Внесено</th><th>Відсотки</th><th>Баланс</th></tr></thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="footnote">Це навчальний розрахунок за введеними параметрами. Він не є порадою щодо вибору фінансового продукту.</p>
+    </main>
+    <script type="module">
+      import { projectDeposit } from './projection.mjs';
+
+      const form = document.querySelector('#calc-form');
+      const message = document.querySelector('#form-message');
+      const body = document.querySelector('#results-body');
+      const summary = document.querySelector('#result-summary');
+      const money = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const initialAmount = Number(document.querySelector('#initial-amount').value);
+        const rate = Number(document.querySelector('#rate').value);
+        const ratePeriod = document.querySelector('#rate-period').value;
+        const monthlyContribution = Number(document.querySelector('#monthly-contribution').value);
+        const values = [initialAmount, rate, monthlyContribution];
+        const rawValues = ['#initial-amount', '#rate', '#monthly-contribution'].map(selector => document.querySelector(selector).value.trim());
+        if (rawValues.some(value => value === '') || values.some(value => !Number.isFinite(value) || value < 0)) {
+          body.replaceChildren();
+          summary.textContent = '';
+          message.textContent = 'Введіть невід’ємні числа в усі поля.';
+          return;
+        }
+
+        const years = projectDeposit({ initialAmount, rate, ratePeriod, monthlyContribution });
+        body.replaceChildren(...years.map(row => {
+          const tr = document.createElement('tr');
+          for (const value of [row.year, money.format(row.contributions), money.format(row.interest), money.format(row.balance)]) {
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.append(td);
+          }
+          return tr;
+        }));
+        message.textContent = '';
+        summary.textContent = `Прогноз для ставки ${rate}% (${ratePeriod === 'annual' ? 'річна' : 'місячна'}). Поповнення додається перед нарахуванням відсотків.`;
+      });
+
+      form.requestSubmit();
+    </script>
+  </body>
+</html>

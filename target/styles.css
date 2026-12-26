@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #192a25;
+  background: #f4f6f3;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-width: 320px; }
+
+.page-shell { width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 58px 0 48px; }
+.page-heading { margin: 0 0 28px; }
+.eyebrow { margin: 0 0 8px; color: #567b68; font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0; color: #173b2d; font-size: clamp(30px, 5vw, 44px); line-height: 1.12; letter-spacing: -.035em; }
+.intro { max-width: 610px; margin: 12px 0 0; color: #62716a; font-size: 16px; line-height: 1.6; }
+.calculator-card, .results-card { border: 1px solid #e1e8e2; border-radius: 18px; background: #fff; box-shadow: 0 14px 36px rgb(25 53 38 / 5%); }
+.calculator-card { padding: 27px 30px 30px; }
+h2 { margin: 0; color: #203a2d; font-size: 19px; letter-spacing: -.015em; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; margin: 24px 0 24px; }
+.field { display: grid; gap: 8px; color: #42534a; font-size: 13px; font-weight: 650; }
+.input-wrap { position: relative; display: flex; align-items: center; }
+input, select { width: 100%; min-height: 48px; border: 1px solid #d9e2da; border-radius: 9px; background: #fff; color: #193528; font: inherit; font-size: 15px; outline: none; }
+input { padding: 0 53px 0 13px; }
+select { padding: 0 13px; }
+input:focus, select:focus { border-color: #458968; box-shadow: 0 0 0 3px rgb(69 137 104 / 13%); }
+.unit { position: absolute; right: 13px; color: #829087; font-size: 13px; font-weight: 500; pointer-events: none; }
+button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 9px; background: #246a49; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+button:hover { background: #1c593c; }
+.results-card { margin-top: 20px; padding: 26px 30px 28px; }
+.results-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.results-heading .eyebrow { margin-bottom: 5px; }
+.period-badge { padding: 7px 11px; border-radius: 999px; background: #edf5ef; color: #386b4e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.preview-note { margin: 18px 0 12px; color: #7a8980; font-size: 13px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: right; }
+th { padding: 12px 13px; border-bottom: 1px solid #dfe7e0; color: #78877e; font-size: 11px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+th:first-child, td:first-child { text-align: left; }
+td { padding: 14px 13px; border-bottom: 1px solid #edf1ed; color: #30463a; font-size: 14px; }
+.example-row td { color: #89958d; text-align: center; font-size: 13px; }
+.footnote { margin: 17px 2px 0; color: #88938d; font-size: 11px; line-height: 1.5; }
+
+@media (max-width: 620px) {
+  .page-shell { width: min(100% - 28px, 920px); padding: 35px 0 32px; }
+  .calculator-card, .results-card { padding: 22px 18px; }
+  .form-grid { grid-template-columns: 1fr; gap: 15px; margin: 20px 0; }
+  button { width: 100%; }
+  th, td { padding-left: 9px; padding-right: 9px; }
+}

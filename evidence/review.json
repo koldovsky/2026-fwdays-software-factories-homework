@@ -1,0 +1,19 @@
+{
+  "id": "2026-12-26T17-33-49-676Z-31188ed8",
+  "mode": "challenge",
+  "verdict": "REQUEST_CHANGES",
+  "candidateSha": "13f8ed8af8e5f59c8b08d185015f940aed87004bb85c7ea8a80fdc39594e2363",
+  "baselineSha": "4fe20701324b2071ed701160e66038ab08a428f22f80a3075ea1ca4b5e54b8f1",
+  "usage": {
+    "inputTokens": 25659,
+    "cachedInputTokens": 19391,
+    "outputTokens": 403,
+    "turns": 1
+  },
+  "durationMs": 15081,
+  "rollback": {
+    "status": "ROLLED_BACK",
+    "reason": "Reviewer verdict: REQUEST_CHANGES",
+    "restoredSha": "4fe20701324b2071ed701160e66038ab08a428f22f80a3075ea1ca4b5e54b8f1"
+  }
+}

@@ -1,0 +1,215 @@
+[
+  {
+    "id": "public-annual",
+    "input": {
+      "initialAmount": 2400,
+      "rate": 6,
+      "ratePeriod": "annual",
+      "monthlyContribution": 125
+    },
+    "expected": [
+      {
+        "year": 1,
+        "contributions": 3900,
+        "interest": 197.6817715703146,
+        "balance": 4097.681771570315
+      },
+      {
+        "year": 2,
+        "contributions": 5400,
+        "interest": 500.07284005332804,
+        "balance": 5900.072840053328
+      },
+      {
+        "year": 3,
+        "contributions": 6900,
+        "interest": 913.6314457644894,
+        "balance": 7813.631445764489
+      },
+      {
+        "year": 4,
+        "contributions": 8400,
+        "interest": 1445.2141591503987,
+        "balance": 9845.214159150399
+      },
+      {
+        "year": 5,
+        "contributions": 9900,
+        "interest": 2102.1004489196876,
+        "balance": 12002.100448919688
+      },
+      {
+        "year": 6,
+        "contributions": 11400,
+        "interest": 2892.018765482482,
+        "balance": 14292.018765482482
+      },
+      {
+        "year": 7,
+        "contributions": 12900,
+        "interest": 3823.174233159305,
+        "balance": 16723.174233159305
+      },
+      {
+        "year": 8,
+        "contributions": 14400,
+        "interest": 4904.278050384852,
+        "balance": 19304.27805038485
+      },
+      {
+        "year": 9,
+        "contributions": 15900,
+        "interest": 6144.578703251966,
+        "balance": 22044.578703251966
+      },
+      {
+        "year": 10,
+        "contributions": 17400,
+        "interest": 7553.895104238782,
+        "balance": 24953.89510423878
+      }
+    ]
+  },
+  {
+    "id": "public-monthly",
+    "input": {
+      "initialAmount": 700,
+      "rate": 0.8,
+      "ratePeriod": "monthly",
+      "monthlyContribution": 80
+    },
+    "expected": [
+      {
+        "year": 1,
+        "contributions": 1660,
+        "interest": 121.6511182600575,
+        "balance": 1781.6511182600575
+      },
+      {
+        "year": 2,
+        "contributions": 2620,
+        "interest": 351.83369678293957,
+        "balance": 2971.8336967829396
+      },
+      {
+        "year": 3,
+        "contributions": 3580,
+        "interest": 701.437640518523,
+        "balance": 4281.437640518523
+      },
+      {
+        "year": 4,
+        "contributions": 4540,
+        "interest": 1182.4455332540474,
+        "balance": 5722.445533254047
+      },
+      {
+        "year": 5,
+        "contributions": 5500,
+        "interest": 1808.0422755813115,
+        "balance": 7308.0422755813115
+      },
+      {
+        "year": 6,
+        "contributions": 6460,
+        "interest": 2592.7357237942706,
+        "balance": 9052.73572379427
+      },
+      {
+        "year": 7,
+        "contributions": 7420,
+        "interest": 3552.489433536037,
+        "balance": 10972.489433536037
+      },
+      {
+        "year": 8,
+        "contributions": 8380,
+        "interest": 4704.8687227700175,
+        "balance": 13084.868722770017
+      },
+      {
+        "year": 9,
+        "contributions": 9340,
+        "interest": 6069.20139051878,
+        "balance": 15409.20139051878
+      },
+      {
+        "year": 10,
+        "contributions": 10300,
+        "interest": 7666.754561911217,
+        "balance": 17966.754561911217
+      }
+    ]
+  },
+  {
+    "id": "public-zero",
+    "input": {
+      "initialAmount": 5000,
+      "rate": 0,
+      "ratePeriod": "annual",
+      "monthlyContribution": 50
+    },
+    "expected": [
+      {
+        "year": 1,
+        "contributions": 5600,
+        "interest": 0.0,
+        "balance": 5600.0
+      },
+      {
+        "year": 2,
+        "contributions": 6200,
+        "interest": 0.0,
+        "balance": 6200.0
+      },
+      {
+        "year": 3,
+        "contributions": 6800,
+        "interest": 0.0,
+        "balance": 6800.0
+      },
+      {
+        "year": 4,
+        "contributions": 7400,
+        "interest": 0.0,
+        "balance": 7400.0
+      },
+      {
+        "year": 5,
+        "contributions": 8000,
+        "interest": 0.0,
+        "balance": 8000.0
+      },
+      {
+        "year": 6,
+        "contributions": 8600,
+        "interest": 0.0,
+        "balance": 8600.0
+      },
+      {
+        "year": 7,
+        "contributions": 9200,
+        "interest": 0.0,
+        "balance": 9200.0
+      },
+      {
+        "year": 8,
+        "contributions": 9800,
+        "interest": 0.0,
+        "balance": 9800.0
+      },
+      {
+        "year": 9,
+        "contributions": 10400,
+        "interest": 0.0,
+        "balance": 10400.0
+      },
+      {
+        "year": 10,
+        "contributions": 11000,
+        "interest": 0.0,
+        "balance": 11000.0
+      }
+    ]
+  }
+]

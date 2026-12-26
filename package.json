@@ -4,8 +4,6 @@
   "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "demo": "node factory.mjs demo",
-    "check": "node factory.mjs check",
-    "test": "node --test factory.test.mjs"
+    "test": "node factory.mjs test 1.1"
   }
 }
