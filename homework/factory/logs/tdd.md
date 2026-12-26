@@ -507,3 +507,89 @@ Added after the review. It changes no recorded run, hash or failure above. 15 te
 - `LS > on the tab "<either tab>" > US-005-AC6: shows no list during a retry, and shows it after success`
 
 The retry test also checks that something does appear: the rows after the retry succeeds. That part is not a check of absence, and no break aimed at it: it passed because the code of steps 1 and 2 already showed the table. The same rows have a normal red run in the step 2 tests of US-005-AC1 and AC2.
+
+## US-006
+
+Story version 2b13d49b063a. The new tests are in `alerts-statistic/src/app/alert-free-period.spec.ts` and go through `App`. `AP` below is the describe `App longest alert-free periods`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York>`.
+
+### Step 1: which periods count
+
+Red run before any code (`-- --include=src/app/alert-free-period.spec.ts`), all 6 tests failed. Test file SHA-256 `cd0247d0e152ef4835d34b749f8c86dbf915bc8b0903f951a15277849aa21c15`. Every failure is the test's own `toEqual` on the rows: `expected [] to deeply equal [...]`, because the tab shows no table yet.
+
+| Criterion | Test (full name) |
+| --- | --- |
+| US-006-AC3 | `AP > US-006-AC3: lists nothing before the first alert, when there is room for it` |
+| US-006-AC1 | `AP > US-006-AC1: lists nothing after the last alert, when there is room for it` |
+| US-006-AC2 | `AP > US-006-AC2: ends the period before an alert that has not ended, and lists nothing after its start` |
+| US-006-AC4 | `AP > TZ > US-006-AC4: measures the time that really passed when the clocks go forward` (3 cases) |
+
+### Change of an existing test (`longest-streak.spec.ts`)
+
+Made with the step 1 code, as `design.md` names it: `LS > US-005-AC1: shows each of the two tables on its own tab only, and the other tables stay on theirs` expected no table on the tab "Longest alert-free period". It now expects the headings of that tab there (one entry added to `ownHeadings`). Nothing else in it changed, and it did not fail at any run. SHA-256 after the change `ccbad7e0834be13b684907a41d2c672f357e2478ebc3a16d8e180aea1f712cc1`.
+
+With the step 1 code, the wider table and this change, all 169 tests passed. Step 1 code: the periods in the order of time, no limit, lengths written with `formatDuration` (no "d").
+
+### Step 2: order, limit and forms
+
+Red run before the step 2 code (`-- --include=src/app/alert-free-period.spec.ts`), with the step 1 code in place. Test file SHA-256 `07fca7f12efd22dbc6827e4b3b689bcdbcd9c88416ea7a5610ea3300c559b09b`. 10 test cases failed, each on its own `toEqual` on the rows; 8 passed (the 6 of step 1 and the 2 marked under "Marking of the tests that passed at their first run").
+
+| Criterion | Test (full name) | Failure |
+| --- | --- | --- |
+| US-006-AC1 | `AP > US-006-AC1: lists for the example exactly the three periods of the story, with their headings` | more rows than three |
+| US-006-AC2 | `AP > US-006-AC2: lists first the period that an alert without an end has ended` | more rows than three |
+| US-006-AC3 | `AP > US-006-AC3: keeps the list of the example with an end record without a start record` | more rows than three |
+| US-006-AC1 | `AP > US-006-AC1: of four periods of the same length, lists the latest three, the latest first` | four rows in the order of time |
+| US-006-AC1 | `AP > US-006-AC1: rounds a length to minutes, half up, before it chooses hours and days` | rows in the order of time, "24 h 0 min" for "1 d 0 h 0 min" |
+| US-006-AC1 | `AP > US-006-AC1: writes a length under an hour in minutes, and a time without its seconds` | rows in the order of time |
+| US-006-AC1 | `AP > US-006-AC1: shows the table on its own tab only, and the other tables stay on theirs` | more rows than three |
+| US-006-AC4 | `AP > TZ > US-006-AC4: measures the time that really passed when the clocks go back` (3 cases) | "25 h 0 min" for "1 d 1 h 0 min" |
+
+### Step 3: US-006-AC5, and deliberate breaks
+
+The 3 AC5 tests check that something is absent. They **passed at their first run**. Test file SHA-256 `ee38ad57d10a28153a1ad6782492b69f034a37ae866ce4289321c02503a05afd`, which all runs below used. The tests of steps 1 and 2 did not change after their red runs.
+
+**Deliberate breaks** (decision 0013), one run each through the counter (`-- --include=src/app/alert-free-period.spec.ts --filter=<filter>`), each undone at once. After them `alert-free-periods.ts`, `alert-free-period.ts`, `app.html`, `ranking.ts`, `days.ts`, `format.ts` and the test file had the same SHA-256 as before. `alerts.ts` and `alert-history.ts` were not touched, also not for a break: what a record would do as a limit was put into `alert-free-periods.ts` at the time of that record. The counter counted each failure as an attempt for its test (in `failures.md`, at most 2 of 5); the whole run afterwards passed with 184 tests.
+
+Red runs of tests that passed at their first run:
+
+| Test (`--filter`) | Broken | Failure |
+| --- | --- | --- |
+| 3 tests `AP > US-006-AC5: ...` (`US-006-AC5`) | `app.html`: `<app-alert-free-period />` moved out of `@case ('loaded')` to after the `@switch`; `ranking.ts`: `@if (rows().length)` made `@if (true)` | each on its own `toBeNull` for the table: `expected <table mat-table …(2)>…(3)</table> to be null` |
+| `AP > US-006-AC3: takes no extra end record and no second start record ...` (`no.extra.end.record`) | the time of the extra end record, 1 March 12:00, is a limit that splits the period | own `toEqual`: two rows, 12:00 to 15:30 and 09:00 to 12:00 |
+| the same test, second run | the time of the second start record, 1 March 16:00, ends a period that began at 09:00 | own `toEqual`: an extra row 09:00 to 16:00 |
+| `AP > US-006-AC1: orders lengths that are written alike by their real length` (`written.alike`) | the order uses the length rounded to minutes | own `toEqual`: the two rows the other way round |
+
+Tests about something left out, and rules that the red runs of steps 1 and 2 had not seen fail. Each has a red run above:
+
+| Test (`--filter`) | Broken | Failure |
+| --- | --- | --- |
+| `AP > US-006-AC3: lists nothing before the first alert ...` (`lists.nothing.before`) | a period from 20 February 10:00, the time of the end record, to the first alert | own `toEqual`: a row of 9 d 22 h 0 min |
+| `AP > US-006-AC3: keeps the list of the example with an end record ...` (`end.record.without.a.start`) | the same | own `toEqual`: the same row first, the third row of AC1 gone |
+| `AP > US-006-AC1: lists nothing after the last alert ...` (`lists.nothing.after.the.last`) | a period from the end of the last alert to the time of loading | own `toEqual`: a row up to 20 March 12:00 |
+| `AP > US-006-AC1: lists for the example exactly the three periods ...` (`exactly.the.three.periods`) | the same | own `toEqual`: the row of 6 d 2 h 0 min since 14 March first |
+| `AP > US-006-AC2: ends the period before an alert that has not ended ...` (`lists.nothing.after.its.start`) | a period from the start of the unfinished alert to the time of loading | own `toEqual`: a row from 1 March 15:30 |
+| `AP > US-006-AC1: shows the table on its own tab only ...` (`on.its.own.tab.only`) | `app.html`: `@if (selected() === alertFreePeriod)` made `@if (true)` | own `toEqual`: `Place,Start,End,Length` on another tab |
+| `AP > US-006-AC1: rounds a length to minutes, half up, before it chooses ...` (`rounds.a.length`) | "d" is chosen from the milliseconds, before rounding | own `toEqual`: "24 h 0 min" for "1 d 0 h 0 min" |
+| `AP > US-006-AC1: writes a length under an hour ...` (`without.its.seconds`) | a start or end is rounded to the nearest minute | own `toEqual`: "10:45" for "10:44", "09:06" for "09:05" |
+| `AP > TZ > US-006-AC4: ... the clocks go forward` (3 cases, `clocks.go.forward`) | the length is the difference of the Kyiv clock times | own `toEqual`: "1 d 0 h 0 min" for "23 h 0 min" |
+
+### Marking of the tests that passed at their first run
+
+5 tests of US-006 passed at their first run. Every other new test has a normal red run in step 1 or 2.
+
+**Guard tests** (decision 0013), 2 tests. Their deliberate breaks are in step 3.
+
+- `AP > US-006-AC3: takes no extra end record and no second start record as a limit of a period`. It guards what US-002 and the step 1 code already did. US-006-AC3 has a test with a normal red run: `AP > US-006-AC3: lists nothing before the first alert, when there is room for it` (step 1).
+- `AP > US-006-AC1: orders lengths that are written alike by their real length`. The step 1 code, in the order of time, already gave these rows. US-006-AC1 has a test with a normal red run: `AP > US-006-AC1: lists for the example exactly the three periods of the story, with their headings` (step 2).
+
+**Tests of absence** (decision 0013), 3 tests. Their deliberate break in step 3 counts as their red run.
+
+- `AP > US-006-AC5: shows no list while the history is loading`
+- `AP > US-006-AC5: shows no list after loading failed`
+- `AP > US-006-AC5: shows no list during a retry, and shows it after success`
+
+The retry test also checks that something does appear: the rows after the retry succeeds. That part is not a check of absence, and no break aimed at it: it passed because the code of steps 1 and 2 already showed the table. The same rows have a normal red run in step 2 (US-006-AC1).
+
+### Refactoring
+
+The table of `ranking.ts` takes any number of text columns after "Place" (`headings`, and a row is a list of texts); `worst-day.ts`, `longest-alert.ts` and `longest-streak.ts` use that form. In `topThree` of `days.ts` the parameter `day` is now `time`; its behaviour is the same. The tests of US-003 to US-005 passed, with the one change in `longest-streak.spec.ts` named under step 1.

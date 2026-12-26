@@ -7,16 +7,16 @@ import { worstDays } from './worst-days';
 @Component({
   imports: [Ranking],
   selector: 'app-worst-day',
-  template: `<app-ranking labelHeading="Date" valueHeading="Total alert time" [rows]="rows()" />`,
+  template: `<app-ranking [headings]="['Date', 'Total alert time']" [rows]="rows()" />`,
 })
 export class WorstDay {
   private readonly history = inject(AlertHistory);
   protected readonly rows = computed<readonly Ranked[]>(() => {
     const days = this.history.days();
     if (!days) return [];
-    return worstDays(this.history.alerts(), days).map(({ day, ms }) => ({
-      label: formatDay(day),
-      value: formatDuration(ms),
-    }));
+    return worstDays(this.history.alerts(), days).map(({ day, ms }) => [
+      formatDay(day),
+      formatDuration(ms),
+    ]);
   });
 }

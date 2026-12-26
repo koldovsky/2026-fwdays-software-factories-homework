@@ -240,6 +240,7 @@ describe('App longest streaks', () => {
     const ownHeadings: Record<string, string[]> = {
       'Worst day by total alert time': ['Place,Date,Total alert time'],
       'Day with the longest single alert': ['Place,Date,Longest alert'],
+      'Longest alert-free period': ['Place,Start,End,Length'],
     };
     for (const label of OTHER_TABS) {
       app.select(label);

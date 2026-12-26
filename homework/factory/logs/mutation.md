@@ -286,3 +286,25 @@ Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
 | alerts-statistic/src/app/longest-streak.ts:18 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `LongestStreak` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
 | alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: no difference in behaviour. In `completeDays` the two differ only when `at.kyiv` equals `found`, and then both branches give the same text |
 | alerts-statistic/src/app/days.ts:60 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: no difference in behaviour. `partsByDay` is called only by `alertTimeByDay`. The added text has no `ms` and no `day`, so `ms > 0` is false there and nothing is added to any day |
+
+## US-006, change e365daf4b97b
+
+- **Date:** 2026-12-26T20:23:28.531Z
+- **Story hash:** 2b13d49b063a4ec9d5a7f4da03d0fdbb52f2060fdc7ba34ccb925b78e3966d42
+- **Change hash:** e365daf4b97bc37a7c819eb94f21e364703c50e2080f91d800935f3f2184248a
+- **Files:** src/app/alert-free-period.ts, src/app/alert-free-periods.ts, src/app/app.ts, src/app/days.ts, src/app/format.ts, src/app/longest-alert.ts, src/app/longest-streak.ts, src/app/questions.ts, src/app/ranking.ts, src/app/worst-day.ts
+- **Score:** 95.2% (160 of 168 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/longest-alert.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `LongestAlert` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/longest-alert.ts:16 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `LongestAlert` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/longest-streak.ts:18 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `LongestStreak` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/longest-streak.ts:18 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `LongestStreak` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/worst-day.ts:16 | ArrayDeclaration: `["Stryker was here"]` | NoCoverage | None needed: the line cannot be reached with no days. `app.html` shows `WorstDay` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/worst-day.ts:16 | ConditionalExpression: `false` | Survived | None needed: the line cannot be reached with no days. `app.html` shows `WorstDay` only in `@case ('loaded')`, and `AlertHistory.load` sets the days before it sets that state and never sets them back to none. The guard is there for the type of `days`, which allows none |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | None needed: no difference in behaviour. In `completeDays`, `<` and `<=` differ only when `at.kyiv` equals `found`, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | None needed: no difference in behaviour. `partsByDay` is called only by `alertTimeByDay`. The added text has no `ms` and no `day`, so `ms > 0` is false there and nothing is added to any day |

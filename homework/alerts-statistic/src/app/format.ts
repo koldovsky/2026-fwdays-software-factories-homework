@@ -26,6 +26,19 @@ export function formatDuration(ms: number): string {
   return hours ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
 }
 
+/** As `formatDuration`, but from 24 hours up as "4 d 4 h 30 min". One "d" is 24 hours. */
+export function formatLength(ms: number): string {
+  const minutes = Math.round(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  if (!days) return formatDuration(ms);
+  return `${days} d ${Math.floor(minutes / 60) % 24} h ${minutes % 60} min`;
+}
+
+/** "4 March 2024, 01:30" from a Kyiv time `YYYY-MM-DD HH:mm:ss`. The seconds are cut off. */
+export function formatTime(kyiv: string): string {
+  return `${formatDay(kyiv.slice(0, 10))}, ${kyiv.slice(11, 16)}`;
+}
+
 /** "6 June 2024 – 9 June 2024" from the first and the last day, or one date if they are the same. */
 export function formatDayRange(first: string, last: string): string {
   return first === last ? formatDay(first) : `${formatDay(first)} – ${formatDay(last)}`;

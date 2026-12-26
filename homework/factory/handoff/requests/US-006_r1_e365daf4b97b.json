@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "US-006_r1_e365daf4b97b",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T20:30:07.228Z",
+  "story": {
+    "id": "US-006",
+    "path": "factory/stories/US-006.md",
+    "sha256": "2b13d49b063a4ec9d5a7f4da03d0fdbb52f2060fdc7ba34ccb925b78e3966d42"
+  },
+  "change": {
+    "sha256": "e365daf4b97bc37a7c819eb94f21e364703c50e2080f91d800935f3f2184248a",
+    "baseCommit": "3c2bb83271c56203850e9b7947bba3535d44a1cf",
+    "summary": "Shows on the tab 'Longest alert-free period' the three longest times from the end of one alert to the start of the next, with start, end and length, and lets the ranking table take more than two text columns without changing the tables of US-003 to US-005. In longest-streak.spec.ts (US-005) the test of tab isolation now expects the headings of this table on its tab; nothing else in it changed. Human decisions that apply: 0009 (alert-free periods count only between two alerts, extra end and start records do not limit an alert, later one first for equal results), 0011 item 2 (the unusual alert from 25 to 28 February 2022 stays in the data) and item 3 (a time in the repeated hour means the first one), 0013 (deliberate breaks as red runs for absence and guard tests). Technical decision 0018, by the Architect-agent and not the human: a start or end is written without its seconds and is not rounded, and a length is rounded before it is written, so 23 h 59 min 30 s is '1 d 0 h 0 min'. A history with fewer than two alerts is out of scope of the story.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/alert-free-period.spec.ts",
+        "status": "added",
+        "sha256": "ee38ad57d10a28153a1ad6782492b69f034a37ae866ce4289321c02503a05afd"
+      },
+      {
+        "path": "alerts-statistic/src/app/alert-free-period.ts",
+        "status": "added",
+        "sha256": "40f3fe0e9adc838bdd4e4873538fa43567a23cb80552515b38ce812409190a4e"
+      },
+      {
+        "path": "alerts-statistic/src/app/alert-free-periods.ts",
+        "status": "added",
+        "sha256": "63c305759626fa2cb43f9031a0c02a892de34dd04302aee02a1c9878f904ad69"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "af164684558a4787e0ebc9ad808d1fd673c7f96c068070f79458f015e4b5685d"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "90ba183bdad2dd2851f931cd441c93c60169983a23ed4252db83bfbf4bb9bb0c"
+      },
+      {
+        "path": "alerts-statistic/src/app/days.ts",
+        "status": "modified",
+        "sha256": "0d9b44ee742639e1b8100ff7d56adb29bbc175846cc9727d296695174826bfd5"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "modified",
+        "sha256": "1e2bfec39d907f807bb489926ba9458f30d7ac3361b34dc9c564be8715157d7c"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-alert.ts",
+        "status": "modified",
+        "sha256": "b618e1c84e97ec6f903705f2c634aaf8940526d77f027ee0532e5062bd611e3c"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.spec.ts",
+        "status": "modified",
+        "sha256": "ccbad7e0834be13b684907a41d2c672f357e2478ebc3a16d8e180aea1f712cc1"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.ts",
+        "status": "modified",
+        "sha256": "402d8c74d690c5e13c9a13e709dd30739bfb0d7876758050f115ce3e22c53327"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "35ea030fde10d0fd22dc3026cf6adba71e7ba921054ab698ff51a5a888745356"
+      },
+      {
+        "path": "alerts-statistic/src/app/ranking.ts",
+        "status": "modified",
+        "sha256": "9296e9e1937bcfa93e94adf4fcfcbb7c4ba582dbb1080081427cf9f5fa644b9d"
+      },
+      {
+        "path": "alerts-statistic/src/app/worst-day.ts",
+        "status": "modified",
+        "sha256": "a48eac89679876145f96376cf3ce6b298f8fe8e6cff0a2f9c50f7b02d0228e4e"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 10
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 14,
+      "passed": 184,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 8
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-006_1_e365daf4b97b.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-006_loaded-live_e365daf4b97b.png",
+      "factory/reviews/screenshots/US-006_streak-live_e365daf4b97b.png"
+    ]
+  },
+  "previousRequest": null
+}

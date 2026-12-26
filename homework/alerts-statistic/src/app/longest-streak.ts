@@ -7,7 +7,7 @@ import { longestStreaks } from './streaks';
 @Component({
   imports: [Ranking],
   selector: 'app-longest-streak',
-  template: `<app-ranking labelHeading="Dates" valueHeading="Length" [rows]="rows()" />`,
+  template: `<app-ranking [headings]="['Dates', 'Length']" [rows]="rows()" />`,
 })
 export class LongestStreak {
   private readonly history = inject(AlertHistory);
@@ -16,9 +16,9 @@ export class LongestStreak {
   protected readonly rows = computed<readonly Ranked[]>(() => {
     const days = this.history.days();
     if (!days) return [];
-    return longestStreaks(this.history.alerts(), days, this.withAlerts()).map((streak) => ({
-      label: formatDayRange(streak.first, streak.last),
-      value: formatDayCount(streak.days),
-    }));
+    return longestStreaks(this.history.alerts(), days, this.withAlerts()).map((streak) => [
+      formatDayRange(streak.first, streak.last),
+      formatDayCount(streak.days),
+    ]);
   });
 }

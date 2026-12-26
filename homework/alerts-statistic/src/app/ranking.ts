@@ -1,11 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 
-/** A row of a ranking. Its place is its position in the list. */
-export interface Ranked {
-  label: string;
-  value: string;
-}
+/** A row of a ranking: a text for each heading. Its place is its position in the list. */
+export type Ranked = readonly string[];
 
 @Component({
   imports: [MatTableModule],
@@ -17,23 +14,23 @@ export interface Ranked {
           <th mat-header-cell *matHeaderCellDef>Place</th>
           <td mat-cell *matCellDef="let row; let index = index">{{ index + 1 }}</td>
         </ng-container>
-        <ng-container matColumnDef="label">
-          <th mat-header-cell *matHeaderCellDef>{{ labelHeading() }}</th>
-          <td mat-cell *matCellDef="let row">{{ row.label }}</td>
-        </ng-container>
-        <ng-container matColumnDef="value">
-          <th mat-header-cell *matHeaderCellDef>{{ valueHeading() }}</th>
-          <td mat-cell *matCellDef="let row">{{ row.value }}</td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        @for (heading of headings(); track $index; let column = $index) {
+          <ng-container [matColumnDef]="'column' + column">
+            <th mat-header-cell *matHeaderCellDef>{{ heading }}</th>
+            <td mat-cell *matCellDef="let row">{{ row[column] }}</td>
+          </ng-container>
+        }
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
       </table>
     }
   `,
 })
 export class Ranking {
-  readonly labelHeading = input.required<string>();
-  readonly valueHeading = input.required<string>();
+  readonly headings = input.required<readonly string[]>();
   readonly rows = input.required<readonly Ranked[]>();
-  protected readonly columns = ['place', 'label', 'value'];
+  protected readonly columns = computed(() => [
+    'place',
+    ...this.headings().map((_, column) => `column${column}`),
+  ]);
 }

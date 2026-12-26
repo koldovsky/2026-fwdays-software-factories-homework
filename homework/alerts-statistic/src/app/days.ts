@@ -35,14 +35,15 @@ export interface DayPart {
 }
 
 /**
- * The three items with the highest sizes, highest first. Of equal ones, the one with the later day.
+ * The three items with the highest sizes, highest first. Of equal ones, the later one: `time`
+ * gives a day or a Kyiv time as a text that sorts in the order of time.
  */
 export function topThree<T>(
   items: readonly T[],
   size: (item: T) => number,
-  day: (item: T) => string,
+  time: (item: T) => string,
 ): T[] {
-  return [...items].sort((a, b) => size(b) - size(a) || day(b).localeCompare(day(a))).slice(0, 3);
+  return [...items].sort((a, b) => size(b) - size(a) || time(b).localeCompare(time(a))).slice(0, 3);
 }
 
 /** The three days with the highest values, highest first; of equal ones the later. */

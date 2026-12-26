@@ -2,10 +2,12 @@ import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AlertFreePeriod } from './alert-free-period';
 import { AlertHistory } from './alert-history';
 import { LongestAlert } from './longest-alert';
 import { LongestStreak } from './longest-streak';
 import {
+  ALERT_FREE_PERIOD,
   ALERT_FREE_STREAK,
   LONGEST_ALERT,
   QUESTIONS,
@@ -22,6 +24,7 @@ import { WorstDay } from './worst-day';
     WorstDay,
     LongestAlert,
     LongestStreak,
+    AlertFreePeriod,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -33,6 +36,7 @@ export class App {
   protected readonly worstDay = WORST_DAY;
   protected readonly longestAlert = LONGEST_ALERT;
   protected readonly alertFreeStreak = ALERT_FREE_STREAK;
+  protected readonly alertFreePeriod = ALERT_FREE_PERIOD;
   protected readonly streakWithAlerts = STREAK_WITH_ALERTS;
   protected readonly selected = signal<string>(QUESTIONS[0]);
 
