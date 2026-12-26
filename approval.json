@@ -1,0 +1,9 @@
+{
+  "task": "R-01",
+  "approvedBy": "Kateryna Bartienieva",
+  "approvedAt": "2026-12-26T17:30:26.913Z",
+  "card": "70e22b2b81b9fc8dc864e03eaafdc4fbfd5962e58898b4e39944a83e0f898785",
+  "contract": "e720136a1729b5373a2984be44f34456df25e2995afbf8f603d5401418444692",
+  "oracle": "7a81d39fda5628f5d7e21664c3096ecdc6dd13e897f9134cded43193294363d1",
+  "checker": "6f0a4ee2eaae2164e7cca496fee0ceca88e05b5fb95b40262fa18f315693785d"
+}

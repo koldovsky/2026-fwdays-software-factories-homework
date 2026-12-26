@@ -1,20 +1,9 @@
-export function parse(line) {
-  const fields = [];
-  let field = '';
-  let quoted = false;
-  for (let index = 0; index < line.length; index++) {
-    const char = line[index];
-    if (char === '"' && quoted && line[index + 1] === '"') {
-      field += '"';
-      index++;
-    } else if (char === '"') {
-      quoted = !quoted;
-    } else if (char === ',' && !quoted) {
-      fields.push(field);
-      field = '';
-    } else {
-      field += char;
-    }
-  }
-  return [...fields, field];
+const slot = ({ phone, date, time }) => JSON.stringify([phone.replace(/[\s-]/g, ''), date, time]);
+
+export function book(store, request) {
+  const existing = store.find(booking => slot(booking) === slot(request));
+  if (existing) return existing.id;
+  const booking = { id: String(store.length + 1), ...request };
+  store.push(booking);
+  return booking.id;
 }

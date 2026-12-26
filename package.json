@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "demo": "node factory.mjs demo",
+    "run": "node factory.mjs run",
     "check": "node factory.mjs check",
     "test": "node --test factory.test.mjs"
   }

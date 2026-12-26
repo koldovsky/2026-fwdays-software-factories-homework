@@ -1,7 +1,22 @@
 [
-  ["7,Kyiv", ["7", "Kyiv"]],
-  ["001,,UA", ["001", "", "UA"]],
-  ["7,\"Київ, Україна\"", ["7", "Київ, Україна"]],
-  ["\"A\"\"B\",,", ["A\"B", "", ""]],
-  ["\"\",\"x,y\",003", ["", "x,y", "003"]]
+  { "criterion": 1, "requests": [
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2}
+  ], "expected": {"bookings": 1, "ids": [0]} },
+  { "criterion": 2, "requests": [
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2},
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2}
+  ], "expected": {"bookings": 1, "ids": [0, 0]} },
+  { "criterion": 3, "requests": [
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2},
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "20:30", "guests": 2}
+  ], "expected": {"bookings": 2, "ids": [0, 1]} },
+  { "criterion": 4, "requests": [
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2},
+    {"name": "Іван", "phone": "+380679998877", "date": "2027-01-15", "time": "19:00", "guests": 4}
+  ], "expected": {"bookings": 2, "ids": [0, 1]} },
+  { "criterion": 5, "requests": [
+    {"name": "Олена", "phone": "+380501112233", "date": "2027-01-15", "time": "19:00", "guests": 2},
+    {"name": "Олена", "phone": "+380 50 111 22 33", "date": "2027-01-15", "time": "19:00", "guests": 2},
+    {"name": "Олена", "phone": "+380-50-111-22-33", "date": "2027-01-15", "time": "19:00", "guests": 2}
+  ], "expected": {"bookings": 1, "ids": [0, 0, 0]} }
 ]

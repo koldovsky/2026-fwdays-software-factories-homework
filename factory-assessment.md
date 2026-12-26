@@ -1,0 +1,37 @@
+# Самооцінка фабрики · R-01 «Бронювання без дублів»
+
+- 1.1 | 2 | factory.mjs admission(), approval.json; тест: змінена картка зупиняє запуск до агента
+- 1.2 | 2 | control/evaluate.mjs uncovered(); тест: критерій 4 без кейса блокує вхід
+- 1.3 | 0 | 
+- 2.1 | 2 | README.md, control/cases.json: demo відтворюється з чистого клону без чату
+- 2.2 | 1 | target/: агент отримує лише task.md, book.mjs і public.test.mjs; відмови через обмежений контекст не бачили
+- 2.3 | 1 | events.jsonl і JSON-звіти поза чатом; відновлення перерваного запуску немає
+- 2.4 | 0 | 
+- 3.1 | 2 | factory.test.mjs: «done» від агента не змінює статус, підсумок NEEDS_HUMAN
+- 3.2 | 2 | control/evaluate.mjs: після public 1/2 контрольні кейси не запускаються
+- 3.3 | 2 | control/agent.mjs LIMITS: 2 спроби, 3 хв, $0.5; evidence: NEEDS_HUMAN; відео 0:21
+- 4.1 | 2 | control/evaluate.mjs matches(): точна кількість бронювань та id; broken.mjs REJECTED
+- 4.2 | 1 | factory.test.mjs: зміну public.test.mjs відхилено. Кейси 3–5 лежать у публічному control/cases.json, тож еталон не приватний
+- 4.3 | 1 | control/evaluate.mjs: без результату або еталона вердикт NOT_EARNED
+- 4.4 | 0 | 
+- 4.5 | 2 | control/public-only.mjs і evidence: публічні 2/2, контрольні 2/3, REJECTED; відео 0:21
+- 4.6 | н/з | функція без інтерфейсу, візуального результату немає
+- 4.7 | 0 | 
+- 5.1 | 1 | control/agent.mjs: лише Read, Edit, Write; без Bash, мережевих інструментів і MCP
+- 5.2 | 1 | control/agent.mjs attempt(): одноразова тека; ізоляції на рівні ОС немає
+- 5.3 | 1 | approval.json прив’язано до SHA вимоги; реліз завжди WAIT_FOR_HUMAN
+- 5.4 | 1 | approval.json містить SHA перевіряльника: його зміна потребує нового погодження
+- 6.1 | 1 | evidence/run events.jsonl: час, ID запуску, роль, етап, статус; без секретів
+- 6.2 | 1 | evidence/run: JSON-звіт пов’язує SHA вимоги, еталона, кандидата і вердикт
+- 6.3 | 2 | factory.mjs: сума всіх спроб на прийняту версію; тест $0.02 за дві спроби
+- 6.4 | 1 | evidence/run index.html: прийняті й відхилені версії; відкатів немає; відео 0:46
+- 7.1 | 0 | 
+- 7.2 | 0 | 
+- 7.3 | 0 | 
+- 8.1 | 0 | 
+- 8.2 | 0 | 
+- 8.3 | 0 | 
+- 9.1 | 1 | control/cases.json незмінний для обох версій, його SHA є в погодженні та звітах
+- 9.2 | 2 | factory.test.mjs: дубль і телефон з пробілами закріплено як regression test
+- 9.3 | 2 | factory.test.mjs: без кейса 5 дефектна public-only.mjs отримує ACCEPTED
+- 9.4 | 0 | 

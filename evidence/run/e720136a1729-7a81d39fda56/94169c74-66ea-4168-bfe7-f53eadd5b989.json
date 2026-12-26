@@ -1,0 +1,35 @@
+{
+  "id": "94169c74-66ea-4168-bfe7-f53eadd5b989",
+  "run": "6f5a10cd-bd15-4caa-8eac-0f7b1da11c56",
+  "started": "2026-12-26T17:37:07.425Z",
+  "maker": "claude:claude-opus-5-6",
+  "task": "R-01",
+  "card": "70e22b2b81b9fc8dc864e03eaafdc4fbfd5962e58898b4e39944a83e0f898785",
+  "contract": "e720136a1729b5373a2984be44f34456df25e2995afbf8f603d5401418444692",
+  "oracle": "7a81d39fda5628f5d7e21664c3096ecdc6dd13e897f9134cded43193294363d1",
+  "checker": "6f0a4ee2eaae2164e7cca496fee0ceca88e05b5fb95b40262fa18f315693785d",
+  "sha256": "63331f5fe0ad38ef50413be2a073d995c6c972ea74fce3054331db0970d1357a",
+  "usd": 0.0595802,
+  "attempt": 1,
+  "changed": [
+    "book.mjs"
+  ],
+  "outside": [],
+  "denied": 0,
+  "verdict": "ACCEPTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 44
+    },
+    {
+      "name": "holdout",
+      "passed": 3,
+      "total": 3,
+      "ms": 32
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

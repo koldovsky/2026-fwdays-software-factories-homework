@@ -1,0 +1,29 @@
+{
+  "id": "0cfcdda8-6d9c-40b6-8e3b-b2db0e85c3a6",
+  "run": "68acfbc0-fa9d-42cd-bb0a-f1fff0842dc9",
+  "started": "2026-12-26T17:37:07.537Z",
+  "maker": "external",
+  "task": "R-01",
+  "card": "70e22b2b81b9fc8dc864e03eaafdc4fbfd5962e58898b4e39944a83e0f898785",
+  "contract": "e720136a1729b5373a2984be44f34456df25e2995afbf8f603d5401418444692",
+  "oracle": "7a81d39fda5628f5d7e21664c3096ecdc6dd13e897f9134cded43193294363d1",
+  "checker": "6f0a4ee2eaae2164e7cca496fee0ceca88e05b5fb95b40262fa18f315693785d",
+  "sha256": "63331f5fe0ad38ef50413be2a073d995c6c972ea74fce3054331db0970d1357a",
+  "usd": null,
+  "verdict": "ACCEPTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 28
+    },
+    {
+      "name": "holdout",
+      "passed": 3,
+      "total": 3,
+      "ms": 27
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

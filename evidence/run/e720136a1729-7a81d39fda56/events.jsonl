@@ -1,0 +1,13 @@
+{"time":"2026-12-26T17:30:40.284Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"controller","stage":"admission","status":"passed"}
+{"time":"2026-12-26T17:30:40.285Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"agent","stage":"attempt","status":"started 1/2"}
+{"time":"2026-12-26T17:30:53.524Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"agent","stage":"attempt","status":"finished"}
+{"time":"2026-12-26T17:30:53.603Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"checker","stage":"verdict","status":"REJECTED 802ce9e6e700"}
+{"time":"2026-12-26T17:30:53.603Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"agent","stage":"attempt","status":"started 2/2"}
+{"time":"2026-12-26T17:31:10.406Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"agent","stage":"attempt","status":"finished"}
+{"time":"2026-12-26T17:31:10.484Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"checker","stage":"verdict","status":"REJECTED 4970923508d1"}
+{"time":"2026-12-26T17:31:10.484Z","run":"e03f6840-43a5-4c76-a92f-33833f4f3b96","role":"controller","stage":"outcome","status":"NEEDS_HUMAN"}
+{"time":"2026-12-26T17:36:53.252Z","run":"6f5a10cd-bd15-4caa-8eac-0f7b1da11c56","role":"controller","stage":"admission","status":"passed"}
+{"time":"2026-12-26T17:36:53.254Z","run":"6f5a10cd-bd15-4caa-8eac-0f7b1da11c56","role":"agent","stage":"attempt","status":"started 1/2"}
+{"time":"2026-12-26T17:37:07.347Z","run":"6f5a10cd-bd15-4caa-8eac-0f7b1da11c56","role":"agent","stage":"attempt","status":"finished"}
+{"time":"2026-12-26T17:37:07.425Z","run":"6f5a10cd-bd15-4caa-8eac-0f7b1da11c56","role":"checker","stage":"verdict","status":"ACCEPTED 63331f5fe0ad"}
+{"time":"2026-12-26T17:37:07.426Z","run":"6f5a10cd-bd15-4caa-8eac-0f7b1da11c56","role":"controller","stage":"outcome","status":"ACCEPTED"}

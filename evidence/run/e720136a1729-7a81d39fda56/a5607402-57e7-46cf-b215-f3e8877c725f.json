@@ -1,0 +1,35 @@
+{
+  "id": "a5607402-57e7-46cf-b215-f3e8877c725f",
+  "run": "e03f6840-43a5-4c76-a92f-33833f4f3b96",
+  "started": "2026-12-26T17:30:53.602Z",
+  "maker": "claude:claude-haiku-5-5",
+  "task": "R-01",
+  "card": "70e22b2b81b9fc8dc864e03eaafdc4fbfd5962e58898b4e39944a83e0f898785",
+  "contract": "e720136a1729b5373a2984be44f34456df25e2995afbf8f603d5401418444692",
+  "oracle": "7a81d39fda5628f5d7e21664c3096ecdc6dd13e897f9134cded43193294363d1",
+  "checker": "6f0a4ee2eaae2164e7cca496fee0ceca88e05b5fb95b40262fa18f315693785d",
+  "sha256": "802ce9e6e7007d5c0929309f7ea4e377a9fad0e5d7db7f54a916638bc62d261e",
+  "usd": 0.0024144500000000003,
+  "attempt": 1,
+  "changed": [
+    "book.mjs"
+  ],
+  "outside": [],
+  "denied": 0,
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 46
+    },
+    {
+      "name": "holdout",
+      "passed": 2,
+      "total": 3,
+      "ms": 30
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}
