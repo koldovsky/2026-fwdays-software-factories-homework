@@ -1,0 +1,208 @@
+[
+ {
+  "name": "replace-delete-first",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "aws_db_instance.main",
+     "change": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [
+    "aws_db_instance.main"
+   ],
+   "review": []
+  }
+ },
+ {
+  "name": "replace-create-first",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "aws_instance.web",
+     "change": {
+      "actions": [
+       "create",
+       "delete"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [
+    "aws_instance.web"
+   ],
+   "review": []
+  }
+ },
+ {
+  "name": "forget",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "forget"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "REVIEW",
+   "blocked": [],
+   "review": [
+    "null_resource.a"
+   ]
+  }
+ },
+ {
+  "name": "unknown-action",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "teleport"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [
+    "null_resource.a"
+   ],
+   "review": []
+  }
+ },
+ {
+  "name": "no-changes",
+  "input": {
+   "format_version": "1.2"
+  },
+  "expect": {
+   "verdict": "SAFE",
+   "blocked": [],
+   "review": []
+  }
+ },
+ {
+  "name": "errored",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "update"
+      ]
+     }
+    }
+   ],
+   "errored": true
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [],
+   "review": [
+    "null_resource.a"
+   ]
+  }
+ },
+ {
+  "name": "no-format-version",
+  "input": {
+   "resource_changes": [
+    {
+     "address": "null_resource.a",
+     "change": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [],
+   "review": []
+  }
+ },
+ {
+  "name": "mixed-sorted-no-values",
+  "input": {
+   "format_version": "1.2",
+   "resource_changes": [
+    {
+     "address": "z.z",
+     "change": {
+      "actions": [
+       "delete"
+      ]
+     }
+    },
+    {
+     "address": "b.b",
+     "change": {
+      "actions": [
+       "update"
+      ],
+      "before": {
+       "password": "synthetic"
+      },
+      "after": {
+       "password": "synthetic2"
+      }
+     }
+    },
+    {
+     "address": "a.a",
+     "change": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     }
+    },
+    {
+     "address": "d.d",
+     "change": {
+      "actions": [
+       "read"
+      ]
+     }
+    }
+   ]
+  },
+  "expect": {
+   "verdict": "BLOCK",
+   "blocked": [
+    "a.a",
+    "z.z"
+   ],
+   "review": [
+    "b.b"
+   ]
+  }
+ }
+]

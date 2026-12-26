@@ -1,0 +1,35 @@
+{
+ "id": "20261226T225206-00294ae8",
+ "requirement": "TFG-1",
+ "kind": "candidate",
+ "maker": "claude-opus-5-6",
+ "started": "2026-12-26T22:52:06+00:00",
+ "finished": "2026-12-26T22:52:07+00:00",
+ "contract": "7879fbc633444a563141840f57479d451576591328b20fc05cf9e2d914bbe0cf",
+ "sha": "29dbc9474a0fd7c29c47f2e00c1c8b7c324c82e3c360e59c042bc4b58d65950a",
+ "usd": null,
+ "verdict": "ACCEPTED",
+ "gates": [
+  {
+   "name": "files",
+   "passed": 1,
+   "total": 1,
+   "ms": 0
+  },
+  {
+   "name": "public",
+   "passed": 3,
+   "total": 3,
+   "ms": 397,
+   "problems": []
+  },
+  {
+   "name": "holdout",
+   "passed": 8,
+   "total": 8,
+   "ms": 810,
+   "problems": []
+  }
+ ],
+ "release": "WAIT_FOR_HUMAN"
+}

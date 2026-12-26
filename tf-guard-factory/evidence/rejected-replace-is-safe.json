@@ -1,0 +1,71 @@
+{
+ "id": "20261226T225149-a1356ee2",
+ "requirement": "TFG-1",
+ "kind": "defect",
+ "maker": "replace-is-safe",
+ "started": "2026-12-26T22:51:49+00:00",
+ "finished": "2026-12-26T22:51:50+00:00",
+ "contract": "7879fbc633444a563141840f57479d451576591328b20fc05cf9e2d914bbe0cf",
+ "sha": "793e222307528e1ee9b56c3ceb9c8cf0fa85ced9c1878069426804bb9bcb510f",
+ "usd": null,
+ "verdict": "REJECTED",
+ "gates": [
+  {
+   "name": "files",
+   "passed": 1,
+   "total": 1,
+   "ms": 0
+  },
+  {
+   "name": "public",
+   "passed": 3,
+   "total": 3,
+   "ms": 493,
+   "problems": []
+  },
+  {
+   "name": "holdout",
+   "passed": 1,
+   "total": 8,
+   "ms": 832,
+   "problems": [
+    {
+     "case": "replace-delete-first",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "replace-create-first",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "forget",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "unknown-action",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "errored",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "no-format-version",
+     "state": "FAIL",
+     "why": "wrong value"
+    },
+    {
+     "case": "mixed-sorted-no-values",
+     "state": "FAIL",
+     "why": "wrong value"
+    }
+   ]
+  }
+ ],
+ "release": "WAIT_FOR_HUMAN"
+}
