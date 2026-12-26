@@ -18,6 +18,15 @@ python3 factory/factory.py status tf-guard                   # -> журнал �
 
 Відомий дефект `replace-is-safe` вважає заміну ресурсу безпечною: проходить публічні кейси, але падає на holdout.
 
+## Докази
+
+- [Відео](evidence/demo.mp4), 1:46
+- [Відмова](evidence/rejected-replace-is-safe.json) на відомому дефекті: holdout 1/8
+- [Приймання](evidence/accepted-guard.json) `src/guard.py`: holdout 8/8
+- [Журнал](evidence/ledger.jsonl) усіх запусків і [погодження](approvals/tf-guard.json) контракту
+
+Погодження вже є в репозиторії. `approve` потрібен лише після зміни контракту.
+
 ## Межі
 
 - Агент-виконавець працював на тій самій машині, де лежить `control/`. Заборона читати holdout була правилом, а не технічним обмеженням. Обмежене лише виконання коду кандидата.
