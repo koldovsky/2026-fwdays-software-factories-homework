@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "requirement": "BOOK-01",
+  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
+  "files": {
+    "lib/check.mjs": "c9f1e10be39d475009a1e1dfcc2a9b360b582da3cb0d42dd77e647fc347587cd",
+    "lib/control.mjs": "a9901d292c70e1367da39fd7ce64217869b8c3fd8f01205e46b3350c919d682b",
+    "lib/json-cases.mjs": "1065562aa90037511f3baa35cdcc032e1d1e4c0816aa3d7745042f8889933e5c",
+    "pack/checker.mjs": "756ca7bfe73cffb6a127773ce102622e5aa989cf7b1bbd3a04dab74e613e450a",
+    "pack/drills.mjs": "7f59c4c6f43dbd5d8a955907f61f72d644341038b5c9bd7b41e8de06cd52a818",
+    "pack/holdout-cases.json": "50bac4820a695c9f43518ae647fb1d717724bab59787d9d47eba38854c1ff400",
+    "pack/policy.json": "8147e2fd939ea44500fa827b33f0c44b3b31721c2aa80a646a15aea2b68d62a4",
+    "pack/target/booking.mjs": "2f7e0f7eaaa64dce248c9e898d0edb6a8def6a2f6945140e2cd5484feec3ca4d",
+    "pack/target/public-cases.json": "db6ccc6eae916fb93e23208ee41db48c1152c8507998514431333b6741df4c4b",
+    "pack/target/task.md": "ea54d0cd99f07c78f8a16fbd47552d00f3e8719575a427536c503274b8ae3735",
+    "pack/versions.json": "275d99b38fca4c5e7e40a45e3b73d87da99b2a4399afae8f05c7da0d8d1086fc",
+    "pack/versions/defective/booking.mjs": "8ee2c980083ea458ad06fdab9840c203c865f7b3b2c1ac155ccf5b6766c1f85f",
+    "pack/versions/fixed/booking.mjs": "0dca31b0562b82dba079167f344cfba90e140d8e62cdee116c7e49f00a9dc90d"
+  },
+  "approvedBy": "vitalii",
+  "approvedAt": "2026-12-26T12:05:22.187Z"
+}

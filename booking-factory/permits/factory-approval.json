@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "requirement": "BOOK-01",
+  "factoryDigest": "9cf471f2517a6dfc35a882c591e902bd5d488c256289f316683fbad31215b4fb",
+  "files": {
+    "factory.mjs": "728cc9a580bbc7759e3b7d3efbb2bfcdce040e74c91a1681bbc912fa84c1ac69",
+    "lib/check.mjs": "c9f1e10be39d475009a1e1dfcc2a9b360b582da3cb0d42dd77e647fc347587cd",
+    "lib/control.mjs": "a9901d292c70e1367da39fd7ce64217869b8c3fd8f01205e46b3350c919d682b",
+    "lib/drills.mjs": "a717d02d5dd131416bb7566e62f8aaed5e50d050af8b9e010c172797b9efc160",
+    "lib/evidence.mjs": "9f1b85be68076dbb9e3f0eea61159f88bcfe56692112890374742e76906e71f7",
+    "lib/executor.mjs": "6924b5b0def65115eb49257f2be3c7637138f3904466d41b79f93b8ec3a65c82",
+    "lib/gates.mjs": "46d9f2f601c3e4438e7d4ab510ebc8145d720a969a89bfb850bdeac958823541",
+    "lib/json-cases.mjs": "1065562aa90037511f3baa35cdcc032e1d1e4c0816aa3d7745042f8889933e5c",
+    "lib/qualify.mjs": "9e8b4c644171009cab123ba8303893e09f88bc33b4e099811e9824a209cbe974",
+    "lib/release.mjs": "5bc31b01ac007dab6f5df8f8b9e19f8074fc5a783090ce06736ce54dc625569f",
+    "lib/stand-in-cli.mjs": "fc90c77a9bea087a9aa0a86bcc432ffaec034c1cf09f3089593be21586a50524"
+  },
+  "approvedBy": "vitalii",
+  "approvedAt": "2026-12-26T12:06:15.097Z"
+}
