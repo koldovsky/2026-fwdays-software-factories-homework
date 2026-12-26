@@ -1,0 +1,48 @@
+[
+  {
+    "name": "good",
+    "about": "The known good version",
+    "verdict": "ACCEPTED"
+  },
+  {
+    "name": "duplicate-after-another-message",
+    "about": "Compares a new ID only with the previous message",
+    "find": "requests.find((entry) => entry.messageId === message.messageId)",
+    "replace": "requests.slice(-1).find((entry) => entry.messageId === message.messageId)",
+    "verdict": "REJECTED",
+    "check": "hidden-tests"
+  },
+  {
+    "name": "repeat-overwrites-text",
+    "about": "A repeated message replaces the first text",
+    "find": "if (known) {",
+    "replace": "if (known) {\n      known.text = message.text;",
+    "verdict": "REJECTED",
+    "check": "public-tests"
+  },
+  {
+    "name": "empty-id-accepted",
+    "about": "Accepts a message with an empty ID",
+    "find": "if (isText(messageId) && isText(text))",
+    "replace": "if (typeof messageId === \"string\" && isText(text))",
+    "verdict": "REJECTED",
+    "check": "uat"
+  },
+  {
+    "name": "other-case-is-repeat",
+    "about": "Ignores upper and lower case in IDs. These checks miss it, so the AI review must find it",
+    "find": "entry.messageId === message.messageId",
+    "replace": "entry.messageId.toLowerCase() === message.messageId.toLowerCase()",
+    "verdict": "ACCEPTED"
+  },
+  {
+    "name": "dashboard-only-first-border",
+    "about": "Repairs only the border at one million",
+    "target": "dashboard",
+    "file": "lib/token-math.ts",
+    "find": "value >= 1_000_000) return",
+    "replace": "value >= 999_500) return",
+    "verdict": "REJECTED",
+    "check": "hidden-tests"
+  }
+]

@@ -1,0 +1,112 @@
+{
+  "ticket": "AGE-107",
+  "target": "dashboard",
+  "repository": "ybilodray/token-burn-dashboard",
+  "verdict": "ACCEPTED",
+  "decidedBy": null,
+  "approvedHash": "c8045a8474f79e121ba601a89d1d0a778a614eb1f0e1719d648c48013b06ae69",
+  "startedBy": "ybilodray",
+  "event": "workflow_dispatch",
+  "base": "6a3c92c04c311a0e9efcdca5423a3e11b5a45172",
+  "candidate": "548e6215f26056833203e3e742ba615814f76cc0",
+  "builder": "claude",
+  "builderModel": "claude-sonnet-5-6",
+  "checkerVersion": "1671d85e46762d068bbd97e29be3f15c3ce99011",
+  "hiddenCasesSha256": "66e227b874b77f3299b159d4cc95217d3dac894ad9645f323befbebeb4c8ad16",
+  "node": "v26.15.1",
+  "run": "https://github.com/ybilodray/delivery-fab/actions/runs/51944489795",
+  "runAttempt": 1,
+  "checks": [
+    {
+      "name": "scope",
+      "result": "passed",
+      "detail": "changed: lib/token-math.ts",
+      "startedAt": "2026-12-26T12:00:46.501Z",
+      "milliseconds": 19898
+    },
+    {
+      "name": "types",
+      "result": "passed",
+      "detail": "no type errors",
+      "startedAt": "2026-12-26T12:01:06.399Z",
+      "milliseconds": 2851
+    },
+    {
+      "name": "format",
+      "result": "passed",
+      "detail": "All matched files use the correct format.",
+      "startedAt": "2026-12-26T12:01:09.250Z",
+      "milliseconds": 337
+    },
+    {
+      "name": "lint",
+      "result": "passed",
+      "detail": "Found 0 warnings and 0 errors",
+      "startedAt": "2026-12-26T12:01:09.587Z",
+      "milliseconds": 324
+    },
+    {
+      "name": "public-tests",
+      "result": "passed",
+      "detail": "Tests  124 passed | 3 skipped (127)",
+      "startedAt": "2026-12-26T12:01:09.911Z",
+      "milliseconds": 6261
+    },
+    {
+      "name": "build",
+      "result": "passed",
+      "detail": "Compiled successfully",
+      "startedAt": "2026-12-26T12:01:16.172Z",
+      "milliseconds": 10048
+    },
+    {
+      "name": "hidden-tests",
+      "result": "passed",
+      "detail": "4/4 passed",
+      "startedAt": "2026-12-26T12:01:26.220Z",
+      "milliseconds": 1638
+    },
+    {
+      "name": "uat",
+      "result": "passed",
+      "detail": "2/2 passed",
+      "startedAt": "2026-12-26T12:01:27.858Z",
+      "milliseconds": 844
+    },
+    {
+      "name": "ai-review",
+      "result": "passed",
+      "detail": "0 findings, no high finding was reproduced",
+      "startedAt": "2026-12-26T12:02:09.696Z",
+      "milliseconds": 44
+    }
+  ],
+  "review": {
+    "reviewer": "claude-opus-5-6",
+    "costUsdEstimate": 0.0910662,
+    "findings": []
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "verdict": "ACCEPTED",
+      "decidedBy": null,
+      "candidate": "548e6215f26056833203e3e742ba615814f76cc0",
+      "builderCostUsdEstimate": 0.0569464,
+      "reviewCostUsdEstimate": 0.0910662
+    }
+  ],
+  "costUsdEstimate": {
+    "known": 0.148,
+    "complete": true
+  },
+  "linear": {
+    "url": "(link removed, private workspace)",
+    "claim": "moved to Agent Working",
+    "finish": "moved to Agent Review"
+  },
+  "release": {
+    "state": "not released, a person decides",
+    "branch": "factory/AGE-107-51944489795-1"
+  }
+}

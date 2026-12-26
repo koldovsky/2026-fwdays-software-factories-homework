@@ -1,0 +1,28 @@
+{
+  "id": "",
+  "owner": "",
+  "version": 0,
+  "baseCommit": "",
+  "beneficiary": "",
+  "visibleResult": "",
+  "unchanged": [],
+  "allowedData": [],
+  "forbiddenActions": [],
+  "publicExample": { "input": "", "output": "" },
+  "edgeCondition": "",
+  "criteria": [
+    { "id": "AC-1", "text": "", "check": "", "expected": "", "responsible": "" }
+  ],
+  "knownDefect": { "description": "", "howToGetRefusal": "" },
+  "limits": {
+    "attempts": 0,
+    "minutesPerAttempt": 0,
+    "minutesTotal": 0,
+    "usdPerAttempt": 0,
+    "usdTotal": 0,
+    "humanTakesOver": ""
+  },
+  "acceptedChange": "",
+  "roles": { "approvesPlan": "", "accepts": "", "releases": "" },
+  "rollback": ""
+}

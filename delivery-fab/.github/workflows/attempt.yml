@@ -1,0 +1,258 @@
+# One attempt: an agent builds the change, another machine checks it, and a second agent reviews it.
+name: attempt
+on:
+  workflow_call:
+    inputs:
+      attempt: { type: number, required: true }
+      ticket: { type: string, required: true }
+      hash: { type: string, required: true }
+      builder: { type: string, required: true }
+      reviewer: { type: string, required: true }
+      minutes: { type: string, required: true }
+      usd: { type: string, required: true }
+      edit: { type: string, required: true }
+      target: { type: string, required: true }
+      repository: { type: string, required: false }
+      node: { type: string, required: true }
+      base: { type: string, required: true }
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: { required: false }
+      HOLDOUT_CASES: { required: false }
+      HOLDOUT_CASES_DASHBOARD: { required: false }
+    outputs:
+      verdict:
+        value: ${{ jobs.review.outputs.verdict || jobs.check.outputs.verdict }}
+permissions:
+  contents: read
+env:
+  BUILDER_MODEL: claude-sonnet-5-6
+  REVIEWER_MODEL: claude-opus-5-6
+jobs:
+  # This job has no checkout. It gets only the folder that factory/task.ts prepared.
+  build:
+    if: vars.FACTORY_STOP != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.24.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: task
+      - name: Get the last attempt and its public failure
+        if: inputs.attempt == 2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: attempt-1
+          path: last
+      - if: inputs.attempt == 2
+        run: |
+          rm -rf work && cp -r last/work work
+          { printf '\n## The last attempt failed\n\nThe code in this folder already has its change. Repair it.\n\n'; cat last/feedback.md; } >> prompt.md
+      - if: inputs.builder == 'claude'
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Build with Claude
+        if: inputs.builder == 'claude'
+        timeout-minutes: ${{ fromJSON(inputs.minutes) }}
+        working-directory: work
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          USD: ${{ inputs.usd }}
+          EDIT: ${{ inputs.edit }}
+        run: >-
+          claude -p --restricted --strict-mcp-config --no-session-persistence
+          --tools "Read,Grep,Glob,Edit,Write" --permission-mode dontAsk --allowedTools "$EDIT"
+          --model "$BUILDER_MODEL" --max-budget-usd "$USD" --output-format json
+          < ../prompt.md > ../builder.json
+      - name: Build with a fixture, without AI
+        if: inputs.builder != 'claude'
+        env:
+          ATTEMPT: ${{ inputs.attempt }}
+        run: |
+          cp -r "fixture/$ATTEMPT/." work/
+          echo '{"total_cost_usd":0}' > builder.json
+      - name: Show the end of the agent's report
+        if: always()
+        run: jq '{subtype, is_error, num_turns, total_cost_usd, result}' builder.json
+      - name: Keep the cost, also when the agent failed
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: builder-${{ inputs.attempt }}
+          path: builder.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-${{ inputs.attempt }}
+          path: |
+            work/
+            builder.json
+          if-no-files-found: error
+
+  check:
+    needs: build
+    if: vars.FACTORY_STOP != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE: ${{ inputs.repository == '' && '.' || '.local/source' }}
+      BASE: ${{ inputs.base }}
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+      decided_by: ${{ steps.verdict.outputs.decided_by }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node }}
+      - if: inputs.repository == ''
+        run: npm ci --ignore-scripts
+      - name: Get the target source
+        if: inputs.repository != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: source
+          path: .local/pack
+      - name: Unpack the target source
+        if: inputs.repository != ''
+        run: mkdir -p .local/source && tar -xzf .local/pack/source.tgz -C .local/source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-${{ inputs.attempt }}
+          path: .local/build
+      - name: Describe the attempt
+        env:
+          TICKET: ${{ inputs.ticket }}
+          HASH: ${{ inputs.hash }}
+          ATTEMPT: ${{ inputs.attempt }}
+          BUILDER: ${{ inputs.builder }}
+          TARGET: ${{ inputs.target }}
+          REPOSITORY: ${{ inputs.repository }}
+        run: |
+          jq --arg ticket "$TICKET" --arg hash "$HASH" --argjson attempt "$ATTEMPT" --arg builder "$BUILDER" \
+            --arg model "$BUILDER_MODEL" --arg target "$TARGET" --arg repository "$REPOSITORY" '{
+              target: $target, repository: $repository,
+              ticket: $ticket, approvedHash: $hash, attempt: $attempt,
+              builder: (if $builder == "claude" then "claude" else "fixture \($builder), no AI" end),
+              builderModel: (if $builder == "claude" then $model else null end),
+              builderCostUsdEstimate: .total_cost_usd
+            }' .local/build/builder.json > .local/context.json
+      # Target code runs without Node's permission mode, so no process may keep the cases in its environment.
+      # Only the secret of this target is read. An empty one never falls back to the other.
+      - name: Check
+        continue-on-error: true
+        env:
+          PRODUCT_CASES: ${{ inputs.target == 'product' && secrets.HOLDOUT_CASES || '' }}
+          DASHBOARD_CASES: ${{ inputs.target == 'dashboard' && secrets.HOLDOUT_CASES_DASHBOARD || '' }}
+          TICKET: ${{ inputs.ticket }}
+          TARGET: ${{ inputs.target }}
+          BUILDER: ${{ inputs.builder }}
+        run: |
+          cases="$PRODUCT_CASES$DASHBOARD_CASES"
+          unset PRODUCT_CASES DASHBOARD_CASES
+          if [ -z "$cases" ] && [ "$BUILDER" != claude ]; then
+            echo "::warning::The hidden cases of this target are missing. This fixture run uses the cases from control/."
+            file=control/holdout.json
+            if [ "$TARGET" != product ]; then file="control/holdout-$TARGET.json"; fi
+            cases=$(cat "$file")
+          fi
+          exec node --disable-sigusr1 factory/check.ts --ticket "$TICKET" --source "$SOURCE" --base "$BASE" \
+            --work .local/build/work --context .local/context.json --before-review --hidden-fd 3 3<<<"$cases"
+      - name: Read the verdict
+        id: verdict
+        run: |
+          verdict=$(jq -er .verdict .local/check/evidence.json || echo NOT_PROVEN)
+          decided_by=$(jq -r '.decidedBy // ""' .local/check/evidence.json || true)
+          { echo "verdict=$verdict"; echo "decided_by=$decided_by"; } >> "$GITHUB_OUTPUT"
+          echo "::notice title=Attempt ${{ inputs.attempt }}::$verdict $decided_by"
+          { echo "## Attempt ${{ inputs.attempt }}: $verdict $decided_by"; echo; cat .local/check/feedback.md; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the exact commit and the code for the next jobs
+        run: |
+          cp -r .local/build/work .local/check/work
+          git -C "$SOURCE" update-ref refs/heads/candidate "$(jq -r .candidate .local/check/evidence.json)"
+          git -C "$SOURCE" bundle create "$PWD/.local/check/candidate.bundle" "$BASE..candidate"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attempt-${{ inputs.attempt }}
+          path: .local/check/
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # The reviewer has a new context and another model. It never sees the builder's messages.
+  review:
+    needs: check
+    if: vars.FACTORY_STOP != '1' && needs.check.outputs.decided_by == 'ai-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE: ${{ inputs.repository == '' && '.' || '.local/source' }}
+      BASE: ${{ inputs.base }}
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: attempt-${{ inputs.attempt }}
+          path: .local/check
+      - name: Get the target source
+        if: inputs.repository != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: source
+          path: .local/pack
+      - name: Unpack the target source
+        if: inputs.repository != ''
+        run: mkdir -p .local/source && tar -xzf .local/pack/source.tgz -C .local/source
+      - name: Prepare the reviewer's folder
+        env:
+          TICKET: ${{ inputs.ticket }}
+        run: |
+          git -C "$SOURCE" fetch --quiet "$PWD/.local/check/candidate.bundle" candidate
+          node factory/review.ts prepare --ticket "$TICKET" --source "$SOURCE"
+      - if: inputs.reviewer == 'claude'
+        run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Review with Claude
+        if: inputs.reviewer == 'claude'
+        continue-on-error: true
+        timeout-minutes: 10
+        working-directory: .local/review/work
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: >-
+          claude -p --restricted --strict-mcp-config --no-session-persistence
+          --tools "Read,Grep,Glob" --permission-mode dontAsk
+          --model "$REVIEWER_MODEL" --max-budget-usd 1 --output-format json
+          --json-schema "$(cat "$GITHUB_WORKSPACE/factory/prompts/review.schema.json")"
+          < ../prompt.md > ../../reviewer.json
+      - name: Review with a fixture, without AI
+        if: inputs.reviewer != 'claude'
+        run: cp control/review.json .local/reviewer.json
+      - name: Repeat each high finding
+        env:
+          REVIEWER: ${{ inputs.reviewer == 'claude' && env.REVIEWER_MODEL || 'fixture, no AI' }}
+          TICKET: ${{ inputs.ticket }}
+        run: node factory/review.ts judge --ticket "$TICKET" --source "$SOURCE" --reviewer "$REVIEWER"
+      - name: Read the verdict
+        id: verdict
+        run: |
+          verdict=$(jq -er .verdict .local/check/evidence.json || echo NOT_PROVEN)
+          decided_by=$(jq -r '.decidedBy // ""' .local/check/evidence.json || true)
+          { echo "verdict=$verdict"; echo "decided_by=$decided_by"; } >> "$GITHUB_OUTPUT"
+          echo "::notice title=Attempt ${{ inputs.attempt }} after review::$verdict $decided_by"
+          { echo "## Attempt ${{ inputs.attempt }} after review: $verdict $decided_by"; echo; cat .local/check/feedback.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: attempt-${{ inputs.attempt }}
+          path: .local/check/
+          include-hidden-files: true
+          overwrite: true
+          if-no-files-found: error
