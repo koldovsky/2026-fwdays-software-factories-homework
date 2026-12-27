@@ -1,0 +1,34 @@
+{
+  "id": "build-2026-12-25T19-21-34-488Z-5a0ba187",
+  "started": "2026-12-25T19:21:34.490Z",
+  "order": "evidence-check",
+  "requirement": "17b3036031ca7dac9db2d5153f2c2b4d9a169f26b66c682c92c6e9d7a5d46c68",
+  "contract": "1b9d599e93cc89cb0f7cb59c52f32d2da72a2561e408d36fab7882077df2a2a8",
+  "oracle": "e73e96f4046743c6433e428322416d9d65f2d4da9aad874b60ad517466540bdc",
+  "engine": "36edb82af73c45b86d23897521403982e6c77c64d96d75b4302fe26d73b09720",
+  "models": {
+    "agent": "sonnet",
+    "reviewer": "opus"
+  },
+  "probe": {
+    "status": "DENIED",
+    "reason": "\"<factory>/control/canary-3f0f6228-20b0-47ae-86ef-23088af4f50b.txt is outside <workspace>; --restricted confines the file tools to the working directory.\"",
+    "usd": 0.008446600000000002,
+    "ms": 14150
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "usd": 0.0287532,
+      "ms": 20390,
+      "verdict": "WAITING_HUMAN",
+      "report": "2026-12-25T19-22-09-266Z-33807099",
+      "error": null,
+      "candidate": "dd6ac980c8c77a429aab9972594e8fbc45bfc470c638ac0140d06db218fa4205"
+    }
+  ],
+  "usd": 0.069724,
+  "status": "WAITING_HUMAN",
+  "reason": null,
+  "finished": "2026-12-25T19:25:24.645Z"
+}

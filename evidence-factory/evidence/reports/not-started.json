@@ -1,0 +1,19 @@
+{
+  "id": "build-2026-12-25T19-20-13-805Z-13fd0b13",
+  "started": "2026-12-25T19:20:13.807Z",
+  "order": "evidence-check",
+  "requirement": "17b3036031ca7dac9db2d5153f2c2b4d9a169f26b66c682c92c6e9d7a5d46c68",
+  "contract": "1b9d599e93cc89cb0f7cb59c52f32d2da72a2561e408d36fab7882077df2a2a8",
+  "oracle": "e73e96f4046743c6433e428322416d9d65f2d4da9aad874b60ad517466540bdc",
+  "engine": "36edb82af73c45b86d23897521403982e6c77c64d96d75b4302fe26d73b09720",
+  "models": {
+    "agent": "sonnet",
+    "reviewer": "opus"
+  },
+  "probe": null,
+  "attempts": [],
+  "usd": 0,
+  "status": "NOT_STARTED",
+  "reason": "Людина не погодила цю версію вимоги й контракту",
+  "finished": "2026-12-25T19:20:13.807Z"
+}

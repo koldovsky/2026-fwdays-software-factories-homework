@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "limits": { "attempts": 2, "minutes": 10, "usd": 2, "checkSeconds": 20 },
+  "models": { "agent": "sonnet", "reviewer": "opus" },
+  "checks": {
+    "spec": { "type": "spec" },
+    "public": { "type": "cases" },
+    "hidden": { "type": "cases", "secret": true },
+    "review": { "type": "review" },
+    "human": { "type": "approval" }
+  },
+  "risk": {
+    "low": { "when": ["docs/**"], "checks": ["spec", "public", "hidden"] },
+    "medium": { "when": ["src/**"], "checks": ["spec", "public", "hidden", "review"] },
+    "high": { "when": ["src/decide.mjs"], "checks": ["spec", "public", "hidden", "review", "human"] }
+  }
+}

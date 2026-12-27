@@ -1,0 +1,11 @@
+[
+  { "name": "успішний CI від старого коміту", "rule": "CI_STALE", "input": { "merge": { "sha": "c30f" }, "ci": { "sha": "9ae1", "status": "success" }, "report": { "sha": "c30f" } }, "expected": { "ready": false, "reasons": ["CI_STALE"] } },
+  { "name": "старий CI ще й невдалий: одна причина", "rule": "CI_STALE", "input": { "merge": { "sha": "c30f" }, "ci": { "sha": "9ae1", "status": "failed" }, "report": { "sha": "c30f" } }, "expected": { "ready": false, "reasons": ["CI_STALE"] } },
+  { "name": "короткий SHA не дорівнює повному", "rule": "CI_STALE", "input": { "merge": { "sha": "c30f77" }, "ci": { "sha": "c30f", "status": "success" }, "report": { "sha": "c30f77" } }, "expected": { "ready": false, "reasons": ["CI_STALE"] } },
+  { "name": "CI ще працює", "rule": "CI_NOT_SUCCESS", "input": { "merge": { "sha": "c30f" }, "ci": { "sha": "c30f", "status": "running" }, "report": { "sha": "c30f" } }, "expected": { "ready": false, "reasons": ["CI_NOT_SUCCESS"] } },
+  { "name": "CI відсутній", "rule": "CI_MISSING", "input": { "merge": { "sha": "c30f" }, "report": { "sha": "c30f" } }, "expected": { "ready": false, "reasons": ["CI_MISSING"] } },
+  { "name": "звіт для старого коміту", "rule": "REPORT_STALE", "input": { "merge": { "sha": "c30f" }, "ci": { "sha": "c30f", "status": "success" }, "report": { "sha": "9ae1" } }, "expected": { "ready": false, "reasons": ["REPORT_STALE"] } },
+  { "name": "дві проблеми в сталому порядку", "rule": "ORDER", "input": { "merge": { "sha": "c30f" }, "ci": { "sha": "c30f", "status": "failed" }, "report": { "sha": "9ae1" } }, "expected": { "ready": false, "reasons": ["CI_NOT_SUCCESS", "REPORT_STALE"] } },
+  { "name": "merge дорівнює null", "rule": "NOT_MERGED", "input": { "merge": null, "ci": null, "report": null }, "expected": { "ready": false, "reasons": ["NOT_MERGED"] } },
+  { "name": "порожній SHA злиття", "rule": "NOT_MERGED", "input": { "merge": { "sha": "" }, "ci": { "sha": "", "status": "success" }, "report": { "sha": "" } }, "expected": { "ready": false, "reasons": ["NOT_MERGED"] } }
+]

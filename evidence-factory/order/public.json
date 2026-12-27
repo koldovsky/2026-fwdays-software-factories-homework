@@ -1,0 +1,5 @@
+[
+  { "name": "усі докази для одного коміту", "input": { "merge": { "sha": "b2" }, "ci": { "sha": "b2", "status": "success" }, "report": { "sha": "b2" } }, "expected": { "ready": true, "reasons": [] } },
+  { "name": "злиття немає", "input": { "ci": { "sha": "b2", "status": "success" } }, "expected": { "ready": false, "reasons": ["NOT_MERGED"] } },
+  { "name": "звіту немає", "input": { "merge": { "sha": "b2" }, "ci": { "sha": "b2", "status": "success" } }, "expected": { "ready": false, "reasons": ["REPORT_MISSING"] } }
+]

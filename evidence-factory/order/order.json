@@ -1,0 +1,7 @@
+{
+  "change": "evidence-check",
+  "entry": "src/decide.mjs",
+  "export": "decide",
+  "public": "order/public.json",
+  "hidden": "control/hidden.json"
+}
