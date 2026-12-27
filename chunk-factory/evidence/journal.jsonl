@@ -13,3 +13,4 @@
 {"at":"2026-12-27T14:09:05.862Z","run":null,"stage":"review","role":"reviewer","status":"REFUTED","usd":0.0106318}
 {"at":"2026-12-27T14:09:31.928Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"release","role":"human","status":"DENIED","by":"macksik","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb","reason":"дозвіл виданий для іншого SHA"}
 {"at":"2026-12-27T14:09:31.998Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"release","role":"human","status":"DENIED","by":"macksik","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb","reason":"вердикт REJECTED"}
+{"at":"2026-12-27T14:12:11.437Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"release","role":"human","status":"RELEASED","by":"macksik","sha256":"07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66"}

@@ -43,3 +43,6 @@ exit 1
 $ node factory.mjs release a668cfdb-041d-40d3-8796-0217145e3e95 6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb macksik
 RELEASE DENIED: вердикт REJECTED
 exit 1
+$ node factory.mjs release 33a68574-9a3e-4f7c-9b77-f40822c65fde 07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66 macksik
+RELEASED 07a5bbbdfff9 · macksik
+exit 0
