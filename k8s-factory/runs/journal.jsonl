@@ -1,0 +1,3 @@
+{"ts":"2026-12-27T17:22:39.115Z","run":"20261227172239-7e746f","role":"контролер","stage":"start","status":"CHECK","note":"defects/skips-init.mjs"}
+{"ts":"2026-12-27T17:22:39.180Z","run":"20261227172239-7e746f","role":"контролер","stage":"verdict","status":"NOT_EARNED","sha":"556cac72e513","note":"не погоджено людиною: contract/task.md, contract/public.json, control/holdout.json, control/replay.json, control/product.json, seed/policy.mjs, factory.mjs, gates.mjs, runner.mjs, agents.mjs, cli.mjs, product/guard.mjs, product/examples/bad.yaml, product/examples/good.yaml, package-lock.json · SHA 556cac72e513"}
+{"ts":"2026-12-27T17:24:55.498Z","run":null,"role":"людина","stage":"approve","status":"APPROVED","note":"контракт 68528ff76073"}

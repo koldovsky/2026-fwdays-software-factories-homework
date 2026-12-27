@@ -1,0 +1,4 @@
+[
+  { "file": "bad.yaml", "exit": 1, "stdout": "Deployment/shop · latest:web, privileged:sysctl\nCronJob/report · limits:job\n" },
+  { "file": "good.yaml", "exit": 0, "stdout": "Service/shop · OK\nDeployment/shop · OK\n" }
+]

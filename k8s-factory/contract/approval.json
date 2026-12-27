@@ -1,0 +1,24 @@
+{
+  "task": "K8S-01",
+  "by": "Victor Karabedyants",
+  "via": "рішення в діалозі Claude Code, команду виконав Claude Code",
+  "at": "2026-12-27T17:24:55.496Z",
+  "id": "68528ff76073",
+  "files": {
+    "contract/task.md": "973991ea300dcc212bd2fc5d47d97be4d616362875315aeb9ce54acdbda38f3b",
+    "contract/public.json": "e5fe8ac16dd496dff204edfa07fb263f31a67188d2770255942c541bbcfef8c3",
+    "control/holdout.json": "a50292058440970ef17320736cd1e7f030a03af23dcedb58610e0ba4d4dfa8d0",
+    "control/replay.json": "1d6df3ee3cb8d9e00827d94174a4f4a0133967ba8cd7f61d9d6482a12c0f459b",
+    "control/product.json": "3e445e7cd4c83d104296f80127ca448c70d089e1a44f8535655cd23b33711eb6",
+    "seed/policy.mjs": "4a943a5ea3e198a989e9639af05e0ac38c99b06674940d14a0ad7e034bbf782c",
+    "factory.mjs": "fbd393943bfed9e1fdb00fd71f93c08dc2433d06806c61361b7ae3936b22acfe",
+    "gates.mjs": "c3f53d040942af0959c6e18ad89b599f86bbc4acfce49402859b2895036e15dd",
+    "runner.mjs": "dd706419b43c0a643ddb04cf321193199e218c6cd8ed12d747bd9cc8ba600210",
+    "agents.mjs": "b214a931941c55a89052dab1718bcfe7b5d8fa5ff90794d569cd9169117790ce",
+    "cli.mjs": "473be09ebc6a2971db54922751036de896a1a3001ac42967b5ce363038bf5b9c",
+    "product/guard.mjs": "9e7fdb38a1be7b876e0656e3fe27a2e96e87ba1988634740d636c6ba2e8d0934",
+    "product/examples/bad.yaml": "845e87c6eae738be52e3e7d0638b8438de7000646eebb5bae538197cd832723f",
+    "product/examples/good.yaml": "6b1a3cd7053b2ec5a4f7dee0a08968a60ba8fa616eb037c15b73addde463d3f0",
+    "package-lock.json": "31d053e1555cf759aa8528730caf583b840ed45837c9004575c636b2e8c3632a"
+  }
+}

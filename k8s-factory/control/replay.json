@@ -1,0 +1,11 @@
+[
+  {"id":"C1","req":"R1","input":{"apiVersion":"batch/v1","kind":"CronJob","metadata":{"name":"x"},"spec":{"jobTemplate":{"spec":{"template":{"spec":{"containers":[{"name":"job","image":"job:3","resources":{"limits":{"cpu":"100m","memory":"64Mi"}},"securityContext":{"privileged":true}}]}}}}}},"expected":["privileged:job"]},
+  {"id":"C2","req":"R1","input":{"kind":"Service","spec":{"containers":[{"name":"no","image":"no","resources":{"limits":{"cpu":"100m","memory":"64Mi"}},"securityContext":{"privileged":true}}]}},"expected":[]},
+  {"id":"C3","req":"R1","input":{"kind":"toString","spec":{"containers":[{"name":"x","image":"x","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}}]}},"expected":[]},
+  {"id":"C4","req":"R2","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"initContainers":[{"name":"setup","image":"busybox:1.36","resources":{"limits":{"cpu":"100m","memory":"64Mi"}},"securityContext":{"privileged":true}}],"containers":[{"name":"app","image":"app:1.0","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}}]}},"expected":["privileged:setup"]},
+  {"id":"C5","req":"R3","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"containers":[{"name":"app","image":"app:1.0","resources":{"limits":{"cpu":"100m","memory":"64Mi"}},"securityContext":{"privileged":false}}]}},"expected":[]},
+  {"id":"C6","req":"R4","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"containers":[{"name":"app","image":"registry.local:5000/app","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}}]}},"expected":["latest:app"]},
+  {"id":"C7","req":"R4","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"containers":[{"name":"app","image":"app:latest","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}},{"name":"db","image":"db:16","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}}]}},"expected":["latest:app"]},
+  {"id":"C8","req":"R5","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"containers":[{"name":"app","image":"app:1.0","resources":{"limits":{"cpu":"1"}}}]}},"expected":["limits:app"]},
+  {"id":"C9","req":"R6","input":{"kind":"Deployment","spec":null},"expected":[]}
+]
