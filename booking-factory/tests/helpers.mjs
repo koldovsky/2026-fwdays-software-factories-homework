@@ -1,20 +1,27 @@
 // Shared set-up of the tests. Every test works in a throw-away copy of the factory inside the
 // system temporary folder; approvals, permissions and releases are never written here. The
 // executor is always the stand-in CLI, so no test can reach a model.
+//
+// The test process has a PATH without `docker`: the engine then meets a machine without Docker,
+// wherever the suite runs, and no test starts a container by accident (nor could it find an
+// installed `claude`). A test about the container puts `docker` back with `withDocker` or
+// `cli(…, { env: dockerEnv() })` and is skipped, with the reason, when Docker or an image is absent.
 import { spawnSync } from 'node:child_process';
 import {
-  cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync
+  accessSync, constants, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync,
+  symlinkSync, writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkCandidate } from '../lib/check.mjs';
-import { controlDigest, coveredFiles, sha256, writeApproval } from '../lib/control.mjs';
+import { checkCandidate, runDemo } from '../lib/check.mjs';
+import { controlDigest, coveredFiles, factoryDigest, sha256, writeApproval } from '../lib/control.mjs';
+import { runDrills } from '../lib/drills.mjs';
 import { runSeries } from '../lib/executor.mjs';
 import { writePage } from '../lib/page.mjs';
 import { qualify } from '../lib/qualify.mjs';
-import { allowRelease } from '../lib/release.mjs';
+import { allowRelease, checkReleased, release } from '../lib/release.mjs';
 
 export const REAL_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 
@@ -25,6 +32,51 @@ export function tempDir(prefix = 'factory-test-') {
   const folder = mkdtempSync(join(realpathSync(tmpdir()), prefix));
   folders.push(folder);
   return folder;
+}
+
+const HOST_PATH = process.env.PATH ?? '';
+function onHostPath(name) {
+  for (const folder of HOST_PATH.split(delimiter).filter(Boolean)) {
+    try {
+      accessSync(join(folder, name), constants.X_OK);
+      return join(folder, name);
+    } catch { /* not in this folder */ }
+  }
+  return null;
+}
+// A folder that holds links to the named programs of this machine, and nothing else.
+function toolFolder(names) {
+  const folder = tempDir('factory-tools-');
+  for (const name of names) if (onHostPath(name)) symlinkSync(onHostPath(name), join(folder, name));
+  return folder;
+}
+export const PLAIN_PATH = toolFolder(['git']);
+export const DOCKER_PATH = toolFolder(['git', 'docker']);
+process.env.PATH = PLAIN_PATH;
+
+// Why the container tests cannot run here, or false. Asked of Docker itself, not of the engine,
+// so that a fault of the engine cannot turn a container test into a skip.
+function dockerAbsent() {
+  if (!onHostPath('docker')) return 'the program docker is not on PATH';
+  const run = args => spawnSync(join(DOCKER_PATH, 'docker'), args, { encoding: 'utf8', timeout: 60000 });
+  if (run(['version', '--format', '{{.Server.Version}}']).status !== 0) return 'the Docker server does not answer';
+  const { images } = JSON.parse(readFileSync(join(REAL_ROOT, 'pack', 'policy.json'), 'utf8')).isolation;
+  for (const image of Object.values(images)) {
+    if (run(['image', 'inspect', '--format', '{{.Id}}', image]).status !== 0) return `the image ${image.split('@')[0]} is not present`;
+  }
+  return false;
+}
+const absent = dockerAbsent();
+export const dockerSkip = absent ? `needs Docker: ${absent}` : false;
+
+export async function withDocker(action) {
+  process.env.PATH = DOCKER_PATH;
+  try { return await action(); } finally { process.env.PATH = PLAIN_PATH; }
+}
+export function dockerEnv() {
+  const env = { ...process.env, PATH: DOCKER_PATH };
+  delete env.NODE_TEST_CONTEXT;
+  return env;
 }
 
 export const read = path => readFileSync(path, 'utf8');
@@ -137,10 +189,71 @@ export function standIn(root, { launches = [], loggedIn = true, version: cliVers
   return { command, log, planFile };
 }
 
-export async function series(root, launches, options = {}) {
+// The series, the release and the check of the released code with the candidate in a host
+// process (`contained: null`): for tests that are not about the container. That these three use
+// the container of the policy unless told otherwise is proven in isolation.test.mjs.
+export async function series(root, launches, { contained = null, ...options } = {}) {
   const cli = standIn(root, { launches, ...options });
-  const result = await runSeries({ root, command: cli.command });
+  const result = await runSeries({ root, command: cli.command, contained });
   return { ...result, log: cli.log() };
+}
+
+export const releaseHost = (root, reportPath) => release(root, reportPath, { contained: null });
+export const checkReleasedHost = root => checkReleased(root, { contained: null });
+
+// A pack whose policy asks for no container, approved and qualified anew: for tests of the
+// commands `execute` and `release`, which take no `contained`, and of `evidence` writing its
+// results, on a machine without Docker. The second adapter goes with the container: a pack that
+// names an adapter which can never run does not load.
+export async function hostPolicy(root) {
+  changeJson(join(root, 'pack', 'policy.json'), withoutContainer);
+  changeJson(join(root, 'pack', 'versions.json'), withoutAdapterVersions);
+  return renew(root);
+}
+export function withoutContainer(policy) {
+  policy.isolation = { mode: 'node-permission' };
+  delete policy.adapters;
+  delete policy.owners['adapters.python.editablePaths'];
+}
+export const withoutAdapterVersions = list => { list.versions = list.versions.filter(version => !version.adapter); };
+
+// What `evidence` leaves in proof/ on a machine with Docker, made without one: the demo reports
+// and the drill and qualification runs of this copy, with the lines that did not run here entered
+// as passed. A record for tests of what reads it (the page, the rule of keeping), never a proof
+// that anything ran in a container.
+// A drill run takes many seconds and depends on the sealed files and the engine only, so this
+// fixture runs it once for each pair of digests.
+const drillRuns = new Map();
+const drillsOf = async root => {
+  const files = `${controlDigest(root)} ${factoryDigest(root)}`;
+  if (!drillRuns.has(files)) drillRuns.set(files, await runDrills(root));
+  return structuredClone(drillRuns.get(files));
+};
+
+export async function publishAsWithDocker(root) {
+  const proof = join(root, 'proof');
+  for (const result of (await runDemo(root)).results) putJson(join(proof, `demo-${result.version}.json`), result.report);
+  const drills = await drillsOf(root);
+  for (const drill of drills.drills.filter(item => item.status === 'not-run-here')) {
+    Object.assign(drill, { observed: drill.expected, status: 'pass' });
+  }
+  putJson(join(proof, 'drills.json'), { ...drills, passed: drills.passed + drills.notRun, notRun: 0 });
+  await qualifiedAsWithDocker(root);
+}
+
+// The qualification of this copy with the versions that did not run here entered as expected.
+export async function qualifiedAsWithDocker(root) {
+  await qualify(root);
+  changeJson(join(root, 'proof', 'qualification.json'), record => {
+    record.versions = record.versions.map(item => {
+      if (item.status !== 'not-run-here') return item;
+      const { name, adapter, expected } = item;
+      const { verdict, reason, failedChecks } = expected;
+      const groups = [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: 24 - failedChecks.length, total: 24 }];
+      const observed = Array.from({ length: record.repeats }, () => ({ verdict, reason, failedChecks, groups }));
+      return { name, adapter, isolation: 'container', expected, observed, differing: 0 };
+    });
+  });
 }
 
 export const ledger = root => existsSync(join(root, 'proof', 'executor'))

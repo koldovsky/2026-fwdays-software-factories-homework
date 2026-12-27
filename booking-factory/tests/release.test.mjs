@@ -7,9 +7,9 @@ import { describe, test } from 'node:test';
 import { controlDigest, factoryDigest } from '../lib/control.mjs';
 import { rehearse } from '../lib/executor.mjs';
 import { qualify } from '../lib/qualify.mjs';
-import { allowRelease, release } from '../lib/release.mjs';
+import { allowRelease } from '../lib/release.mjs';
 import {
-  DEFECTIVE, FIXED, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged
+  DEFECTIVE, FIXED, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged, releaseHost
 } from './helpers.mjs';
 
 const permit = root => join(root, 'permits', 'release.json');
@@ -28,7 +28,7 @@ async function allowed(code = FIXED) {
 
 async function refused(root, reportPath, reason) {
   const before = existsSync(join(root, 'released')) ? readdirSync(join(root, 'released')).sort().join() : null;
-  await assert.rejects(release(root, reportPath), error => {
+  await assert.rejects(releaseHost(root, reportPath), error => {
     assert.equal(error.reason, reason, error.message);
     return true;
   });
@@ -38,7 +38,7 @@ async function refused(root, reportPath, reason) {
 describe('a release', () => {
   test('writes exactly the accepted bytes and one finished record', async () => {
     const { root, report, reportPath } = await allowed();
-    const result = await release(root, reportPath);
+    const result = await releaseHost(root, reportPath);
     assert.equal(result.number, 1);
     assert.equal(read(released(root)), FIXED);
     const saved = json(record(root));
@@ -55,7 +55,7 @@ describe('a release', () => {
 
   test('the same candidate again: ALREADY_RELEASED', async () => {
     const { root, reportPath } = await allowed();
-    await release(root, reportPath);
+    await releaseHost(root, reportPath);
     await refused(root, reportPath, 'ALREADY_RELEASED');
   });
 
@@ -113,7 +113,7 @@ describe('a release', () => {
     const target = tempDir();
     put(join(target, 'booking.mjs'), 'untouched\n');
     symlinkSync(target, join(root, 'released'));
-    await assert.rejects(release(root, reportPath), { reason: 'RECORD_INVALID' });
+    await assert.rejects(releaseHost(root, reportPath), { reason: 'RECORD_INVALID' });
     assert.deepEqual(readdirSync(target), ['booking.mjs']);
     assert.equal(read(join(target, 'booking.mjs')), 'untouched\n');
   });
@@ -124,7 +124,7 @@ describe('a release', () => {
     put(target, 'untouched\n');
     mkdirSync(join(root, 'released'));
     symlinkSync(target, released(root));
-    await assert.rejects(release(root, reportPath), { reason: 'RECORD_INVALID' });
+    await assert.rejects(releaseHost(root, reportPath), { reason: 'RECORD_INVALID' });
     assert.equal(read(target), 'untouched\n');
     assert.deepEqual(readdirSync(join(root, 'released')), ['booking.mjs']);
   });
@@ -257,7 +257,7 @@ describe('resume', () => {
   async function interrupted() {
     const world = await allowed();
     mkdirSync(released(world.root), { recursive: true });
-    await assert.rejects(release(world.root, world.reportPath));
+    await assert.rejects(releaseHost(world.root, world.reportPath));
     assert.equal(json(record(world.root)).state, 'STARTED');
     rmSync(released(world.root), { recursive: true });
     return world;
@@ -266,7 +266,7 @@ describe('resume', () => {
   test('finishes the same record, once', async () => {
     const { root, reportPath } = await interrupted();
     const { startedAt } = json(record(root));
-    const result = await release(root, reportPath);
+    const result = await releaseHost(root, reportPath);
     assert.equal(result.number, 1);
     assert.equal(json(record(root)).state, 'FINISHED');
     assert.equal(json(record(root)).startedAt, startedAt);
@@ -284,16 +284,16 @@ describe('resume', () => {
   test('an unfinished record of older rules stays and does not block', async () => {
     const { root, reportPath } = await interrupted();
     changeJson(record(root), r => { r.controlDigest = '0'.repeat(64); });
-    assert.equal((await release(root, reportPath)).number, 2);
+    assert.equal((await releaseHost(root, reportPath)).number, 2);
     assert.equal(json(record(root)).state, 'STARTED');
   });
 
   test('a second release after a finished one gets the next number', async () => {
     const { root, reportPath } = await allowed();
-    await release(root, reportPath);
+    await releaseHost(root, reportPath);
     const second = await check(root, SECOND);
     await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
-    assert.equal((await release(root, second.reportPath)).number, 2);
+    assert.equal((await releaseHost(root, second.reportPath)).number, 2);
     assert.equal(read(released(root)), SECOND);
   });
 
@@ -322,9 +322,11 @@ describe('qualification', () => {
     assert.equal(saved.repeats, 3);
     assert.equal(saved.controlDigest, controlDigest(root));
     assert.equal(saved.factoryDigest, factoryDigest(root));
-    assert.deepEqual(saved.versions.map(v => [v.name, v.observed.length, v.observed[0].reason, v.observed[0].failedChecks, v.differing]), [
-      ['defective', 3, 'COUNTEREXAMPLE', ['H04'], 0], ['fixed', 3, null, [], 0],
-      ['wrong-order', 3, 'COUNTEREXAMPLE', ['H08'], 0], ['added-import', 3, 'STRUCTURE_VIOLATION', [], 0]
+    // Without Docker the versions of the second adapter are listed as not run, never as observed.
+    assert.deepEqual(saved.versions.map(v => [v.name, v.observed.length, v.observed[0]?.reason, v.observed[0]?.failedChecks, v.differing, v.status]), [
+      ['defective', 3, 'COUNTEREXAMPLE', ['H04'], 0, undefined], ['fixed', 3, null, [], 0, undefined],
+      ['wrong-order', 3, 'COUNTEREXAMPLE', ['H08'], 0, undefined], ['added-import', 3, 'STRUCTURE_VIOLATION', [], 0, undefined],
+      ['defective-py', 0, undefined, undefined, 0, 'not-run-here'], ['fixed-py', 0, undefined, undefined, 0, 'not-run-here']
     ]);
   });
 
@@ -368,7 +370,7 @@ function judged_(options) {
     const saved = json(qualification(root));
     assert.equal(saved.passed, false);
     assert.deepEqual(saved.versions.map(v => [v.name, v.differing]),
-      [['defective', 0], ['fixed', 1], ['wrong-order', 0], ['added-import', 0]]);
+      [['defective', 0], ['fixed', 1], ['wrong-order', 0], ['added-import', 0], ['defective-py', 0], ['fixed-py', 0]]);
     const fresh = await check(root, FIXED);
     await allowPaged(root, { candidateDigest: fresh.report.candidateDigest, by: 'Owner' });
     await refused(root, fresh.reportPath, 'QUALIFICATION_FAILED');
@@ -384,7 +386,8 @@ function judged_(options) {
         from: 'fixed', edit: { path: 'booking.mjs', find: 'conflictIds = [])', replace: "conflictIds = ['z'])" }
       });
     });
-    // Three versions reach the judge first (the added import does not): call 10 is the second check of the new one.
+    // Three versions reach the judge first (the added import does not, and Python does not run without
+    // Docker): call 10 is the second check of the new one.
     replaceOnce(join(root, 'pack', 'checker.mjs'), 'export function judge(options) {\n  return judgeCases(',
       `let calls = 0;
 export function judge(options) {
@@ -396,7 +399,7 @@ function judged_(options) {
   return judgeCases(`);
     await renew(root);
     const saved = json(qualification(root));
-    assert.deepEqual(saved.versions.map(v => v.differing), [0, 0, 0, 0, 1]);
+    assert.deepEqual(saved.versions.map(v => v.differing), [0, 0, 0, 0, 0, 0, 1]);
     assert.equal(saved.passed, false);
   });
 
@@ -444,7 +447,7 @@ describe('the policy takes only untrustedInput: true', () => {
       assert.equal(checked.report.reason, 'CONTROL_PACKAGE_INVALID');
       await assert.rejects(qualify(root), expected);
       await assert.rejects(allowRelease(root, { candidateDigest: report.candidateDigest, by: 'Owner' }), expected);
-      await assert.rejects(release(root, reportPath), expected);
+      await assert.rejects(releaseHost(root, reportPath), expected);
       const paid = await series(root, [launchOf(FIXED)]);
       assert.equal(paid.refusal?.reason, 'CONTROL_PACKAGE_INVALID');
       assert.equal(paid.log.length, 0);

@@ -3,7 +3,11 @@
 // how a form is used, are easy to pass on purpose and count inside comments too.
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { judgeCases, loadCases } from '../lib/json-cases.mjs';
+import { judgeCases as runSuite, loadCases } from '../lib/json-cases.mjs';
+
+// Another adapter runs its own form of the file against the same cases, through the same judge.
+const FILES = { python: 'booking.py' };
+const judgeCases = options => runSuite({ ...options, file: FILES[options.adapter] ?? options.file });
 
 const folder = fileURLToPath(new URL('.', import.meta.url));
 const REASONS = [null, 'OVERLAP', 'INVALID_REQUEST', 'INVALID_INTERVAL', 'INVALID_EXISTING'];
@@ -53,6 +57,34 @@ function breachesOf(text) {
   return found;
 }
 
+// The same rules for the Python form of the file, by the same kind of textual match.
+// S1: import statements and the function behind them. A line that is only a comment holds none.
+const PYTHON_IMPORTS = [/^(?![ \t]*#)(?:[^\n]*[;:])?[ \t]*(?:import[ \t]+[\w.]|from[ \t]+[\w.]+[ \t]+import\b)/gm, /\b__import__\b/g];
+// S2: what a module exports is its public names, so every top-level name but the one asked for
+// starts with "_".
+const PYTHON_NAMES = [/^(?:async[ \t]+def|def|class)[ \t]+([A-Za-z]\w*)/gm, /^([A-Za-z]\w*)[ \t]*(?::[^=\n]{0,200})?=(?!=)/gm];
+// S3: files, the clock, chance, waiting, processes and code made from text.
+const PYTHON_FORMS = [
+  /(?<![\w.])(?:open|eval|exec|compile|input|breakpoint|globals)\s*\(/g, /\b(?:os|sys|subprocess|socket|random)\.[A-Za-z_]/g,
+  /\.(?:now|utcnow|today)\s*\(/g, /\btime\.time\b/g, /\bsleep\s*\(/g, /\burlopen\s*\(/g
+];
+
+function pythonBreachesOf(source) {
+  // Python skips a byte order mark, so the rules must not see one before the first statement.
+  const text = source.replace(/^\uFEFF/, '');
+  const found = [];
+  const add = (rule, patterns, wanted = () => true) => {
+    for (const pattern of patterns) {
+      for (const match of text.matchAll(pattern)) if (wanted(match)) found.push({ rule, line: lineOf(text, match.index) });
+    }
+  };
+  add('S1', PYTHON_IMPORTS);
+  add('S2', PYTHON_NAMES, match => match[1] !== 'decideBooking');
+  add('S3', PYTHON_FORMS);
+  if (text.replace(/\n$/, '').split('\n').length > MAX_LINES) found.push({ rule: 'S4', line: MAX_LINES + 1 });
+  return found;
+}
+
 const STRUCTURE_RULES = ['S1', 'S2', 'S3', 'S4'];
 
 export function coverage() {
@@ -61,7 +93,11 @@ export function coverage() {
   return covered;
 }
 
+const pythonInspection = files => ({ breaches: [...files.values()].flatMap(pythonBreachesOf), checked: STRUCTURE_RULES });
+
 export function inspect(files) {
+  // A candidate is one file in one language.
+  if ([...files.keys()].some(path => path.endsWith('.py'))) return pythonInspection(files);
   return { checked: STRUCTURE_RULES, breaches: [...files.values()].flatMap(breachesOf) };
 }
 

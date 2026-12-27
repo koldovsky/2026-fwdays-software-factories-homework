@@ -11,7 +11,7 @@
 // node factory.mjs <command>                          who
 //   approve --by "<name>"                             human: the control package
 //   approve --factory --by "<name>"                   human: the engine
-//   check <candidate folder>                          anyone
+//   check [--adapter <name>] <candidate folder>       anyone; another adapter needs a container
 //   demo | drills | qualify | evidence                anyone, no model, no network
 //   price                                             anyone: cost per accepted change
 //   page                                              anyone: build summary.html from the records
@@ -24,10 +24,11 @@
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanText, isHex, toRefusal, writeApproval } from './lib/control.mjs';
-import { checkCandidate, runDemo } from './lib/check.mjs';
+import { runDemo } from './lib/check.mjs';
 import { runDrills } from './lib/drills.mjs';
 import { price, publishEvidence } from './lib/evidence.mjs';
 import { rehearse, runSeries } from './lib/executor.mjs';
+import { checkAs } from './lib/gates.mjs';
 import { qualify } from './lib/qualify.mjs';
 import { writePage } from './lib/page.mjs';
 import { allowRelease, release } from './lib/release.mjs';
@@ -54,23 +55,28 @@ function print(report, reportPath) {
 function printDrills(result) {
   for (const drill of result.drills) {
     const off = drill.without ? `  switched off: ${drill.without.observed}` : '';
-    console.log(`${drill.id.padEnd(4)}  ${drill.principles.join(',') || '-'}  expected ${drill.expected}  observed ${drill.observed}  ${drill.status}${off}`);
+    const status = drill.status === 'not-run-here' ? 'NOT RUN HERE' : drill.status;
+    console.log(`${drill.id.padEnd(4)}  ${drill.principles.join(',') || '-'}  expected ${drill.expected}  observed ${drill.observed}  ${status}${off}`);
   }
   console.log(`passed ${result.passed} of ${result.total}, not run here ${result.notRun}`);
 }
 
-function printQualification({ repeats, passed, versions }) {
-  for (const { name, expected, observed, differing } of versions) {
+function printQualification({ repeats, passed, versions, kept }) {
+  for (const { name, adapter, expected, observed, differing } of versions) {
     const [first] = observed;
-    console.log(`${name.padEnd(14)}  expected ${expected.reason ?? expected.verdict}  observed ${first.reason ?? first.verdict}  repeats ${repeats}, differing ${differing}`);
+    const seen = first ? `observed ${first.reason ?? first.verdict}  repeats ${repeats}, differing ${differing}` : 'NOT RUN HERE';
+    console.log(`${(adapter ? `${name} (${adapter})` : name).padEnd(14)}  expected ${expected.reason ?? expected.verdict}  ${seen}`);
   }
-  console.log(`qualification ${passed ? 'passed' : 'FAILED  QUALIFICATION_FAILED'}`);
+  const absent = versions.filter(version => version.status === 'not-run-here').length;
+  const left = absent ? `  (${absent} ${absent === 1 ? 'version' : 'versions'} NOT RUN HERE)` : '';
+  console.log(`qualification ${passed ? 'passed' : 'FAILED  QUALIFICATION_FAILED'}${left}`);
+  if (kept) console.log('  proof/qualification.json holds what did not run here for these files; it is not overwritten');
 }
 
-// Each command takes the arguments after its name and returns an exit code; null means wrong usage.
 // Set by the paid series when it recorded at least one attempt.
 let wrote = false;
 
+// Each command takes the arguments after its name and returns an exit code; null means wrong usage.
 const COMMANDS = {
   async approve(args) {
     const kind = args[0] === '--factory' ? 'factory' : 'control';
@@ -81,9 +87,11 @@ const COMMANDS = {
     console.log(`APPROVED  ${kind} ${approval[`${kind}Digest`]}\n  files    ${Object.keys(approval.files).length}\n  written  permits/${file}`);
     return 0;
   },
-  async check([folder, ...rest]) {
+  async check(args) {
+    const named = args[0] === '--adapter';
+    const [folder, ...rest] = named ? args.slice(2) : args;
     if (folder === undefined || rest.length) return null;
-    const { report, reportPath } = await checkCandidate({ root, source: folder, role: 'external' });
+    const { report, reportPath } = await checkAs({ root, source: folder, role: 'external', adapter: named ? args[1] : 'node' });
     print(report, reportPath);
     return EXIT[report.verdict];
   },
@@ -110,13 +118,30 @@ const COMMANDS = {
   },
   async evidence(rest) {
     if (rest.length) return null;
-    const { ok, demo, drills, qualification, released, written } = await publishEvidence(root);
+    const { agreed, publication, demo, drills, qualification, released, written } = await publishEvidence(root);
     for (const result of demo.results) console.log(line(result.report));
     printDrills(drills);
     printQualification(qualification);
-    if (released) console.log(`# released code under the current rules\n${line(released)}`);
-    console.log(ok ? `written: ${written.join(', ')}` : 'NOT PUBLISHED: the demo, a drill or the qualification is not as expected');
-    return ok && released?.verdict !== 'NOT_EARNED' ? 0 : 1;
+    // A container that cannot be had here is a line not run, not a failure of the released code.
+    const absent = released?.reason === 'ISOLATION_UNAVAILABLE';
+    if (released) {
+      console.log(`# released code under the current rules\n${absent ? `NOT RUN HERE  ${released.reason}  ${released.detail}` : line(released)}`);
+    }
+    const left = [...drills.drills.filter(drill => drill.status === 'not-run-here').map(drill => drill.id),
+      ...qualification.versions.filter(version => version.status === 'not-run-here').map(version => `version ${version.name}`),
+      ...(absent ? ['the released code'] : [])];
+    if (left.length) console.log(`not run here: ${left.join(', ')}`);
+    if (publication === 'written') console.log(`written: ${written.join(', ')}`);
+    else if (publication === 'kept') {
+      console.log('KEPT: the published results of these files');
+      // A new check of the released code is written even then.
+      if (released?.written) console.log(`written: proof/released/check-${released.check}.json`);
+    }
+    else {
+      console.log(`NOT PUBLISHED: ${agreed ? 'something could not run here, and proof/ holds no passed results of these files'
+        : 'the demo, a drill or the qualification is not as expected'}`);
+    }
+    return publication !== 'removed' && (absent || released?.verdict !== 'NOT_EARNED') ? 0 : 1;
   },
   async page(rest) {
     if (rest.length) return null;
@@ -172,7 +197,7 @@ const COMMANDS = {
 
 const USAGE = `usage: node factory.mjs <command>
   approve [--factory] --by "<name>"
-  check <candidate folder>
+  check [--adapter <name>] <candidate folder>
   demo
   drills
   qualify

@@ -5,19 +5,24 @@
 //   3. approval of the control digest     APPROVAL_MISSING, APPROVAL_INVALID, APPROVAL_STALE
 //   4. pack is valid, every limit owned,  CONTROL_PACKAGE_INVALID, LIMIT_WITHOUT_OWNER,
 //      every rule checked                 RULE_WITHOUT_CASE
+//      and, in a container, its program,
+//      server and image are there         ISOLATION_UNAVAILABLE
 //   5. read the candidate folder once     CANDIDATE_MISSING, CANDIDATE_FAILED, OUT_OF_SCOPE_CHANGE
 //   6. content scan                       REJECTED UNSAFE_CONTENT, nothing is copied
 //      then write the snapshot that is checked
 //   7. structure rules, nothing runs yet  REJECTED STRUCTURE_VIOLATION
-//   8. the pack judges the snapshot       TIMEOUT, ACCESS_DENIED, CANDIDATE_FAILED, STOPPED
+//   8. in a container, its self-test      ISOLATION_BROKEN
+//      the pack judges the snapshot       TIMEOUT, ACCESS_DENIED, CANDIDATE_FAILED, STOPPED
 //   9. the engine alone sets the verdict  REJECTED COUNTEREXAMPLE, CHECK_NOT_RUN, ACCEPTED
 import { randomUUID } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import {
-  Refusal, assertNotStopped, cleanText, cleanValue, controlDigest, findUnsafe, isObject, isRelativePath, isText, isTime,
+  ADAPTERS, Refusal, assertNotStopped, cleanText, cleanValue, controlDigest, findUnsafe, isObject, isRelativePath, isText, isTime,
   matches, loadControl, oneLine, readVersions, toRefusal, treeDigest, walk, writeBytes, writeJson
 } from './control.mjs';
+import { assertAvailable, assertIsolation, containerOf } from './isolation.mjs';
 
 export const editable = (editablePaths, path) =>
   editablePaths.some(entry => entry.endsWith('/') ? path.startsWith(entry) : path === entry);
@@ -82,7 +87,9 @@ export function stageProblem(report) {
   if (verdict !== 'ACCEPTED') return null;
   if (!Array.isArray(groups) || groups.length === 0) return 'no check group is recorded';
   const passed = new Set(stages.filter(item => item.status === 'passed').map(item => item.stage));
-  const missing = ['control', 'candidate', 'structure', ...groups.map(group => group?.name)].filter(name => !passed.has(name));
+  // A run in a container has one stage more: its self-test.
+  const selfTest = report.isolation === 'container' ? ['isolation'] : [];
+  const missing = ['control', 'candidate', 'structure', ...selfTest, ...groups.map(group => group?.name)].filter(name => !passed.has(name));
   return missing.length || passed.size < stages.length ? `no passed stage record for: ${missing.join(', ') || 'a failed stage'}` : null;
 }
 
@@ -103,7 +110,7 @@ export function conclude(report, verdict, reason, detail = '') {
   });
 }
 
-const RUNNER_REASONS = ['TIMEOUT', 'ACCESS_DENIED', 'CANDIDATE_FAILED', 'STOPPED'];
+const RUNNER_REASONS = ['TIMEOUT', 'ACCESS_DENIED', 'CANDIDATE_FAILED', 'STOPPED', 'ISOLATION_BROKEN', 'ISOLATION_UNAVAILABLE'];
 const isIds = value => Array.isArray(value) && value.every(isText);
 const broken = part => new Refusal('CONTROL_PACKAGE_INVALID', `pack/checker.mjs ${part}`);
 
@@ -149,11 +156,17 @@ function decide(report, control, inspection, judged) {
 }
 
 // `dir` is the kind of run folder: runs/<dir>/<runId>/. `feedback` is returned, not reported.
-export async function checkCandidate({ root, source, role, dir = 'check' }) {
+// `contained`: null runs the candidate in a host process, as check, demo and qualification
+// always do; an object asks for the isolation of the policy. A candidate of another `adapter` than
+// the default always runs in the container. Whether such an adapter may be used is a gate of the
+// caller (lib/gates.mjs).
+export async function checkCandidate({ root, source, role, dir = 'check', contained = null, adapter = ADAPTERS[0] }) {
   const report = newReport({ role });
   const runDir = join(root, 'runs', dir, report.runId);
   let feedback = '';
+  let editablePaths;
   let open = null;
+  const other = adapter !== ADAPTERS[0];
   const begin = stage => { open = { stage, startedAt: new Date().toISOString() }; };
   const end = (status = 'passed') => {
     report.stages.push(stageRecord(report.runId, open.stage, 'controller', status, open.startedAt));
@@ -165,11 +178,23 @@ export async function checkCandidate({ root, source, role, dir = 'check' }) {
     report.controlDigest = controlDigest(root);
     const control = await loadControl(root);
     const { policy, base } = control;
-    Object.assign(report, { requirement: policy.requirement, controlDigest: control.controlDigest, isolation: policy.isolation.mode });
+    editablePaths = other ? (ADAPTERS.includes(adapter) ? policy.adapters?.[adapter]?.editablePaths : undefined) : policy.editablePaths;
+    if (!editablePaths) throw new Refusal('ADAPTER_NOT_SUPPORTED', 'the policy does not name this adapter');
+    const box = containerOf(policy, other ? contained ?? {} : contained, adapter);
+    if (other && !box) throw new Refusal('ISOLATION_UNAVAILABLE', 'this adapter runs in a container only');
+    Object.assign(report, { requirement: policy.requirement, controlDigest: control.controlDigest, isolation: box ? 'container' : 'node-permission' });
+    if (other) report.adapter = adapter;
+    if (box) {
+      // The candidate runs on what the image holds; the Node.js of the report is the controller's.
+      report.image = box.image;
+      report.controllerNode = report.node;
+      delete report.node;
+    }
+    if (box) assertAvailable(box);
     end();
 
     begin('candidate');
-    const candidate = readCandidate(source, { base, ...policy });
+    const candidate = readCandidate(source, { base, ...policy, editablePaths });
     report.candidateDigest = candidate.digest;
     end();
 
@@ -184,7 +209,9 @@ export async function checkCandidate({ root, source, role, dir = 'check' }) {
       conclude(report, 'REJECTED', 'UNSAFE_CONTENT');
     } else {
       const snapshot = join(runDir, 'candidate');
-      const sealed = [...base].filter(([path]) => !editable(policy.editablePaths, path));
+      // Another adapter gets its own files alone: without a permission model the candidate could
+      // read whatever else is mounted.
+      const sealed = other ? [] : [...base].filter(([path]) => !editable(editablePaths, path));
       for (const [path, bytes] of [...sealed, ...candidate.files]) writeBytes(join(snapshot, path), bytes, { flag: 'wx' });
       report.candidateDir = insideRoot(root, source) ?? insideRoot(root, snapshot);
 
@@ -197,9 +224,15 @@ export async function checkCandidate({ root, source, role, dir = 'check' }) {
       } else {
         end();
         assertNotStopped(root);
+        if (box) {
+          begin('isolation');
+          assertIsolation(box, snapshot, policy.checkTimeoutMs);
+          end();
+        }
         const judging = Date.now();
         const judged = await control.checker.judge({
-          candidateDir: snapshot, timeoutMs: policy.checkTimeoutMs, isolation: policy.isolation.mode,
+          candidateDir: snapshot, timeoutMs: policy.checkTimeoutMs,
+          isolation: box ? { ...box, mode: 'container', snapshot } : 'node-permission', adapter,
           stopped: () => { try { assertNotStopped(root); return false; } catch { return true; } }
         });
         assertJudged(judged);
@@ -232,7 +265,7 @@ export async function checkCandidate({ root, source, role, dir = 'check' }) {
 
 export function asExpected(report, expect) {
   return report.verdict === expect.verdict && report.reason === expect.reason &&
-    [...report.failedChecks].sort().join() === [...expect.failedChecks].sort().join();
+    isDeepStrictEqual([...report.failedChecks].sort(), [...expect.failedChecks].sort());
 }
 
 // Both demo versions, checked by the same rules.

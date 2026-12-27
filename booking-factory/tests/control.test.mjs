@@ -8,7 +8,7 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, symlinkSync } fr
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { checkCandidate, readCandidate, runDemo } from '../lib/check.mjs';
+import { asExpected, checkCandidate, readCandidate, runDemo } from '../lib/check.mjs';
 import {
   KERNEL, REASONS, Refusal, cleanText, cleanValue, controlDigest, factoryDigest, findUnsafe, loadControl, toRefusal, treeDigest, walk,
   writeApproval
@@ -31,19 +31,21 @@ async function notEarned(root, reason, files = FIXED) {
 }
 
 describe('reason codes', () => {
-  test('there are 48, without repeats, and an unknown one cannot be thrown', () => {
-    assert.equal(REASONS.length, 48);
-    assert.equal(new Set(REASONS).size, 48);
-    assert.ok(REASONS.includes('PAGE_MISSING') && REASONS.includes('PAGE_MISMATCH'));
+  test('there are 51, without repeats, and an unknown one cannot be thrown', () => {
+    assert.equal(REASONS.length, 51);
+    assert.equal(new Set(REASONS).size, 51);
+    for (const reason of ['PAGE_MISSING', 'PAGE_MISMATCH', 'ISOLATION_UNAVAILABLE', 'ISOLATION_BROKEN', 'ADAPTER_NOT_SUPPORTED']) {
+      assert.ok(REASONS.includes(reason), reason);
+    }
     assert.throws(() => new Refusal('MADE_UP'), /unknown reason code/);
     assert.equal(toRefusal(new Error('boom')).reason, 'INTERNAL_ERROR');
   });
 });
 
 describe('digests', () => {
-  test('the control digest covers pack/ and the three kernel files', async () => {
+  test('the control digest covers pack/ and the four kernel files', async () => {
     const root = await copyFactory();
-    assert.deepEqual(KERNEL, ['lib/check.mjs', 'lib/control.mjs', 'lib/json-cases.mjs']);
+    assert.deepEqual(KERNEL, ['lib/check.mjs', 'lib/control.mjs', 'lib/isolation.mjs', 'lib/json-cases.mjs']);
     assert.equal(controlDigest(root), byHand(root, [...inFolder(root, 'pack'), ...KERNEL]));
   });
 
@@ -163,7 +165,21 @@ describe('a broken control package', () => {
     'no tools': p => { p.executor.tools = []; },
     'another isolation': p => { p.isolation.mode = 'none'; },
     'a path that leaves the folder': p => { p.editablePaths = ['../x']; },
-    'an extra property of a block': p => { p.executor.extra = 1; }
+    'an extra property of a block': p => { p.executor.extra = 1; },
+    // The image is named by its digest, or the sealed policy does not say what runs.
+    'a container image named by a tag': p => { p.isolation.images.node = 'node:22-alpine'; },
+    'a container image with a short digest': p => { p.isolation.images.node = 'node@sha256:abc'; },
+    'a container image that reads as an option': p => { p.isolation.images.node = `--privileged@sha256:${'a'.repeat(64)}`; },
+    'no image for the default adapter': p => { delete p.isolation.images.node; },
+    'an image for an unknown adapter': p => { p.isolation.images.ruby = p.isolation.images.node; },
+    'a container without a memory limit': p => { delete p.isolation.memoryMb; },
+    'a container without a process limit': p => { p.isolation.pids = 0; },
+    'a container without images': p => { delete p.isolation.images; },
+    'host isolation with container limits': p => { p.isolation.mode = 'node-permission'; },
+    'an adapter that does not exist': p => { p.adapters.ruby = p.adapters.python; },
+    'the default adapter among the others': p => { p.adapters.node = p.adapters.python; },
+    'an adapter path that leaves the folder': p => { p.adapters.python.editablePaths = ['../x']; },
+    'a version of an adapter the policy does not name': p => { delete p.adapters; }
   };
   for (const [name, change] of Object.entries(policy)) {
     test(`policy with ${name}: CONTROL_PACKAGE_INVALID`, async () => {
@@ -171,8 +187,25 @@ describe('a broken control package', () => {
       changeJson(join(root, 'pack', 'policy.json'), change);
       forgeApproval(root);
       const report = await notEarned(root, 'CONTROL_PACKAGE_INVALID');
-      assert.ok(report.detail.includes('pack/policy.json'), report.detail);
+      assert.ok(report.detail.includes(name.startsWith('a version of') ? 'pack/versions.json' : 'pack/policy.json'), report.detail);
       await assert.rejects(approve(root), { reason: 'CONTROL_PACKAGE_INVALID' });
+    });
+  }
+
+  // Listed as not run on every machine, such an adapter would never fail.
+  const never = {
+    'an adapter without an image': p => { delete p.isolation.images.python; },
+    'adapters and no container at all': p => { p.isolation = { mode: 'node-permission' }; }
+  };
+  for (const [name, change] of Object.entries(never)) {
+    test(`policy with ${name}: refused at load, also by approve`, async () => {
+      const root = await copyFactory('bare');
+      changeJson(join(root, 'pack', 'policy.json'), change);
+      const refusal = { reason: 'CONTROL_PACKAGE_INVALID', detail: 'pack/policy.json: an adapter has no image, so it can never run' };
+      await assert.rejects(approve(root), refusal);
+      assert.ok(!existsSync(join(root, 'permits', 'approval.json')));
+      forgeApproval(root);
+      assert.equal((await notEarned(root, 'CONTROL_PACKAGE_INVALID')).detail, refusal.detail);
     });
   }
 
@@ -217,7 +250,7 @@ describe('a broken control package', () => {
     const file = join(root, 'pack', 'policy.json');
     const original = read(file);
     const names = Object.keys(JSON.parse(original).owners);
-    assert.equal(names.length, 12);
+    assert.equal(names.length, 16);
     const faults = [...names.map(name => [name, p => { delete p.owners[name]; }]),
       ['checkTimeoutMs', p => { p.owners.checkTimeoutMs.owner = ''; }],
       ['checkTimeoutMs', p => { delete p.owners.checkTimeoutMs.mechanism; }]];
@@ -751,5 +784,18 @@ describe('the report', () => {
     const value = ['AK', 'IA', 'EXAMPLE0'.repeat(2)].join('');
     const cleaned = cleanText(`at ${['', 'srv', 'app', 'x.mjs'].join('/')} ${value} \u202e`);
     assert.equal(cleaned, 'at <path> <credential>  ');
+  });
+});
+
+describe('a result is as expected only with the same list of failed checks', () => {
+  const report = failedChecks => ({ verdict: 'REJECTED', reason: 'COUNTEREXAMPLE', failedChecks });
+  const expect = failedChecks => ({ verdict: 'REJECTED', reason: 'COUNTEREXAMPLE', failedChecks });
+
+  test('control: the same ids in another order', () => assert.equal(asExpected(report(['H05', 'H04']), expect(['H04', 'H05'])), true));
+
+  test('one id that reads like two is not two ids', () => {
+    assert.equal(asExpected(report(['H04,H05']), expect(['H04', 'H05'])), false);
+    assert.equal(asExpected(report(['H04', 'H05']), expect(['H04,H05'])), false);
+    assert.equal(asExpected(report([]), expect([''])), false);
   });
 });

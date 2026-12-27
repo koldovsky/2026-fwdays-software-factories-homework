@@ -190,12 +190,14 @@ function readRecords(root) {
 const clock = time => `${time.slice(0, 10)} ${time.slice(11, 19)} UTC`;
 const seconds = ms => `${(ms / 1000).toFixed(3)} с`;
 const DRILL_STATES = { pass: 'пройшов', fail: 'не пройшов', 'not-run-here': 'тут не запускався' };
+const ISOLATIONS = { container: 'контейнер без мережі', 'node-permission': 'процес Node.js з обмеженими правами на цій машині' };
 
 function shown(field, value, short) {
   if (typeof value === 'boolean') return value ? 'так' : 'ні';
   if (typeof value === 'number') return field.endsWith('Usd') ? value.toFixed(4) : String(value);
   if (isHex(value)) return short ? value.slice(0, 12) : value;
   if (field.endsWith('.status')) return own(DRILL_STATES, value) ?? value;
+  if (field === 'isolation' || field.endsWith('.isolation')) return own(ISOLATIONS, value) ?? value;
   return isTime(value) ? clock(value) : value;
 }
 
@@ -237,6 +239,8 @@ const earlier = (record, records) => record.data.controlDigest === records.contr
   : ' <span class="old">(за попередніми правилами)</span>';
 
 const groupLabel = (view, name) => own(view.about?.groups, name) ?? name;
+// A prepared version by the pack's name for it, or by its folder.
+const versionLabel = (view, name) => `<bdi>${text(own(view.about?.versions, name) ?? name, 60)}</bdi>`;
 
 // "4 із 4" for each group of a run.
 function counts(view, record) {
@@ -309,7 +313,8 @@ function decide(records) {
   else if (permitted) state = 'permitted';
   else state = 'free';
   const latest = attempts.at(-1) ?? null;
-  return { candidate, digest, approved, factoryApproved, current, released, releasedCheck, permitted, isReleased, state, latest };
+  const attemptsLeft = attempts.length < records.policy.data.executor.maxAttempts;
+  return { candidate, digest, approved, factoryApproved, current, released, releasedCheck, permitted, isReleased, state, latest, attemptsLeft };
 }
 
 // An attempt that did not finish, or stopped for a reason the controller does not retry.
@@ -321,18 +326,26 @@ function handedOver(latest) {
     ? `розібратися з останньою спробою:${fact(latest, 'reason')}` : null;
 }
 
-function waiting({ candidate, approved, factoryApproved, current, isReleased, state, latest }) {
+function waiting({ candidate, approved, factoryApproved, current, isReleased, state, latest, attemptsLeft }) {
   const list = [];
   if (!approved) list.push('погодити пакет: <code>approve --by</code>');
   if (!factoryApproved) list.push('погодити рушій: <code>approve --factory --by</code>');
   if (approved && factoryApproved && candidate && !current) {
     list.push(isReleased ? 'перевірити випущене за чинними правилами: <code>evidence</code> (без моделі)'
-      : 'перевірити кандидата за чинними правилами: <code>check</code> (без моделі); його звіт приймає <code>release</code>, а сторінка цю перевірку не записує');
+      : 'перевірити кандидата за чинними правилами: <code>check</code> (без моделі), потім дозволити: <code>allow</code>; '
+        + 'без цього дозволу <code>release</code> звіт не прийме, а сторінка таку перевірку не записує');
   }
   if (state === 'altered') {
     list.push('з\'ясувати, чому файли в released/ інші; якщо реліз перервано, повторити <code>release</code>');
   }
-  if (handedOver(latest)) list.push(handedOver(latest));
+  const handed = handedOver(latest);
+  if (handed) list.push(handed);
+  // With no candidate, or a refused one, there is always a next step.
+  else if (state === 'none' || state === 'refused') {
+    list.push(attemptsLeft
+      ? 'запустити агента: <code>execute --paid</code> (платно); реліз прийнятого кандидата — лише після дозволу <code>allow</code>'
+      : 'спроби вичерпано: рішення за людиною; реліз — лише після дозволу <code>allow</code>');
+  }
   if (state === 'free') list.push('рішення людини: <code>allow</code>');
   if (state === 'permitted') list.push('реліз: <code>release</code>');
   return list.length ? list.join('; ') : 'нічого';
@@ -356,6 +369,16 @@ function story(view, records, { candidate, current }) {
   return `<p class="story">Код написав агент${model}${time}${cost}. ${judged}. Реліз дозволяє людина.</p>`;
 }
 
+// Why the records speak of earlier rules: the package was approved again after the attempt.
+function rulesChanged({ control, approval }, { candidate, current, released, releasedCheck, approved }) {
+  if (!candidate || !approved || candidate.data.controlDigest === control) return '';
+  if (!(approval.data.approvedAt > candidate.data.finishedAt)) return '';
+  const rechecked = released?.data.candidateDigest === candidate.data.candidateDigest && releasedCheck !== null
+    ? 'а випущений код перевірено ще раз за чинним'
+    : current ? 'а кандидата перевірено ще раз за чинним' : 'а за чинним кандидата ще не перевірено';
+  return `<p class="why">Після спроби агента пакет перевірки погоджено знову: вердикт спроби належить попередньому пакету (у записах «попередні правила»), ${rechecked}.</p>`;
+}
+
 function candidateTile(root, view, records, found, ledgers) {
   const { control } = records;
   const { candidate, digest, current } = found;
@@ -365,7 +388,8 @@ function candidateTile(root, view, records, found, ledgers) {
   if (shownRun) {
     const checked = !current ? 'за попередніми правилами; за чинними ще не перевірено'
       : current === candidate ? 'перевірено за чинними правилами' : 'перевірено повторно за чинними правилами';
-    out.push(`<p class="big">${verdictFact(shownRun)}</p>`, `<p class="label">${checked}</p>`);
+    out.push(`<p class="big">${verdictFact(shownRun)}</p>`, `<p class="label">${checked}</p>`,
+      `<p>код агента, спроба${fact(candidate, 'attempt')}</p>`);
     if (shownRun.data.reason) out.push(`<p>причина:${fact(shownRun, 'reason')}</p>`);
     out.push('<ul class="rows">', counts(view, shownRun), '</ul>');
   }
@@ -384,6 +408,19 @@ function candidateTile(root, view, records, found, ledgers) {
   return tile('candidate', 'Кандидат', out, ledgers, more);
 }
 
+// In which isolation the released code was checked last: by the newest check of it, under any
+// rules, or else by the repeated check of the release itself.
+function lastChecked({ checks, control }, released) {
+  const check = newest(checks.filter(record => record.data.candidateDigest === released.data.candidateDigest));
+  if (check) {
+    return `<p class="small">востаннє перевірено, ізоляція:${fact(check, 'isolation')}${
+      check.data.controlDigest === control ? '' : '(за попередніми правилами)'}</p>`;
+  }
+  return released.data.recheck?.isolation
+    ? `<p class="small">перевірено під час релізу, ізоляція:${fact(released, 'recheck.isolation')}</p>`
+    : '<p class="small">у якій ізоляції перевірено під час релізу, запис не каже</p>';
+}
+
 function releaseTile(root, records, { released, releasedCheck }, ledgers) {
   const { control, altered } = records;
   const out = [`<p class="big">№${total(root, 'lastRelease', released ? /-(\d+)\.json$/.exec(released.file)[1] : NONE, 'released')}</p>`];
@@ -397,6 +434,7 @@ function releaseTile(root, records, { released, releasedCheck }, ledgers) {
         fact(released, 'controlDigest')}</p>`);
       if (released.data.controlDigest !== control) out.push('<p class="small">за чинними правилами ще не перевірено</p>');
     }
+    out.push(lastChecked(records, released));
     out.push(altered ? '<p class="fail"><span class="mark fail">✖</span> файли в released/ не збігаються із записом</p>'
       : '<p class="small"><span class="mark ok">✔</span> файли в released/ збігаються із записом</p>');
   } else {
@@ -466,7 +504,7 @@ function decision(root, view, records, found) {
     `<nav>${NAV.map(([id, label]) => `<a href="#${id}">${label}</a>`).join(' ')}</nav>`, '</div>',
     `<div class="banner ${answer}">`, '<p class="question">Чи можна дозволити цього кандидата?</p>',
     `<p class="answer ${answer}">${total(root, 'answer', `${sign} ${words}`, 'proof')}</p>`,
-    `<p class="waiting">Що чекає на людину: ${waiting(found)}</p>`];
+    `<p class="waiting">Що чекає на людину: ${waiting(found)}</p>`, rulesChanged(records, found)];
   if (found.state === 'free') {
     out.push(`<p class="command">Команда людини, з теки фабрики: <code>node factory.mjs allow</code>${
       fact(found.candidate, 'candidateDigest', { short: false })}<code>--by "ваше ім'я"</code></p>`);
@@ -520,7 +558,7 @@ function attemptList(records) {
 const STATUS = { passed: ['✔', 'ok', 'пройдено'], failed: ['✖', 'fail', 'не пройдено'] };
 // The stages of the engine; a group of checks is named by the pack.
 const STAGES = { launch: 'запуск агента', control: 'пакет і погодження', candidate: 'файли кандидата',
-  structure: 'правила тексту', release: 'реліз' };
+  structure: 'правила тексту', isolation: 'самоперевірка контейнера', release: 'реліз' };
 const stageLabel = (view, name) => own(STAGES, name) ?? own(view.about?.groups, name) ?? '';
 const CLAIM_LIMIT = 500;
 
@@ -561,6 +599,10 @@ const skipped = (view, name) => [`<li class="step skipped">`, '<div class="chip"
   `<strong>${text(name, 60)}</strong>`, `<span class="gloss">${text(stageLabel(view, name), 80)}</span>`, '<span class="dim">не запускався</span>',
   '</div>', '</li>'];
 
+// Where the candidate of a run ran. No recorded group means that it never did.
+const isolationLine = record => record.data.groups.length
+  ? `<p>ізоляція кандидата:${fact(record, 'isolation')}</p>` : '<p>кандидат не запускався</p>';
+
 function playerOf(view, records, run, expected, caseIndex, open) {
   const { record, title, release } = run;
   const { data } = record;
@@ -570,6 +612,7 @@ function playerOf(view, records, run, expected, caseIndex, open) {
     '<div class="player" tabindex="0">',
     `<p>вердикт: ${verdictFact(record)}${data.reason ? fact(record, 'reason') : ''}(${rulesNote(data.controlDigest, records.control)}) ${link(record.file, 'запис')}</p>`,
     '<p class="note">запис, не живий запуск</p>',
+    isolationLine(record),
     '<div class="controls" hidden><button type="button" data-do="back">Крок назад</button>'
     + '<button type="button" data-do="play">Відтворити</button><button type="button" data-do="pause">Пауза</button>'
     + '<button type="button" data-do="next">Крок уперед</button> <span class="note">клавіші: стрілки та пробіл</span></div>', '<ol class="steps">'];
@@ -601,7 +644,7 @@ function playerOf(view, records, run, expected, caseIndex, open) {
   return out.join('\n');
 }
 
-function runsOf(records) {
+function runsOf(view, records) {
   const releaseOf = digest => records.releases.filter(record => record.data.candidateDigest === digest).at(-1) ?? null;
   return [
     ...records.attempts.filter(record => record.data.state === 'FINISHED').map(record => ({
@@ -609,11 +652,33 @@ function runsOf(records) {
       release: record.data.candidateDigest ? releaseOf(record.data.candidateDigest) : null
     })),
     ...records.demos.map(record => ({
-      record, label: `демонстраційна версія <bdi>${text(record.name, 60)}</bdi>`,
-      title: `Демонстраційна версія: <bdi>${text(record.name, 60)}</bdi>`
+      record, label: `демонстраційна версія ${versionLabel(view, record.name)}`,
+      title: `Демонстраційна версія: ${versionLabel(view, record.name)}`
     })),
     ...records.checks.map(record => ({ record, label: 'перевірка випущеного', title: 'Перевірка випущеного коду' }))
   ];
+}
+
+// The versions of another adapter as columns of the cases: the qualification holds what each
+// answered by groups and failed ids, and nothing else.
+function adapterColumns(view, { qualification }) {
+  if (!qualification) return [];
+  return qualification.data.versions.flatMap((entry, index) => {
+    if (entry?.adapter === undefined) return [];
+    const at = `versions.${index}`;
+    const adapter = text(need(qualification, `${at}.adapter`, isString), 40);
+    const version = versionLabel(view, need(qualification, `${at}.name`, isString));
+    const skipped = entry.status === 'not-run-here';
+    const seen = skipped ? { groups: [], failedChecks: [] } : {
+      groups: need(qualification, `${at}.observed.0.groups`, value => isList(value) && value.every(isObject)),
+      failedChecks: need(qualification, `${at}.observed.0.failedChecks`, isStrings)
+    };
+    const where = skipped ? 'тут не запускалася' : text(own(ISOLATIONS, need(qualification, `${at}.isolation`, isString)) ?? entry.isolation, 80);
+    return [{
+      label: `кваліфікація: версія ${version}, адаптер <bdi>${adapter}</bdi>, ${where}`,
+      record: { file: qualification.file, data: { ...seen, controlDigest: need(qualification, 'controlDigest', isHex), counterexample: null } }
+    }];
+  });
 }
 
 function playerSection(view, records, runs) {
@@ -646,8 +711,8 @@ const asData = value => JSON.parse(JSON.stringify(value));
 function assertAbout(about) {
   const valid = isObject(about) && isShort(about.title) &&
     (about.defect === undefined || (isObject(about.defect) && isShort(about.defect.checkId) && isShort(about.defect.headline, 200))) &&
-    (about.groups === undefined || (isObject(about.groups) && Object.values(about.groups).every(value => isShort(value))));
-  if (!valid) throw badView(new Error('about() is not {title, defect, groups}'));
+    [about.groups, about.versions].every(names => names === undefined || (isObject(names) && Object.values(names).every(value => isShort(value))));
+  if (!valid) throw badView(new Error('about() is not {title, defect, groups, versions}'));
 }
 
 // What the pack shows of its cases, or why it shows nothing. It runs code of the pack, so it
@@ -696,10 +761,16 @@ function sayOf(view, answer) {
   return said;
 }
 
-// A wrong answer never reads like the expected one.
-function recordedSay(view, item, answer) {
+// An answer taken from a record: plain data where the view cannot describe it.
+function saidOf(view, answer) {
   let said;
   try { said = sayOf(view, answer); } catch { said = rawAnswer(answer); }
+  return said;
+}
+
+// A wrong answer never reads like the expected one.
+function recordedSay(view, item, answer) {
+  const said = saidOf(view, answer);
   return said === sayOf(view, item.expected) ? `${rawAnswer(answer)} (відрізняється від очікуваної)` : said;
 }
 
@@ -754,6 +825,11 @@ function outcome(view, records, run, item) {
   const members = view.cases.filter(found => found.group === item.group);
   if (group.total !== members.length) return ['unknown', 'не відомо: перелік випадків відтоді змінився'];
   if (failedChecks.includes(item.id)) {
+    if (then) {
+      return ['diff', counterexample?.checkId === item.id
+        ? `не пройдено за тодішніми правилами, відповідь у записі: <bdi>${text(saidOf(view, counterexample.actual), 100)}</bdi>`
+        : 'не пройдено за тодішніми правилами, відповідь не записана'];
+    }
     return ['diff', counterexample?.checkId === item.id
       ? `інша відповідь (записана): <bdi>${text(recordedSay(view, item, counterexample.actual), 100)}</bdi>`
       : 'не пройдено, відповідь не записана'];
@@ -800,7 +876,7 @@ function caseSection(view, records, runs) {
     out.push('</table>', '</div>', '</section>');
     return out.join('\n');
   }
-  out.push('<p class="note">Стовпці — записані запуски по порядку:</p>', '<ol class="columns">',
+  out.push('<p class="note">Стовпці — записані запуски й версії по порядку:</p>', '<ol class="columns">',
     ...runs.map(run => `<li>${run.label}${earlier(run.record, records)}</li>`), '</ol>',
     '<p class="note"><span class="ok">✔</span> збіг з очікуваною, <span class="fail">✖</span> інша відповідь, '
     + '<span class="dim">–</span> не запускався або відповіді немає, <span class="wait">?</span> запис цього не каже; '
@@ -834,7 +910,7 @@ function defectSection(view, records) {
 
 // --- drills, qualification, approvals --------------------------------------------------------
 
-function drillSection({ drills, qualification, control }) {
+function drillSection(view, { drills, qualification, control }) {
   const out = ['<section id="drills">', '<h2>Навчальні відмови (дрили)</h2>'];
   if (!drills) {
     out.push(`<p>${NONE} запису</p>`);
@@ -868,11 +944,18 @@ function drillSection({ drills, qualification, control }) {
     out.push(`<p>${NONE} запису</p>`);
   } else {
     out.push(`<p>пройдено:${fact(qualification, 'passed')}· повторів кожної версії:${fact(qualification, 'repeats')}· правила`
-      + `${fact(qualification, 'controlDigest')}(${rulesNote(qualification.data.controlDigest, control)})</p>`, '<ul>');
-    qualification.data.versions.forEach((_, index) => {
+      + `${fact(qualification, 'controlDigest')}(${rulesNote(qualification.data.controlDigest, control)})</p>`,
+      ...(qualification.data.versions.some(entry => entry?.status === 'not-run-here')
+        ? ['<p class="note">Версії, які тут не запускалися, у це «пройдено» не входять.</p>'] : []), '<ul>');
+    qualification.data.versions.forEach((entry, index) => {
       const at = `versions.${index}`;
-      out.push(`<li><bdi>${text(need(qualification, `${at}.name`, isString), 60)}</bdi>: очікувано${fact(qualification, `${at}.expected.verdict`)}`
-        + `· відмінних повторів${fact(qualification, `${at}.differing`)}</li>`);
+      const expected = `<li>${versionLabel(view, need(qualification, `${at}.name`, isString))}: очікувано${fact(qualification, `${at}.expected.verdict`)}`;
+      const adapter = entry?.adapter === undefined ? '' : `· адаптер${fact(qualification, `${at}.adapter`)}`;
+      // Not run is never shown as a pass: no count of repeats, and it says so.
+      out.push(entry?.status === 'not-run-here'
+        ? `${expected}${adapter}· <span class="mark dim">–</span>${fact(qualification, `${at}.status`)} (це не пройдена перевірка)</li>`
+        : `${expected}· відмінних повторів${fact(qualification, `${at}.differing`)}${adapter
+          && `${adapter}· ізоляція:${fact(qualification, `${at}.isolation`)}`}</li>`);
     });
     out.push('</ul>');
   }
@@ -915,7 +998,7 @@ const hash = content => `'sha256-${createHash('sha256').update(content).digest('
 export async function renderPage(root) {
   const records = readRecords(root);
   const view = await readView(root);
-  const runs = runsOf(records);
+  const runs = runsOf(view, records);
   const policy = `default-src 'none'; script-src ${hash(SCRIPT)}; style-src ${hash(STYLE)}; base-uri 'none'; form-action 'none'`;
   return [
     '<!doctype html>', '<html lang="uk">', '<head>', '<meta charset="utf-8">',
@@ -926,9 +1009,9 @@ export async function renderPage(root) {
     decision(root, view, records, decide(records)),
     defectSection(view, records),
     playerSection(view, records, runs),
-    caseSection(view, records, runs),
+    caseSection(view, records, [...runs, ...adapterColumns(view, records)]),
     attemptList(records),
-    drillSection(records),
+    drillSection(view, records),
     approvalSection(records),
     '</main>', `<script>${SCRIPT}</script>`, '</body>', '</html>', ''
   ].join('\n');

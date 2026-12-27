@@ -18,11 +18,13 @@ import { runInputs } from '../lib/json-cases.mjs';
 import { SCRIPT, STYLE } from '../lib/page-assets.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
 import { assertPageCurrent, renderPage, writePage } from '../lib/page.mjs';
-import { allowRelease, checkReleased, release } from '../lib/release.mjs';
+import { qualify } from '../lib/qualify.mjs';
+import { allowRelease } from '../lib/release.mjs';
 import { cases as viewCases, draw, say } from '../pack/view.mjs';
 import {
   DEFECTIVE, FIXED, REAL_ROOT, allowPaged, approve, changeJson, check, cli, copyFactory, json, launchOf, put, putJson,
-  read, renew, replaceOnce, series, tempDir
+  read, renew, replaceOnce, series, tempDir, checkReleasedHost, releaseHost,
+  hostPolicy, publishAsWithDocker
 } from './helpers.mjs';
 
 const page = root => join(root, 'summary.html');
@@ -76,14 +78,27 @@ const attempted = world('attempted', async () => {
   return root;
 });
 
-// The same, then permitted, released and published by `evidence`: every kind of record exists.
+// The same, then permitted, released and published as `evidence` publishes on a machine with
+// Docker: every kind of record exists.
 const full = world('full', async () => {
   const root = await attempted();
   const digest = json(attemptFile(root, 2)).candidateDigest;
   await allowPaged(root, { candidateDigest: digest, by: APPROVER });
-  await release(root, join(root, 'proof', 'executor', 'attempt-2.json'));
-  const run = cli(root, ['evidence']);
-  assert.equal(run.code, 0, run.out + run.err);
+  await releaseHost(root, join(root, 'proof', 'executor', 'attempt-2.json'));
+  await publishAsWithDocker(root);
+  await checkReleasedHost(root);
+  await writePage(root);
+  return root;
+});
+
+// The attempts of `attempted` under a policy without a container, so that the commands `release`
+// and `evidence` run the candidate on a machine without Docker too.
+const attemptedOnHost = world('attempted-on-host', async () => {
+  const root = await copyFactory('ready');
+  await hostPolicy(root);
+  await approveBy(root);
+  await series(root, [launchOf(DEFECTIVE), launchOf(FIXED)]);
+  markPaid(root);
   await writePage(root);
   return root;
 });
@@ -433,7 +448,10 @@ function assertFact(root, { rule, field, records, value }) {
   else if (typeof found === 'number') assert.equal(Number(value), field.endsWith('Usd') ? Number(found.toFixed(4)) : found, where);
   else if (/^[0-9a-f]{64}$/.test(found)) assert.ok(value.length >= 12 && found.startsWith(value), where);
   else if (/^\d{4}-\d\d-\d\dT/.test(found)) assert.equal(value, `${found.slice(0, 10)} ${found.slice(11, 19)} UTC`, where);
-  else assert.equal(value, found, where);
+  else if (field === 'isolation' || field.endsWith('.isolation')) {
+    const labels = { container: 'контейнер без мережі', 'node-permission': 'процес Node.js з обмеженими правами на цій машині' };
+    assert.equal(value, labels[found], where);
+  } else assert.equal(value, found, where);
 }
 
 function assertLinksStay(root, html) {
@@ -528,7 +546,7 @@ describe('the first screen answers by the state of the records', () => {
     await writePage(root);
     assert.deepEqual(answerOf(bytes(root)), ['yes', '✔', 'Дозволено, чекає release']);
     await preview('permitted', root);
-    await release(root, join(root, 'proof', 'executor', 'attempt-2.json'));
+    await releaseHost(root, join(root, 'proof', 'executor', 'attempt-2.json'));
     await writePage(root);
     assert.deepEqual(answerOf(bytes(root)), ['yes', '✔', 'Уже випущено, чинні правила виконує']);
     await preview('released', root);
@@ -543,7 +561,8 @@ describe('the first screen answers by the state of the records', () => {
     assert.ok(sectionOf(html, 'decision').includes('правила спроби (попередні правила)'));
     assert.ok(sectionOf(html, 'decision').includes('за попередніми правилами; за чинними ще не перевірено'));
     assert.ok(!sectionOf(html, 'decision').includes('<p class="label">за чинними правилами</p>'));
-    assert.ok(sectionOf(html, 'decision').includes('його звіт приймає <code>release</code>, а сторінка цю перевірку не записує'));
+    assert.ok(sectionOf(html, 'decision').includes('потім дозволити: <code>allow</code>; без цього дозволу <code>release</code> звіт не прийме, '
+      + 'а сторінка таку перевірку не записує'));
     await preview('earlier-rules', root);
   });
 
@@ -1105,7 +1124,7 @@ describe('each command that writes a committed record builds the page last', () 
   }
 
   test('approve, approve --factory, qualify, allow, release', async () => {
-    const root = await attempted();
+    const root = await attemptedOnHost();
     await rebuilds(root, ['approve', '--by', 'Owner'], 0);
     await rebuilds(root, ['approve', '--factory', '--by', 'Owner'], 0);
     await rebuilds(root, ['qualify'], 0);
@@ -1121,6 +1140,7 @@ describe('each command that writes a committed record builds the page last', () 
 
   test('evidence', async () => {
     const root = await attempted();
+    await publishAsWithDocker(root);
     await rebuilds(root, ['evidence'], 0);
     assert.ok(bytes(root).includes('data-records="proof/drills.json"'));
   });
@@ -1173,7 +1193,7 @@ const checkFile = (root, number) => join(root, 'proof', 'released', `check-${num
 const released = world('released', async () => {
   const root = await attempted();
   await allowPaged(root, { candidateDigest: digestOfSecond(root), by: APPROVER });
-  await release(root, join(root, 'proof', 'executor', 'attempt-2.json'));
+  await releaseHost(root, join(root, 'proof', 'executor', 'attempt-2.json'));
   await writePage(root);
   return root;
 });
@@ -1182,26 +1202,26 @@ const checks = root => existsSync(join(root, 'proof', 'released')) ? readdirSync
 describe('the released code checked under the current rules', () => {
   test('nothing before the first release', async () => {
     const root = await attempted();
-    assert.equal(await checkReleased(root), null);
+    assert.equal(await checkReleasedHost(root), null);
     assert.deepEqual(checks(root), []);
   });
 
   test('one record per candidate and control digest, never counted as a paid attempt', async () => {
     const root = await released();
     const before = [price(root), readAttempts(root).length];
-    const { written, ...first } = await checkReleased(root);
+    const { written, ...first } = await checkReleasedHost(root);
     assert.equal(written, true);
-    assert.equal((await checkReleased(root)).written, undefined);
+    assert.equal((await checkReleasedHost(root)).written, undefined);
     assert.deepEqual([first.check, first.verdict, first.state, first.candidateDir],
       [1, 'ACCEPTED', 'FINISHED', 'proof/executor/attempt-2']);
     assert.equal(first.candidateDigest, digestOfSecond(root));
     assert.equal(first.controlDigest, controlDigest(root));
-    assert.equal((await checkReleased(root)).runId, first.runId);
+    assert.equal((await checkReleasedHost(root)).runId, first.runId);
     assert.deepEqual(checks(root), ['check-1.json']);
 
     put(join(root, 'pack', 'holdout-cases.json'), `${read(join(root, 'pack', 'holdout-cases.json'))}\n`);
     await renew(root);
-    const second = await checkReleased(root);
+    const second = await checkReleasedHost(root);
     assert.deepEqual([second.check, second.controlDigest], [2, controlDigest(root)]);
     assert.deepEqual(checks(root), ['check-1.json', 'check-2.json']);
     assert.deepEqual([price(root), readAttempts(root).length], before);
@@ -1212,22 +1232,26 @@ describe('the released code checked under the current rules', () => {
 
   test('the first screen shows the check as current, or the release as under earlier rules', async () => {
     const root = await released();
-    await checkReleased(root);
+    await checkReleasedHost(root);
     await writePage(root);
     const current = sectionOf(bytes(root), 'decision');
     const releasedPart = html => html.slice(html.indexOf('<h2>Випущена версія</h2>'), html.indexOf('<h2>Спроби й гроші</h2>'));
     assert.match(releasedPart(current), /чинні правила: <span class="mark ok">✔<\/span>\s*<a [^>]*data-records="proof\/released\/check-1\.json"/);
+    const lastCheck = /востаннє перевірено, ізоляція:\s*<a [^>]*data-records="proof\/released\/check-1\.json"[^>]*>[^<]*<\/a>\s*(\(за попередніми правилами\))?<\/p>/;
+    assert.equal(lastCheck.exec(releasedPart(current))[1], undefined);
 
     put(join(root, 'pack', 'holdout-cases.json'), `${read(join(root, 'pack', 'holdout-cases.json'))}\n`);
     await renew(root);
     await writePage(root);
     const stale = releasedPart(bytes(root));
     assert.ok(stale.includes('за попередніми правилами (перевірка під час релізу)') && stale.includes('за чинними правилами ще не перевірено'));
-    assert.ok(!stale.includes('check-1.json'));
+    // The check of the earlier rules says only in which isolation the code was checked last, and is marked.
+    assert.equal(lastCheck.exec(stale)[1], '(за попередніми правилами)');
+    assert.ok(!stale.replace(/<details class="from">[\s\S]*?<\/details>/g, '').replace(lastCheck, '').includes('check-1.json'));
     assert.equal(answerOf(bytes(root))[0], 'wait');
     await preview('released-earlier-rules', root);
 
-    await checkReleased(root);
+    await checkReleasedHost(root);
     await writePage(root);
     assert.match(releasedPart(bytes(root)), /check-2\.json/);
     assert.deepEqual(answerOf(bytes(root)), ['yes', '✔', 'Уже випущено, чинні правила виконує']);
@@ -1236,23 +1260,25 @@ describe('the released code checked under the current rules', () => {
   test('released/ that differs from its record: RECORD_INVALID, no record', async () => {
     const root = await released();
     put(join(root, 'released', 'booking.mjs'), DEFECTIVE);
-    await assert.rejects(checkReleased(root), { reason: 'RECORD_INVALID' });
+    await assert.rejects(checkReleasedHost(root), { reason: 'RECORD_INVALID' });
     assert.deepEqual(checks(root), []);
   });
 
   test('a check that earns no verdict is returned and leaves no record; evidence then exits 1', async () => {
     const root = await copyFactory('bare');
     changeJson(join(root, 'pack', 'policy.json'), p => { p.checkTimeoutMs = 1500; });
-    await renew(root);
+    // A container hides the folder the candidate below looks for.
+    await hostPolicy(root);
     // Right everywhere except where the released copy is checked.
     const slow = FIXED.replace('const wanted = toBooking(request);',
       "if (new Error().stack.includes('/runs/released/')) for (;;) {}\n  const wanted = toBooking(request);");
     const { report, reportPath } = await check(root, slow);
     await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
-    await release(root, reportPath);
-    const found = await checkReleased(root);
+    await releaseHost(root, reportPath);
+    const found = await checkReleasedHost(root);
     assert.deepEqual([found.verdict, found.reason], ['NOT_EARNED', 'TIMEOUT']);
     assert.deepEqual(checks(root), []);
+    await publishAsWithDocker(root);
     const run = cli(root, ['evidence']);
     assert.equal(run.code, 1, run.out + run.err);
     assert.match(run.out, /# released code under the current rules\nNOT_EARNED\s+TIMEOUT/);
@@ -1266,6 +1292,8 @@ describe('the released code checked under the current rules', () => {
     const other = `${DEFECTIVE}\n`;
     put(join(root, 'released', 'booking.mjs'), other);
     changeJson(join(root, 'released', 'release-1.json'), r => { r.candidateDigest = treeDigest(new Map([['booking.mjs', Buffer.from(other)]])); });
+    // A pack without a container, so that every line runs here and `evidence` writes, not keeps.
+    await hostPolicy(root);
     const run = cli(root, ['evidence']);
     assert.equal(run.code, 0, run.out + run.err);
     const record = json(checkFile(root, 1));
@@ -1282,8 +1310,12 @@ describe('the released code checked under the current rules', () => {
 
   test('evidence writes no record when the run is not as expected', async () => {
     const root = await released();
-    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H04"]', '"failedChecks": ["H03"]');
-    await renew(root);
+    changeJson(join(root, 'pack', 'versions.json'), list => {
+      list.versions.find(version => version.name === 'defective').expect.failedChecks = ['H03'];
+    });
+    // Without a container and with published results, only the demo stands between here and a record.
+    await hostPolicy(root);
+    await publishAsWithDocker(root);
     const run = cli(root, ['evidence']);
     assert.equal(run.code, 1);
     assert.match(run.out, /NOT PUBLISHED/);
@@ -1714,12 +1746,12 @@ describe('what was judged under earlier rules is marked, and a missing result is
     const root = await full();
     earlierEverywhere(root);
     const marks = marksOfEarlier(await renderPage(root));
-    assert.deepEqual(marks, { candidate: true, release: true, control: 2, defect: true, player: 5, columns: 5, currentCells: 0, attempts: 2, drills: 2 });
+    assert.deepEqual(marks, { candidate: true, release: true, control: 2, defect: true, player: 5, columns: 7, currentCells: 0, attempts: 2, drills: 2 });
   });
 
   test('control: under the current rules no section carries the mark', async () => {
     const marks = marksOfEarlier(bytes(await full()));
-    assert.deepEqual(marks, { candidate: false, release: false, control: 0, defect: false, player: 0, columns: 0, currentCells: 28 * 5, attempts: 0, drills: 0 });
+    assert.deepEqual(marks, { candidate: false, release: false, control: 0, defect: false, player: 0, columns: 0, currentCells: 28 * 7, attempts: 0, drills: 0 });
   });
 
   test('control: a result that was recorded reads as a match', async () => {
@@ -1865,11 +1897,11 @@ describe('files changed after the release, kept files, the view and linked folde
       const root = await released();
       const outside = tempDir('factory-outside-');
       link(root, outside);
-      await assert.rejects(checkReleased(root), { reason: 'RECORD_INVALID' });
+      await assert.rejects(checkReleasedHost(root), { reason: 'RECORD_INVALID' });
       assert.equal(written(outside), false);
       replaceOnce(join(root, 'lib', 'release.mjs'), "if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');", '');
       await approve(root, 'factory');
-      await (await engineModule(root, 'release.mjs')).checkReleased(root);
+      await (await engineModule(root, 'release.mjs')).checkReleased(root, { contained: null });
       assert.equal(written(outside), true);
     });
   }
@@ -1922,7 +1954,7 @@ describe('the layout of the page', () => {
     const section = sectionOf(bytes(root), 'drills');
     const summary = visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(section)[1]).trim();
     assert.equal(summary, `${record.passed} із ${record.total} дрилів пройдено: кожна несправність дала очікуваний результат`);
-    assert.deepEqual([record.passed, record.total, record.failed, record.notRun], [36, 36, 0, 0]);
+    assert.deepEqual([record.passed, record.total, record.failed, record.notRun], [42, 42, 0, 0]);
     assert.ok(visible(section).includes(`не пройшли 0 · NOT RUN HERE, окремо від пройдених: 0`));
     for (const drill of record.drills) {
       assert.match(drill.fault, /[а-яіїєґ]{3}/i, drill.id);
@@ -1933,10 +1965,10 @@ describe('the layout of the page', () => {
 
   test('control: the tiles, the stages and the drill summary follow their records', async () => {
     const root = await full();
-    changeJson(join(root, 'proof', 'drills.json'), r => { r.passed = 35; r.failed = 1; });
+    changeJson(join(root, 'proof', 'drills.json'), r => { r.passed = 41; r.failed = 1; });
     changeJson(join(root, 'proof', 'released', 'check-1.json'), r => { r.groups[1].total = 25; });
     const html = await renderPage(root);
-    assert.match(visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(sectionOf(html, 'drills'))[1]), /35 із 36/);
+    assert.match(visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(sectionOf(html, 'drills'))[1]), /41 із 42/);
     assert.match(visible(tileOf(html, 'candidate')), /приховані випадки 24 із 25/);
     assert.match(visible(players(html).at(-1)), /24 із 25/);
   });
@@ -2004,7 +2036,35 @@ export function heap() {
     });
   }
 
-  test('control: without the hardening each route writes a file', async () => {
+  // One route of the probe in a Node.js process of its own, outside the runner.
+  function direct(entry, flags) {
+    const folder = tempDir('factory-probe-');
+    put(join(folder, 'candidate.mjs'), PROBE);
+    const script = `try { (await import(${JSON.stringify(pathToFileURL(join(folder, 'candidate.mjs')).href)})).${entry}(${JSON.stringify(folder)}); }
+      catch (error) { process.stdout.write(JSON.stringify({ code: error.code, permission: error.permission })); }`;
+    const run = spawnSync(process.execPath, [...flags(folder), '--input-type=module', '-e', script],
+      { cwd: folder, encoding: 'utf8', timeout: 60000, env: {} });
+    return { out: run.stdout, err: run.stderr, made: readdirSync(folder).filter(name => name !== 'candidate.mjs') };
+  }
+
+  // Some Node.js versions close a route by themselves under --permission: 22.23.2 refuses tracing
+  // with an error; 22.24.0 does that too and writes no heap snapshot, without saying so. Each route
+  // must show a written file or such a refusal, never neither.
+  function assertRefusedByNode(entry, run, pattern) {
+    const refused = direct(entry, folder => ['--permission', `--allow-fs-read=${folder}`]);
+    assert.deepEqual(refused.made, [], entry);
+    // The probe itself does write when nothing restricts it, so the refusal is the permission's.
+    assert.ok(direct(entry, () => []).made.some(name => pattern.test(name)), `${entry}: the probe writes nothing at all`);
+    if (entry === 'heap' && run.failure?.reason === 'CANDIDATE_FAILED') {
+      assert.match(refused.err, /heap out of memory/, entry);
+      return 'no snapshot is written before the process runs out of heap';
+    }
+    assert.equal(run.failure?.reason, 'ACCESS_DENIED', `${entry}: ${JSON.stringify(run.failure ?? run.results)}`);
+    assert.deepEqual(JSON.parse(refused.out), { code: 'ERR_ACCESS_DENIED', permission: 'FileSystemWrite' }, entry);
+    return 'ERR_ACCESS_DENIED FileSystemWrite';
+  }
+
+  test('control: without the hardening each route writes a file, or Node.js itself refuses it', async t => {
     const root = await copyFactory('bare');
     const file = join(root, 'lib', 'json-cases.mjs');
     for (const line of ['delete v8.setFlagsFromString;', 'delete v8.setHeapSnapshotNearHeapLimit;', 'delete traceEvents.createTracing;', "'--freeze-flags-after-init', "]) {
@@ -2012,8 +2072,13 @@ export function heap() {
     }
     const weakened = await engineModule(root, 'json-cases.mjs');
     for (const [entry, pattern] of Object.entries(ROUTES)) {
-      const { made } = probe(weakened.runInputs, entry);
-      assert.ok(made.some(name => pattern.test(name)), `${entry}: ${made.join(', ') || 'nothing'}`);
+      const { run, made } = probe(weakened.runInputs, entry);
+      if (made.some(name => pattern.test(name))) {
+        t.diagnostic(`${entry}: the weakened runner writes a file on ${process.version}`);
+        continue;
+      }
+      assert.deepEqual(made, [], entry);
+      t.diagnostic(`${entry}: ${process.version} itself refuses the route: ${assertRefusedByNode(entry, run, pattern)}`);
     }
   });
 });
@@ -2343,15 +2408,15 @@ describe('the drill sentence follows the record, and a stop file is not a record
     assert.ok(summaryOf(bytes(await full())).endsWith(`дрилів пройдено: ${SENTENCE}`));
   });
 
-  for (const [name, change] of [['a failed drill', r => { r.passed = 34; r.failed = 2; }], ['a drill not run', r => { r.passed = 35; r.notRun = 1; }]]) {
+  for (const [name, change] of [['a failed drill', r => { r.passed = 40; r.failed = 2; }], ['a drill not run', r => { r.passed = 41; r.notRun = 1; }]]) {
     test(`${name}: the sentence stops at "пройдено"`, async () => {
       const summary = summaryOf(await renderPage(await drillsOf(change)));
-      assert.match(summary, /^3[45] із 36 дрилів пройдено$/);
+      assert.match(summary, /^4[01] із 42 дрилів пройдено$/);
     });
   }
 
   test('control: an unconditional sentence claims it beside a failed drill', async () => {
-    const root = await drillsOf(r => { r.passed = 34; r.failed = 2; });
+    const root = await drillsOf(r => { r.passed = 40; r.failed = 2; });
     replaceOnce(join(root, 'lib', 'page.mjs'), "all ? ':", "true ? ':");
     assert.ok(summaryOf(await (await engineModule(root, 'page.mjs')).renderPage(root)).includes(SENTENCE));
   });
@@ -2375,7 +2440,7 @@ function assertNamedAsPrepared(html) {
   assert.ok(defect.includes(PREPARED_NOTE), 'defect note');
   assert.match(/<h2>([^<]*)<\/h2>/.exec(defect)[1], /^(Демонстраційна версія з дефектом|Підготовлена дефектна версія)/);
   assert.ok(!visible(defect).replace(PREPARED_NOTE, '').includes('агент'), 'the agent is named beside the defect');
-  assert.ok(html.includes('Демонстраційна версія: <bdi>defective</bdi>'), 'the run');
+  assert.ok(html.includes('Демонстраційна версія: <bdi>з дефектом</bdi>'), 'the run');
 }
 
 describe('the refused version is a prepared demonstration, never the code of the agent', () => {
@@ -2394,4 +2459,207 @@ describe('the refused version is a prepared demonstration, never the code of the
       assert.throws(() => assertNamedAsPrepared(html), assert.AssertionError);
     });
   }
+});
+
+// --- step 2: the next step when nothing is accepted, rules changed after the attempt -----------
+
+const waitingHtml = html => /<p class="waiting">Що чекає на людину: ([\s\S]*?)<\/p>/.exec(html)[1];
+const RUN_AGENT = 'запустити агента: <code>execute --paid</code> (платно); реліз прийнятого кандидата — лише після дозволу <code>allow</code>';
+const NONE_LEFT = 'спроби вичерпано: рішення за людиною; реліз — лише після дозволу <code>allow</code>';
+
+describe('what waits for the human with no candidate or a refused one', () => {
+  test('no candidate yet: the paid command is named, and that a release needs allow', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await writePage(root);
+    assert.equal(waitingHtml(bytes(root)), RUN_AGENT);
+  });
+
+  test('refused with an attempt left: the same next step', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(DEFECTIVE)]);
+    // The second launch of the series had no answer; without its record one attempt is left.
+    rmSync(attemptFile(root, 2));
+    await writePage(root);
+    assert.equal(answerOf(bytes(root))[0], 'no');
+    assert.equal(waitingHtml(bytes(root)), RUN_AGENT);
+  });
+
+  test('refused with the attempts used up: no paid command is offered', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(DEFECTIVE), launchOf(`${DEFECTIVE}\n`)]);
+    await writePage(root);
+    assert.equal(answerOf(bytes(root))[0], 'no');
+    assert.equal(waitingHtml(bytes(root)), NONE_LEFT);
+  });
+
+  test('a handed-over attempt keeps its own line instead', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(FIXED, { total_cost_usd: undefined })]);
+    await writePage(root);
+    const line = waitingHtml(bytes(root));
+    assert.ok(line.startsWith('розібратися з останньою спробою:'), line);
+    assert.ok(!line.includes('execute --paid'), line);
+  });
+});
+
+describe('a case that failed under earlier rules is not compared with the answer of today', () => {
+  const FIRST = 'proof/executor/attempt-1.json';
+  const lineAfter = async change => {
+    const root = await attempted();
+    changeJson(join(root, FIRST), change);
+    return answerLine(await renderPage(root), 'H04', FIRST);
+  };
+
+  test('the recorded answer is said as recorded, then', async () => {
+    const line = await lineAfter(r => { r.controlDigest = EARLIER; });
+    assert.ok(line.includes('не пройдено за тодішніми правилами, відповідь у записі: <bdi>'), line);
+    assert.ok(!line.includes('інша відповідь'), line);
+  });
+
+  test('without a recorded answer it says so', async () => {
+    const line = await lineAfter(r => { r.controlDigest = EARLIER; r.counterexample = null; });
+    assert.ok(line.includes('не пройдено за тодішніми правилами, відповідь не записана'), line);
+  });
+
+  test('control: under the current rules the answer is set against the expected one', async () => {
+    const line = await lineAfter(() => {});
+    assert.ok(line.includes('інша відповідь (записана)') && !line.includes('тодішніми'), line);
+  });
+});
+
+const whyOf = html => /<p class="why">([^<]*)<\/p>/.exec(html)?.[1] ?? null;
+const reapprove = async root => {
+  // The approval must be later than the attempt by the clock of the records.
+  await new Promise(done => setTimeout(done, 5));
+  put(join(root, 'pack', 'holdout-cases.json'), `${read(join(root, 'pack', 'holdout-cases.json'))}\n`);
+  await approve(root);
+  await approve(root, 'factory');
+};
+
+describe('why the records speak of earlier rules', () => {
+  const START = 'Після спроби агента пакет перевірки погоджено знову';
+
+  test('approved again after the attempt: one sentence, and that nothing was checked since', async () => {
+    const root = await attempted();
+    await reapprove(root);
+    const why = whyOf(await renderPage(root));
+    assert.ok(why.startsWith(START) && why.endsWith('а за чинним кандидата ще не перевірено.'), why);
+  });
+
+  test('after the released code was checked again the sentence says so', async () => {
+    const root = await released();
+    await reapprove(root);
+    await qualify(root);
+    await checkReleasedHost(root);
+    const why = whyOf(await renderPage(root));
+    assert.ok(why.startsWith(START) && why.endsWith('а випущений код перевірено ще раз за чинним.'), why);
+  });
+
+  test('under the rules of the attempt there is no sentence', async () => {
+    assert.equal(whyOf(bytes(await attempted())), null);
+  });
+
+  test('an approval that is not later than the attempt explains nothing', async () => {
+    const root = await attempted();
+    await reapprove(root);
+    changeJson(join(root, 'permits', 'approval.json'), a => { a.approvedAt = '2000-01-01T00:00:00.000Z'; });
+    assert.equal(whyOf(await renderPage(root)), null);
+  });
+
+  test('a package that is not approved explains nothing', async () => {
+    const root = await attempted();
+    // An approval later than the attempt, and then one more change that nobody approved.
+    await reapprove(root);
+    put(join(root, 'pack', 'holdout-cases.json'), `${read(join(root, 'pack', 'holdout-cases.json'))}\n`);
+    assert.equal(whyOf(await renderPage(root)), null);
+  });
+});
+
+// --- step 2: names, whose code, isolation and the second adapter ------------------------------
+
+const CONTAINER_LABEL = 'контейнер без мережі';
+const HOST_LABEL = 'процес Node.js з обмеженими правами на цій машині';
+const qualificationList = html => sectionOf(html, 'drills').split('<h2>Кваліфікація перевірки</h2>')[1];
+const casesHead = html => sectionOf(html, 'cases').split('<div class="cases">')[0];
+
+describe('the words of step 2 on the page', () => {
+  test('the prepared versions have their Ukrainian names, among the runs and in the qualification', async () => {
+    const html = bytes(await full());
+    for (const name of ['з дефектом', 'виправлена', 'з неправильним порядком', 'з доданим імпортом', 'з дефектом (Python)', 'виправлена (Python)']) {
+      assert.ok(qualificationList(html).includes(`<li><bdi>${name}</bdi>: очікувано`), name);
+    }
+    assert.ok(html.includes('демонстраційна версія <bdi>виправлена</bdi>'));
+    assert.ok(!qualificationList(html).includes('<bdi>defective'));
+  });
+
+  test('the candidate tile says whose code and which attempt', async () => {
+    assert.match(visible(tileOf(bytes(await full()), 'candidate')), /код агента, спроба 2 /);
+  });
+
+  test('each run names its isolation, or says that the candidate never ran', async () => {
+    const root = await copyFactory('ready');
+    await series(root, [launchOf(`import 'node:fs';\n${FIXED}`), launchOf(FIXED)]);
+    const runs = players(await renderPage(root));
+    const first = runs.find(run => run.includes('кандидат не запускався'));
+    assert.ok(first && !visible(first).includes('ізоляція кандидата'), 'the refused structure ran nothing');
+    assert.ok(runs.some(run => visible(run).includes(`ізоляція кандидата: ${HOST_LABEL}`)));
+  });
+
+  test('a record of a container run is shown as one, and the recount reads it back', async () => {
+    const root = await full();
+    changeJson(attemptFile(root, 2), r => {
+      r.isolation = 'container';
+      // A container run has one stage more, its self-test; an accepted record needs it.
+      const before = r.stages.findIndex(stage => stage.stage === 'public');
+      r.stages.splice(before, 0, { ...r.stages[before], stage: 'isolation' });
+    });
+    await writePage(root);
+    assert.ok(visible(bytes(root)).includes('самоперевірка контейнера'), 'the self-test is a step of the run');
+    assert.ok(visible(bytes(root)).includes(`ізоляція кандидата: ${CONTAINER_LABEL}`));
+    assertPageCounts(root);
+  });
+
+  test('a builder that calls a host run a container run is refused by the recount', async () => {
+    const root = await full();
+    replaceOnce(join(root, 'lib', 'page.mjs'), `'node-permission': '${HOST_LABEL}'`, `'node-permission': '${CONTAINER_LABEL}'`);
+    const wrong = await (await engineModule(root, 'page.mjs')).renderPage(root);
+    put(page(root), wrong);
+    assert.throws(() => assertPageCounts(root), { reason: 'PAGE_MISMATCH' });
+  });
+
+  test('a qualified second adapter: a column of the cases for each version, with its isolation', async () => {
+    const html = bytes(await full());
+    for (const name of ['з дефектом (Python)', 'виправлена (Python)']) {
+      assert.ok(casesHead(html).includes(`кваліфікація: версія <bdi>${name}</bdi>, адаптер <bdi>python</bdi>, ${CONTAINER_LABEL}`), name);
+    }
+    const list = visible(qualificationList(html));
+    assert.match(list, /з дефектом \(Python\) : очікувано REJECTED · відмінних повторів 0 · адаптер python · ізоляція: контейнер без мережі/);
+    assert.ok(!list.includes('тут не запускався') && !list.includes('не пройдена перевірка'));
+  });
+
+  test('a second adapter that did not run is never shown as a pass', async () => {
+    // The qualification of this world was made without Docker.
+    const root = await attempted();
+    const html = bytes(root);
+    for (const name of ['з дефектом (Python)', 'виправлена (Python)']) {
+      assert.ok(casesHead(html).includes(`версія <bdi>${name}</bdi>, адаптер <bdi>python</bdi>, тут не запускалася`), name);
+    }
+    for (const block of caseBlocks(html)) {
+      const lines = block.split('<li><span class="mark ').filter(line => line.includes('(Python)'));
+      assert.equal(lines.length, 2);
+      for (const line of lines) assert.ok(line.includes('не запускався в цьому записі') && !line.includes(SAME), line);
+    }
+    const items = qualificationList(html).split('<li>').filter(item => item.includes('(Python)'));
+    assert.equal(items.length, 2);
+    for (const item of items) {
+      assert.match(visible(item), /тут не запускався \(це не пройдена перевірка\)/);
+      assert.ok(!item.includes('відмінних повторів'), item);
+    }
+    assert.ok(visible(qualificationList(html)).includes('Версії, які тут не запускалися, у це «пройдено» не входять.'));
+    assertPageCounts(root);
+  });
 });

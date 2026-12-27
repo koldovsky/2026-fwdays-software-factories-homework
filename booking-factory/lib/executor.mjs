@@ -2,15 +2,18 @@
 // file tools only, a limited number of attempts, money and time. It never sees the checker,
 // the holdout cases or a report, and its own claim has no effect on the verdict.
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  Refusal, assertNotStopped, cleanText, findUnsafe, loadControl, toRefusal, treeDigest, walk, writeBytes
+  Refusal, assertNotStopped, cleanText, findUnsafe, loadControl, toRefusal, treeDigest, versionFiles, walk,
+  writeBytes
 } from './control.mjs';
 import { checkCandidate, conclude, editable, newReport, readCandidate, stageRecord } from './check.mjs';
 import { attemptLedger, finishRecord, readAttempts, startRecord } from './evidence.mjs';
 import { runGates } from './gates.mjs';
+import { containerOf } from './isolation.mjs';
 
 const DEFAULT_COMMAND = ['claude'];
 
@@ -215,14 +218,14 @@ function keepUnpriced({ root, control, workspace, startDigest, number }) {
   return { candidateDir: kept, candidateDigest: candidate.digest };
 }
 
-async function runAttempt({ root, control, args, command, env, version, number, files, prompt }) {
+async function runAttempt({ root, control, args, command, env, version, number, files, prompt, contained }) {
   const { policy, base } = control;
   const limits = policy.executor;
   const opened = { schema: 1, attempt: number, controlDigest: control.controlDigest, startedAt: new Date().toISOString() };
   startRecord(...attemptLedger(root), number, opened);
 
   let report = newReport({ role: 'executor' });
-  Object.assign(report, { requirement: policy.requirement, controlDigest: control.controlDigest, isolation: policy.isolation.mode });
+  Object.assign(report, { requirement: policy.requirement, controlDigest: control.controlDigest });
   const executor = {
     kind: command.length === 1 && command[0] === DEFAULT_COMMAND[0] ? 'claude-code' : 'stand-in',
     version, attempt: number,
@@ -262,7 +265,7 @@ async function runAttempt({ root, control, args, command, env, version, number, 
     if (!hasUnsafeContent(candidate.files)) storeFiles(join(root, 'runs', 'launch', report.runId), candidate.files);
     assertNotStopped(root);
 
-    const checked = await checkCandidate({ root, source: workspace, role: 'executor' });
+    const checked = await checkCandidate({ root, source: workspace, role: 'executor', contained });
     report = checked.report;
     executor.feedback = checked.feedback;
     if (report.verdict === 'ACCEPTED' && report.controlDigest !== control.controlDigest) {
@@ -274,6 +277,12 @@ async function runAttempt({ root, control, args, command, env, version, number, 
       storeFiles(join(root, report.candidateDir), candidate.files);
     } else {
       report.candidateDir = null;
+      // The container went away after the agent had worked: the paid candidate is kept for a
+      // later check, by the rules of a checked one.
+      if (report.reason?.startsWith('ISOLATION_') && !hasUnsafeContent(candidate.files)) {
+        storeFiles(join(root, candidateFolder(number)), candidate.files);
+        Object.assign(report, { candidateDir: candidateFolder(number), candidateDigest: candidate.digest });
+      }
     }
   } catch (error) {
     const refusal = toRefusal(error);
@@ -294,8 +303,23 @@ async function runAttempt({ root, control, args, command, env, version, number, 
   return { record: { ...record, state: 'FINISHED' }, stderr };
 }
 
-// Runs attempts until one is accepted or a refusal stops the series.
-export async function runSeries({ root, command = DEFAULT_COMMAND }) {
+// Before any money is spent: the sealed reference version goes the whole way the candidate will
+// go, from a folder below runs/ through the check in the container. It costs nothing.
+async function assertContainerHolds(root, control, contained) {
+  if (!containerOf(control.policy, contained)) return;
+  const source = join(root, 'runs', 'preflight', randomUUID(), 'source');
+  const reference = control.versions.find(version => version.reference);
+  for (const [path, bytes] of versionFiles(control.files, reference)) writeBytes(join(source, path), bytes, { flag: 'wx' });
+  const { report } = await checkCandidate({ root, source, role: 'preflight', dir: 'preflight', contained });
+  assertNotStopped(root);
+  if (report.verdict === 'ACCEPTED') return;
+  if (report.reason?.startsWith('ISOLATION_')) throw new Refusal(report.reason, report.detail);
+  throw new Refusal('ISOLATION_BROKEN', `the reference version got ${report.verdict} ${report.reason} in the container`);
+}
+
+// Runs attempts until one is accepted or a refusal stops the series. `contained` is passed to the
+// check of every candidate; the command line always leaves the isolation of the policy.
+export async function runSeries({ root, command = DEFAULT_COMMAND, contained = {} }) {
   const attempts = [];
   let stderr = '';
   let sealed = null;
@@ -317,10 +341,11 @@ export async function runSeries({ root, command = DEFAULT_COMMAND }) {
       const files = startFiles(control, retry.files);
       const prompt = buildPrompt(control, retry.previous);
       assertContext(control, files, prompt);
+      await assertContainerHolds(root, control, contained);
       const env = launchEnv();
       const version = preflight({ command, env, minimumVersion: control.policy.executor.minimumVersion });
       const attempt = await runAttempt({
-        root, control, args, command, env, version, number: records.length + 1, files, prompt
+        root, control, args, command, env, version, number: records.length + 1, files, prompt, contained
       });
       attempts.push(attempt.record);
       stderr = attempt.stderr;

@@ -96,38 +96,71 @@ function cleanCopyDemo(root) {
   }
 }
 
-// Removes the published demo and drill results, then writes them again only when everything
-// came out as expected, so a failed run leaves no older passing result behind. The
-// qualification record is written in any case.
+const isPublished = file => file === 'drills.json' || (file.startsWith('demo-') && file.endsWith('.json'));
+
+function removePublished(proof) {
+  for (const file of existsSync(proof) ? readdirSync(proof) : []) {
+    if (isPublished(file)) rmSync(join(proof, file));
+  }
+}
+
+// Whether proof/ holds a complete passed run of the current digests with the same demo verdicts.
+function holdsCurrent(proof, demo, drills) {
+  try {
+    const record = readJson(join(proof, 'drills.json'));
+    return record.controlDigest === drills.controlDigest && record.factoryDigest === drills.factoryDigest &&
+      record.failed === 0 && record.notRun === 0 && record.total === drills.total && record.passed === drills.total &&
+      demo.results.every(result => outcome(readJson(join(proof, `demo-${result.version}.json`))) === outcome(result.report));
+  } catch {
+    return false;
+  }
+}
+
+// Decides once, at the end. A failure or an error removes the published demo and drill results,
+// so that no older passing result is left behind. When the only gap is what could not run on this
+// machine and the published results are of these very files, nothing is changed. `publication` is
+// 'written', 'kept' or 'removed'. The qualification has its own rule of keeping (lib/qualify.mjs).
 export async function publishEvidence(root) {
   const { runDrills } = await import('./drills.mjs');
+  const { checkReleased } = await import('./release.mjs');
   assertNotStopped(root);
   const proof = join(root, 'proof');
-  for (const file of existsSync(proof) ? readdirSync(proof) : []) {
-    if (file === 'drills.json' || (file.startsWith('demo-') && file.endsWith('.json'))) rmSync(join(proof, file));
+  let demo;
+  let drills;
+  let qualification;
+  try {
+    const clean = cleanCopyDemo(root);
+    demo = await runDemo(root);
+    if (clean.code !== (demo.ok ? 0 : 1) || clean.outcomes.join() !== demo.results.map(result => outcome(result.report)).sort().join()) {
+      throw failed('the demo of the clean copy differs from the demo here');
+    }
+    drills = await runDrills(root);
+    qualification = await qualify(root);
+  } catch (error) {
+    removePublished(proof);
+    throw error;
   }
-  const clean = cleanCopyDemo(root);
-  const demo = await runDemo(root);
-  if (clean.code !== (demo.ok ? 0 : 1) || clean.outcomes.join() !== demo.results.map(result => outcome(result.report)).sort().join()) {
-    throw failed('the demo of the clean copy differs from the demo here');
-  }
-  const drills = await runDrills(root);
-  const qualification = await qualify(root);
-  const ok = demo.ok && drills.failed === 0 && drills.notRun === 0 && qualification.passed;
+  const agreed = demo.ok && drills.failed === 0 && qualification.passed;
+  const skipped = qualification.versions.some(version => version.status === 'not-run-here');
+  // Published results stay only while the record still holds what could not run here.
+  const publication = !agreed ? 'removed' : drills.notRun === 0 && !skipped ? 'written'
+    : holdsCurrent(proof, demo, drills) && (!skipped || qualification.kept) ? 'kept' : 'removed';
   const written = ['proof/qualification.json'];
+  if (publication !== 'kept') removePublished(proof);
   let released = null;
-  if (ok) {
-    const publish = (name, value) => {
-      writeJson(join(root, 'proof', name), value);
-      written.push(`proof/${name}`);
-    };
-    for (const result of demo.results) publish(`demo-${result.version}.json`, result.report);
-    publish('drills.json', drills);
+  if (publication !== 'removed') {
+    if (publication === 'written') {
+      const publish = (name, value) => {
+        writeJson(join(proof, name), value);
+        written.push(`proof/${name}`);
+      };
+      for (const result of demo.results) publish(`demo-${result.version}.json`, result.report);
+      publish('drills.json', drills);
+    }
     // Last, and only after a run that is as expected. A refusal of the released code is a
     // recorded fact, not a failure here.
-    const { checkReleased } = await import('./release.mjs');
     released = await checkReleased(root);
     if (released?.written) written.push(`proof/released/check-${released.check}.json`);
   }
-  return { ok, demo, drills, qualification, released, written };
+  return { agreed, publication, demo, drills, qualification, released, written };
 }

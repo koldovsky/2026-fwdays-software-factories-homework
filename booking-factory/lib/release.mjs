@@ -77,6 +77,7 @@ function readReport(path, control) {
     report.requirement === control.policy.requirement && isHex(report.candidateDigest) &&
     report.controlDigest === control.controlDigest && isRelativePath(report.candidateDir);
   if (!valid) throw new Refusal('REPORT_INVALID', 'a required field is missing, or the control digest is not the current one');
+  if (report.adapter !== undefined) throw new Refusal('REPORT_INVALID', 'a report of another adapter releases nothing');
   const stages = stageProblem(report);
   if (stages) throw new Refusal('RECORD_INVALID', stages);
   return report;
@@ -141,7 +142,7 @@ function interruptedRelease(records, controlDigest, candidateDigest) {
 // The released code under the current rules, kept in proof/released/check-<n>.json. The same
 // code under the same rules is checked once. Null before the first release; a check that earns
 // no verdict is returned and leaves no record. `written` marks a record this call made.
-export async function checkReleased(root) {
+export async function checkReleased(root, { contained = {} } = {}) {
   const folder = join(root, 'released');
   assertPlainFolder(folder);
   const last = readLedger(folder, 'release').filter(record => record.state === 'FINISHED').at(-1);
@@ -166,7 +167,7 @@ export async function checkReleased(root) {
   // A copy, because released/ also holds the release records and changes with the next release.
   const source = join(root, 'runs', 'released', randomUUID(), 'source');
   for (const [path, bytes] of files) writeBytes(join(source, path), bytes, { flag: 'wx' });
-  const { report, feedback } = await checkCandidate({ root, source, role: 'released', dir: 'released' });
+  const { report, feedback } = await checkCandidate({ root, source, role: 'released', dir: 'released', contained });
   if (report.verdict === 'NOT_EARNED') return report;
   const attempt = readAttempts(root).find(record => record.candidateDigest === report.candidateDigest && record.candidateDir);
   const record = {
@@ -176,7 +177,7 @@ export async function checkReleased(root) {
   return { ...record, written: true };
 }
 
-export async function release(root, reportPath) {
+export async function release(root, reportPath, { contained = {} } = {}) {
   assertNotStopped(root);
   const control = await loadControl(root);
   runGates('release', { root, control });
@@ -190,7 +191,7 @@ export async function release(root, reportPath) {
   const records = readLedger(folder, 'release');
   const interrupted = interruptedRelease(records, control.controlDigest, candidate.digest);
 
-  const recheck = await checkCandidate({ root, source: candidate.source, role: 'release', dir: 'release' });
+  const recheck = await checkCandidate({ root, source: candidate.source, role: 'release', dir: 'release', contained });
   const found = recheck.report;
   if (found.verdict === 'REJECTED') throw new Refusal('NOT_ACCEPTED', `the repeated check rejects it: ${found.reason}`);
   if (found.verdict !== 'ACCEPTED') throw new Refusal(found.reason, `the repeated check: ${found.detail}`);
@@ -203,7 +204,7 @@ export async function release(root, reportPath) {
   const record = {
     schema: 1, requirement: control.policy.requirement, controlDigest: control.controlDigest,
     candidateDigest: candidate.digest, report: report.runId,
-    recheck: { verdict: found.verdict, groups: found.groups, finishedAt: found.finishedAt },
+    recheck: { verdict: found.verdict, groups: found.groups, finishedAt: found.finishedAt, isolation: found.isolation },
     allowedBy: permission.allowedBy, startedAt: interrupted?.record.startedAt ?? new Date().toISOString(), releasedAt: null,
     stages: found.stages
   };

@@ -1,6 +1,6 @@
 // Kernel. The control digest covers every regular file under pack/ (requirement, cases,
-// checker, limits, versions, drill faults) and the three engine files that run a candidate
-// and set its verdict: lib/check.mjs, lib/control.mjs, lib/json-cases.mjs. A human approves
+// checker, limits, versions, drill faults) and the engine files that run a candidate and set
+// its verdict: lib/check.mjs, lib/control.mjs, lib/isolation.mjs, lib/json-cases.mjs. A human approves
 // that digest. After any change to a covered file every check is NOT_EARNED until the next
 // approval. Without this code: list those files, LC_ALL=C sort, sha256sum, then sha256sum.
 // A second digest, over factory.mjs and all of lib/, has its own approval, which gates.mjs
@@ -11,7 +11,7 @@ import { homedir, hostname, tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const KERNEL = Object.freeze(['lib/check.mjs', 'lib/control.mjs', 'lib/json-cases.mjs']);
+export const KERNEL = Object.freeze(['lib/check.mjs', 'lib/control.mjs', 'lib/isolation.mjs', 'lib/json-cases.mjs']);
 
 // A candidate is a child of the controller, and the permission model does not restrict signals.
 // A Node process without a SIGUSR1 listener opens its debugger when it receives that signal,
@@ -19,6 +19,9 @@ export const KERNEL = Object.freeze(['lib/check.mjs', 'lib/control.mjs', 'lib/js
 // default. It is in this module because every command loads it, whatever runner a pack uses.
 // Drills load copies of this module into one process; one listener is enough.
 if (process.listenerCount('SIGUSR1') === 0) process.on('SIGUSR1', () => {});
+
+// How a candidate can be run: the first is the default of a candidate and of a version.
+export const ADAPTERS = Object.freeze(['node', 'python']);
 
 export const REASONS = Object.freeze([
   'COUNTEREXAMPLE', 'STRUCTURE_VIOLATION', 'UNSAFE_CONTENT',
@@ -35,6 +38,7 @@ export const REASONS = Object.freeze([
   'PERMISSION_MISSING', 'PERMISSION_INVALID', 'RELEASE_DIGEST_MISMATCH', 'RELEASE_INCOMPLETE', 'ALREADY_RELEASED',
   'CLEAN_COPY_FAILED', 'QUALIFICATION_FAILED', 'QUALIFICATION_STALE',
   'PAGE_MISSING', 'PAGE_MISMATCH',
+  'ISOLATION_UNAVAILABLE', 'ISOLATION_BROKEN', 'ADAPTER_NOT_SUPPORTED',
   'INTERNAL_ERROR'
 ]);
 
@@ -248,13 +252,27 @@ function assertApproved(root, kind, files) {
 
 export const assertFactoryApproved = root => assertApproved(root, 'factory', factoryFiles(root));
 
+// The host process with the permission model, or a container from an image fixed by digest.
+const isImage = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$/.test(value);
+const HOST_ISOLATION = { mode: value => value === 'node-permission' };
+const CONTAINER_ISOLATION = {
+  mode: value => value === 'container',
+  // One image for each adapter that runs, the default one always.
+  images: value => isObject(value) && isImage(value[ADAPTERS[0]]) &&
+    Object.entries(value).every(([name, image]) => ADAPTERS.includes(name) && isImage(image)),
+  memoryMb: isCount, pids: isCount, startupMs: isCount
+};
+// What a candidate of another adapter may change. The default one has `editablePaths`.
+const isAdapters = value => isObject(value) && Object.entries(value).every(([name, found]) =>
+  ADAPTERS.slice(1).includes(name) && matches(found, { editablePaths: paths => isTexts(paths) && paths.every(isRelativePath) }));
+
 const POLICY = {
   requirement: isText,
   contentRule: value => typeof value === 'string' && /^[A-Z]\d+$/.test(value),
   editablePaths: value => isTexts(value) && value.every(isRelativePath),
   checkTimeoutMs: isCount,
   maxCandidateBytes: isCount,
-  isolation: { mode: value => value === 'node-permission' },
+  isolation: value => matches(value, HOST_ISOLATION) || matches(value, CONTAINER_ISOLATION),
   executor: {
     maxAttempts: isCount,
     maxUsdPerAttempt: isAmount,
@@ -283,6 +301,7 @@ function assertOwned({ owners, ...policy }) {
     else if (isObject(value)) for (const [name, item] of Object.entries(value)) visit(item, path ? `${path}.${name}` : name);
   };
   visit(policy, '');
+  limits.push(...Object.keys(policy.adapters ?? {}).map(name => `adapters.${name}.editablePaths`));
   const missing = limits.filter(path => !(Object.hasOwn(owners, path) && matches(owners[path], { mechanism: isText, owner: isText })));
   if (missing.length) throw new Refusal('LIMIT_WITHOUT_OWNER', missing.join(', '));
 }
@@ -297,6 +316,14 @@ const VERSION = {
     failedChecks: value => Array.isArray(value) && value.every(isText)
   }
 };
+
+// A version of another adapter has a folder of its own and takes no part in the demo.
+function isVersion(item) {
+  if (!isObject(item)) return false;
+  const { adapter, ...rest } = item;
+  if (adapter === undefined) return matches(rest, VERSION) || matches(rest, VARIANT);
+  return ADAPTERS.slice(1).includes(adapter) && matches(rest, VERSION) && !rest.demo && !rest.reference;
+}
 
 // A variant of another version: one text replaced once, so that it needs no files of its own.
 const VARIANT = {
@@ -328,7 +355,7 @@ function parsePart(files, path) {
 export function readVersions(root, files = coveredFiles(root)) {
   const list = parsePart(files, 'pack/versions.json');
   const versions = list?.versions;
-  const valid = matches(list, { versions: value => Array.isArray(value) && value.every(item => matches(item, VERSION) || matches(item, VARIANT)) }) &&
+  const valid = matches(list, { versions: value => Array.isArray(value) && value.every(isVersion) }) &&
     new Set(versions.map(item => item.name)).size === versions.length &&
     versions.filter(item => item.reference).length === 1 &&
     versions.find(item => item.reference).expect.verdict === 'ACCEPTED' &&
@@ -346,7 +373,9 @@ export function readVersions(root, files = coveredFiles(root)) {
 // the same bytes that were hashed.
 async function loadPack(root, files) {
   const policy = parsePart(files, 'pack/policy.json');
-  if (!matches(policy, POLICY) || policy.executor.cliBudgetUsd > policy.executor.maxUsdPerAttempt) throw broken('pack/policy.json');
+  const { adapters, ...required } = isObject(policy) ? policy : {};
+  if (!matches(required, POLICY) || (adapters !== undefined && !isAdapters(adapters)) ||
+    policy.executor.cliBudgetUsd > policy.executor.maxUsdPerAttempt) throw broken('pack/policy.json');
 
   const base = new Map([...files].filter(([path]) => path.startsWith('pack/target/'))
     .map(([path, bytes]) => [path.slice('pack/target/'.length), bytes]));
@@ -355,6 +384,13 @@ async function loadPack(root, files) {
   if (rules.length === 0) throw broken('pack/target/task.md');
 
   const versions = readVersions(root, files);
+  // Such an adapter would be listed as not run on every machine, and never fail.
+  if (Object.keys(adapters ?? {}).some(name => !policy.isolation.images?.[name])) {
+    throw broken('pack/policy.json: an adapter has no image, so it can never run');
+  }
+  if (versions.some(version => version.adapter !== undefined && !Object.hasOwn(adapters ?? {}, version.adapter))) {
+    throw broken('pack/versions.json: the policy does not name an adapter of a version');
+  }
   if (!files.has('pack/checker.mjs')) throw broken('pack/checker.mjs');
   let checker;
   try {

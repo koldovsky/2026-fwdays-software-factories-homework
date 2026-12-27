@@ -11,7 +11,12 @@ export function about() {
   return {
     title: 'Бронювання кімнат без перетинів',
     defect: { checkId: 'H04', headline: 'Демонстраційна версія з дефектом приймає бронювання, яке накриває вже зайнятий час' },
-    groups: { public: 'відкриті випадки', holdout: 'приховані випадки' }
+    groups: { public: 'відкриті випадки', holdout: 'приховані випадки' },
+    versions: {
+      defective: 'з дефектом', fixed: 'виправлена',
+      'wrong-order': 'з неправильним порядком', 'added-import': 'з доданим імпортом',
+      'defective-py': 'з дефектом (Python)', 'fixed-py': 'виправлена (Python)'
+    }
   };
 }
 

@@ -48,7 +48,7 @@ nav { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; font-size: .88rem; }
 .banner p { margin: .1rem 0; }
 .banner .question { width: 100%; font-size: .82rem; color: var(--muted); }
 .banner .answer { font-size: 1.4rem; font-weight: 750; }
-.banner .command { width: 100%; font-size: .85rem; }
+.banner .command, .banner .why { width: 100%; font-size: .85rem; }
 .answer.yes { color: var(--good); }
 .answer.no { color: var(--bad); }
 .answer.wait { color: var(--wait); }

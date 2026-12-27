@@ -8,11 +8,10 @@ import { runDemo } from '../lib/check.mjs';
 import { cleanText, controlDigest, findUnsafe, loadControl, treeDigest, walk } from '../lib/control.mjs';
 import { writePage } from '../lib/page.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
-import { release } from '../lib/release.mjs';
 import { coverage, inspect } from '../pack/checker.mjs';
 import {
-  DEFECTIVE, FIXED, REAL_ROOT, STUB, approve, candidate, check, cli, copyFactory, forgeApproval, holdoutCases, json,
-  launchOf, publicCases, put, putJson, read, renew, replaceOnce, series
+  DEFECTIVE, FIXED, REAL_ROOT, STUB, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, holdoutCases, json,
+  launchOf, publicCases, put, putJson, read, renew, replaceOnce, series, releaseHost
 } from './helpers.mjs';
 
 const groupsOf = report => report.groups.map(({ name, passed, total }) => `${name} ${passed}/${total}`);
@@ -72,7 +71,9 @@ describe('the control pair', () => {
 
   test('demo is not ok when the rejection has another reason or case than expected', async () => {
     const root = await copyFactory('bare');
-    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H04"]', '"failedChecks": ["H03"]');
+    changeJson(join(root, 'pack', 'versions.json'), list => {
+      list.versions.find(version => version.name === 'defective').expect.failedChecks = ['H03'];
+    });
     await approve(root);
     assert.equal((await runDemo(root)).ok, false);
   });
@@ -271,7 +272,7 @@ describe('reuse: the engine knows no requirement', () => {
 
   test('no engine file names anything of BOOK-01', () => {
     assert.ok(engine().length >= 14);
-    for (const path of ['lib/page.mjs', 'lib/page-assets.mjs', 'lib/page-check.mjs']) assert.ok(engine().includes(path), path);
+    for (const path of ['lib/page.mjs', 'lib/page-assets.mjs', 'lib/page-check.mjs', 'lib/isolation.mjs']) assert.ok(engine().includes(path), path);
     for (const path of engine()) assert.doesNotMatch(read(join(REAL_ROOT, path)), TERMS, path);
   });
 
@@ -359,7 +360,7 @@ export const judge = () => {
     assert.ok(!read(join(root, 'summary.html')).includes(basename(root)));
     const allowed = spawnSync(process.execPath, [...hint[1].split(' ').slice(1), hint[2], '--by', 'test'], { cwd: root, encoding: 'utf8' });
     assert.equal(allowed.status, 0, allowed.stderr);
-    await release(root, join(root, 'proof', 'executor', 'attempt-1.json'));
+    await releaseHost(root, join(root, 'proof', 'executor', 'attempt-1.json'));
     assert.equal(read(join(root, 'released', 'add.mjs')), 'export const add = (a, b) => b + a;\n');
 
     // Its page is built from its own records, with its cases by rule, and nothing of the first pack.

@@ -4,7 +4,17 @@
   "contentRule": "S5",
   "checkTimeoutMs": 5000,
   "maxCandidateBytes": 65536,
-  "isolation": { "mode": "node-permission" },
+  "isolation": {
+    "mode": "container",
+    "images": {
+      "node": "node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+      "python": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+    },
+    "memoryMb": 256,
+    "pids": 64,
+    "startupMs": 5000
+  },
+  "adapters": { "python": { "editablePaths": ["booking.py"] } },
   "executor": {
     "maxAttempts": 2,
     "maxUsdPerAttempt": 0.5,
@@ -20,10 +30,14 @@
   "roles": { "executor": { "untrustedInput": true } },
   "owners": {
     "editablePaths":             { "mechanism": "lib/check.mjs: scope of the candidate folder", "owner": "human owner" },
+    "adapters.python.editablePaths": { "mechanism": "lib/check.mjs: scope of a Python candidate folder", "owner": "human owner" },
     "checkTimeoutMs":            { "mechanism": "lib/json-cases.mjs: the candidate process is killed", "owner": "human owner" },
     "maxCandidateBytes":         { "mechanism": "lib/check.mjs: size of the candidate files", "owner": "human owner" },
     "context.maxBytes":            { "mechanism": "lib/executor.mjs: size of the files and the prompt before a launch", "owner": "human owner" },
-    "isolation.mode":            { "mechanism": "lib/json-cases.mjs: how the candidate process is restricted", "owner": "human owner" },
+    "isolation.mode":            { "mechanism": "lib/check.mjs: whether execute and release run the candidate in the container", "owner": "human owner" },
+    "isolation.memoryMb":        { "mechanism": "lib/isolation.mjs: memory of the container", "owner": "human owner" },
+    "isolation.pids":            { "mechanism": "lib/isolation.mjs: processes in the container", "owner": "human owner" },
+    "isolation.startupMs":       { "mechanism": "lib/json-cases.mjs: time a container has to start, added to checkTimeoutMs", "owner": "human owner" },
     "qualification.repeats":       { "mechanism": "lib/qualify.mjs: checks of each version of the set", "owner": "human owner" },
     "executor.maxAttempts":      { "mechanism": "lib/executor.mjs: attempt ledger", "owner": "human owner" },
     "executor.maxUsdPerAttempt": { "mechanism": "lib/executor.mjs: reported cost against the cap", "owner": "human owner" },

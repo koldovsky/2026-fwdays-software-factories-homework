@@ -27,6 +27,20 @@
       "expect": { "verdict": "REJECTED", "reason": "STRUCTURE_VIOLATION", "failedChecks": [] },
       "from": "fixed",
       "edit": { "path": "booking.mjs", "find": "const TIME = ", "replace": "import { readFileSync } from 'node:fs';\nconst TIME = " }
+    },
+    {
+      "name": "defective-py",
+      "adapter": "python",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "COUNTEREXAMPLE", "failedChecks": ["H04"] }
+    },
+    {
+      "name": "fixed-py",
+      "adapter": "python",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "ACCEPTED", "reason": null, "failedChecks": [] }
     }
   ]
 }

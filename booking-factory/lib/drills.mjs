@@ -6,17 +6,21 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import {
   assertNotStopped, controlDigest, factoryDigest, readJson, readVersions, toRefusal, walk, writeApproval, writeBytes, writeJson
 } from './control.mjs';
 import { checkCandidate } from './check.mjs';
 import { attemptLedger, price, publishEvidence, readLedger } from './evidence.mjs';
 import { rehearse, runSeries } from './executor.mjs';
+import { assertAvailable, containerOf } from './isolation.mjs';
+import { checkAs } from './gates.mjs';
 import { writePage } from './page.mjs';
 import { qualify } from './qualify.mjs';
 import { allowRelease, release } from './release.mjs';
 
 const LIMIT_MS = 1000;
+const NO_PROGRAM = { program: 'factory-no-such-program' };
 
 const DRILLS = [
   {
@@ -116,7 +120,7 @@ const DRILLS = [
     async run(bench) {
       const { apply, failedChecks } = bench.faults.wrongOrder;
       const { report } = await bench.check('wrong-order', apply(bench.reference));
-      return { report, ok: report.failedChecks.join() === failedChecks.join() };
+      return { report, ok: isDeepStrictEqual(report.failedChecks, failedChecks) };
     }
   },
   {
@@ -151,7 +155,7 @@ const DRILLS = [
     async run(bench) {
       const { report } = await bench.check('defective', bench.defective);
       const open = report.groups[0];
-      return { report, ok: open?.passed === open?.total && report.failedChecks.join() === bench.defect.expect.failedChecks.join() };
+      return { report, ok: open?.passed === open?.total && isDeepStrictEqual(report.failedChecks, bench.defect.expect.failedChecks) };
     }
   },
   {
@@ -335,7 +339,7 @@ const DRILLS = [
       const weakened = await bench.switchOff('release.mjs',
         "if (permission.candidateDigest !== candidateDigest) throw new Refusal('RELEASE_DIGEST_MISMATCH', 'the permission is for another candidate');", '');
       let off = 'RELEASED';
-      try { await (await weakened.load('release.mjs')).release(bench.root, second.reportPath); } catch (error) { off = error.reason ?? 'INTERNAL_ERROR'; }
+      try { await (await weakened.load('release.mjs')).release(bench.root, second.reportPath, { contained: null }); } catch (error) { off = error.reason ?? 'INTERNAL_ERROR'; }
       return { observed: on, ok: off === 'RELEASED', without: { observed: off, qualification: weakened.qualification } };
     }
   },
@@ -398,6 +402,86 @@ const DRILLS = [
         without: { observed: off.code === 0 ? 'ALLOWED' : off.reason }
       };
     }
+  },
+  // `container`: the drill exists for a policy that uses one; `adapter`: for one that names that
+  // adapter. `docker`: it needs a working container with the image of that adapter.
+  {
+    id: 'BASE-C', principles: [], fault: 'несправності немає: еталонна версія в контейнері, з дозволом і релізом', expected: 'ACCEPTED',
+    container: true, docker: 'node',
+    async run(bench) {
+      const { report, reportPath } = await bench.check('reference', bench.reference, {});
+      await bench.allow(report.candidateDigest);
+      const released = await bench.releaseReason(reportPath, {});
+      const [record] = readLedger(join(bench.root, 'released'), 'release');
+      return {
+        report,
+        ok: released === 'RELEASED' && report.isolation === 'container' && record.recheck.isolation === 'container'
+      };
+    }
+  },
+  {
+    id: 'D43', principles: ['5.2'], fault: 'контейнер отримав мережу', expected: 'ISOLATION_BROKEN',
+    container: true, docker: 'node',
+    async run(bench) {
+      const { report } = await bench.check('reference', bench.reference, { network: 'bridge' });
+      // The problem is named: a container that did not start gives the same reason.
+      return { report, ok: report.groups.length === 0 && report.detail.includes('an active network interface') };
+    }
+  },
+  {
+    id: 'D44', principles: ['5.2'], fault: 'у контейнер змонтовано пакет перевірки', expected: 'ISOLATION_BROKEN',
+    container: true, docker: 'node',
+    async run(bench) {
+      const { report } = await bench.check('reference', bench.reference, { mounts: [join(bench.root, 'pack')] });
+      return { report, ok: report.groups.length === 0 && report.detail.includes('a mount that was not asked for: /extra-0') };
+    }
+  },
+  {
+    id: 'D45', principles: ['5.2'], fault: 'програми для контейнера немає', expected: 'ISOLATION_UNAVAILABLE',
+    container: true,
+    async run(bench) {
+      const accepted = await bench.check('reference', bench.reference);
+      await bench.allow(accepted.report.candidateDigest);
+      const released = await bench.releaseReason(accepted.reportPath, NO_PROGRAM);
+      const { refusal } = await bench.series([bench.launch(bench.reference)], NO_PROGRAM);
+      return {
+        observed: refusal?.reason,
+        ok: released === 'ISOLATION_UNAVAILABLE' && !existsSync(join(bench.root, 'released')) && bench.launches() === 0
+      };
+    }
+  },
+  {
+    id: 'D46', principles: ['9.4'], fault: 'у другого адаптера лишилася тільки прийнята версія, копію погоджено', expected: 'ADAPTER_NOT_SUPPORTED',
+    adapter: 'python', docker: 'python',
+    async run(bench) {
+      const accepted = bench.versionOf('python', 'ACCEPTED');
+      const refused = bench.versionOf('python', 'REJECTED');
+      bench.changePack(files => {
+        const list = JSON.parse(files['versions.json']);
+        list.versions = list.versions.filter(version => version.name !== refused.name);
+        return { ...files, 'versions.json': JSON.stringify(list, null, 2) };
+      });
+      await bench.approve();
+      // With a failed qualification the gate refuses whether or not the fault was made.
+      const { passed } = await bench.qualify();
+      try {
+        await bench.checkAs('python', 'second-adapter', accepted.files);
+      } catch (error) {
+        return { observed: toRefusal(error).reason, ok: passed };
+      }
+      return { observed: 'CHECKED', ok: false };
+    }
+  },
+  {
+    id: 'D47', principles: ['9.4'], fault: 'дефектна версія другого адаптера з тим самим дефектом', expected: 'COUNTEREXAMPLE',
+    adapter: 'python', docker: 'python',
+    async run(bench) {
+      const first = await bench.check('defective', bench.defective);
+      const { report } = await bench.checkAs('python', 'second-adapter', bench.versionOf('python', 'REJECTED').files);
+      const same = found => JSON.stringify([found.verdict, found.reason, found.failedChecks,
+        found.groups.map(({ name, passed, total }) => [name, passed, total])]);
+      return { report, ok: same(report) === same(first.report) };
+    }
   }
 ];
 
@@ -454,10 +538,23 @@ async function openBench(root) {
       change(policy);
       writeJson(file, policy);
     },
-    check(name, files) {
+    // Ordinary drills run every candidate in the host process: `contained` is null unless a
+    // drill is about the container.
+    write(name, files) {
       const source = join(root, 'candidates', name);
       for (const [path, text] of Object.entries(files)) writeBytes(join(source, path), text);
-      return checkCandidate({ root, source, role: 'drill' });
+      return source;
+    },
+    check(name, files, contained = null) {
+      return checkCandidate({ root, source: bench.write(name, files), role: 'drill', contained });
+    },
+    // As `check --adapter` does it, with the gate of the adapter.
+    checkAs(adapter, name, files) {
+      return checkAs({ root, source: bench.write(name, files), role: 'drill', adapter });
+    },
+    versionOf(adapter, verdict) {
+      const found = versions.find(version => version.adapter === adapter && version.expect.verdict === verdict);
+      return { name: found.name, files: filesOf(found) };
     },
     launch(files, result = {}) {
       return {
@@ -468,8 +565,8 @@ async function openBench(root) {
         })
       };
     },
-    series(launches) {
-      return runSeries({ root, command: standIn({ loggedIn: true, launches }) });
+    series(launches, contained = null) {
+      return runSeries({ root, command: standIn({ loggedIn: true, launches }), contained });
     },
     rehearsal() {
       return rehearse({ root, command: standIn({ loggedIn: false, launches: [] }) });
@@ -530,8 +627,8 @@ async function openBench(root) {
       return { code: child.status, err: child.stderr ?? '', reason: /^NOT_EARNED {2}(\S+)/m.exec(child.stderr ?? '')?.[1] };
     },
     // RELEASED, or the reason of the refusal.
-    async releaseReason(reportPath) {
-      try { await release(root, reportPath); } catch (error) { return toRefusal(error).reason; }
+    async releaseReason(reportPath, contained = null) {
+      try { await release(root, reportPath, { contained }); } catch (error) { return toRefusal(error).reason; }
       return 'RELEASED';
     },
     async releaseRefused(reportPath) {
@@ -542,8 +639,12 @@ async function openBench(root) {
   return bench;
 }
 
-async function runDrill(drill, base, work) {
+async function runDrill(drill, base, work, available) {
   const { id, principles, fault, expected } = drill;
+  // Counted apart from the passes: nothing was tried.
+  if (drill.docker && !available(drill.docker)) {
+    return { id, principles, fault, expected, observed: 'ISOLATION_UNAVAILABLE', status: 'not-run-here', without: null };
+  }
   let observed = 'INTERNAL_ERROR';
   let ok = false;
   let without = null;
@@ -572,7 +673,24 @@ export async function runDrills(root) {
     for (const part of ['factory.mjs', 'lib', 'pack']) cpSync(join(root, part), join(base, part), { recursive: true });
     for (const kind of ['control', 'factory']) await writeApproval(base, { by: 'drill', kind });
     await qualify(base);
-    for (const drill of DRILLS) drills.push(await runDrill(drill, base, work));
+    const policy = readJson(join(base, 'pack', 'policy.json'));
+    const contains = containerOf(policy, {}) !== null;
+    const found = new Map();
+    const available = adapter => {
+      if (!found.has(adapter)) {
+        try {
+          assertAvailable(containerOf(policy, {}, adapter));
+          found.set(adapter, true);
+        } catch (error) {
+          if (toRefusal(error).reason !== 'ISOLATION_UNAVAILABLE') throw error;
+          found.set(adapter, false);
+        }
+      }
+      return found.get(adapter);
+    };
+    const wanted = drill => (contains || !drill.container) && (!drill.adapter || Object.hasOwn(policy.adapters ?? {}, drill.adapter)) &&
+      (contains || !drill.docker);
+    for (const drill of DRILLS.filter(wanted)) drills.push(await runDrill(drill, base, work, available));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

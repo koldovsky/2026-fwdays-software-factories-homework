@@ -12,7 +12,7 @@ import { RETRY, buildArgs, launch, readResult, rehearse, startRefusal } from '..
 import { runGates } from '../lib/gates.mjs';
 import {
   DEFECTIVE, FIXED, STUB, approve, changeJson, cliResult, cli, copyFactory, holdoutCases, json, launchOf, ledger,
-  publicCases, put, putJson, read, renew, replaceOnce, series, standIn, tempDir
+  publicCases, put, putJson, read, renew, replaceOnce, series, standIn, tempDir, hostPolicy
 } from './helpers.mjs';
 
 const attemptFile = (root, number = 1) => join(root, 'proof', 'executor', `attempt-${number}.json`);
@@ -277,7 +277,7 @@ describe('a series', () => {
   test('a program that does not exist: EXECUTOR_UNAVAILABLE, no attempt counted', async () => {
     const root = await copyFactory('ready');
     const { runSeries } = await import('../lib/executor.mjs');
-    const result = await runSeries({ root, command: [join(tempDir(), 'no-such-program')] });
+    const result = await runSeries({ root, command: [join(tempDir(), 'no-such-program')], contained: null });
     assert.equal(reasonOf(result), 'EXECUTOR_UNAVAILABLE');
     assert.deepEqual(ledger(root), []);
   });
@@ -326,7 +326,7 @@ describe('a series', () => {
       // The stand-in has one answer only, so attempt 2 fails; its record is removed to leave attempt 1 last.
       const cli = standIn(root, { launches: [launchOf(DEFECTIVE)] });
       const { runSeries } = await import('../lib/executor.mjs');
-      await runSeries({ root, command: cli.command });
+      await runSeries({ root, command: cli.command, contained: null });
       rmSync(join(root, 'proof', 'executor', 'attempt-2.json'));
       rmSync(join(root, 'proof', 'executor', 'attempt-2'), { recursive: true, force: true });
       fault(root);
@@ -979,15 +979,30 @@ describe('a success that reports no cost', () => {
 
   // The commands, in a copy, with a PATH that holds only a stand-in named `claude`: the record says
   // claude-code, so that price counts it. Nothing is paid and no installed CLI can be found.
-  test('execute and price: the cost is unknown, no price', { skip: process.platform === 'win32' }, async () => {
-    const root = await copyFactory('ready');
+  async function paidCommand(root) {
     const stand = standIn(root, { launches: [unpriced({ 'booking.mjs': FIXED })] });
     const bin = tempDir('factory-bin-');
     put(join(bin, 'claude'), `#!/bin/sh\nexec ${stand.command.map(part => `'${part}'`).join(' ')} "$@"\n`);
     chmodSync(join(bin, 'claude'), 0o755);
     const env = { ...process.env, PATH: bin };
     delete env.NODE_TEST_CONTEXT;
-    const run = cli(root, ['execute', '--paid'], { env, timeout: 30000 });
+    return { stand, run: cli(root, ['execute', '--paid'], { env, timeout: 30000 }) };
+  }
+
+  // The shipped policy asks for a container, so without one the command pays for nothing.
+  test('execute without Docker: ISOLATION_UNAVAILABLE, no launch and no attempt', { skip: process.platform === 'win32' }, async () => {
+    const root = await copyFactory('ready');
+    const { stand, run } = await paidCommand(root);
+    assert.equal(run.code, 3);
+    assert.match(run.out, /^STOPPED BY THE CONTROLLER  ISOLATION_UNAVAILABLE /);
+    assert.equal(stand.log().length, 0);
+    assert.deepEqual(ledger(root), []);
+  });
+
+  test('execute and price: the cost is unknown, no price', { skip: process.platform === 'win32' }, async () => {
+    const root = await copyFactory('ready');
+    await hostPolicy(root);
+    const { stand, run } = await paidCommand(root);
     assert.equal(stand.log().length, 1, run.out + run.err);
     assert.equal(run.code, 3);
     assert.match(run.out, /^attempt 1  cost unknown USD\nNOT_EARNED {2}COST_UNKNOWN /);

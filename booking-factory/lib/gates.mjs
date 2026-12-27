@@ -1,7 +1,8 @@
 // What must hold before the engine starts an agent, permits or releases anything. Each gate returns or
 // throws a Refusal. The callers ask once per action, so a later mechanism adds a line here.
-import { Refusal, assertFactoryApproved } from './control.mjs';
-import { assertQualified } from './qualify.mjs';
+import { ADAPTERS, Refusal, assertFactoryApproved, assertNotStopped, loadControl } from './control.mjs';
+import { checkCandidate } from './check.mjs';
+import { assertQualified, assertSupported } from './qualify.mjs';
 
 const factoryApproved = ({ root }) => { assertFactoryApproved(root); };
 
@@ -53,7 +54,11 @@ function roles({ control, role, args }) {
   }
 }
 
+const supported = ({ root, control, adapter }) => { assertSupported(root, control, adapter); };
+
 const GATES = {
+  // A candidate of another adapter than the default one is judged only with its evidence.
+  adapter: [supported],
   rehearsal: [factoryApproved, roles],
   execute: [factoryApproved, roles, qualified],
   release: [factoryApproved, qualified],
@@ -64,4 +69,13 @@ const GATES = {
 export function runGates(action, context) {
   if (!Object.hasOwn(GATES, action)) throw new Error(`no gates for ${action}`);
   for (const gate of GATES[action]) gate(context);
+}
+
+// `check` with a named adapter. The default one needs no gate.
+export async function checkAs({ root, source, role, adapter }) {
+  if (adapter !== ADAPTERS[0]) {
+    assertNotStopped(root);
+    runGates('adapter', { root, control: await loadControl(root), adapter });
+  }
+  return checkCandidate({ root, source, role, adapter });
 }

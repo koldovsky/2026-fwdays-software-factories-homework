@@ -357,19 +357,21 @@ describe('the numbers in the texts are those of their records', () => {
     assert.deepEqual(textProblems(texts(), recorded()), []);
   });
 
+  // One more than the text says, so that the control holds when a count of the factory changes.
+  const more = number => String(Number(number) + 1);
   const wrong = [
     ['readme', 'holdout 23/24  H04', 'holdout 24/24  H04'],
     ['readme', 'чинний control `', 'чинний control `0'],
     ['readme', 'holdout 24/24, кандидат', 'holdout 23/24, кандидат'],
     ['readme', 'Справжній агент: `ACCEPTED`, кандидат `', 'Справжній агент: `ACCEPTED`, кандидат `0'],
     ['readme', 'check-1.json`: `ACCEPTED`', 'check-1.json`: `REJECTED`'],
-    ['readme', '31 дрил,', '32 дрил,'],
+    ['readme', /\d+(?= дрил(?:ів)?,)/, more],
     ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `STOPPED` | 1.1 |'],
     ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `APPROVAL_STALE` | 6.4 |'],
     ['readme', /^\| D52 \|.*\n/m, ''],
-    ['readme', '16 підсумків', '17 підсумків'],
-    ['assessment', '16 підсумків', '15 підсумків'],
-    ['readme', 'Кодів причин 48.', 'Кодів причин 47.'],
+    ['readme', /\d+(?= підсумк)/, more],
+    ['assessment', /\d+(?= підсумк)/, more],
+    ['readme', /(?<=Кодів причин )\d+/, more],
     ['assessment', 'перерахунок вимкнено: ALLOWED', 'перерахунок вимкнено: PAGE_MISMATCH']
   ];
   test('control: each wrong sentence is found', () => {

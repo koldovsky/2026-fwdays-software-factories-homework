@@ -154,6 +154,7 @@ function factsOf(lines) {
 }
 
 const DRILL_STATES = { pass: 'пройшов', fail: 'не пройшов', 'not-run-here': 'тут не запускався' };
+const ISOLATIONS = { container: 'контейнер без мережі', 'node-permission': 'процес Node.js з обмеженими правами на цій машині' };
 
 // The ways a value of a record may be written on the page.
 function forms(field, value) {
@@ -161,6 +162,7 @@ function forms(field, value) {
   if (typeof value === 'number') return [field.endsWith('Usd') ? value.toFixed(4) : String(value)];
   if (typeof value !== 'string') return [];
   if (field.endsWith('.status') && Object.hasOwn(DRILL_STATES, value)) return [DRILL_STATES[value]];
+  if ((field === 'isolation' || field.endsWith('.isolation')) && Object.hasOwn(ISOLATIONS, value)) return [ISOLATIONS[value]];
   if (/^[0-9a-f]{64}$/.test(value)) return [value, value.slice(0, 12)];
   if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return [`${value.slice(0, 10)} ${value.slice(11, 19)} UTC`];
   return [value];
