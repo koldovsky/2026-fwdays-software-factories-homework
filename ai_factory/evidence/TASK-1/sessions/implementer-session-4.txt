@@ -1,0 +1,45 @@
+  ▶ модель claude-sonnet-5-5 · інструменти: Bash, Edit, Glob, Grep, Read, Write
+    · Bash {'command': 'cat /task/TICKET.md; cat /feedback/FEEDBACK.md 2>/dev/null; cd /work; ls test
+      ✖ відмовлено: This Bash command contains multiple operations. The following parts require approval: cat /task/TICK
+    · Read {'file_path': '/task/TICKET.md'}
+    · Glob {'pattern': '**/*', 'path': '/work/tests'}
+    · Read {'file_path': '/work/routes/web.php'}
+    · Read {'file_path': '/work/tests/Feature/ContactFormTest.php'}
+    · Bash {'command': 'cd /work; ls app/Models database/migrations resources/views'}
+    · Bash {'command': 'cd /work; mkdir -p app/Http/Requests\ncat >> routes/web.php <<\'EOF\'\n\nRout
+      ✖ відмовлено: A quote after an opening brace in this command can't be checked before it runs
+    · Bash {'command': 'cd /work; mkdir -p app/Http/Requests; printf \'\\nRoute::get("/contact", [\\\
+      ✖ відмовлено: This Bash command contains multiple operations. The following parts require approval: mkdir -p app/H
+    · Write {'file_path': '/work/app/Http/Controllers/ContactController.php', 'content': "<?php\n\nnam
+    · Write {'file_path': '/work/app/Http/Requests/StoreContactMessageRequest.php', 'content': "<?php\
+    · Write {'file_path': '/work/app/Models/ContactMessage.php', 'content': "<?php\n\nnamespace App\\M
+    · Write {'file_path': '/work/database/migrations/2025_01_01_000000_create_contact_messages_table.p
+    · Write {'file_path': '/work/resources/views/contact.blade.php', 'content': '<!DOCTYPE html>\n<htm
+    · Edit {'replace_all': False, 'file_path': '/work/routes/web.php', 'old_string': "    return view
+    · Bash {'command': 'php vendor/bin/phpunit 2>&1 | tail -15'}
+  ■ success · кроків 16 · 29 с · оцінка $0.08
+
+Форму зворотного зв'язку реалізовано. Усі 9 публічних тестів проходять (`php vendor/bin/phpunit`). Приховані тести я не бачу, тому граничні випадки перевірив лише за текстом тікета, окремих тестів для них не писав.
+
+**Створено**
+- `app/Http/Controllers/ContactController.php`
+- `app/Http/Requests/StoreContactMessageRequest.php`
+- `app/Models/ContactMessage.php`
+- `database/migrations/2025_01_01_000000_create_contact_messages_table.php`
+- `resources/views/contact.blade.php`
+
+**Змінено**
+- `routes/web.php`
+
+**Як реалізовано критерії**
+- **AC-1:** `GET /contact` має маршрут `contact.show`. Шаблон містить поля `name`, `email`, `message` і `@csrf`.
+- **AC-2:** `POST /contact` (маршрут `contact.store`) створює один запис у `contact_messages`. Далі він перенаправляє на `/contact` зі статусом «Дякуємо! Ваше повідомлення надіслано.», який шаблон показує.
+- **AC-3:** правила валідації лежать у `FormRequest`:
+  - `name`: обов'язкове, до 100 символів.
+  - `email`: обов'язкове, правило `email`, до 254 символів.
+  - `message`: обов'язкове, від 10 до 2000 символів.
+
+  Довжини рахуються в символах, а не в байтах, бо правила `min` і `max` Laravel працюють із `mb_strlen`. Поле `email` у формі має `type="text"`, тож валідацію виконує сервер, а не браузер.
+- **AC-4:** при помилках Laravel повертає на форму, і запис не створюється. Шаблон показує помилки під полями через `@error` і зберігає введене через `old()`.
+- **AC-5:** увесь вивід іде через `{{ }}`, тому HTML екранується.
+- **AC-6:** зберіга

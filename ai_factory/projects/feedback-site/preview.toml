@@ -1,0 +1,9 @@
+# Як показати застосунок людині (принцип 4.6): одноразова копія commit, локальний порт.
+# Окремо від адаптера: це не частина оцінювача, тож зміна цього файла не впливає на заморожені перевірки.
+
+port = 8000
+# Готуємо копію: локальний .env, порожня SQLite-база, міграції. APP_KEY (свіжий ключ від контролера) записуємо в .env:
+# `artisan serve` передає дочірньому процесу не всі змінні середовища.
+setup = "cp .env.example .env && sed -i \"s|^APP_KEY=.*|APP_KEY=$APP_KEY|\" .env && touch database/database.sqlite && php artisan migrate --force --no-interaction"
+serve = "php artisan serve --host=0.0.0.0 --port=8000"
+path = "/contact"
