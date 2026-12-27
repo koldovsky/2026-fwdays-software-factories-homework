@@ -1,0 +1,54 @@
+<mat-selection-list
+  aria-label="Questions"
+  [multiple]="false"
+  hideSingleSelectionIndicator
+  (selectionChange)="select($event)"
+>
+  @for (question of questions; track question) {
+    <mat-list-option [value]="question" [selected]="question === selected()">{{ question }}</mat-list-option>
+  }
+</mat-selection-list>
+<main>
+  <h1>{{ selected() }}</h1>
+  @switch (history.state()) {
+    @case ('loading') {
+      <mat-progress-spinner mode="indeterminate" aria-label="Loading the alert history" />
+    }
+    @case ('failed') {
+      <p role="alert">The alert history could not be loaded.</p>
+      <button matButton="filled" type="button" (click)="history.load()">Retry</button>
+    }
+    @case ('loaded') {
+      @if (selected() === worstDay) {
+        <app-worst-day />
+      }
+      @if (selected() === longestAlert) {
+        <app-longest-alert />
+      }
+      @if (selected() === alertFreeStreak) {
+        <app-longest-streak [withAlerts]="false" />
+      }
+      @if (selected() === alertFreePeriod) {
+        <app-alert-free-period />
+      }
+      @if (selected() === streakWithAlerts) {
+        <app-longest-streak [withAlerts]="true" />
+      }
+      @if (selected() === weekdayProbability) {
+        <app-weekday-ranking kind="probability" />
+      }
+      @if (selected() === weekdayAverage) {
+        <app-weekday-ranking kind="average" />
+      }
+      @if (selected() === yearlyDuration) {
+        <app-yearly-duration />
+      }
+      @if (selected() === compareDate) {
+        <app-date-comparison />
+      }
+      @if (selected() === dateStatistics) {
+        <app-date-statistics />
+      }
+    }
+  }
+</main>

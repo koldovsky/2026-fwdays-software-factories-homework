@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "US-002_r2_6d0d83cf0c85",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T15:49:01.422Z",
+  "story": {
+    "id": "US-002",
+    "path": "factory/stories/US-002.md",
+    "sha256": "435282697066135aa8a872e47460c3ae926f88796da29000dcbecee372ce9174"
+  },
+  "change": {
+    "sha256": "6d0d83cf0c85d14a9e69c5c5eea2c1d8fec24dac440e6d5883ca1ce66be3a026",
+    "baseCommit": "9c241b5fa3dae6a0c14bc4b8e92486b0f20f5e46",
+    "summary": "Loads the alert history once when the app opens, through a dev-server proxy, and turns the records into alerts in Kyiv time, with a progress indicator while loading and an error message with a Retry button after a failure. Since round 1 only tests were added, for US-002-AC10: comment US-002-R1 is settled by the human's decision 0014 (factory/decisions/0014-number-of-causes-in-a-record.md), now requirement 3 and US-002-AC10 of the newly approved story version, that a record with more than four causes loads.",
+    "files": [
+      {
+        "path": "alerts-statistic/angular.json",
+        "status": "modified",
+        "sha256": "67c8f93ded6652aad2dfe670e6c344328337c570f9cd722a2abcd5e1384eaff4"
+      },
+      {
+        "path": "alerts-statistic/proxy.conf.json",
+        "status": "added",
+        "sha256": "f7de4251562241b76f43eebe5636cec1cfc852d4c88c74c9877008f071e7aef0"
+      },
+      {
+        "path": "alerts-statistic/src/app/alert-history.spec.ts",
+        "status": "added",
+        "sha256": "a88fc550790c24bc8e350679a3a016f6139fab2df6942943dcbc11f5a28b180f"
+      },
+      {
+        "path": "alerts-statistic/src/app/alert-history.ts",
+        "status": "added",
+        "sha256": "cdd66149697eae448e12b9452806bf51f185d91dd1f5d6381a2fde533dd1ca81"
+      },
+      {
+        "path": "alerts-statistic/src/app/alerts.ts",
+        "status": "added",
+        "sha256": "fa4b2aec14b69c680bdb91ffd4c534d28947c4a38f095174e6097d82d8a8a454"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.config.ts",
+        "status": "modified",
+        "sha256": "3d27a9c1cecb4f38939e67cddf34f4ce99f941df7afdaa1cbc30b8a4db550947"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "12773ecd70ed0d446322984283ac7066e357d5d6280b16e40ec50fd4c811c6e2"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.loading.spec.ts",
+        "status": "added",
+        "sha256": "93b31afc44bcd9f083f57d030046ee62eedb895ce8c17ed480dd1cf5b21f224d"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.spec.ts",
+        "status": "modified",
+        "sha256": "294c3cedbb8f56a532caac3339ac8f752d0e2a0e1f6374c9d43e5f1813d3be26"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "e3280055ded30c5584ad8a1d11e2c272c824fe304d40170b43ee90a966405383"
+      },
+      {
+        "path": "alerts-statistic/src/app/kyiv-time.ts",
+        "status": "added",
+        "sha256": "4b4c7dbafe72025c5184d34c469d31ade5cd59dc30d364b6fa36c9c289d55614"
+      },
+      {
+        "path": "alerts-statistic/src/styles.scss",
+        "status": "modified",
+        "sha256": "701057b109699e9c0b8014742d014908585a7b69805572949bfa7f5c52cb68e5"
+      },
+      {
+        "path": "alerts-statistic/stryker.config.mjs",
+        "status": "modified",
+        "sha256": "49de5dfc2bad9e25dd33057d2135f1a2753f81a1d161bc784f89a2ed733c6219"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 10
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 12,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 9
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-002_4_6d0d83cf0c85.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-002_failed_6d0d83cf0c85.png",
+      "factory/reviews/screenshots/US-002_five-causes-last-tab_6d0d83cf0c85.png",
+      "factory/reviews/screenshots/US-002_loaded-live_6d0d83cf0c85.png",
+      "factory/reviews/screenshots/US-002_loading_6d0d83cf0c85.png"
+    ]
+  },
+  "previousRequest": "US-002_r1_3a7c1da92f67"
+}

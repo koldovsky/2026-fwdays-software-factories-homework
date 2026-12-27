@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 2 | За невідповідності SHA-256 погодженої історії [контролер відхилив запит](homework/factory/scripts/gate-handoff.test.mjs).
+- 1.2 | 2 | Без ID критерію US-001-AC1 у назві тесту [передачу на рев’ю заблоковано](homework/factory/scripts/gate-handoff.test.mjs).
+- 1.3 | 0 | Визначити різну глибину плану для правок тексту й змін розрахунків.
+- 2.1 | 1 | [Інструкції](homework/factory/AGENTS.md) та [рішення](homework/factory/decisions/0007-gate-script.md) збережено. Повний запуск із чистого клону не перевірено.
+- 2.2 | 1 | [Карта проєкту](homework/factory/AGENTS.md) й [правила передачі контексту](homework/.claude/agents/architect-agent.md) обмежують завдання однією історією.
+- 2.3 | 2 | Після ручної зупинки [US-010 відновили](homework/factory/reviews/US-010_external-review-1.md) зі звіркою хешів без повторного запиту.
+- 2.4 | 1 | [Окремий сеанс FE-checker](homework/factory/roles/fe-checker.md) отримує [факти про зміну](homework/factory/scripts/gate-flow.test.mjs). Спільні файли залишаються доступними для читання.
+- 3.1 | 2 | [Контролер відхилив](homework/factory/scripts/gate-flow.test.mjs) «Looks good to me» без обов’язкового вердикту.
+- 3.2 | 2 | Після помилки typecheck [не запустилися ані тести, ані FE-checker](homework/factory/scripts/gate-flow.test.mjs).
+- 3.3 | 1 | [П’ять невдач](homework/factory/hooks/attempts.test.mjs) або [600 с очікування](homework/factory/scripts/gate-flow.test.mjs) ведуть до ескалації. Є [ручна зупинка](homework/factory/reviews/US-010_external-review-1.md). Ліміту витрат немає.
+- 4.1 | 2 | [US-003, крок 6](homework/factory/logs/tdd.md) — навмисне врахування незавершеної тривоги дало 19 травня замість 2 травня. [Тест AC5](homework/alerts-statistic/src/app/worst-day.spec.ts) упав.
+- 4.2 | 1 | [Виконавцю заборонено змінювати історію](homework/factory/hooks/hooks.test.mjs). Ізоляцію приватних тестів через журнали й повторні спроби повністю не перевірено.
+- 4.3 | 2 | [Відсутність свіжого звіту](homework/factory/hooks/attempts.test.mjs) зараховано як невдачу. [Без запису про невдалий тест](homework/factory/scripts/gate-handoff.test.mjs) запит заблоковано.
+- 4.4 | 2 | [FE-checker виявив три навмисні прогалини](homework/factory/decisions/0007-gate-script.md). Передачу заблоковано. [Інструкція відтворення дефекту US-003, O2](homework/factory/reviews/fe-checker/US-003_1_c81fcf51793b.md).
+- 4.5 | 2 | US-003 — [117 тестів пройшли](homework/factory/gates/US-003_pre-review_c81fcf51793b.json), але [рев’ю виявило помилку на межі доби](homework/factory/reviews/fe-checker/US-003_1_c81fcf51793b.md). [Виправлення підтверджено](homework/factory/reviews/fe-checker/US-003_2_b1b52ab14d0b.md).
+- 4.6 | 2 | [Знімок локальної сторінки](homework/factory/reviews/screenshots/US-001_first-tab_9b760bab880f.png) доступний. [Для сторонньої адреси інструмент повернув код 64](homework/factory/scripts/screenshot.test.mjs).
+- 4.7 | 1 | [ESLint із перевіркою типів](homework/alerts-statistic/eslint.config.mjs) виявив [небезпечний аргумент в app.ts](homework/factory/logs/failures.md). Цикли імпортів окремо не перевіряли.
+- 5.1 | 1 | [Ролі розділено](homework/factory/decisions/0006-po-agent-and-data-sources.md), [тести використовують збережені дані](homework/factory/AGENTS.md). Загального мережевого обмеження немає.
+- 5.2 | 1 | [Файлові обмеження](homework/.claude/settings.json) блокують [запис за межами робочого каталогу](homework/factory/hooks/hooks.test.mjs). Мережевий доступ оболонки залишається.
+- 5.3 | 2 | [Виконавцю заборонено коміт](homework/factory/hooks/hooks.test.mjs). [Контролер відхилив старий PASS](homework/factory/scripts/gate-flow.test.mjs) після зміни коду або історії.
+- 5.4 | 1 | [Hooks блокують редагування правил та інсталяцію пакетів виконавцем](homework/factory/hooks/hooks.test.mjs). Окреме рев’ю всіх змін CI не забезпечене.
+- 6.1 | 1 | [Журнал викликів](homework/factory/rules/hooks.md) фіксує ID, час, роль і статус. [Маскування секретів перевірено](homework/factory/hooks/hooks.test.mjs). Сирі журнали локальні.
+- 6.2 | 1 | US-003 — git diff a93c45e ca50cfb -- homework/alerts-statistic, [запит](homework/factory/handoff/requests/US-003_r1_b1b52ab14d0b.json), [тест](homework/alerts-statistic/src/app/worst-day.spec.ts), [рев’ю](homework/factory/reviews/fe-checker/US-003_2_b1b52ab14d0b.md), [PASS](homework/factory/handoff/answers/US-003_r1_b1b52ab14d0b.json).
+- 6.3 | 0 | Враховувати витрати всіх спроб на прийняту зміну. За нуля прийнятих змін показувати «не визначено».
+- 6.4 | 1 | 10 PASS і [1 FAIL](homework/factory/handoff/answers/US-002_r1_3a7c1da92f67.json). US-009 — від [запиту](homework/factory/handoff/requests/US-009_r1_8695f2d1e32a.json) до [відповіді](homework/factory/handoff/answers/US-009_r1_8695f2d1e32a.json) минуло [1029 с](homework/factory/reviews/US-009_external-review-1.md). Відкати не обліковуються.
+- 7.1 | 0 | Визначити рівні автономії за типом змін. Для змішаних змін застосовувати найсуворіший режим.
+- 7.2 | н/з | Фабрика завершує роботу локальним комітом. Push виконує людина. Розгортання, відкат релізу й моніторинг у цьому процесі відсутні.
+- 7.3 | 0 | Повторити перевірки на незмінному коміті й виміряти частоту нестабільних результатів.
+- 8.1 | 1 | [Одна активна зміна](homework/factory/decisions/0007-gate-script.md). [Повторний запит без рішення людини заблоковано](homework/factory/scripts/gate-flow.test.mjs). Переповнення черги не перевіряли.
+- 8.2 | 0 | Попросити іншого інженера пояснити US-003, прогалину в тестах і спосіб відкату.
+- 8.3 | 1 | [Ролі](homework/factory/AGENTS.md) та [ескалацію](homework/factory/rules/escalation.md) визначено. Деякі обмеження оболонки залежать від самого агента.
+- 9.1 | 1 | [Погоджене порівняння на US-009](homework/factory/decisions/0022-faster-stories.md) — у зміненому коді вижили ті самі п’ять мутантів. Постійного набору історій немає.
+- 9.2 | 2 | Після [прогалини в US-003](homework/factory/reviews/US-003_fe-checker-1_resolution.md) новий [тест US-004-AC4](homework/factory/logs/tdd.md) виявив навмисне врахування незавершеної тривоги.
+- 9.3 | 2 | У [тестовій копії](homework/factory/scripts/gate-handoff.test.mjs) для 4b4d0c2871d1 вимкнули [перевірку ID критерію](homework/factory/scripts/gate.mjs). Запит без US-001-AC1 пройшов лише тоді. Коди виходу 1 → 0 → 1.
+- 9.4 | 1 | [JSON-контракт](homework/factory/rules/review-handoff.md) відокремлено від [реалізації для Angular](homework/factory/scripts/gate-lib.mjs). Другого адаптера не перевіряли.

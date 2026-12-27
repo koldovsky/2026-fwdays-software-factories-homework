@@ -1,0 +1,1 @@
+@factory/AGENTS.md

@@ -1,0 +1,33 @@
+{
+  "gate": "pre-review",
+  "story": "US-004",
+  "storySha256": "8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187",
+  "changeSha256": "05bb15226ce9db78e9a38ef346015959dfa11e22dd57b59c07c56809d4d916ef",
+  "baseCommit": "ca50cfb1bea30c178292dbb379c1db1570141a94",
+  "createdAt": "2026-12-26T19:19:52.501Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 12,
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "problems": []
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "US-008_r1_ddcc05a807bf",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-26T21:47:40.535Z",
+  "story": {
+    "id": "US-008",
+    "path": "factory/stories/US-008.md",
+    "sha256": "5a1c33a6ced73bde6a90819df19335eafb8c313a7772eebebba1a2c1ec045e61"
+  },
+  "change": {
+    "sha256": "ddcc05a807bf6c46b4f4fa42e708b663efd568864b6c7efcbea8c619fcf93bc8",
+    "baseCommit": "86b102c879b3006ecc20bbfda344360beb0b9097",
+    "summary": "Shows on the tab 'Average alert duration by year' every calendar year with a complete day, oldest first, with the average duration of its alerts and the change from the year before. The table moves out of the ranking into a component of its own, without the column 'Place'; the rankings add that column, and their tables look as before. In longest-streak.spec.ts (US-005), alert-free-period.spec.ts (US-006) and weekday-ranking.spec.ts (US-007) the tests of tab isolation now expect the headings of this table on its tab; nothing else in them changed. Human decisions that apply: 0020 point 1, 'Keep the sign' (a real change that rounds to 0 keeps its sign, such as '+0 min (+0.5%)' or '-0 min (-0.5%)', and '0 min (0.0%)' appears only when both averages are exactly equal), 0009 (complete days, an alert belongs with its full duration to the day it started, incomplete years are marked), 0011 item 2 (the unusual alert from 25 to 28 February 2022 stays in the data), 0013 (deliberate breaks as red runs for absence and guard tests). Technical decisions of 0020, points 2 to 4, by the Architect-agent and not the human: a change is calculated from sums and counts with one division at the end, so that exact halves round correctly; if the average of the year before is 0 and this year's is not, only the minutes are shown without a percentage, which the story does not cover; the table of the years has no places.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/alert-free-period.spec.ts",
+        "status": "modified",
+        "sha256": "ac27d56ed1d01981e84f60daee6967b944694be0e9b7f30d65e3db5a13c9233f"
+      },
+      {
+        "path": "alerts-statistic/src/app/answer-table.ts",
+        "status": "added",
+        "sha256": "308569b1555774a03490413549ffd5cd1c1fcb2fd6f0189f43e70f493466ddb1"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "5145b19b870b8288f9864610239047f8c417f861149d392b582cdc96b4f4de8f"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "e096ade00dbdb097b4955f5ea8ad0b80e1bb0dc9a149aa1d599256e102f4100f"
+      },
+      {
+        "path": "alerts-statistic/src/app/days.ts",
+        "status": "modified",
+        "sha256": "d0f50332030096aef2e67c1dcea5630dd597f1529473333b05a5250f49dfb5f9"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "modified",
+        "sha256": "a998d83f293c1bfb41a5cb3fcb2d4532a3de1364400d45d2a9242c8335382d4c"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-streak.spec.ts",
+        "status": "modified",
+        "sha256": "af2b993c907618a69a82db9a189e52bdcb9686fc3d7ff6d2b02c88d9487d79eb"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "933b341d3a1a5c4db54c6cd21235d6adef335c6909d647cb2f9020d6de4b76c8"
+      },
+      {
+        "path": "alerts-statistic/src/app/ranking.ts",
+        "status": "modified",
+        "sha256": "8ed7b177272fc3343559056ec983eedc30ccc3b2938e16cc2baf6cd0a09d3a4a"
+      },
+      {
+        "path": "alerts-statistic/src/app/weekday-ranking.spec.ts",
+        "status": "modified",
+        "sha256": "31ebc7338984a1b60abf99792edb91a674b91eaab7ef2f9197dbc2ea6721a545"
+      },
+      {
+        "path": "alerts-statistic/src/app/yearly-duration.spec.ts",
+        "status": "added",
+        "sha256": "91896cb5cf2dcdcfcfc3a1885218bb7d26f2799314357ecdadc79a3773c160ea"
+      },
+      {
+        "path": "alerts-statistic/src/app/yearly-duration.ts",
+        "status": "added",
+        "sha256": "21732c1fe89ee5089e6a933e823ac5f7941d90a3e974710dc84cc29529e0df51"
+      },
+      {
+        "path": "alerts-statistic/src/app/yearly-durations.ts",
+        "status": "added",
+        "sha256": "01f7589c70ba5bc7d1b45e4cf573b29211c800696023b95500fd689d3c8de7b4"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 18,
+      "passed": 248,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 8
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-008_1_ddcc05a807bf.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-008_ranking-live_ddcc05a807bf.png",
+      "factory/reviews/screenshots/US-008_yearly-live_ddcc05a807bf.png"
+    ]
+  },
+  "previousRequest": null
+}

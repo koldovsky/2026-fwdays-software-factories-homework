@@ -1,0 +1,46 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: flex;
+  height: 100vh;
+}
+
+mat-selection-list {
+  flex: none;
+  // As wide as the longest label, so that no label is cut off.
+  width: max-content;
+  overflow-y: auto;
+  background: var(--mat-sys-surface-container);
+
+  // By default the selected tab looks like the others, because the indicator is hidden.
+  @include mat.list-overrides(
+    (
+      list-item-selected-container-color: var(--mat-sys-secondary-container),
+    )
+  );
+}
+
+// The background alone has too little contrast to show the selection, so the selected
+// tab also has a bar. Its padding gives up the width of the bar: no label moves.
+mat-list-option {
+  padding-left: 16px;
+
+  &[aria-selected='true'] {
+    // Longhands on purpose: jsdom, which the unit tests use, drops a shorthand with var().
+    border-left-width: 4px;
+    border-left-style: solid;
+    border-left-color: var(--mat-sys-primary);
+    padding-left: 12px;
+  }
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 0 24px;
+}
+
+h1 {
+  font: var(--mat-sys-headline-medium);
+}

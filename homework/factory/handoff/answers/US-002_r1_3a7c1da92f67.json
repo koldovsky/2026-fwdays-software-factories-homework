@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "requestId": "US-002_r1_3a7c1da92f67",
+  "storySha256": "674c231cb316f93f3d69a0c5c93724def03ded6800bbab2a64459854b00d5316",
+  "changeSha256": "3a7c1da92f67c167e7d2c0ea1108f67681580d028a2fac7e3ea15ae86c0b5cbf",
+  "verdict": "FAIL",
+  "reviewer": "FactoryVerificationHarness external reviewer",
+  "model": "gpt-6.3-astra (high)",
+  "answeredAt": "2026-12-26T15:32:03.174Z",
+  "comments": [
+    {
+      "id": "US-002-R1",
+      "file": "alerts-statistic/src/app/alerts.ts",
+      "line": 34,
+      "problem": "Record validation accepts more than four cause entries, exceeding the contract limit and silently treating malformed history as successfully loaded.",
+      "reproduce": "Open the app with a history containing one start record at 2024-02-05 10:00:00 with causes [\"drone\",\"ballistic\",\"missile\",\"massive-drone\",\"drone\"]. Select each tab. The result area shows only its heading instead of the loading failure message and Retry button."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "gate": "handoff",
+  "story": "US-005",
+  "storySha256": "259d4269d177672bbedbfa1961ad87d856d347f08bd916fc9994b72174d1231a",
+  "changeSha256": "600985d1c6e6e68caf432539800899f94f606a380321dea65cac29b0bd55299c",
+  "baseCommit": "8379e0dd81c66e799a76e46d864ea038a5a03f6a",
+  "createdAt": "2026-12-26T20:01:59.097Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 11
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 18,
+      "passed": 163,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 10
+    }
+  ],
+  "problems": []
+}

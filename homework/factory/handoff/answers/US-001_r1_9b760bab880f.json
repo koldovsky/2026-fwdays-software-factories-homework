@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "requestId": "US-001_r1_9b760bab880f",
+  "storySha256": "da9886c5182edc7c642e75adb0f581715290784391610e72d0a474ee262c31bb",
+  "changeSha256": "9b760bab880f2aec567c451d30b2d02c8bdc2b95f0d9cd50b8f04de5419bfa1a",
+  "verdict": "PASS",
+  "reviewer": "FactoryVerificationHarness external reviewer (Codex)",
+  "model": "GPT-6 (effort unspecified)",
+  "answeredAt": "2026-12-26T14:04:26.010Z",
+  "comments": []
+}

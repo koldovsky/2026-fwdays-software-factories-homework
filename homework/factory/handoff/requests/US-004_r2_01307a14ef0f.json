@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "US-004_r2_01307a14ef0f",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-27T16:51:09.912Z",
+  "story": {
+    "id": "US-004",
+    "path": "factory/stories/US-004.md",
+    "sha256": "8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187"
+  },
+  "change": {
+    "sha256": "01307a14ef0fb82b0958be1319738b4d3eeaf6b3bc904820f84664f7a802cbfd",
+    "baseCommit": "cf2c834893954b5fc09ba7c646499d2fced29de8",
+    "summary": "Changes how the days with the longest single alert are listed, and changes the tests of that list. The human asked to send this change without the inner checks of the factory: the pre-review gate, the FE-checker review and the handoff gate were skipped for it, so this request has no check results and no FE-checker review.",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/longest-alert.spec.ts",
+        "status": "modified",
+        "sha256": "a0541e759f2ea130f0846237a05bfbc7c9e6e84ba2e4d16b8f3e8f498d7a9a83"
+      },
+      {
+        "path": "alerts-statistic/src/app/longest-alerts.ts",
+        "status": "modified",
+        "sha256": "181fb862128d40c69210c27b4d627318a2feb85aeff701e6f506185800079838"
+      }
+    ]
+  },
+  "checks": [],
+  "evidence": {
+    "feCheckerReview": null,
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": []
+  },
+  "previousRequest": "US-004_r1_8faaab0e606f"
+}
