@@ -22,12 +22,14 @@ public static class ExecutionModule
     }
 
     public static IServiceCollection AddExecution(this IServiceCollection services, string? connectionString,
-        AgentExecutables? executables = null)
+        AgentExecutables? executables = null, PublishingTools? publishing = null)
     {
         // Off unless the host registered its own before this.
         services.TryAddSingleton(TaskUsers.Off);
         return services.AddFactoryDbContext<ExecutionDbContext>(connectionString, ExecutionDbContext.Schema)
             .AddSingleton(executables ?? new AgentExecutables())
+            .AddSingleton(publishing ?? new PublishingTools())
+            .AddSingleton<IPublisher, GitHubPublisher>()
             // One line per supported agent.
             .AddSingleton<ICodingAgent, ClaudeCodeAgent>()
             .AddSingleton<ICodingAgent, CodexAgent>()

@@ -1,6 +1,8 @@
 # Implementation handoff
 
-**Next · [Step 13](plan.md#stage-5--daily-use).** Delivery: push the integration branch, keep one external PR per top-level request, and merge into the target branch only after the owner approves the exact final commit. Every push, pull request and paid call needs a same-day go-ahead. Step 11 is implemented but not fully tested. The owner asked on 27 December 2026 to leave it as is.
+**Next · [Step 14](plan.md#stage-5--daily-use).** Several at once: run independent tasks in parallel up to a limit, queue their merges and notify the owner. Every push, pull request and paid call needs a same-day go-ahead. Step 11 is implemented but not fully tested. The owner asked on 27 December 2026 to leave it as is.
+
+[Step 13](memory.md#plan-step-13--delivery--27-december-2026) [publishes accepted work](../README.md#publish-accepted-work-to-github) as one pull request and moves the target branch only to the approved commit. Publishing is permitted once per pull request. It is proven offline only. A first real push and pull request need a go-ahead.
 
 [Step 12](memory.md#plan-step-12--production-container--27-december-2026) runs the factory [in Docker](../README.md#run-the-factory-in-docker) with a Linux user for each task and check. It is proven with the stand-in only. Each project's billing setting decides whether its agents get the subscription token or the API key.
 

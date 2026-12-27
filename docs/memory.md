@@ -145,6 +145,7 @@ The owner chose a factory-owned .NET build and exact output check for the Step 8
 - Use `factory/work-in-progress` for a new project. In an existing repository, use `factory/<feature-name>` or `factory/<task-id>` for each top-level request. All subtasks of that request share the integration branch.
 - **Step 7.5.** Agents commit in their own clones. The controller automatically merges the checked and reviewed result locally once any required human approval is in place. If the branch moves, recheck the combined result and renew approvals for the new SHA. Dependent tasks use the integrated commit.
 - **Step 13.** Keep one external PR per top-level request. Publishing requires permission. Only the controller may merge the PR after the owner approves the exact final SHA. Release is a separate decision.
+- **Owner, 27 December 2026.** A new medium or large project gets one PR per stage, such as a proof of concept. An existing project gets a PR per feature, each merged after approval (Stage 6). **The permission to publish is given once per pull request:** nothing reaches GitHub before it, later accepted work goes to the same PR without asking, and the target branch moves only after approval of the exact commit.
 - Keep project PRs separate from the [single upstream homework submission](../assignment.md).
 
 **Earlier push and draft recovery rehearsals.** The following decisions describe the original per-task experiments.
@@ -603,6 +604,14 @@ The full Linux suite passed 229 of 231 with PostgreSQL 16. One failure came from
 
 Not shown: a real model in the container, the owner's PostgreSQL reached from Docker, or a repository that needs a login. A Windows build ran out of memory while the Docker VM held several gigabytes of file cache. Dropping that cache fixed it.
 
+## Plan Step 13 · Delivery · 27 December 2026
+
+The controller [publishes accepted work](../README.md#publish-accepted-work-to-github) as one pull request and moves the target branch only to the approved commit. The [design notes](architecture.md#step-13-of-the-plan--delivery) cover the steps, recovery and credentials. Choices made while building, open to change: GitHub only, through `gh`. A planned stage asks twice, at its final check and again before the merge. A repository must be registered with its GitHub address, and no API route changes it later. A merge made on GitHub by squash or rebase leaves the integration branch different from the target.
+
+Verified offline, with a local bare repository as GitHub and a stand-in for `gh`. The [publishing tests](../tests/Factory.WorkflowTests/FactoryTaskTests.Publishing.cs) cover a second commit needing fresh approval, a moved target, a failed combination, a closed pull request, a restart and a refused merge. The [container proof](../tests/container-proof.mjs) passed with publishing, and no agent saw the GitHub token. A browser rehearsal went from a finished task through approval to the moved branch. The full Linux suite passed 236 of 238. The two failures were in the older CLI rehearsal, where a run was not recorded as completed. Both then passed five times in a row, and the cause is unknown. The full Windows suite with disposable PostgreSQL passed 237 of 238. The C# project check gave both expected verdicts and left a temporary copy behind. It then passed three times in a row, and the cause is unknown.
+
+Not shown: any contact with the real GitHub or the real `gh`, its branch protection, or whether it marks the pull request merged.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. [Step 11 · building the plan](plan.md#stage-4--whole-projects-from-a-description) is implemented but not fully tested, and on 27 December 2026 the owner asked to leave it as is. [Step 12 · the production container](plan.md#stage-5--daily-use) is implemented and proven offline. Next is Step 13 · delivery. Any live trial, including Steps 7, 10, 11 and 12, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. [Step 11 · building the plan](plan.md#stage-4--whole-projects-from-a-description) is implemented but not fully tested, and on 27 December 2026 the owner asked to leave it as is. [Step 12 · the production container](plan.md#stage-5--daily-use) is implemented and proven offline, and so is Step 13 · delivery. Next is Step 14 · several at once. Any live trial, including Steps 7, 10, 11, 12 and 13, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.

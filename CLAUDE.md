@@ -28,12 +28,12 @@ Run from this folder so that `global.json` selects the .NET 10 SDK. After an edi
 
 ```powershell
 dotnet build Factory.slnx
-dotnet test Factory.slnx --no-build        # 61 pass and 154 are skipped without a database
+dotnet test Factory.slnx --no-build        # 61 pass and 177 are skipped without a database
 
 # One class or test
 dotnet test tests/Factory.WorkflowTests --no-build --filter "FullyQualifiedName~Kbd01CheckTests"
 
-# All 215 tests against a throwaway PostgreSQL that the script creates and removes
+# All 238 tests against a throwaway PostgreSQL that the script creates and removes
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -IncludeTests
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~Automatic_repair_"
 
@@ -48,7 +48,7 @@ The project check tests also need Node.js 23.6 or later with npm, and Python as 
 
 The database script needs Git, `dotnet-ef` 10, the PostgreSQL command-line tools and PowerShell 7.4+ on PATH. If `pwsh` is missing, `dotnet tool install --global PowerShell` provides it.
 
-The database suite is slow because `CliRehearsalTests` holds 50 of its 154 tests and runs them one after another. To finish sooner, start two or three runs with different filters at the same time. Each run creates its own PostgreSQL.
+The database suite is slow because `CliRehearsalTests` holds 50 of its 177 tests and runs them one after another. To finish sooner, start two or three runs with different filters at the same time. Each run creates its own PostgreSQL.
 
 Changes to `ProjectCommand`, `WindowsAgent`, `WindowsJob`, `LinuxAgent`, `LinuxSession`, `LinuxSpawn` or `Features/Agents/Processes` also need the Docker run described in `README.md`. Do not run the Windows and Docker suites at the same time. Together they exhausted memory once.
 
@@ -56,7 +56,9 @@ Changes to `ProjectCommand`, `WindowsAgent`, `WindowsJob`, `LinuxAgent`, `LinuxS
 
 **Real tasks** (`workflow.agent_tasks`, `Features/Tasks` in Workflow): `TaskAdvance` runs the project's checks on the unchanged project, starts each agent run and checks its commit. `AgentRunEnded` and `CandidateChecked` come back as events and decide the next attempt. All attempts of a task share one clone under `tasks/<taskId>` in the data directory. There is no hand-written checker per project.
 
-A coding task whose commit passed everything is merged onto `factory/work-in-progress` in the project's candidate repository (`IntegrationBranch` in Execution), and the next task starts from it. The project's repository is only read. A merge of newer work is checked and reviewed again.
+A coding task whose commit passed everything is merged onto `factory/work-in-progress` in the project's candidate repository (`IntegrationBranch` in Execution), and the next task starts from it. A merge of newer work is checked and reviewed again.
+
+The project's repository is only read, except by a publication (`Features/Publishing` in Workflow, `GitHubPublisher` in Execution). The owner permits one pull request. The controller pushes without force and moves the target branch only to the exact commit the owner approved.
 
 A setup task takes the same stages. Its result is a committed `factory-setup.json`, the factory runs those commands on the unchanged base, and only the owner's `Approve` saves them as a settings version. A failing command blocks setup until the owner fixes the project or answers `DropFailing`.
 

@@ -123,6 +123,46 @@ internal static class TaskApi
         api.MapPost("/tasks/{taskId:guid}/cancel",
             async (Guid taskId, IFactoryTasks tasks, CancellationToken token) =>
                 await tasks.CancelAsync(taskId, token) ? Results.Ok() : Results.Conflict());
+
+        MapPublications(api, dataDirectory);
+    }
+
+    // Publishing is the only thing that leaves this computer. Each route takes the ID of something already recorded.
+    private static void MapPublications(RouteGroupBuilder api, string dataDirectory)
+    {
+        api.MapGet("/publications", async (IPublications publications, CancellationToken token) =>
+            Results.Json(await publications.ListAsync(token), Json));
+
+        api.MapGet("/publications/{publicationId:guid}",
+            async (Guid publicationId, IPublications publications, CancellationToken token) =>
+                await publications.GetAsync(publicationId, token) is { } found
+                    ? Results.Json(found, Json) : Results.NotFound());
+
+        // The body is empty JSON, which a page elsewhere cannot send here.
+        api.MapPost("/projects/{projectId:guid}/publish",
+            async (Guid projectId, IPublications publications, CancellationToken token) => await HandleAsync(async () =>
+            {
+                var id = await publications.PublishAsync(projectId, dataDirectory, token);
+                return Results.Json(new { publicationId = id }, Json, statusCode: StatusCodes.Status201Created);
+            }));
+
+        api.MapPost("/publications/{publicationId:guid}/answers",
+            async (Guid publicationId, HttpRequest request, IPublications publications, CancellationToken token) =>
+                await HandleAsync(async () =>
+                {
+                    var answer = await ReadAsync<NewAnswer>(request, token);
+                    var result = await publications.AnswerAsync(publicationId, answer.QuestionId, answer.Answer, token);
+                    return Results.Json(new { result }, Json, statusCode: result switch
+                    {
+                        AnswerResult.Applied => StatusCodes.Status200OK,
+                        AnswerResult.QuestionNotFound => StatusCodes.Status404NotFound,
+                        _ => StatusCodes.Status409Conflict
+                    });
+                }));
+
+        api.MapPost("/publications/{publicationId:guid}/stop",
+            async (Guid publicationId, IPublications publications, CancellationToken token) =>
+                await publications.StopAsync(publicationId, token) ? Results.Ok() : Results.Conflict());
     }
 
     // Basic authentication. Any user name is accepted. Comparing digests takes the same time for every guess.

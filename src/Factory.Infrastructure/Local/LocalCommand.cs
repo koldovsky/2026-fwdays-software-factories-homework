@@ -53,6 +53,9 @@ public static class LocalCommand
             start.Environment["GIT_CONFIG_GLOBAL"] = OperatingSystem.IsWindows() ? "NUL" : "/dev/null";
             start.Environment["GIT_CONFIG_NOSYSTEM"] = "1";
         }
+        // The controller's own GitHub login, for its calls that reach GitHub. Never for a task's user.
+        else if (user == null && Environment.GetEnvironmentVariable("GH_TOKEN") is { } gitHubToken)
+            start.Environment["GH_TOKEN"] = gitHubToken;
         start.Environment["GIT_TERMINAL_PROMPT"] = "0";
         start.Environment["GIT_NO_REPLACE_OBJECTS"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";

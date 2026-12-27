@@ -67,7 +67,8 @@ namespace Factory.Api
             builder.Services.AddSingleton(users);
             builder.Services.AddInfrastructure(connectionString);
             builder.Services.AddProjects(connectionString);
-            builder.Services.AddExecution(connectionString, FactoryConfiguration.Agents(builder.Configuration));
+            builder.Services.AddExecution(connectionString, FactoryConfiguration.Agents(builder.Configuration),
+                FactoryConfiguration.Publishing(builder.Configuration));
             builder.Services.AddVerification(connectionString);
             builder.Services.AddWorkflow(connectionString);
             if (!string.IsNullOrWhiteSpace(connectionString))

@@ -13,6 +13,8 @@ if (args is ["login", "status", ..])
     Console.Error.WriteLine("Logged in using ChatGPT");
     return 0;
 }
+if (args is ["pr", ..])
+    return GitHubStandIn.Run(args);
 // One fixture speaks either provider's wire format.
 if (args.Contains("--session-id") || args.Contains("--resume") || args is ["exec", "--json", ..])
     return await ScriptedAgent.RunAsync(args);

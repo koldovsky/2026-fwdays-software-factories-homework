@@ -7,4 +7,5 @@ RUN dotnet publish tests/Factory.ClaudeStandIn -c Release -o /standin
 
 FROM factory:local
 COPY --from=standin /standin /opt/standin
-ENV Factory__ClaudeCodeExecutable=/opt/standin/Factory.ClaudeStandIn
+ENV Factory__ClaudeCodeExecutable=/opt/standin/Factory.ClaudeStandIn \
+    Factory__GitHubExecutable=/opt/standin/Factory.ClaudeStandIn

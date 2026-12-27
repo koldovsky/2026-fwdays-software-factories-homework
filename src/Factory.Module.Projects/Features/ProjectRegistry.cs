@@ -172,6 +172,8 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
         if (url?.Scheme is "http" or "https" && url.UserInfo != "")
             throw new ArgumentException("Remove the credentials from the repository URL.", nameof(source));
         ArgumentException.ThrowIfNullOrWhiteSpace(source.Base);
+        if (source.GitHub != null && !ProjectSource.IsGitHubName(source.GitHub))
+            throw new ArgumentException("Write the GitHub repository as owner/name.", nameof(source));
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(source.CommandTimeoutMinutes);
         // No checks yet means the project is not set up. It gets no coding task and no commit of it can pass.
         // cmd.exe runs only the first line of a multi-line command.

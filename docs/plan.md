@@ -128,7 +128,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | Step | Afterwards the factory can | Proof |
 | --- | --- | --- |
 | 12 · Production container · **implemented and proven offline** 27 December 2026 | [Run in Docker](../README.md#run-the-factory-in-docker) with one Linux user per task and keep its data on the persistent volume | With the stand-in, an agent was refused a holdout test and another task's folder, and the same attempt finished after the container was replaced. A real model in the container needs a go-ahead |
-| 13 · Delivery · go-ahead | Push the [integration branch](#task-merges-and-delivery), keep one external PR per top-level request, and merge into the target branch only after you approve the exact final commit | Several internal tasks produce one PR in your repository. A new commit requires fresh approval |
+| 13 · Delivery · **implemented and proven offline** 27 December 2026 | [Publish accepted work](../README.md#publish-accepted-work-to-github): push the [integration branch](#task-merges-and-delivery), keep one external PR per permission to publish, and merge into the target branch only after you approve the exact final commit | With a local repository playing GitHub, several tasks went into one PR and a new commit needed fresh approval. A first real push and PR need a go-ahead |
 | 14 · Several at once | Run independent tasks in parallel up to a limit, queue their merges, handle conflicts, wait or switch provider when a subscription runs out, and notify you when needed | Three tasks run while a fourth waits. A task whose base changed passes checks again before merging |
 
 **New projects are ready when** the etalon passes in three languages, Step 11's application is built, and the production factory has built one real internal tool for your team without anyone touching its code or database by hand.
@@ -186,7 +186,8 @@ Three protections are not rare cases, so they stay: limits on time and attempts,
 | Whether Jira calls the factory or the factory asks Jira | 16 | The factory asks every minute or so. A webhook needs an address that Jira can reach from outside |
 | How the agent signs in inside the container | 12 | **Decided on 27 December 2026:** a subscription token from `claude setup-token`. Subscription or API key stays a setting of each project |
 | How tasks merge | 7.5 | **Decided:** automatic local integration on a branch in [the factory's own repository](#task-merges-and-delivery), and one external PR per top-level request in Step 13 |
-| Who pushes and opens the external PR | 13 | We propose that the controller handle publication as well as merging |
+| Who pushes and opens the external PR | 13 | **Implemented:** the controller. Agents get no remote |
+| What the permission to publish covers | 13 | **Decided on 27 December 2026:** one pull request. Later accepted work goes to it without asking, and the target branch moves only after you approve the exact commit |
 
 The earlier question of what a crash means is answered by the new priorities: a crash is a failed check.
 
@@ -206,6 +207,8 @@ The earlier question of what a crash means is answered by the new priorities: a 
 If the branch advances during the task, prepare a candidate against the new tip. Send conflicts back to an agent for resolution. Check and review the resulting SHA again before advancing the branch. A failed check or missing approval leaves the branch unchanged. Dependent tasks start from the integrated result. Step 14 adds a merge queue for parallel work.
 
 **Step 13 · External delivery.** With permission to publish, push the integration branch and update the same PR for the entire request. Run final checks on the combined work. The controller may merge into the target branch only after you approve the exact final SHA. A changed SHA needs fresh checks and approval. Internal merges grant no permission to push, merge the external PR or release.
+
+**What the owner wants from it** (27 December 2026). A new medium or large project gets one PR to the main branch per stage, such as a proof of concept, merged after approval. An existing project gets every feature merged separately, after approval, which is Stage 6. The factory has one plan per project so far, so a stage is the whole plan. **Proposed later step:** plan a second stage, such as an MVP after the proof of concept, on the same project.
 
 ## Planning a new project
 

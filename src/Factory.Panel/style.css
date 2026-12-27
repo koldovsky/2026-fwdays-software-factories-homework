@@ -98,6 +98,7 @@ summary { color:var(--accent); font-size:14px; font-weight:600 }
 article + article { border-top:1px solid var(--line); margin-top:18px; padding-top:18px }
 .project p { color:var(--muted) }
 .project code { display:block }
+.project .decision,.project .notice { margin-bottom:12px }
 code,pre { font:13px/1.6 Consolas, "Liberation Mono", monospace }
 pre { margin:10px 0; padding:14px; background:#f2f6f5; white-space:pre-wrap; max-height:480px; overflow:auto; border-radius:6px }
 .diff { white-space:pre; padding:0 }

@@ -272,7 +272,7 @@ public partial class FactoryTaskTests : PostgresScenario
         controller = FactoryHost.Build([
             "--urls=http://127.0.0.1:0", $"--ConnectionStrings:Factory={ConnectionString}",
             $"--Factory:DataDirectory={Data}", $"--Factory:ClaudeCodeExecutable={standIn}",
-            $"--Factory:CodexExecutable={standIn}",
+            $"--Factory:CodexExecutable={standIn}", $"--Factory:GitHubExecutable={standIn}",
             "--Logging:LogLevel:Default=Warning"
         ]);
         await controller.StartAsync();

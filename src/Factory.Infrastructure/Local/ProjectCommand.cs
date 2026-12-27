@@ -42,13 +42,14 @@ public static class ProjectCommand
         return RunAsync(start, directory, command, timeout, token, user);
     }
 
+    // The factory's own tools, such as Git cloning a project. Configured commands go through ShellAsync.
     public static Task<ProjectCommandResult> ExecuteAsync(string directory, string executable, TimeSpan timeout,
         CancellationToken token, params string[] arguments)
         => RunAsync(new ProcessStartInfo(executable, arguments), directory,
-            $"{executable} {string.Join(' ', arguments)}", timeout, token);
+            $"{executable} {string.Join(' ', arguments)}", timeout, token, gitHubLogin: executable == "git");
 
     private static async Task<ProjectCommandResult> RunAsync(ProcessStartInfo start, string directory,
-        string command, TimeSpan timeout, CancellationToken token, TaskUser? user = null)
+        string command, TimeSpan timeout, CancellationToken token, TaskUser? user = null, bool gitHubLogin = false)
     {
         token.ThrowIfCancellationRequested();
         start.WorkingDirectory = directory;
@@ -61,6 +62,9 @@ public static class ProjectCommand
         start.StandardErrorEncoding = Encoding.UTF8;
         SetEnvironment(start);
         user?.Apply(start.Environment);
+        // A private repository is cloned with the controller's GitHub login. Configured commands never get it.
+        if (gitHubLogin && Environment.GetEnvironmentVariable("GH_TOKEN") is { } gitHubToken)
+            start.Environment["GH_TOKEN"] = gitHubToken;
 
         var output = new StringBuilder();
         using var process = Process.Start(start) ?? throw new IOException($"Could not start {start.FileName}.");

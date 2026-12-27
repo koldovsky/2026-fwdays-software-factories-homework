@@ -2,6 +2,7 @@ using System.Text.Json;
 using Factory.Infrastructure.Persistence;
 using Factory.Module.Workflow.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Factory.Module.Workflow.Persistence;
 
@@ -12,6 +13,7 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
     internal DbSet<AuthorizationCheck> AuthorizationChecks => Set<AuthorizationCheck>();
     internal DbSet<WorkflowTask> Tasks => Set<WorkflowTask>();
     internal DbSet<FactoryTask> FactoryTasks => Set<FactoryTask>();
+    internal DbSet<Publication> Publications => Set<Publication>();
 
     // All writers serialize on the same task before reading its current checkpoint.
     internal async Task<WorkflowTask?> LockAsync(Guid taskId, CancellationToken token)
@@ -29,6 +31,14 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         await Database.ExecuteSqlAsync($"SELECT id FROM workflow.agent_tasks WHERE id = {taskId} FOR UPDATE", token);
         return await FactoryTasks.Include(t => t.Attempts).Include(t => t.Questions).AsSplitQuery()
             .SingleOrDefaultAsync(t => t.Id == taskId, token);
+    }
+
+    internal async Task<Publication?> LockPublicationAsync(Guid publicationId, CancellationToken token)
+    {
+        ChangeTracker.Clear();
+        await Database.ExecuteSqlAsync(
+            $"SELECT id FROM workflow.publications WHERE id = {publicationId} FOR UPDATE", token);
+        return await Publications.SingleOrDefaultAsync(p => p.Id == publicationId, token);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -106,6 +116,43 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         task.HasMany(x => x.Continuations).WithOne().HasForeignKey(x => x.TaskId).OnDelete(DeleteBehavior.Restrict);
 
         MapFactoryTasks(modelBuilder);
+        MapPublications(modelBuilder);
+    }
+
+    private static void MapPublications(ModelBuilder modelBuilder)
+    {
+        var publication = modelBuilder.Entity<Publication>();
+        publication.ToTable("publications");
+        publication.HasKey(x => x.Id);
+        publication.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+        publication.Property(x => x.ProjectId).HasColumnName("project_id");
+        publication.Property(x => x.DataDirectory).HasColumnName("data_directory");
+        publication.Property(x => x.Repository).HasColumnName("repository");
+        publication.Property(x => x.GitHubRepository).HasColumnName("github_repository");
+        publication.Property(x => x.Base).HasColumnName("base");
+        publication.Property(x => x.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("statement_timestamp()");
+        publication.Property(x => x.State).HasColumnName("state").HasConversion<string>();
+        publication.Property(x => x.Step).HasColumnName("step").HasConversion<string>();
+        publication.Property(x => x.Tip).HasColumnName("tip");
+        publication.Property(x => x.CandidateSha).HasColumnName("candidate_sha");
+        publication.Property(x => x.CheckId).HasColumnName("check_id");
+        publication.Property(x => x.VerificationVersionId).HasColumnName("verification_version_id");
+        publication.Property(x => x.HoldoutVersion).HasColumnName("holdout_version");
+        publication.Property(x => x.PlanListSha).HasColumnName("plan_list_sha");
+        publication.Property(x => x.EvidencePath).HasColumnName("evidence_path");
+        publication.Property(x => x.PublishedSha).HasColumnName("published_sha");
+        publication.Property(x => x.PullRequestNumber).HasColumnName("pull_request_number");
+        publication.Property(x => x.PullRequestUrl).HasColumnName("pull_request_url");
+        publication.Property(x => x.LookedAt).HasColumnName("looked_at");
+        publication.Property(x => x.QuestionId).HasColumnName("question_id");
+        publication.Property(x => x.Prompt).HasColumnName("prompt");
+        publication.Property(x => x.History).HasColumnName("history").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<PublicationEvent[]>(json, JsonSerializerOptions.Web)!,
+            // The array is replaced, never changed in place.
+            new ValueComparer<PublicationEvent[]>((a, b) => a == b, value => value.GetHashCode(), value => value));
+        // One pull request at a time for a project, so one permission.
+        publication.HasIndex(x => x.ProjectId).IsUnique().HasFilter("state = 'Active'");
     }
 
     private static void MapFactoryTasks(ModelBuilder modelBuilder)

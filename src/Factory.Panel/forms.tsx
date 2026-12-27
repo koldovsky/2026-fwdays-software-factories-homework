@@ -74,6 +74,7 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
     const field = (name: string) => String(data.get(name) ?? "").trim()
     const result = await request<Project>("/projects", {
       name: field("name"), repository: field("repository"), base: field("base"), setup: field("setup") || null,
+      github: field("github") || null,
       checks: field("checks").split("\n").map(line => line.trim()).filter(Boolean), agent,
       model: field("model") || null, models: modelTable(data), attemptLimit: Number(field("attempts")),
       agentTimeLimitMinutes: Number(field("minutes")), billing: field("billing"),
@@ -87,6 +88,7 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
       <label>Base branch or commit<input name="base" required defaultValue="main"/></label>
     </div>
     <label>Repository<input name="repository" required placeholder="Absolute path or Git URL"/></label>
+    <label>GitHub repository (only if the address does not name it)<input name="github" placeholder="owner/name"/></label>
     <label className="tick"><input type="checkbox" checked={planning} onChange={e => setPlanning(e.target.checked)}/>
       Plan a new project before coding</label>
     {planning && <>

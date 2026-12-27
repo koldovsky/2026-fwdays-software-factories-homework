@@ -555,7 +555,9 @@ The [production image](Dockerfile) runs the controller and panel with Git, .NET,
 docker compose up -d --build
 ```
 
-Open `http://localhost:5081` and sign in with any user name and your `Factory__Password`. A project's repository is `/factory/repositories/<name>`, or an address that needs no login. Each project's `billing` setting, `Subscription` or `Api`, decides which credential its agents get.
+Open `http://localhost:5081` and sign in with any user name and your `Factory__Password`. A project's repository is `/factory/repositories/<name>`, an address that needs no login, or a private GitHub repository with its HTTPS address. Each project's `billing` setting, `Subscription` or `Api`, decides which credential its agents get.
+
+For a private repository, or to [publish](#publish-accepted-work-to-github), put a fine-grained GitHub token in `GH_TOKEN` in `.env`, with access to contents and pull requests of those repositories only. The controller's own Git and `gh` calls get it. Agents, checks and your setup commands do not.
 
 To take the accepted work out of the volume, make a bundle and fetch from it. The project ID is in the panel, written here without dashes.
 
@@ -571,11 +573,11 @@ git -C <your repository> fetch ../work.bundle factory/work-in-progress
 node tests/container-proof.mjs
 ```
 
-It drafts a private test, runs a task judged by it, and runs a task that tries to open that test, another task's folder, the factory's repository, evidence, settings and API. All must be refused. It then removes the container while an agent has an uncommitted file and starts a new one. The same attempt must resume and commit that file.
+It drafts a private test, runs a task judged by it, and runs a task that tries to open that test, another task's folder, the factory's repository, evidence, settings and API. All must be refused. It publishes the accepted work to a bare repository that plays GitHub, approves it, and checks that no agent had the GitHub token. It then removes the container while an agent has an uncommitted file and starts a new one. The same attempt must resume and commit that file.
 
 What it does not protect or prove:
 
-- No real model has run in the container. That needs your go-ahead.
+- No real model has run in the container, and nothing has been pushed to the real GitHub from it. Both need your go-ahead.
 - Agents and checks have network access. A candidate under a private test can send the test elsewhere. The database is protected by its password alone.
 - An agent can read its own token. Use the factory on code you trust.
 - Codex works with `CODEX_API_KEY` only. Task users have no ChatGPT login.
@@ -606,7 +608,7 @@ pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Panel
 
 For your **persistent controller**, start the API as [below](#take-a-task-to-a-verified-commit) and open [the panel](http://127.0.0.1:5080/). Starting tasks or requesting repairs can call paid providers and run commands with your permissions. Trust the project, review scripts and keep the unauthenticated API on loopback. Closing the page leaves work running. **Stop task** cancels the whole task. An active merge cannot be cancelled.
 
-The browser uses [risk rules](#choose-models-by-task-rating) for new coding tasks. To always require a decision, select **Always require my approval** or set `"requireApproval": true` on `POST /tasks`. A rejection needs feedback and grants another attempt. Approval covers only the checked commit. A combined commit must pass again, including any required approval. This does not publish anything.
+The browser uses [risk rules](#choose-models-by-task-rating) for new coding tasks. To always require a decision, select **Always require my approval** or set `"requireApproval": true` on `POST /tasks`. A rejection needs feedback and grants another attempt. Approval covers only the checked commit. A combined commit must pass again, including any required approval. This does not publish anything. Publishing is a [separate permission](#publish-accepted-work-to-github).
 
 The [panel endpoints](src/Factory.Api/PanelApi.cs) serve task evidence. The task response includes the permitted answers to the current question.
 
@@ -732,7 +734,7 @@ A task is written text for one project. The factory works through these stages. 
 | Merge | A coding task's commit passed everything and goes onto the project's [integration branch](#take-the-accepted-work) |
 | Done | A coding task's commit is on that branch, and the next task starts from it. A setup or holdout draft is approved |
 
-Step 13 will deliver one external PR per top-level request, with your approval of the exact final commit before merge.
+Accepted work reaches GitHub only when you [publish it](#publish-accepted-work-to-github): one pull request, merged at a commit you approve.
 
 An unfinished run or a failed check goes to the next attempt, in the same clone, with a description of what was wrong. After 3 attempts, the default, the task asks you. One task is worked on at a time.
 
@@ -810,6 +812,50 @@ Run the stand-in proof after building the solution.
 
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests"
+```
+
+### Publish accepted work to GitHub
+
+The controller can keep one pull request with the accepted work and move your target branch to a commit you approved. Agents have no part in it and never get a remote. [How publishing works](docs/architecture.md#step-13-of-the-plan--delivery).
+
+**You need:**
+
+- A project whose `repository` is the GitHub repository itself, because that is where the factory pushes. An address on github.com is recognised. For another way to reach it, such as an SSH host alias, add `"github": "owner/name"`. A project registered with a local path has to be registered again.
+- [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), and Git able to push with your saved login (`gh auth setup-git` for HTTPS).
+- Check commands and at least one finished task.
+
+Press **Publish accepted work** on the project in the [panel](#open-factory-control-room), or send `POST /projects/{projectId}/publish` with `{}`. That permits one pull request. Nothing reaches GitHub before it.
+
+| Step | What happens |
+| --- | --- |
+| Preparing | Combines your target branch and all accepted work, in the factory's own repository |
+| Checking | Runs the project's checks on that exact commit in a fresh clone. For a planned project whose final check passed, its approved private checks run too until that work has reached the target branch |
+| Pushing | Pushes the commit to `factory/work-in-progress` on GitHub, never forced. Opens the pull request, or takes over the open one |
+| Approval | Asks you, naming the commit |
+| Merging | Moves the target branch forward to exactly that commit. GitHub should then show the pull request as merged |
+
+| What happened | What the factory does |
+| --- | --- |
+| Another task was accepted | Checks the newer work, updates the same pull request and replaces the earlier question |
+| Your target branch moved | Combines, checks and asks again |
+| The commit fails the checks | Pushes nothing and asks. A task that fixes it is checked again |
+| GitHub refuses the merge, for example on a protected branch | Asks. Merge the pull request yourself, or allow the login to push, then retry |
+| You close the pull request | Stops. Nothing more is pushed until you publish again |
+| You merge the pull request on GitHub | Ends this publication. Use a merge commit: after a squash or rebase, later tasks can conflict with their own earlier work |
+
+| Request | Use |
+| --- | --- |
+| `GET /publications` | The newest publication of each project |
+| `GET /publications/{id}` | Step, pull request, open question, history and evidence |
+| `POST /publications/{id}/answers` with `{ "questionId": "…", "answer": "Approve" }`, `"Retry"` or `"Stop"` | Answer the open question |
+| `POST /publications/{id}/stop` with `{}` | Stop publishing. An open pull request stays on GitHub |
+
+Publication checks run in the same worker as tasks, so a long check delays the next task. Only GitHub is supported.
+
+The [publishing tests](tests/Factory.WorkflowTests/FactoryTaskTests.Publishing.cs) use a local bare repository as GitHub and a stand-in for `gh`. They have not contacted GitHub.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Publishing_"
 ```
 
 ## Let an agent draft the commands

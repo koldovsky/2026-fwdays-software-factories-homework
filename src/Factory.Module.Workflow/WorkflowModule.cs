@@ -4,6 +4,7 @@ using Factory.Module.Execution.Contracts;
 using Factory.Module.Verification.Contracts;
 using Factory.Module.Workflow.Contracts;
 using Factory.Module.Workflow.Features;
+using Factory.Module.Workflow.Features.Publishing;
 using Factory.Module.Workflow.Features.Tasks;
 using Factory.Module.Workflow.Persistence;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +24,8 @@ public static class WorkflowModule
             .AddEventHandler<AttemptReported, WorkflowDbContext, AttemptReportedHandler>("workflow.attempt-reported")
             .AddScoped<TaskAdvance>()
             .AddScoped<IFactoryTasks, FactoryTasks>()
+            .AddScoped<PublicationAdvance>()
+            .AddScoped<IPublications, Publications>()
             .AddEventHandler<AgentRunEnded, WorkflowDbContext, AgentRunEndedHandler>("workflow.task-run-ended")
             .AddEventHandler<CandidateChecked, WorkflowDbContext, TaskCheckedHandler>("workflow.task-checked");
 }

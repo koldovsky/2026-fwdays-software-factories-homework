@@ -57,7 +57,7 @@ ORDER BY 1;
         }
         if ($module -eq 'Workflow') {
             $expected += 'workflow.tasks', 'workflow.questions', 'workflow.human_decisions', 'workflow.continuations', 'workflow.authorization_checks',
-                'workflow.agent_tasks', 'workflow.agent_attempts', 'workflow.agent_questions'
+                'workflow.agent_tasks', 'workflow.agent_attempts', 'workflow.agent_questions', 'workflow.publications'
         }
         if ($module -eq 'Verification') {
             $expected += 'verification.reports'

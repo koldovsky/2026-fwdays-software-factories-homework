@@ -35,7 +35,8 @@ async function startFactory() {
     docker('run', '-d', '--name', names.app, '--init', '--network', names.network, '-p', '127.0.0.1:0:8080',
         '-v', `${names.volume}:/data`,
         '-e', `ConnectionStrings__Factory=Host=${names.db};Database=factory;Username=postgres;Password=${secret}`,
-        '-e', `Factory__Password=${password}`, '-e', 'CLAUDE_CODE_OAUTH_TOKEN=stand-in-token', 'factory:proof');
+        '-e', `Factory__Password=${password}`, '-e', 'CLAUDE_CODE_OAUTH_TOKEN=stand-in-token',
+        '-e', 'GH_TOKEN=stand-in-github-token', 'factory:proof');
     url = `http://localhost:${docker('port', names.app, '8080').split('\n')[0].split(':').pop()}`;
     await until('the factory', async () => (await fetch(`${url}/health`)).ok);
 }
@@ -122,6 +123,31 @@ try {
     console.log(report.map((line) => `    ${line}`).join('\n'));
     assert.match(report[0], /^user factory-\d+$/);
     assert.deepEqual(report.slice(1), targets.map((target) => `${target} refused`));
+
+    say('Publishing to a repository that plays GitHub');
+    inApp('git clone -q --bare /data/repositories/sample /data/repositories/remote.git');
+    const published = await api('/projects', { name: 'published', repository: '/data/repositories/remote.git',
+        base: 'main', github: 'example/sample', checks: ['test "$(id -u)" -ge 20000 && test -f note.txt'] });
+    const work = await task({ projectId: published.projectId, text: 'write published.txt yes\ncommit Publish me' });
+    await done(work);
+    const { publicationId } = await api(`/projects/${published.projectId}/publish`, {});
+    const asked = await until('the pull request', async () => {
+        const publication = await api(`/publications/${publicationId}`);
+        return publication.question && publication;
+    });
+    assert.equal(asked.step, 'Approval', asked.question.prompt);
+    await api(`/publications/${publicationId}/answers`,
+        { questionId: asked.question.questionId, answer: 'Approve' });
+    await until('the merge', async () => (await api(`/publications/${publicationId}`)).state === 'Merged');
+    assert.equal(inApp('git -C /data/repositories/remote.git rev-parse main'), asked.publishedSha);
+    // The controller's Git and GitHub CLI get the token. No agent does.
+    assert.match(inApp(`printf 'protocol=https\\nhost=github.com\\n\\n' | git credential fill; gh --version`),
+        /password=stand-in-github-token[\s\S]*gh version/);
+    const workRun = plain((await api(`/tasks/${work}`)).attempts[0].runId);
+    const environment = inApp(`grep '^environment ' /data/factory/runs/${workRun}/stderr`);
+    assert.match(environment, /"HOME"/);
+    assert.doesNotMatch(environment, /GH_TOKEN/);
+    say('The approved commit reached main, and the agent never had the GitHub token');
 
     say('Replacing the container while an agent has uncommitted work');
     const long = await task({ projectId,

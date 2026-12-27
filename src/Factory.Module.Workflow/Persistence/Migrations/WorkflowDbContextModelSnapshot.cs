@@ -430,6 +430,118 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                     b.ToTable("agent_tasks", "workflow");
                 });
 
+            modelBuilder.Entity("Factory.Module.Workflow.Persistence.Publication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Base")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("base");
+
+                    b.Property<string>("CandidateSha")
+                        .HasColumnType("text")
+                        .HasColumnName("candidate_sha");
+
+                    b.Property<Guid>("CheckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("check_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("statement_timestamp()");
+
+                    b.Property<string>("DataDirectory")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("data_directory");
+
+                    b.Property<string>("EvidencePath")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_path");
+
+                    b.Property<string>("GitHubRepository")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("github_repository");
+
+                    b.Property<string>("History")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("history");
+
+                    b.Property<string>("HoldoutVersion")
+                        .HasColumnType("text")
+                        .HasColumnName("holdout_version");
+
+                    b.Property<DateTimeOffset?>("LookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("looked_at");
+
+                    b.Property<string>("PlanListSha")
+                        .HasColumnType("text")
+                        .HasColumnName("plan_list_sha");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Prompt")
+                        .HasColumnType("text")
+                        .HasColumnName("prompt");
+
+                    b.Property<string>("PublishedSha")
+                        .HasColumnType("text")
+                        .HasColumnName("published_sha");
+
+                    b.Property<int?>("PullRequestNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("pull_request_number");
+
+                    b.Property<string>("PullRequestUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("pull_request_url");
+
+                    b.Property<Guid?>("QuestionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("question_id");
+
+                    b.Property<string>("Repository")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("repository");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<string>("Tip")
+                        .HasColumnType("text")
+                        .HasColumnName("tip");
+
+                    b.Property<Guid?>("VerificationVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("verification_version_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId")
+                        .IsUnique()
+                        .HasFilter("state = 'Active'");
+
+                    b.ToTable("publications", "workflow");
+                });
+
             modelBuilder.Entity("Factory.Module.Workflow.Persistence.Question", b =>
                 {
                     b.Property<Guid>("Id")

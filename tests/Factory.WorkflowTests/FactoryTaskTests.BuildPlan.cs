@@ -15,12 +15,15 @@ public partial class FactoryTaskTests
             TaskAnswer.Approve)).StatusCode);
     }
 
-    private async Task<TaskDetails> CounterPlanAsync(bool shared = false)
+    private async Task<TaskDetails> CounterPlanAsync(bool shared = false, bool gitHub = false)
     {
         Directory.CreateDirectory(Replay);
+        if (gitHub)
+            await CreateRemoteAsync();
         var response = await http.PostAsJsonAsync("projects", new
         {
-            name = "Counter", repository = Source, @base = "main", checks = Array.Empty<string>(),
+            name = "Counter", repository = gitHub ? Remote : Source, github = gitHub ? "test/counter" : null,
+            @base = "main", checks = Array.Empty<string>(),
             models = Models(askModel: true), review = new { agent = "codex" },
             brief = new { description = "A tally counter web app", statementOfWork =
                 "Start at zero. Add one with a button and clear the count with Reset.", stack = "HTML and JavaScript" }
@@ -65,7 +68,7 @@ public partial class FactoryTaskTests
     [PostgresFact]
     public async Task BuildPlan_web_app_from_a_brief_to_checked_and_approved_integration()
     {
-        var list = await CounterPlanAsync();
+        var list = await CounterPlanAsync(gitHub: true);
         var request = new { list.ProjectId, kind = "CreateTasks" };
         var results = await Task.WhenAll(Enumerable.Range(0, 2).Select(async _ =>
             (await http.PostAsJsonAsync("tasks", request)).EnsureSuccessStatusCode().Content));
@@ -155,6 +158,14 @@ public partial class FactoryTaskTests
         Assert.Contains("Reset", await ShowAsync(final, "index.html"));
         Assert.Equal(HttpStatusCode.Conflict,
             (await AnswerAsync(finalId, finalQuestion, TaskAnswer.Approve)).StatusCode);
+        // The whole stage goes out as one pull request, judged by the stage's private checks too.
+        var publication = await ApprovalAsync(await PublishAsync(list.ProjectId));
+        Assert.Equal(final.CommitSha, publication.PublishedSha);
+        Assert.Contains("approved private checks", publication.Question!.Prompt);
+        Assert.DoesNotContain("has not passed yet", publication.Question.Prompt);
+        await AnswerPublicationAsync(publication.PublicationId, publication.Question.QuestionId, TaskAnswer.Approve);
+        await PublicationAsync(publication.PublicationId, p => p.State == PublicationStatus.Merged);
+        Assert.Equal(final.CommitSha, await RemoteAsync("main"));
         await AssertSourceUntouchedAsync();
     }
 }

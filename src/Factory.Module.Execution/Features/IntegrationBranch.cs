@@ -72,7 +72,7 @@ internal sealed class IntegrationBranch : IIntegrationBranch
     private static string BaseConflicts(string candidates, IntegrationRequest request) =>
         $"'{request.Base}' and the accepted work conflict. In your repository, run " +
         $"`git fetch \"{candidates}\" {IntegrationRequest.Branch}`, then `git merge FETCH_HEAD` on '{request.Base}', " +
-        "resolve the conflicts, commit and retry. Or stop the task.";
+        "resolve the conflicts, commit and retry. Or stop.";
 
     // Copies the project's branches beside the factory's own, where a clone does not receive them.
     private static async Task<(string? Sha, string? Problem)> ReadBaseAsync(string candidates,

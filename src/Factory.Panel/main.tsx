@@ -4,6 +4,7 @@ import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, In
   Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight, FileText } from "lucide-react"
 import { agentName, date, levels, Project, stages, Summary, useRead, words } from "./api"
 import { ModelForm, ProjectForm, TaskForm } from "./forms"
+import { onGitHub, Publication, PublicationCard } from "./publications"
 import { Workspace } from "./workspace"
 import "./style.css"
 
@@ -29,6 +30,7 @@ function Room() {
   const [refresh, setRefresh] = useState(0)
   const projects = useRead<Project[]>("/projects", 10000, refresh)
   const tasks = useRead<Summary[]>("/tasks", 3000, refresh)
+  const publications = useRead<Publication[]>("/publications", 3000, refresh)
   const list = projects.data ?? []
   const all = tasks.data ?? []
   const offline = tasks.error || projects.error
@@ -44,6 +46,9 @@ function Room() {
     setForm(""); setRefresh(v => v + 1)
   }
   const waiting = scoped.filter(t => status(t) === "Needs you").length
+  const publicationOf = (id: string) => publications.data?.find(p => p.projectId === id)
+  const asking = (publications.data ?? []).filter(p => p.question && (!project || p.projectId === project))
+  const updated = () => setRefresh(v => v + 1)
   return <>
     <header><div className="bar">
       <strong className="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
@@ -85,12 +90,16 @@ function Room() {
               " (" + p.agent.models![level].effort + ")").join(" · ")}</p>}
             <button onClick={() => setEditing(p)}>Edit models</button>
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
+            {(onGitHub(p) || publicationOf(p.projectId)) && <PublicationCard project={onGitHub(p) ? p : undefined}
+              publication={publicationOf(p.projectId)} update={updated}/>}
             {p.source.setup && <code>Setup · {p.source.setup}</code>}
             {p.source.checks.map((command,i) => <code key={i}>{command}</code>)}
             {!p.source.checks.length && <p>{p.source.brief ? "The first planned task will propose setup and checks." :
               "Run a setup task before requesting code."}</p>}
           </article>)}
         </section> : <>
+          {asking.map(p => <PublicationCard key={p.publicationId} publication={p}
+            name={byId(p.projectId)?.name ?? "Archived project"} update={updated}/>)}
           <div className="stages" aria-label="Filter by stage">
             {[["", "All tasks"], ...stageList, ["Cancelled","Cancelled"]].map(([key,label]) => {
               const count = scoped.filter(t => !key || (t.state === "Cancelled" ? key === "Cancelled" : key === t.stage)).length

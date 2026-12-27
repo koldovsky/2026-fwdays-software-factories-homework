@@ -54,12 +54,32 @@ public sealed record ProjectBrief(string Description, string StatementOfWork, st
 // Setup and checks run through the system shell, so they can use any technology.
 // A project with no checks is not set up yet: a setup task drafts them and the owner approves.
 public sealed record ProjectSource(string Repository, string Base, string? Setup, IReadOnlyList<string> Checks,
-    int CommandTimeoutMinutes = 30, ProjectBrief? Brief = null)
+    int CommandTimeoutMinutes = 30, ProjectBrief? Brief = null, string? GitHub = null)
 {
+    // The GitHub repository that pull requests go to, as owner/name. Set GitHub only where the address does not say
+    // it, as with an SSH alias. Null means the factory cannot publish this project.
+    public string? FindGitHubRepository()
+    {
+        if (GitHub != null)
+            return GitHub;
+        string[] prefixes = ["https://github.com/", "git@github.com:", "ssh://git@github.com/"];
+        var prefix = prefixes.FirstOrDefault(p => Repository.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+        if (prefix == null)
+            return null;
+        var path = Repository[prefix.Length..].TrimEnd('/');
+        path = path.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? path[..^4] : path;
+        return IsGitHubName(path) ? path : null;
+    }
+
+    // Becomes a command-line value, so it may not look like an option.
+    public static bool IsGitHubName(string value) => value.Split('/') is [var owner, var name] &&
+        new[] { owner, name }.All(part => part.Length != 0 && part[0] != '-' &&
+            part.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'));
+
     // A record compares a list by reference. Unchanged settings must not create a new version.
     public bool Equals(ProjectSource? other) => other != null && Repository == other.Repository &&
         Base == other.Base && Setup == other.Setup && CommandTimeoutMinutes == other.CommandTimeoutMinutes &&
-        Brief == other.Brief && Checks.SequenceEqual(other.Checks);
+        Brief == other.Brief && GitHub == other.GitHub && Checks.SequenceEqual(other.Checks);
 
     public override int GetHashCode() => HashCode.Combine(Repository, Base, Setup, CommandTimeoutMinutes, Checks.Count, Brief);
 }

@@ -728,3 +728,23 @@ The principle is the course's line between a check the author cannot change and 
 **Login and billing.** Each project's `Billing` setting chooses the credential. The controller may hold both, and an agent receives only one. The API requires a password, because an agent shares the container's network.
 
 Found only by running it in a container: a controller without `SYS_PTRACE` cannot read another user's `/proc/<pid>/exe`, and a command running as another user cannot open `/dev/stderr` when the pipe belongs to root. [The proof](../README.md#run-the-factory-in-docker) covers both.
+
+## Step 13 of the plan · Delivery
+
+The principle is that a permission covers a named thing and nothing wider. The owner gives two: **publish** allows one pull request, and **approve** allows one commit on the target branch. Neither an accepted task nor an internal merge implies either. Only the controller publishes, so an agent needs no remote and no GitHub login.
+
+A [Publication](../src/Factory.Module.Workflow/Persistence/Publication.cs) is Active, Merged, Closed or Stopped. A project has at most one active publication, which a unique index enforces. While active it moves through Preparing, Checking, Pushing, Approval and Merging ([PublicationAdvance](../src/Factory.Module.Workflow/Features/Publishing/PublicationAdvance.cs)).
+
+**The candidate is one commit.** Preparing merges the target branch and the integration branch. Checking judges that SHA in a fresh clone with the current settings, then advances the local integration branch to it, so later tasks build on what was published. No agent run and no AI review belong to this step. Each commit inside it has already passed those.
+
+**What makes an approval void.** Newer accepted work, a moved target branch or a refused check all start over from Preparing, and the question gets a new ID. An answer to the earlier one changes nothing. The same happens when the target moves between the approval and the merge.
+
+**Main only moves forward.** Merging pushes the approved SHA itself to the target branch, without force. A branch that has moved elsewhere refuses it. The factory never asks GitHub to merge, because that could create a commit nobody checked.
+
+**Recovery reads GitHub first.** A repeated push of the same commit changes nothing. An open pull request from the integration branch is taken over, not opened again. A target that already holds the approved SHA means the merge happened. Closing the pull request on GitHub withdraws the permission.
+
+**Credentials.** Plain Git pushes and [the GitHub CLI](../src/Factory.Module.Execution/Features/GitHubPublisher.cs) handles the pull request, with the login saved for the controller. In the container that is `GH_TOKEN`, which the controller gives its own `git` and `gh` processes only. On Windows, agents run as the owner and could use saved GitHub access, as accepted earlier for local runs.
+
+**Planned projects.** The factory has one plan per project, so its stage is the whole plan. Private checks approved for that plan are run on the published commit while its final check has passed and has not yet reached the target branch.
+
+The `publications` table is in the Workflow schema. Git and `gh` calls have a 60-second limit. A failure during a step becomes a Retry or Stop question. A failed look at an idle pull request is logged and tried again a minute later.
