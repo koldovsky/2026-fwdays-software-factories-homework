@@ -1,0 +1,43 @@
+{"at":"2026-12-27T22:23:13.599Z","run":null,"role":"human:власник проєкту (підтвердив у чаті)","stage":"contract","status":"APPROVED","contract":"024ea18a4612","oracle":"457149bbab70"}
+{"at":"2026-12-27T22:23:13.795Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"baseline","status":"REJECTED","reason":"public"}
+{"at":"2026-12-27T22:23:13.795Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"build","status":"STARTED","contract":"024ea18a4612"}
+{"at":"2026-12-27T22:23:49.591Z","run":"2026-12-27-22-23-13-36da07","role":"builder:haiku","stage":"change","status":"DONE","attempt":1,"usd":0.0074639500000000004}
+{"at":"2026-12-27T22:23:50.107Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"c1cec662c473","passed":3,"total":3}
+{"at":"2026-12-27T22:23:50.107Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"c1cec662c473","passed":3,"total":3}
+{"at":"2026-12-27T22:23:50.107Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"gate:holdout","status":"PASS","attempt":1,"sha":"c1cec662c473","passed":8,"total":8}
+{"at":"2026-12-27T22:23:50.107Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"gate:property","status":"PASS","attempt":1,"sha":"c1cec662c473","passed":150,"total":150}
+{"at":"2026-12-27T22:23:57.492Z","run":"2026-12-27-22-23-13-36da07","role":"reviewer:sonnet","stage":"review","status":"DONE","attempt":1,"sha":"c1cec662c473","findings":0,"confirmed":0}
+{"at":"2026-12-27T22:23:57.492Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"verdict","status":"ACCEPTED","attempt":1,"sha":"c1cec662c473","reason":null}
+{"at":"2026-12-27T22:23:57.494Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"build","status":"WAIT_FOR_HUMAN","usd":0.0251}
+{"at":"2026-12-27T22:24:41.628Z","run":"2026-12-27-22-24-41-02376a","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"5740023bda81","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.628Z","run":"2026-12-27-22-24-41-02376a","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"5740023bda81","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.628Z","run":"2026-12-27-22-24-41-02376a","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"5740023bda81","passed":6,"total":8}
+{"at":"2026-12-27T22:24:41.628Z","run":"2026-12-27-22-24-41-02376a","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"5740023bda81","reason":"holdout:R2"}
+{"at":"2026-12-27T22:24:41.790Z","run":"2026-12-27-22-24-41-3f8d2c","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"4ed5c465f36e","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.790Z","run":"2026-12-27-22-24-41-3f8d2c","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"4ed5c465f36e","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.790Z","run":"2026-12-27-22-24-41-3f8d2c","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"4ed5c465f36e","passed":7,"total":8}
+{"at":"2026-12-27T22:24:41.791Z","run":"2026-12-27-22-24-41-3f8d2c","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"4ed5c465f36e","reason":"holdout:R7"}
+{"at":"2026-12-27T22:24:41.961Z","run":"2026-12-27-22-24-41-e1633f","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"f67449ce1626","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.961Z","run":"2026-12-27-22-24-41-e1633f","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"f67449ce1626","passed":3,"total":3}
+{"at":"2026-12-27T22:24:41.961Z","run":"2026-12-27-22-24-41-e1633f","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"f67449ce1626","passed":6,"total":8}
+{"at":"2026-12-27T22:24:41.961Z","run":"2026-12-27-22-24-41-e1633f","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"f67449ce1626","reason":"holdout:R3,R7"}
+{"at":"2026-12-27T22:24:42.392Z","run":"2026-12-27-22-24-41-6bce04","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"1343175c8988","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.392Z","run":"2026-12-27-22-24-41-6bce04","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"1343175c8988","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.392Z","run":"2026-12-27-22-24-41-6bce04","role":"controller","stage":"gate:holdout","status":"PASS","attempt":1,"sha":"1343175c8988","passed":8,"total":8}
+{"at":"2026-12-27T22:24:42.392Z","run":"2026-12-27-22-24-41-6bce04","role":"controller","stage":"gate:property","status":"FAIL","attempt":1,"sha":"1343175c8988","passed":119,"total":150}
+{"at":"2026-12-27T22:24:42.392Z","run":"2026-12-27-22-24-41-6bce04","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"1343175c8988","reason":"property:PROPERTY"}
+{"at":"2026-12-27T22:24:42.549Z","run":"2026-12-27-22-24-42-0cc2ec","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"bf5ce16640b3","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.550Z","run":"2026-12-27-22-24-42-0cc2ec","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"bf5ce16640b3","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.550Z","run":"2026-12-27-22-24-42-0cc2ec","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"bf5ce16640b3","passed":6,"total":8}
+{"at":"2026-12-27T22:24:42.550Z","run":"2026-12-27-22-24-42-0cc2ec","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"bf5ce16640b3","reason":"holdout:R2"}
+{"at":"2026-12-27T22:24:42.706Z","run":"2026-12-27-22-24-42-69846d","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"c7cbaa0ecc14","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.707Z","run":"2026-12-27-22-24-42-69846d","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"c7cbaa0ecc14","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.707Z","run":"2026-12-27-22-24-42-69846d","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"c7cbaa0ecc14","passed":6,"total":8}
+{"at":"2026-12-27T22:24:42.707Z","run":"2026-12-27-22-24-42-69846d","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"c7cbaa0ecc14","reason":"holdout:R2"}
+{"at":"2026-12-27T22:24:42.879Z","run":"2026-12-27-22-24-42-fa6d98","role":"controller","stage":"gate:static","status":"PASS","attempt":1,"sha":"e92d0a463738","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.879Z","run":"2026-12-27-22-24-42-fa6d98","role":"controller","stage":"gate:public","status":"PASS","attempt":1,"sha":"e92d0a463738","passed":3,"total":3}
+{"at":"2026-12-27T22:24:42.879Z","run":"2026-12-27-22-24-42-fa6d98","role":"controller","stage":"gate:holdout","status":"FAIL","attempt":1,"sha":"e92d0a463738","passed":7,"total":8}
+{"at":"2026-12-27T22:24:42.879Z","run":"2026-12-27-22-24-42-fa6d98","role":"controller","stage":"verdict","status":"REJECTED","attempt":1,"sha":"e92d0a463738","reason":"holdout:R4"}
+{"at":"2026-12-27T22:27:49.613Z","run":"2026-12-27-22-23-13-36da07","role":"human:власник проєкту (підтвердив у чаті)","stage":"approval","status":"APPROVED","sha":"c1cec662c473"}
+{"at":"2026-12-27T22:27:50.031Z","run":"2026-12-27-22-23-13-36da07","role":"human:власник проєкту (підтвердив у чаті)","stage":"release","status":"DONE","sha":"c1cec662c473"}
+{"at":"2026-12-27T22:27:50.413Z","run":"2026-12-27-22-23-13-36da07","role":"controller","stage":"release:check","status":"PASS","sha":"c1cec662c473"}

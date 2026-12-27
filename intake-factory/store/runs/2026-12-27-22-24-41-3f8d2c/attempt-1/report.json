@@ -1,0 +1,42 @@
+{
+  "run": "2026-12-27-22-24-41-3f8d2c",
+  "attempt": 1,
+  "kind": "defect",
+  "task": "INTAKE-01",
+  "started": "2026-12-27T22:24:41.646Z",
+  "maker": "defect:foreign-status",
+  "sha256": "4ed5c465f36e1ead823706f178a2f5ee8bddaf15acf6baa28fd22b01b706640d",
+  "contract": "024ea18a4612d404dd5bdaad256bf7f5a8c65d2f301c8fb36a2dd9b43a5ed5a3",
+  "oracle": "457149bbab7084dcb89c83a5da3f77e7d81cb142404d70055fffa54fb3159069",
+  "isolation": "sandbox-exec + node --permission",
+  "verdict": "REJECTED",
+  "reason": "holdout:R7",
+  "gates": [
+    {
+      "name": "static",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 34
+    },
+    {
+      "name": "public",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 51
+    },
+    {
+      "name": "holdout",
+      "total": 8,
+      "passed": 7,
+      "failed": [
+        "R7"
+      ],
+      "ms": 59
+    }
+  ],
+  "build": null,
+  "review": null,
+  "release": "WAIT_FOR_HUMAN"
+}

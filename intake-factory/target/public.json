@@ -1,0 +1,23 @@
+[
+  {
+    "id": "P1", "req": "R1",
+    "messages": [{ "chatId": 10, "messageId": 1, "text": "/new Не працює ліфт" }],
+    "replies": ["Заявку №1 прийнято: Не працює ліфт"],
+    "requests": [[1, 10, 1, "Не працює ліфт"]]
+  },
+  {
+    "id": "P2", "req": "R6",
+    "messages": [{ "chatId": 10, "messageId": 1, "text": "Добрий день" }],
+    "replies": ["Команди: /new <опис>, /status <номер>"],
+    "requests": []
+  },
+  {
+    "id": "P3", "req": "R7",
+    "messages": [
+      { "chatId": 10, "messageId": 1, "text": "/new Тече кран" },
+      { "chatId": 10, "messageId": 2, "text": "/status 1" }
+    ],
+    "replies": ["Заявку №1 прийнято: Тече кран", "Заявка №1: прийнята"],
+    "requests": [[1, 10, 1, "Тече кран"]]
+  }
+]

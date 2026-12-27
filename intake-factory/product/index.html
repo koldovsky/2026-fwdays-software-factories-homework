@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заявки мешканців</title>
+<style>
+  :root { --ink: #1b2420; --soft: #5a675f; --line: #d5dcd6; --paper: #f4f6f2; --act: #12603f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui; color: var(--ink); background: var(--paper); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; width: min(1080px, 92%); margin: 40px auto; }
+  h1 { font-size: 26px; margin: 0 0 16px; }
+  #chat { height: 380px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  #chat p { margin: 0 0 10px; width: fit-content; max-width: 85%; padding: 8px 12px; border-radius: 8px; background: #e9eee9; overflow-wrap: anywhere; }
+  #chat p.me { margin-left: auto; background: var(--act); color: #fff; }
+  #chat small { display: block; opacity: .8; }
+  form, .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  input, select, button { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; }
+  input { flex: 1; min-width: 160px; }
+  button { cursor: pointer; }
+  button[type=submit] { background: var(--act); border-color: var(--act); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid #7fb79b; outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  footer, #empty { color: var(--soft); }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<main>
+  <section>
+    <h1>Чат із ботом</h1>
+    <div id="chat" aria-live="polite"></div>
+    <form>
+      <select aria-label="Мешканець"><option value="1">Квартира 12</option><option value="2">Квартира 48</option></select>
+      <input aria-label="Повідомлення" value="/new Не працює ліфт" required>
+      <button type="submit">Надіслати</button>
+    </form>
+    <div class="row"><button id="again" disabled>Доставити останнє повідомлення ще раз</button></div>
+  </section>
+  <section>
+    <h1>Заявки: <span id="count">0</span></h1>
+    <table><thead><tr><th>№</th><th>Від кого</th><th>Опис</th></tr></thead><tbody></tbody></table>
+    <p id="empty">Заявок ще немає. Надішліть /new з описом.</p>
+    <footer>Працює версія <code id="sha"></code></footer>
+  </section>
+</main>
+<script>
+  const $ = s => document.querySelector(s);
+  const flats = { 1: 'Квартира 12', 2: 'Квартира 48' };
+  let last;
+  function bubble(text, label, mine) {
+    const p = document.createElement('p'), small = document.createElement('small');
+    if (mine) p.className = 'me';
+    small.textContent = label;
+    p.append(small, text);
+    $('#chat').append(p);
+    $('#chat').scrollTop = 1e6;
+  }
+  function draw(requests) {
+    $('#count').textContent = requests.length;
+    $('#empty').hidden = requests.length > 0;
+    $('tbody').replaceChildren(...requests.map(r => {
+      const row = document.createElement('tr');
+      for (const value of [r.number, flats[r.chatId] ?? r.chatId, r.text]) row.insertCell().textContent = value;
+      return row;
+    }));
+  }
+  async function deliver(message, repeated) {
+    bubble(message.text, `${flats[message.chatId]} · повідомлення ${message.messageId % 10000}${repeated ? ' · повторна доставка' : ''}`, true);
+    try {
+      const response = await fetch('/message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(message) });
+      if (!response.ok) throw new Error();
+      const { reply, requests } = await response.json();
+      bubble(reply, 'Бот');
+      draw(requests);
+    } catch { bubble('Сервер не відповів. Перевірте, чи він запущений, і надішліть ще раз.', 'Помилка'); }
+  }
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    last = { chatId: Number($('select').value), messageId: Date.now(), text: $('input').value };
+    $('#again').disabled = false;
+    deliver(last);
+  };
+  $('#again').onclick = () => deliver(last, true);
+  fetch('/state').then(r => r.json()).then(({ sha, requests }) => { $('#sha').textContent = sha; draw(requests); });
+</script>
+</html>

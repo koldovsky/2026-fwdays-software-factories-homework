@@ -1,0 +1,11 @@
+{
+  "name": "intake-factory",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "demo": "node factory.mjs demo",
+    "start": "node product/server.mjs"
+  }
+}

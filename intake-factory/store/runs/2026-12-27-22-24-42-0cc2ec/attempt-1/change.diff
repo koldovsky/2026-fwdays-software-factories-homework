@@ -1,0 +1,33 @@
+diff --git a/target/intake.mjs b/store/runs/2026-12-27-22-24-42-0cc2ec/attempt-1/candidate.mjs
+index f3cbce9..e5d5511 100644
+--- a/target/intake.mjs
++++ b/store/runs/2026-12-27-22-24-42-0cc2ec/attempt-1/candidate.mjs
+@@ -1,7 +1,26 @@
++const HELP = 'Команди: /new <опис>, /status <номер>';
++const seen = new Map();
++
+ export function initialState() {
+   return { requests: [] };
+ }
+ 
+-export function handleMessage(state, message) {
+-  return { state, reply: '' };
++export function handleMessage(state, { chatId, messageId, text }) {
++  const key = `${chatId}:${messageId}`;
++  if (seen.has(key)) return { state, reply: seen.get(key) };
++  const [command, ...words] = text.trim().split(/(?<=^\/new|^\/status)\s+/);
++  const rest = words.join('');
++  if (command === '/new') {
++    if (!rest) return { state, reply: 'Опишіть заявку після /new' };
++    const number = state.requests.length + 1;
++    const reply = `Заявку №${number} прийнято: ${rest}`;
++    seen.set(key, reply);
++    return { state: { ...state, requests: [...state.requests, { number, chatId, messageId, text: rest }] }, reply };
++  }
++  if (command === '/status') {
++    if (!/^[1-9]\d{0,5}$/.test(rest)) return { state, reply: 'Вкажіть номер: /status 1' };
++    const found = state.requests.some(r => r.number === Number(rest) && r.chatId === chatId);
++    return { state, reply: found ? `Заявка №${rest}: прийнята` : `Заявку №${rest} не знайдено` };
++  }
++  return { state, reply: HELP };
+ }
