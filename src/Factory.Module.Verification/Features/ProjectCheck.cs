@@ -10,7 +10,7 @@ namespace Factory.Module.Verification.Features;
 
 // Exit code 0 of every command means passed. Anything else, including a timeout, means failed.
 // No verdict is given only when the factory could not get the commit to the point of running a command.
-internal sealed class ProjectCheck(ILogger<ProjectCheck> logger) : ICommitCheck
+internal sealed class ProjectCheck(TaskUsers users, ILogger<ProjectCheck> logger) : ICommitCheck
 {
     public async Task<CommitCheckReport> CheckAsync(CommitCheckRequest request, CancellationToken token)
     {
@@ -39,18 +39,28 @@ internal sealed class ProjectCheck(ILogger<ProjectCheck> logger) : ICommitCheck
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(directory)!);
+            // With a user for the check, the commands run its code as that user, which is not the agent's. The
+            // user receives the commit and nothing else of the source.
+            var user = users.For(directory, check: true);
+            var clonePath = user == null ? directory : directory + ".source";
             // The user's Git configuration applies here only, so saved credentials work for a private remote.
             var clone = await ProjectCommand.ExecuteAsync(Path.GetDirectoryName(directory)!, "git",
                 commands.CommandTimeout, token, "clone", "--quiet", "--no-checkout", "--no-hardlinks", "--",
-                repository, directory);
+                repository, clonePath);
             if (!clone.Succeeded)
                 return (null, new(Verdict.Inconclusive, "RepositoryUnavailable") { Steps = [clone] });
 
-            sha = await FindCommitAsync(directory, revision, token);
+            sha = await FindCommitAsync(clonePath, revision, token);
             if (sha == null)
                 return (null, new(Verdict.Inconclusive, "CommitUnavailable"));
-            await GitAsync(directory, token, "checkout", "--quiet", "--detach", sha);
-            return (sha, await RunCommandsAsync(directory, commands, token));
+            if (user == null)
+                await GitAsync(directory, token, "checkout", "--quiet", "--detach", sha);
+            else
+            {
+                await UserRepository.CreateAsync(clonePath, sha, directory, user, null, token);
+                LocalDirectory.Delete(clonePath);
+            }
+            return (sha, await RunCommandsAsync(directory, commands, user, token));
         }
         catch (Exception error) when (error is IOException or Win32Exception or TimeoutException or UnauthorizedAccessException)
         {
@@ -62,6 +72,13 @@ internal sealed class ProjectCheck(ILogger<ProjectCheck> logger) : ICommitCheck
     {
         try
         {
+            if (users.Find(directory) is { } user)
+            {
+                // Nothing the judged code started or left may still be there when another agent runs.
+                TaskUsers.CleanUp(user);
+                LocalDirectory.Delete(user.Home);
+                LocalDirectory.Delete(directory + ".source");
+            }
             LocalDirectory.Delete(directory);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -71,20 +88,21 @@ internal sealed class ProjectCheck(ILogger<ProjectCheck> logger) : ICommitCheck
     }
 
     private static async Task<CheckResult> RunCommandsAsync(string directory, CheckCommands commands,
-        CancellationToken token)
+        TaskUser? user, CancellationToken token)
     {
         var steps = new List<ProjectCommandResult>();
         string? failed = null;
         if (commands.Setup != null)
         {
-            var setup = await ProjectCommand.ShellAsync(directory, commands.Setup, commands.CommandTimeout, token);
+            var setup = await ProjectCommand.ShellAsync(directory, commands.Setup, commands.CommandTimeout, token,
+                user);
             steps.Add(setup);
             if (!setup.Succeeded)
                 return new(Verdict.Failed, setup.ExitCode == null ? "TimedOut" : "SetupFailed") { Steps = steps };
         }
         foreach (var command in commands.Checks)
         {
-            var step = await ProjectCommand.ShellAsync(directory, command, commands.CommandTimeout, token);
+            var step = await ProjectCommand.ShellAsync(directory, command, commands.CommandTimeout, token, user);
             steps.Add(step);
             if (!step.Succeeded)
             {
@@ -100,7 +118,7 @@ internal sealed class ProjectCheck(ILogger<ProjectCheck> logger) : ICommitCheck
             return new(Verdict.Inconclusive, "NoChecks") { Steps = steps };
 
         // Recorded, not judged: restore and code generation may rewrite committed files, as they do in CI.
-        var changed = await LocalCommand.RunAsync(directory, "git", token,
+        var changed = await LocalCommand.RunAsAsync(user, directory, "git", userGitConfiguration: false, token,
             "status", "--porcelain", "--untracked-files=no");
         return new(Verdict.Passed, "ChecksPassed")
         {

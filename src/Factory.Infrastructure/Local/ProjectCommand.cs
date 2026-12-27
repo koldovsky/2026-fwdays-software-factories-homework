@@ -25,15 +25,21 @@ public static class ProjectCommand
         "USER", "USERNAME", "LANG", "LC_ALL", "DOTNET_ROOT", "NUGET_PACKAGES"
     ];
 
+    // The controller's pipes belong to root, so a command running as another user could not open /dev/stderr or
+    // /dev/stdout, as scripts often do. It writes to a pipe its own user made instead.
+    private const string OwnPipe = "exec > >(exec cat) 2>&1; exec /bin/sh -c \"$1\"";
+
     // The shell of the operating system, as a CI script step would use it.
     public static Task<ProjectCommandResult> ShellAsync(string directory, string command, TimeSpan timeout,
-        CancellationToken token)
+        CancellationToken token, TaskUser? user = null)
     {
         var start = OperatingSystem.IsWindows()
             // cmd.exe has its own quoting. With /s it removes the outer quotes and keeps the rest as written.
             ? new ProcessStartInfo("cmd.exe", $"/d /s /c \"{command}\"")
-            : new ProcessStartInfo("/bin/sh", ["-c", command]);
-        return RunAsync(start, directory, command, timeout, token);
+            : user == null ? new ProcessStartInfo("/bin/sh", ["-c", command])
+            : new ProcessStartInfo(TaskUser.Switch,
+                [.. user.SwitchArguments, "/bin/bash", "-c", OwnPipe, "bash", command]);
+        return RunAsync(start, directory, command, timeout, token, user);
     }
 
     public static Task<ProjectCommandResult> ExecuteAsync(string directory, string executable, TimeSpan timeout,
@@ -42,7 +48,7 @@ public static class ProjectCommand
             $"{executable} {string.Join(' ', arguments)}", timeout, token);
 
     private static async Task<ProjectCommandResult> RunAsync(ProcessStartInfo start, string directory,
-        string command, TimeSpan timeout, CancellationToken token)
+        string command, TimeSpan timeout, CancellationToken token, TaskUser? user = null)
     {
         token.ThrowIfCancellationRequested();
         start.WorkingDirectory = directory;
@@ -54,6 +60,7 @@ public static class ProjectCommand
         start.StandardOutputEncoding = Encoding.UTF8;
         start.StandardErrorEncoding = Encoding.UTF8;
         SetEnvironment(start);
+        user?.Apply(start.Environment);
 
         var output = new StringBuilder();
         using var process = Process.Start(start) ?? throw new IOException($"Could not start {start.FileName}.");

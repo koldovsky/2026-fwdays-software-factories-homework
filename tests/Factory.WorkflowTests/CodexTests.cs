@@ -31,16 +31,18 @@ public class CodexTests
     }
 
     [Fact]
-    public void A_saved_login_and_an_explicit_key_cannot_compete()
+    public void Each_billing_uses_only_its_own_credential()
     {
         var chat = new ProjectCommandResult("", 0, "Logged in using ChatGPT\r\n");
         var signedOut = new ProjectCommandResult("", 1, "Not logged in\n");
         var unknown = new ProjectCommandResult("", 0, "Logged in using an API key");
         Assert.Null(CodexAgent.ApiKey(AgentBilling.Subscription, chat, null));
         Assert.Equal("fixture", CodexAgent.ApiKey(AgentBilling.ApiKey, signedOut, "fixture"));
+        // A key kept for other projects is not passed to a subscription run.
+        Assert.Null(CodexAgent.ApiKey(AgentBilling.Subscription, chat, "fixture"));
+        Assert.Throws<InvalidOperationException>(() => CodexAgent.ApiKey(AgentBilling.ApiKey, chat, "fixture"));
         foreach (var billing in new[] { AgentBilling.Subscription, AgentBilling.ApiKey })
         {
-            Assert.Throws<InvalidOperationException>(() => CodexAgent.ApiKey(billing, chat, "fixture"));
             Assert.Throws<InvalidOperationException>(() => CodexAgent.ApiKey(billing, signedOut, null));
             Assert.Throws<InvalidOperationException>(() => CodexAgent.ApiKey(billing, unknown, null));
         }

@@ -58,6 +58,13 @@ namespace Factory.Api
             builder.Services.AddHealthChecks();
 
             var connectionString = builder.Configuration.GetConnectionString("Factory");
+            // Before anything writes a file: with a user per task, what the controller creates is private.
+            var users = FactoryConfiguration.Users(builder.Configuration);
+            var password = builder.Configuration["Factory:Password"];
+            // An agent shares the container's network, so without a login it could approve its own work.
+            if (users.Enabled && string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException("Set Factory__Password. The API needs a login here.");
+            builder.Services.AddSingleton(users);
             builder.Services.AddInfrastructure(connectionString);
             builder.Services.AddProjects(connectionString);
             builder.Services.AddExecution(connectionString, FactoryConfiguration.Agents(builder.Configuration));
@@ -75,6 +82,9 @@ namespace Factory.Api
                 var recover = (OperatingSystem.IsWindows() || OperatingSystem.IsLinux()) &&
                     builder.Configuration.GetValue<bool>("Factory:EnableCliRehearsalRecovery");
                 var repairTask = builder.Configuration.GetValue<Guid?>("Factory:CliRepairTaskId");
+                // The rehearsals build and run code as the controller.
+                if (users.Enabled && (mock || recover || repairTask.HasValue))
+                    throw new InvalidOperationException("The rehearsals cannot run with a user for each task.");
                 if (repairTask.HasValue)
                 {
                     if (!recover || mock || repairTask == Guid.Empty)
@@ -96,7 +106,7 @@ namespace Factory.Api
             var app = builder.Build();
             app.MapHealthChecks("/health");
             if (!string.IsNullOrWhiteSpace(connectionString))
-                TaskApi.Map(app, FactoryConfiguration.DataDirectory(builder.Configuration));
+                TaskApi.Map(app, FactoryConfiguration.DataDirectory(builder.Configuration), password);
             return app;
         }
     }

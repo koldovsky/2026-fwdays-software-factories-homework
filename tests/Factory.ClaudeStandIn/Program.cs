@@ -14,7 +14,7 @@ if (args is ["login", "status", ..])
     return 0;
 }
 // One fixture speaks either provider's wire format.
-if (args.Contains("--session-id") || args is ["exec", "--json", ..])
+if (args.Contains("--session-id") || args.Contains("--resume") || args is ["exec", "--json", ..])
     return await ScriptedAgent.RunAsync(args);
 
 if (Environment.GetEnvironmentVariable("PGPASSWORD") != null || !File.Exists("note.txt"))

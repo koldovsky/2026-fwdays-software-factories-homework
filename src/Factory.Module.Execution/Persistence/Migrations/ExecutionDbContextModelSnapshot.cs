@@ -231,6 +231,10 @@ namespace Factory.Module.Execution.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deadline");
 
+                    b.Property<string>("Effort")
+                        .HasColumnType("text")
+                        .HasColumnName("effort");
+
                     b.Property<string>("Ending")
                         .HasColumnType("text")
                         .HasColumnName("ending");

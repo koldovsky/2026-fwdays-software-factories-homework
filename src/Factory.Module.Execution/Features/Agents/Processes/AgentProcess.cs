@@ -1,3 +1,5 @@
+using Factory.Infrastructure.Local;
+
 namespace Factory.Module.Execution.Features.Agents.Processes;
 
 // A process is the same one only while all three match, so a reused number is never touched.
@@ -16,13 +18,15 @@ internal abstract class AgentProcess : IDisposable
     internal abstract int? ExitCode { get; }
     public abstract void Dispose();
 
-    internal static AgentProcess Start(Guid runId, AgentLaunch launch, string directory, string logs)
+    // A resumed run adds to the output of the process it replaces.
+    internal static AgentProcess Start(Guid runId, AgentLaunch launch, string directory, string logs,
+        TaskUser? user = null, bool resume = false)
     {
         File.WriteAllText(Path.Combine(logs, InputFile), launch.Input);
         if (OperatingSystem.IsWindows())
             return WindowsAgentProcess.Launch(runId, launch, directory, logs);
         if (OperatingSystem.IsLinux())
-            return LinuxAgentProcess.Launch(launch, directory, logs);
+            return LinuxAgentProcess.Launch(launch, directory, logs, user, resume);
         throw new PlatformNotSupportedException();
     }
 

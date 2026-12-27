@@ -1,6 +1,8 @@
 # Implementation handoff
 
-**Next · Step 11.** Create the listed tasks once using ordinary code, run them in dependency order after local merges and check the whole project. Use the approved task-list SHA to read both documents. Give each author the relevant criteria and use the architect's ratings alongside the fixed review rules. Plan for the first skeleton, setup, private tests and final owner review. The second reference project is a small web application. Paid calls need a same-day go-ahead.
+**Next · [Step 13](plan.md#stage-5--daily-use).** Delivery: push the integration branch, keep one external PR per top-level request, and merge into the target branch only after the owner approves the exact final commit. Every push, pull request and paid call needs a same-day go-ahead. Step 11 is implemented but not fully tested. The owner asked on 27 December 2026 to leave it as is.
+
+[Step 12](memory.md#plan-step-12--production-container--27-december-2026) runs the factory [in Docker](../README.md#run-the-factory-in-docker) with a Linux user for each task and check. It is proven with the stand-in only. Each project's billing setting decides whether its agents get the subscription token or the API key.
 
 [Step 10](memory.md#plan-step-10--planning--27-december-2026) added [planning](../README.md#plan-a-new-project) for projects registered with a brief. Specification and TaskList are separate High tasks with AI and owner review. Approving the specification queues the list after local integration. No tasks are generated from the list yet.
 
@@ -20,7 +22,7 @@ Work in the Git root of `2026-fwdays-software-factories-homework` on `homework`.
 
 Read [AGENTS.md](../AGENTS.md) and [project memory](memory.md) first. Skip general development tutorials. Focus on factory patterns and how the controller behaves in concrete scenarios, including failure, recovery and evidence. Discuss one unresolved decision at a time. Include a concrete example in every question, with the consequences of each option. Keep agreed decisions settled unless new evidence changes the trade-off. Prefer explicit code and defer extra machinery until a concrete need appears.
 
-When a change touches no OS-specific code, verify on Windows only. For OS-specific changes, implement and test both Windows and Linux in the same step, using Docker for Linux. Record any gaps in the required checks. KBD-01 alone targets Windows.
+When a change touches no OS-specific code, verify on Windows only. For OS-specific changes, implement and test both Windows and Linux in the same step, using Docker for Linux. Changes to `TaskUsers`, `UserRepository`, the image or how a process starts as a task's user also need `node tests/container-proof.mjs`, because the test suite runs without task users. Record any gaps in the required checks. KBD-01 alone targets Windows.
 
 At the end of each step, update the checkpoint in memory with what actually ran, the result, any remaining risk and the next step. Keep this handoff aligned with that checkpoint. Examples, proposed tests and the sequence below are planning aids.
 

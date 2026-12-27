@@ -27,6 +27,7 @@ internal static class ProjectCli
             return Refuse("Set ConnectionStrings__Factory to the factory's database.");
         if (!await FactoryDatabase.PrepareAsync(connectionString))
             return 2;
+        builder.Services.AddSingleton(FactoryConfiguration.Users(builder.Configuration));
         builder.Services.AddInfrastructure(connectionString).AddProjects(connectionString)
             .AddVerification(connectionString);
         using var host = builder.Build();

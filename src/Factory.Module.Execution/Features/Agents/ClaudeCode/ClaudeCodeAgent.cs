@@ -5,9 +5,13 @@ using Factory.Module.Execution.Contracts;
 namespace Factory.Module.Execution.Features.Agents.ClaudeCode;
 
 // Claude Code in print mode. https://code.claude.com/docs/en/headless
-internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAgent
+internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers users) : ICodingAgent
 {
+    // The subscription's token from `claude setup-token`, for a machine where nobody can sign in.
+    private const string SubscriptionToken = "CLAUDE_CODE_OAUTH_TOKEN";
+
     public string Name => "claude-code";
+    public bool CanResume => true;
 
     public Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token)
     {
@@ -25,8 +29,9 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAge
             "--permission-mode", "bypassPermissions",
             // Only the project's settings and no tool servers: the owner's own hooks and servers stay out.
             "--setting-sources", "project", "--strict-mcp-config",
-            // The factory chooses the conversation's ID, so a later step can resume it.
-            "--session-id", assignment.RunId.ToString("D"),
+            // The factory chooses the conversation's ID, so that a run cut off can be resumed.
+            .. assignment.ResumeSession is { } session
+                ? new[] { "--resume", session } : ["--session-id", assignment.RunId.ToString("D")],
             "--append-system-prompt", assignment.Instructions
         ];
         if (assignment.Model != null)
@@ -40,10 +45,18 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAge
         environment["CLAUDE_CODE_DISABLE_ARTIFACT"] = "1";
         environment["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
         environment["DISABLE_AUTOUPDATER"] = "1";
-        // Claude Code bills an API key whenever it sees one, so it gets one only for that billing.
+        // The controller may hold both credentials, because each project chooses its billing. An agent gets the
+        // one its project chose. Claude Code bills an API key whenever it sees one.
         if (assignment.Billing == AgentBilling.ApiKey)
-            environment["ANTHROPIC_API_KEY"] = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
-                ?? throw new InvalidOperationException("API billing needs ANTHROPIC_API_KEY in the controller.");
+            environment["ANTHROPIC_API_KEY"] =
+                Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") is { } key && !string.IsNullOrWhiteSpace(key)
+                    ? key : throw new InvalidOperationException("API billing needs ANTHROPIC_API_KEY in the controller.");
+        else if (Environment.GetEnvironmentVariable(SubscriptionToken) is { } login && !string.IsNullOrWhiteSpace(login))
+            environment[SubscriptionToken] = login;
+        // A task's user has a home of its own, so there is no login there to fall back on.
+        else if (users.Enabled)
+            throw new InvalidOperationException($"Subscription billing here needs {SubscriptionToken} in the " +
+                "controller. Run `claude setup-token` and give the controller the token.");
 
         return Task.FromResult(new AgentLaunch(executable, arguments, environment, assignment.Task));
     }

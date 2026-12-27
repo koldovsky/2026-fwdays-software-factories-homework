@@ -8,6 +8,8 @@ namespace Factory.Module.Execution.Features.Agents.Codex;
 internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
 {
     public string Name => "codex";
+    // Its runs are ephemeral, so no conversation is saved.
+    public bool CanResume => false;
 
     public async Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token)
     {
@@ -52,12 +54,9 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
     {
         var lines = status.Output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         var hasKey = !string.IsNullOrWhiteSpace(key);
+        // A key held for other projects is not passed on, so the subscription is what gets billed.
         if (billing == AgentBilling.Subscription && status.Succeeded && lines.Contains("Logged in using ChatGPT"))
-        {
-            if (hasKey)
-                throw new InvalidOperationException("Remove CODEX_API_KEY before using the ChatGPT subscription.");
             return null;
-        }
         if (billing == AgentBilling.ApiKey && hasKey && status.ExitCode == 1 && lines.Contains("Not logged in"))
             return key;
         throw new InvalidOperationException(billing == AgentBilling.Subscription

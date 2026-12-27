@@ -20,6 +20,8 @@ internal sealed class AgentRun
     public bool ReplyOnly { get; init; }
     public AgentRunState State { get; set; } = AgentRunState.Preparing;
     public string? Model { get; set; }
+    // Kept so that a resumed run reasons as hard as it did.
+    public string? Effort { get; init; }
     public string? StartingSha { get; set; }
     // What setup had already changed, which is not the agent's leftover.
     public string[] Baseline { get; set; } = [];

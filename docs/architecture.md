@@ -706,3 +706,25 @@ The private drafter sees all approved requirements. It must quote a complete cri
 Generated tasks reuse ordinary code attempts, model escalation, AI review and integration. The prompt selects only the task's requirements and criteria. Both plan files remain readable in Git. This is context selection, with no filesystem isolation yet. Verification rejects changes to either document on generated candidates and the combined result. A project with no checks gets its first commands from the skeleton commit. The controller asks before running them, checks every command in a fresh clone, and saves the settings at merge approval. Existing checks take precedence. The empty skeleton's starting point only needs a readable commit.
 
 The scheduler skips blocked tasks and rechecks durable completion on each poll. The [plan checks](../src/Factory.Module.Workflow/Features/Tasks/TaskAdvance.Plan.cs) also verify the required commits are ancestors of the starting SHA. FinalCheck waits for all listed merges. Each attempt captures the current integration branch, settings version and full suite digest, then uses the normal verification report and event with no agent run. A failed result allows Retry or Stop. An owner may request a separate repair and retry against the updated branch. A successful answer completes the final task only for the checked SHA with current settings and intact evidence. Otherwise the controller schedules another check. The original source repository stays untouched.
+
+## Step 12 of the plan · Production container
+
+The principle is the course's line between a check the author cannot change and a test the author cannot see. Judging was already separate. In the container a permission boundary enforces it.
+
+**One user per working folder.** [TaskUsers](../src/Factory.Infrastructure/Local/TaskUsers.cs) is on when `Factory__IsolateTasks` is set, which needs Linux and a controller running as root. A task's clone, each reply-only run and each check get their own user number from 20000. The `users` file on the volume records them, so a new container gives the same folder the same number. The controller's umask makes its files private. Parent folders can be passed through but not listed.
+
+| Who | Can use | Cannot read |
+| --- | --- | --- |
+| Author of a task | Its clone and home, kept across attempts | Other users' folders, the factory's repositories, evidence, logs, private tests, `/factory` |
+| Reviewer, classifier, test drafter | A clone and home for that one run | The same, and the author's conversation |
+| Check | A fresh clone of the judged commit and a home, both removed afterwards | The same, and every agent's folder |
+
+**Commits move, repositories do not.** [UserRepository](../src/Factory.Infrastructure/Local/UserRepository.cs) sends a user only the commit to work on and its history. A plain clone would also have copied other tasks' unaccepted branches. The controller takes results back by fetching. Both directions run the user's side of Git as that user, because a clone's configuration can name programs to run.
+
+**After a check** the controller ends every process of its user and deletes what it left in `/tmp`, `/var/tmp` and `/dev/shm`. It also does this before writing private tests into the folder. Nothing the judged code started can wait there for the next agent.
+
+**Replacement.** An agent cannot outlive its container. When a follower finds that its process belonged to an earlier machine or container, and there is a saved conversation, it starts the agent again with `--resume`, the same files and the same deadline. This is the same run and the same attempt. The scope that detects it includes the start of PID 1, because a new container can reuse the old PID namespace number. Without a saved conversation, or for Codex, the run ends and the usual retry follows.
+
+**Login and billing.** Each project's `Billing` setting chooses the credential. The controller may hold both, and an agent receives only one. The API requires a password, because an agent shares the container's network.
+
+Found only by running it in a container: a controller without `SYS_PTRACE` cannot read another user's `/proc/<pid>/exe`, and a command running as another user cannot open `/dev/stderr` when the pipe belongs to root. [The proof](../README.md#run-the-factory-in-docker) covers both.

@@ -13,10 +13,20 @@ public static class LocalCommand
         => RunAsync(directory, executable, userGitConfiguration: false, token, arguments);
 
     // The user's Git configuration applies when the factory must see files as the user's own tools do.
-    public static async Task<CommandResult> RunAsync(string directory, string executable, bool userGitConfiguration,
+    public static Task<CommandResult> RunAsync(string directory, string executable, bool userGitConfiguration,
         CancellationToken token, params string[] arguments)
+        => RunAsAsync(null, directory, executable, userGitConfiguration, token, arguments);
+
+    // As a task's user, for anything that reads files the user can change.
+    public static async Task<CommandResult> RunAsAsync(TaskUser? user, string directory, string executable,
+        bool userGitConfiguration, CancellationToken token, params string[] arguments)
     {
         token.ThrowIfCancellationRequested();
+        if (user != null)
+        {
+            arguments = [.. user.SwitchArguments, executable, .. arguments];
+            executable = TaskUser.Switch;
+        }
         var start = new ProcessStartInfo(executable)
         {
             WorkingDirectory = directory,
@@ -47,6 +57,7 @@ public static class LocalCommand
         start.Environment["GIT_NO_REPLACE_OBJECTS"] = "1";
         start.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         start.Environment["DOTNET_NOLOGO"] = "1";
+        user?.Apply(start.Environment);
 
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(60));

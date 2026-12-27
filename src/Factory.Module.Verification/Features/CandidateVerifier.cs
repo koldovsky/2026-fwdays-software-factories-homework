@@ -12,7 +12,7 @@ using static Factory.Infrastructure.Local.LocalRepository;
 namespace Factory.Module.Verification.Features;
 
 internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<ISyntheticCheck> checks,
-    ProjectCheck projectCheck, ILogger<CandidateVerifier> logger) : ICandidateVerifier
+    ProjectCheck projectCheck, TaskUsers users, ILogger<CandidateVerifier> logger) : ICandidateVerifier
 {
     private readonly Dictionary<CheckVersions, ISyntheticCheck> installed = checks.ToDictionary(check => check.Versions);
 
@@ -89,7 +89,8 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
                     var suite = await HoldoutSuite.LoadAsync(root, version, token);
                     result = suite == null
                         ? result with { Verdict = Verdict.Inconclusive, Reason = "HoldoutUnavailable" }
-                        : await RunHoldoutsAsync(directory, suite, commands.CommandTimeout, result, token);
+                        : await RunHoldoutsAsync(directory, users.Find(directory), suite, commands.CommandTimeout,
+                            result, token);
                 }
             }
             else
@@ -125,20 +126,29 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
         return report;
     }
 
-    private static async Task<CheckResult> RunHoldoutsAsync(string directory, HoldoutSuite suite, TimeSpan timeout,
-        CheckResult result, CancellationToken token)
+    private static async Task<CheckResult> RunHoldoutsAsync(string directory, TaskUser? user, HoldoutSuite suite,
+        TimeSpan timeout, CheckResult result, CancellationToken token)
     {
+        // A program the project's own commands left running must not be there to read the private tests.
+        if (user != null)
+            TaskUsers.CleanUp(user);
         var outcomes = new List<HoldoutResult>();
         foreach (var check in suite.Checks)
         {
             var name = $"holdout-{Guid.NewGuid():N}.{check.Extension}";
             var path = Path.Combine(directory, name);
             await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
                 await file.WriteAsync(System.Text.Encoding.UTF8.GetBytes(check.Script), token);
+                // The check's user reads it. Only that user and the controller can enter the folder.
+                if (user != null && !OperatingSystem.IsWindows())
+                    File.SetUnixFileMode(file.SafeFileHandle,
+                        UnixFileMode.UserRead | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+            }
             try
             {
                 var command = check.Command.Replace("{script}", name, StringComparison.Ordinal);
-                var step = await ProjectCommand.ShellAsync(directory, command, timeout, token);
+                var step = await ProjectCommand.ShellAsync(directory, command, timeout, token, user);
                 // Command, output and script may all reveal the private case. Never add them to Steps.
                 outcomes.Add(new(check.Requirement, step.ExitCode));
                 if (!step.Succeeded)

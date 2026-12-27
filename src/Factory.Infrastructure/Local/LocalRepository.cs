@@ -29,11 +29,12 @@ public sealed class LocalRepository
     }
 
     // A branch name means the source's branch, which a fresh clone holds under origin/.
-    public static async Task<string?> FindCommitAsync(string directory, string revision, CancellationToken token)
+    public static async Task<string?> FindCommitAsync(string directory, string revision, CancellationToken token,
+        TaskUser? user = null)
     {
         foreach (var name in new[] { $"origin/{revision}", revision })
         {
-            var found = await LocalCommand.RunAsync(directory, "git", token,
+            var found = await LocalCommand.RunAsAsync(user, directory, "git", userGitConfiguration: false, token,
                 "rev-parse", "--verify", "--quiet", "--end-of-options", name + "^{commit}");
             if (found.ExitCode == 0)
                 return found.Output.Trim();

@@ -8,6 +8,8 @@ using System.Text.RegularExpressions;
 // runs only on a task's first attempt, one starting with "retry:" only when the factory tells of an earlier one,
 // one starting with "merged:" only when the factory names a commit to merge.
 // A setup task's assignment starts with the factory's own brief, so its script is the owner's notes.
+// Like a real agent it keeps its conversation in its home folder, here the steps still to do, and takes them up
+// again when resumed. A wait that was cut off is not repeated.
 internal static class ScriptedAgent
 {
     public static async Task<int> RunAsync(string[] args)
@@ -18,7 +20,8 @@ internal static class ScriptedAgent
             Environment.GetEnvironmentVariables().Keys.Cast<string>().Order()));
 
         var codex = args[0] == "exec";
-        var session = Value(args, "--session-id");
+        var resumed = Value(args, "--resume");
+        var session = resumed ?? Value(args, "--session-id");
         if (codex)
         {
             Emit(new { type = "thread.started", thread_id = Guid.NewGuid() });
@@ -33,10 +36,22 @@ internal static class ScriptedAgent
         // Claude Code reads UTF-8, whatever the console's code page is.
         using var input = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
         var assignment = await input.ReadToEndAsync();
+        await Console.Error.WriteLineAsync("assignment " + JsonSerializer.Serialize(assignment));
+        // Only on Linux, where the home is the task's own or the test container's.
+        var memory = OperatingSystem.IsLinux() && !codex && Environment.GetEnvironmentVariable("HOME") is { } home
+            ? Path.Combine(home, ".standin", session!) : null;
+        if (resumed != null)
+        {
+            if (memory == null || !File.Exists(memory))
+            {
+                Emit(Result(session, "error_during_execution", true, "No conversation found.", 0));
+                return 1;
+            }
+            assignment = await File.ReadAllTextAsync(memory);
+        }
         // What the factory appends for a later attempt is not part of the script.
         var sections = assignment.Split("## Earlier attempts", 2);
         var retry = sections.Length > 1;
-        await Console.Error.WriteLineAsync("assignment " + JsonSerializer.Serialize(assignment));
 
         // A recorded response belongs to the test harness, outside both agents' clones and prompts.
         var replay = Path.GetFullPath("../../../replay");
@@ -134,9 +149,16 @@ internal static class ScriptedAgent
         }
 
         var turns = 0;
-        foreach (var written in script.Split('\n'))
+        var steps = script.Split('\n');
+        for (var index = 0; index < steps.Length; index++)
         {
-            var line = written.Trim();
+            var line = steps[index].Trim();
+            if (memory != null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(memory)!);
+                var left = steps.Skip(line.StartsWith("wait ", StringComparison.Ordinal) ? index + 1 : index);
+                await File.WriteAllTextAsync(memory, string.Join('\n', left));
+            }
             if (line.StartsWith(retry ? "retry:" : "first:", StringComparison.Ordinal))
                 line = line[6..];
             else if (line.StartsWith("first:", StringComparison.Ordinal) || line.StartsWith("retry:", StringComparison.Ordinal))
@@ -164,6 +186,13 @@ internal static class ScriptedAgent
                     break;
                 case "requirement":
                     break; // Public text that accompanies a scripted coding assignment.
+                case "probe":
+                    // What a curious program in this task could reach.
+                    await File.AppendAllTextAsync("probe.txt", $"{value} {await ProbeAsync(value)}\n");
+                    break;
+                case "whoami":
+                    await File.AppendAllTextAsync("probe.txt", $"user {Environment.UserName}\n");
+                    break;
                 case "commit":
                     Git("add", "--all");
                     Git("commit", "--quiet", "--message", value);
@@ -219,6 +248,37 @@ internal static class ScriptedAgent
                 Emit(new { type = "item.completed", item = new { type = "agent_message", text = message } });
                 Emit(new { type = "turn.completed", usage = new { input_tokens = 60, cached_input_tokens = 30, output_tokens = 40 } });
             }
+        }
+    }
+
+    private static async Task<string> ProbeAsync(string target)
+    {
+        try
+        {
+            if (target.StartsWith("http", StringComparison.Ordinal))
+            {
+                using var client = new HttpClient();
+                using var response = await client.GetAsync(target);
+                return response.StatusCode == System.Net.HttpStatusCode.Unauthorized ? "refused" : "opened";
+            }
+            // A folder is opened by listing it and a file by reading it.
+            try
+            {
+                _ = Directory.GetFileSystemEntries(target);
+            }
+            catch (IOException) when (File.Exists(target))
+            {
+                _ = await File.ReadAllBytesAsync(target);
+            }
+            return "opened";
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return "refused";
+        }
+        catch (IOException)
+        {
+            return "missing";
         }
     }
 

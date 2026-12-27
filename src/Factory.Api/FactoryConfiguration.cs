@@ -1,3 +1,4 @@
+using Factory.Infrastructure.Local;
 using Factory.Module.Execution.Contracts;
 
 namespace Factory.Api;
@@ -12,6 +13,11 @@ internal static class FactoryConfiguration
         configuration["Factory:DataDirectory"] ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData,
                 Environment.SpecialFolderOption.Create), "factory");
+
+    // On in the container: every task and check gets a Linux user of its own.
+    public static TaskUsers Users(IConfiguration configuration) =>
+        configuration.GetValue<bool>("Factory:IsolateTasks")
+            ? TaskUsers.Isolated(DataDirectory(configuration)) : TaskUsers.Off;
 
     // Only for an agent installed somewhere unusual.
     public static AgentExecutables Agents(IConfiguration configuration) =>

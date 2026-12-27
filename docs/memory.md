@@ -177,6 +177,8 @@ The synthetic probe checks credentials at registration and launch. Unknown crede
 
 Provider references for implementation — [Claude usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans) and [Codex credits](https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business). Usage settings belong to the account owner.
 
+**Production container · decided 27 December 2026.** The agent signs in with a subscription token from `claude setup-token`, given to the controller as `CLAUDE_CODE_OAUTH_TOKEN`. The owner stressed that subscription or API key is a **setting of each project**. One controller therefore holds both credentials when its projects differ, and gives each agent only the one its project chose. This replaces "configuring both is a configuration error" for real agents. The old rehearsal keeps its rule.
+
 ## Agreed subscription quota policy
 
 Configure quota handling per project. Save a checkpoint when the selected subscription runs out. The default is `AskHuman`. Quota exhaustion alone gives no verdict on the candidate.
@@ -591,6 +593,16 @@ Windows verification passed the TypeScript panel build, the .NET solution build 
 
 In the offline browser rehearsal the KBD-01 specification went from `96df4719` to `25169949` after requesting preservation of spaces. The list went from `6e836540` to `4a7771eb` after requesting mixed input tests. The 390 px view showed both documents. No coding task appeared until explicitly requested. The recorded Python answer started on `4a7771eb`. Both project commands, the disposable synthetic private check and scripted Codex review passed. Approval merged `7bf8ba8a` locally. The browser, controller and disposable cluster were closed. No paid providers or permanent database were used. This confirms workflow behavior only. The stand-ins use fixed example documents and cannot demonstrate live planning or reviewer quality.
 
+## Plan Step 12 · Production container · 27 December 2026
+
+The factory [runs in Docker](../README.md#run-the-factory-in-docker) with a Linux user for each task and check. The [design notes](architecture.md#step-12-of-the-plan--production-container) say who can read what. Choices made while building, open to change: the API asks for a password and accepts any user name, the panel is published on this computer at port 5081, the container uses the existing PostgreSQL with a database of its own, Codex works there with an API key only, and the old rehearsals refuse to start there.
+
+Verified with the stand-in. The Windows build had zero warnings and errors and all 231 tests passed with disposable PostgreSQL 14. The [container proof](../tests/container-proof.mjs) passed on the final code. A caller without the password was refused, an agent was refused all 13 places it tried, and after the container was replaced the same attempt resumed and committed the file it had left uncommitted. No process of a task or check user was left.
+
+The full Linux suite passed 229 of 231 with PostgreSQL 16. One failure came from the test image, which left out the `appsettings.json` that limits host names. The image now includes it. In the other, a lost-registration repair test found no completed run. That test then passed five times in a row, and the cause is unknown. The full Linux suite was not repeated after these fixes.
+
+Not shown: a real model in the container, the owner's PostgreSQL reached from Docker, or a repository that needs a login. A Windows build ran out of memory while the Docker VM held several gigabytes of file cache. Dropping that cache fixed it.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. The next implementation step is [11 · building the plan](plan.md#stage-4--whole-projects-from-a-description). Create the listed tasks in ordinary code, ensure each appears once, use the approved criteria and ratings, wait for dependencies to merge and check the whole project. Any live trial, including Steps 7 and 10, needs a same-day go-ahead. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. [Step 11 · building the plan](plan.md#stage-4--whole-projects-from-a-description) is implemented but not fully tested, and on 27 December 2026 the owner asked to leave it as is. [Step 12 · the production container](plan.md#stage-5--daily-use) is implemented and proven offline. Next is Step 13 · delivery. Any live trial, including Steps 7, 10, 11 and 12, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.

@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Factory.Infrastructure.Local;
 using Factory.Module.Execution.Features.Cli;
+using Microsoft.Win32.SafeHandles;
 
 namespace Factory.Module.Execution.Features.Agents.Processes;
 
@@ -13,14 +15,23 @@ internal sealed class LinuxAgentProcess(LinuxAgent process, ProcessIdentity iden
 
     public override void Dispose() => process.Dispose();
 
-    internal static unsafe LinuxAgentProcess Launch(AgentLaunch launch, string directory, string logs)
+    internal static unsafe LinuxAgentProcess Launch(AgentLaunch launch, string directory, string logs,
+        TaskUser? user, bool resume)
     {
         using var input = File.OpenHandle(Path.Combine(logs, InputFile), FileMode.Open, FileAccess.Read);
-        using var output = File.OpenHandle(Path.Combine(logs, OutputFile), FileMode.CreateNew, FileAccess.Write,
-            FileShare.Read);
-        using var error = File.OpenHandle(Path.Combine(logs, ErrorFile), FileMode.CreateNew, FileAccess.Write,
-            FileShare.Read);
+        using var output = OpenLog(Path.Combine(logs, OutputFile), resume);
+        using var error = OpenLog(Path.Combine(logs, ErrorFile), resume);
         var scope = LinuxSession.Scope();
+        // The agent writes through files the controller opened, which its user could not open itself.
+        var executable = launch.Executable;
+        IEnumerable<string> arguments = launch.Arguments;
+        var environment = launch.Environment.ToDictionary(e => e.Key, e => (string?)e.Value);
+        if (user != null)
+        {
+            arguments = [.. user.SwitchArguments, launch.Executable, .. launch.Arguments];
+            executable = TaskUser.Switch;
+            user.Apply(environment);
+        }
 
         // Aligned storage for glibc's opaque spawn types and signal set.
         long* actions = stackalloc long[64];
@@ -42,16 +53,31 @@ internal sealed class LinuxAgentProcess(LinuxAgent process, ProcessIdentity iden
                 Check(sigaddset(signals, 13));
                 Check(posix_spawnattr_setsigdefault(attributes, signals));
                 Check(posix_spawnattr_setflags(attributes, 0x80 | 0x04)); // SETSID, SETSIGDEF
-                Check(posix_spawn(out child, launch.Executable, actions, attributes,
-                    [launch.Executable, .. launch.Arguments, null],
-                    [.. launch.Environment.Select(e => $"{e.Key}={e.Value}"), null]));
+                Check(posix_spawn(out child, executable, actions, attributes,
+                    [executable, .. arguments, null],
+                    [.. environment.Select(e => $"{e.Key}={e.Value}"), null]));
             }
             finally { posix_spawnattr_destroy(attributes); }
         }
         finally { posix_spawn_file_actions_destroy(actions); }
 
-        var process = LinuxAgent.Adopt(child, launch.Executable);
-        return new(process, new(child, process.Identity().Created, scope));
+        var process = LinuxAgent.Adopt(child, executable);
+        return new(process, new(child, process.Started, scope));
+    }
+
+    // The agent inherits the file's position, so a resumed one must start at the end, on a line of its own.
+    private static SafeFileHandle OpenLog(string path, bool resume)
+    {
+        if (!resume || !File.Exists(path))
+            return File.OpenHandle(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        var log = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, FileShare.Read);
+        var length = RandomAccess.GetLength(log);
+        var last = new byte[1];
+        if (length > 0 && RandomAccess.Read(log, last, length - 1) == 1 && last[0] != (byte)'\n')
+            RandomAccess.Write(log, "\n"u8, length);
+        if (lseek((int)log.DangerousGetHandle(), 0, 2) < 0) // SEEK_END
+            throw new Win32Exception(Marshal.GetLastPInvokeError());
+        return log;
     }
 
     internal static LinuxAgentProcess? Find(ProcessIdentity identity)
@@ -123,6 +149,8 @@ internal sealed class LinuxAgentProcess(LinuxAgent process, ProcessIdentity iden
 
     [DllImport("libc")]
     private static extern int kill(int pid, int signal);
+    [DllImport("libc", SetLastError = true)]
+    private static extern long lseek(int fd, long offset, int origin);
     [DllImport("libc")]
     private static extern unsafe int sigemptyset(long* set);
     [DllImport("libc")]

@@ -9,6 +9,9 @@ internal interface ICodingAgent
     // The value a project's settings use to choose this agent.
     string Name { get; }
 
+    // Whether a conversation that was cut off can be picked up again from what the agent saved.
+    bool CanResume { get; }
+
     Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token);
 
     // One line of the agent's output. Null when it says nothing the factory uses, including when it cannot be read.
@@ -17,7 +20,7 @@ internal interface ICodingAgent
 
 // Instructions are the factory's rules for every task. Task is the owner's text.
 internal sealed record AgentAssignment(Guid RunId, string Instructions, string Task, string? Model,
-    AgentBilling Billing, string? Effort);
+    AgentBilling Billing, string? Effort, string? ResumeSession = null);
 
 // The environment is complete: the agent inherits nothing else from the controller.
 internal sealed record AgentLaunch(string Executable, IReadOnlyList<string> Arguments,

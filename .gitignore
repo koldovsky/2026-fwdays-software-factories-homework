@@ -28,3 +28,6 @@ logs/
 node_modules/
 src/Factory.Api/wwwroot/main.*
 .playwright-cli/
+
+# Project repositories mounted into the container, and nothing of them belongs here.
+repositories/

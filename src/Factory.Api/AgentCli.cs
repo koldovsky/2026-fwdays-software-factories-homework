@@ -33,6 +33,7 @@ internal static class AgentCli
             return Refuse("Set ConnectionStrings__Factory to the factory's database.");
         if (!await FactoryDatabase.PrepareAsync(connectionString))
             return 2;
+        builder.Services.AddSingleton(FactoryConfiguration.Users(builder.Configuration));
         builder.Services.AddInfrastructure(connectionString).AddProjects(connectionString)
             .AddExecution(connectionString, FactoryConfiguration.Agents(builder.Configuration));
         using var host = builder.Build();

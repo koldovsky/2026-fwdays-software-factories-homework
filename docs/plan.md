@@ -127,7 +127,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 
 | Step | Afterwards the factory can | Proof |
 | --- | --- | --- |
-| 12 · Production container | Run in Docker with one Linux user per task and keep its data on the persistent volume | An agent is refused when it opens a holdout test and another task's folder. Work continues after the container is replaced |
+| 12 · Production container · **implemented and proven offline** 27 December 2026 | [Run in Docker](../README.md#run-the-factory-in-docker) with one Linux user per task and keep its data on the persistent volume | With the stand-in, an agent was refused a holdout test and another task's folder, and the same attempt finished after the container was replaced. A real model in the container needs a go-ahead |
 | 13 · Delivery · go-ahead | Push the [integration branch](#task-merges-and-delivery), keep one external PR per top-level request, and merge into the target branch only after you approve the exact final commit | Several internal tasks produce one PR in your repository. A new commit requires fresh approval |
 | 14 · Several at once | Run independent tasks in parallel up to a limit, queue their merges, handle conflicts, wait or switch provider when a subscription runs out, and notify you when needed | Three tasks run while a fourth waits. A task whose base changed passes checks again before merging |
 
@@ -184,6 +184,7 @@ Three protections are not rare cases, so they stay: limits on time and attempts,
 | Rounds between author and reviewer | 7 | 3, then you decide |
 | Whether "create the tasks" uses a model | 11 | [No](#planning-a-new-project), ordinary code |
 | Whether Jira calls the factory or the factory asks Jira | 16 | The factory asks every minute or so. A webhook needs an address that Jira can reach from outside |
+| How the agent signs in inside the container | 12 | **Decided on 27 December 2026:** a subscription token from `claude setup-token`. Subscription or API key stays a setting of each project |
 | How tasks merge | 7.5 | **Decided:** automatic local integration on a branch in [the factory's own repository](#task-merges-and-delivery), and one external PR per top-level request in Step 13 |
 | Who pushes and opens the external PR | 13 | We propose that the controller handle publication as well as merging |
 

@@ -1,11 +1,15 @@
 using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Factory.Module.Projects.Contracts;
 using Factory.Module.Workflow.Contracts;
 
 namespace Factory.Api;
 
-// The factory's HTTP API. It has no login until the factory runs in Docker, so it serves only this computer.
+// The factory's HTTP API and panel. Without a password it serves only this computer. With one, which the container
+// requires, it serves whoever signs in.
 internal static class TaskApi
 {
     private static readonly JsonSerializerOptions Json = ProjectSettingsFile.Json;
@@ -17,8 +21,10 @@ internal static class TaskApi
         ModelTable? Models = null);
     private sealed record ChangeModels(Guid VersionId, ModelTable? Models);
 
-    public static void Map(WebApplication app, string dataDirectory)
+    public static void Map(WebApplication app, string dataDirectory, string? password)
     {
+        var expected = string.IsNullOrWhiteSpace(password)
+            ? null : SHA256.HashData(Encoding.UTF8.GetBytes(password));
         var api = app.MapGroup("").AddEndpointFilter(async (context, next) =>
         {
             var request = context.HttpContext.Request;
@@ -27,8 +33,14 @@ internal static class TaskApi
                 "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'";
             context.HttpContext.Response.Headers.XContentTypeOptions = "nosniff";
             var caller = context.HttpContext.Connection.RemoteIpAddress;
-            if (caller == null || !IPAddress.IsLoopback(caller))
+            if (expected == null && (caller == null || !IPAddress.IsLoopback(caller)))
                 return Results.StatusCode(StatusCodes.Status403Forbidden);
+            if (expected != null && !SignedIn(request, expected))
+            {
+                // The browser asks for the password itself and then sends it with every request of the panel.
+                context.HttpContext.Response.Headers.WWWAuthenticate = "Basic realm=\"Factory\", charset=\"UTF-8\"";
+                return Results.StatusCode(StatusCodes.Status401Unauthorized);
+            }
             // A web page open in a browser cannot send this type here without permission, so it cannot act for you.
             if (HttpMethods.IsPost(request.Method) && !request.HasJsonContentType())
                 return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
@@ -111,6 +123,20 @@ internal static class TaskApi
         api.MapPost("/tasks/{taskId:guid}/cancel",
             async (Guid taskId, IFactoryTasks tasks, CancellationToken token) =>
                 await tasks.CancelAsync(taskId, token) ? Results.Ok() : Results.Conflict());
+    }
+
+    // Basic authentication. Any user name is accepted. Comparing digests takes the same time for every guess.
+    private static bool SignedIn(HttpRequest request, byte[] expected)
+    {
+        if (!AuthenticationHeaderValue.TryParse(request.Headers.Authorization, out var header) ||
+            !"Basic".Equals(header.Scheme, StringComparison.OrdinalIgnoreCase) || header.Parameter == null)
+            return false;
+        var bytes = new byte[header.Parameter.Length];
+        if (!Convert.TryFromBase64String(header.Parameter, bytes, out var length))
+            return false;
+        var parts = Encoding.UTF8.GetString(bytes, 0, length).Split(':', 2);
+        return parts.Length == 2 &&
+            CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(parts[1])), expected);
     }
 
     private static async Task<T> ReadAsync<T>(HttpRequest request, CancellationToken token) =>

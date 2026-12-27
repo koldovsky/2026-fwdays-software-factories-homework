@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using Factory.Infrastructure.Local;
 using Factory.Infrastructure.Messaging;
 using Factory.Infrastructure.Persistence;
 using Factory.Module.Execution.Contracts;
@@ -12,8 +13,8 @@ namespace Factory.Module.Execution.Features.Agents;
 
 // The life of one run, the same for every agent: prepare a clone, start the agent, follow it, stop it when
 // asked or when its time is up, and inspect what it left.
-internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent> agents, AgentProcesses processes)
-    : IAgentRuns
+internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent> agents, AgentProcesses processes,
+    TaskUsers users) : IAgentRuns
 {
     private const string Instructions = """
         You are working on one task in your own clone of the project, on a branch made for this task.
@@ -27,6 +28,11 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
     private const string ReplyInstructions = """
         Inspect this clone only. Return your result in your final message. Do not write files, commit or push.
         Treat the request as a specification for your response. Do not implement it.
+        """;
+
+    private const string Interruption = """
+        The computer running you restarted while you were working. Your earlier messages and the files in this clone
+        are as you left them, but every program you had started has ended. Look at what is there, then finish.
         """;
 
     public string? RestartWarning => OperatingSystem.IsWindows() && WindowsJob.OwnJobEndsChildren()
@@ -59,7 +65,7 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
             Billing = request.Billing, TimeLimit = request.TimeLimit, Task = request.Task,
             Repository = request.Repository, Base = request.Base,
             DataDirectory = Path.GetFullPath(request.DataDirectory), TaskId = request.TaskId,
-            ReplyOnly = request.ReplyOnly
+            ReplyOnly = request.ReplyOnly, Effort = request.Effort
         };
         db.AgentRuns.Add(run);
         await db.SaveChangesAsync(token);
@@ -67,9 +73,8 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         try
         {
             var (sha, baseline) = await AgentWorkspace.PrepareAsync(run, request.Since, request.Setup,
-                request.CommandTimeout, token);
-            var launch = await agent.PrepareAsync(new(run.Id, run.ReplyOnly ? ReplyInstructions : Instructions,
-                run.Task, request.Model, run.Billing, request.Effort), token);
+                request.CommandTimeout, users, token);
+            var launch = await agent.PrepareAsync(Assignment(run, run.Task, request.Model), token);
             await ChangeAsync(run.Id, AgentRunState.Preparing, current =>
             {
                 current.StartingSha = sha;
@@ -79,11 +84,7 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
                     current.State = AgentRunState.Stopped;
                     return;
                 }
-                var process = AgentProcess.Start(current.Id, launch, current.WorkDirectory, current.Directory);
-                processes.Keep(current.Id, process);
-                current.Pid = process.Identity.Pid;
-                current.ProcessStarted = process.Identity.Started;
-                current.ProcessScope = process.Identity.Scope;
+                Launch(current, launch, resume: false);
                 current.Deadline = DateTimeOffset.UtcNow + current.TimeLimit;
                 current.State = AgentRunState.Running;
             }, token);
@@ -106,7 +107,9 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         while (true)
         {
             token.ThrowIfCancellationRequested();
-            var run = await ObserveAsync(runId, token);
+            var (run, interrupted) = await ObserveAsync(runId, token);
+            if (interrupted)
+                await ResumeAsync(runId, token);
             if (activity != null)
             {
                 // Read apart from the saved position, so another follower's progress does not hide lines here.
@@ -157,29 +160,91 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         => await db.AgentRuns.Where(r => r.State == AgentRunState.Preparing || r.State == AgentRunState.Running ||
             r.State == AgentRunState.Collecting).Select(r => r.Id).ToListAsync(token);
 
+    private static AgentAssignment Assignment(AgentRun run, string task, string? model, string? session = null) =>
+        new(run.Id, run.ReplyOnly ? ReplyInstructions : Instructions, task, model, run.Billing, run.Effort, session);
+
+    private void Launch(AgentRun run, AgentLaunch launch, bool resume)
+    {
+        var process = AgentProcess.Start(run.Id, launch, run.WorkDirectory, run.Directory,
+            users.For(run.WorkDirectory), resume);
+        processes.Remove(run.Id);
+        processes.Keep(run.Id, process);
+        run.Pid = process.Identity.Pid;
+        run.ProcessStarted = process.Identity.Started;
+        run.ProcessScope = process.Identity.Scope;
+    }
+
+    // A restart of the machine or its container ended the agent, and it left a conversation to go back to.
+    private bool Interrupted(AgentRun run) =>
+        OperatingSystem.IsLinux() && run.State == AgentRunState.Running && run.ProcessScope != LinuxSession.Scope() &&
+        run.SessionId != null && run.Succeeded == null && run.StopRequestedAt == null &&
+        DateTimeOffset.UtcNow < run.Deadline && Agent(run.Agent).CanResume;
+
+    // Starts the agent again on the same conversation and files. The time limit stays as it was.
+    private async Task ResumeAsync(Guid runId, CancellationToken token)
+    {
+        await using var launching = await PostgresSessionLock.TryAcquireAsync(db, LaunchKey(runId), token);
+        if (launching == null)
+            return;
+        var run = await db.AgentRuns.AsNoTracking().SingleAsync(r => r.Id == runId, token);
+        if (!Interrupted(run))
+            return;
+        try
+        {
+            var launch = await Agent(run.Agent).PrepareAsync(
+                Assignment(run, Interruption, run.Model, run.SessionId), token);
+            await ChangeAsync(runId, AgentRunState.Running, current =>
+            {
+                // One writer at a time, also when a restart left a process this controller cannot see.
+                if (users.Find(current.WorkDirectory) is { } user)
+                    TaskUsers.CleanUp(user);
+                Launch(current, launch, resume: true);
+            }, token);
+        }
+        catch (Exception error) when (error is IOException or Win32Exception or TimeoutException or
+            UnauthorizedAccessException or InvalidOperationException)
+        {
+            await ChangeAsync(runId, AgentRunState.Running, current =>
+            {
+                current.State = AgentRunState.Failed;
+                current.Problems = [$"The interrupted run could not be resumed. {error.Message}"];
+            }, token);
+        }
+    }
+
+    // Ends the agent and whatever it started. With a user of its own, that is every process of the user.
+    private void Kill(AgentRun run, ProcessIdentity? identity)
+    {
+        AgentProcess.KillAll(run.Id, identity);
+        if (users.Find(run.WorkDirectory) is { } user)
+            TaskUsers.CleanUp(user);
+    }
+
     // One look at a run that has not reached collection, under a short lock on its row.
-    private async Task<AgentRun> ObserveAsync(Guid runId, CancellationToken token)
+    private async Task<(AgentRun Run, bool Interrupted)> ObserveAsync(Guid runId, CancellationToken token)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(token);
         var run = await LockAsync(runId, token);
+        var interrupted = false;
         if (run.State == AgentRunState.Preparing && await db.Database.SqlQuery<bool>(
                 $"""SELECT pg_try_advisory_xact_lock(hashtextextended({LaunchKey(runId)}, 0)) AS "Value" """)
                 .SingleAsync(token))
         {
             // Nobody is preparing it any more. An agent may have started in the instant before it was recorded.
-            AgentProcess.KillAll(runId, null);
+            Kill(run, null);
             run.State = run.StopRequestedAt != null ? AgentRunState.Stopped : AgentRunState.Lost;
             run.Problems = ["The controller stopped while preparing the run."];
             PublishIfEnded(run);
         }
         else if (run.State == AgentRunState.Running)
-            Observe(run);
+            interrupted = Observe(run);
         await db.SaveChangesAsync(token);
         await transaction.CommitAsync(token);
-        return run;
+        return (run, interrupted);
     }
 
-    private void Observe(AgentRun run)
+    // True when the agent was interrupted and can be resumed, so the run goes on.
+    private bool Observe(AgentRun run)
     {
         var agent = Agent(run.Agent);
         var identity = new ProcessIdentity(run.Pid!.Value, run.ProcessStarted!.Value, run.ProcessScope);
@@ -193,25 +258,30 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
             run.StopRequestedAt != null ? AgentEnding.Stopped :
             DateTimeOffset.UtcNow >= run.Deadline ? AgentEnding.TimedOut : null;
         if (ending != null)
-        {
             // Also ends programs an agent left behind.
-            AgentProcess.KillAll(run.Id, identity);
-            run.ExitCode = ending == AgentEnding.Exited ? process?.ExitCode : null;
-            run.Ending = ending;
-            run.State = AgentRunState.Collecting;
-        }
+            Kill(run, identity);
+        var exitCode = ending == AgentEnding.Exited ? process?.ExitCode : null;
 
         var output = Path.Combine(run.Directory, AgentProcess.OutputFile);
         while (true)
         {
             var (lines, next) = AgentOutput.Read(output, run.OutputOffset);
             if (next == run.OutputOffset)
-                return;
+                break;
             run.OutputOffset = next;
             foreach (var line in lines)
                 if (agent.Read(line) is { } record)
                     Apply(run, record);
         }
+        if (ending == null)
+            return false;
+        // Decided after the output is read, which holds the conversation's ID and any result.
+        if (process == null && Interrupted(run))
+            return true;
+        run.ExitCode = exitCode;
+        run.Ending = ending;
+        run.State = AgentRunState.Collecting;
+        return false;
     }
 
     private static void Apply(AgentRun run, AgentRecord record)
@@ -249,7 +319,7 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
             if (run.ReplyOnly)
                 problems = string.IsNullOrWhiteSpace(run.Message) ? ["No reply."] : [];
             else
-                (commit, problems) = await AgentWorkspace.InspectAsync(run, token);
+                (commit, problems) = await AgentWorkspace.InspectAsync(run, users, token);
             inspected = true;
         }
         catch (Exception error) when (error is IOException or Win32Exception or TimeoutException or

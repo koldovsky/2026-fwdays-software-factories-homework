@@ -6,10 +6,11 @@ namespace Factory.Module.Execution.Features.Cli;
 // Controlled fixture only. Every child inherits the CLI's fresh session. The writer never spawns.
 internal static class LinuxSession
 {
+    // The next container can get the same namespace number, so when its first process started counts too.
     internal static string Scope()
     {
         var ns = new FileInfo("/proc/self/ns/pid").LinkTarget ?? throw new IOException("Missing PID namespace.");
-        return File.ReadAllText("/proc/sys/kernel/random/boot_id").Trim() + "/" + ns;
+        return $"{File.ReadAllText("/proc/sys/kernel/random/boot_id").Trim()}/{ns}/{Read(1).Start}";
     }
 
     internal static void RecordScope(string logs) => File.WriteAllText(Path.Combine(logs, "linux-scope"), Scope());

@@ -9,6 +9,9 @@ namespace Factory.Module.Execution.Features.Cli;
 internal sealed class LinuxAgent(int pid, SafeFileHandle handle) : CliProcess
 {
     internal override int Pid => pid;
+    // Readable for any user's process, unlike its executable, which a controller cannot see in a container once
+    // the child has become a task's user.
+    internal long Started => identity!.Value.Created;
     private (long Created, string Image)? identity;
     private Task<int?>? childExit;
 

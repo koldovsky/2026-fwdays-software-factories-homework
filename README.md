@@ -543,6 +543,46 @@ The factory keeps projects, tasks and runs in PostgreSQL. [appsettings.json](src
 
 The controller prepares the database itself. Both the server and the commands create it if it is missing and apply any new migration before doing anything else. The login needs the right to create databases, or an empty database that it owns. [How](src/Factory.Api/FactoryDatabase.cs). `dotnet ef` commands do not migrate the configured database.
 
+## Run the factory in Docker
+
+The [production image](Dockerfile) runs the controller and panel with Git, .NET, Node, Python, Claude Code and Codex. Its data is on a volume, and every task and check gets [its own Linux user](docs/architecture.md#step-12-of-the-plan--production-container). It uses your existing PostgreSQL. A project that needs a system package means extending the image.
+
+1. Create an empty database login on your PostgreSQL and allow connections from Docker. Copy [.env.example](.env.example) to `.env` and fill it in. Use a database that no factory outside this container uses.
+2. For subscription billing, run `claude setup-token` on your computer and put the token in `CLAUDE_CODE_OAUTH_TOKEN`. It lasts a year. For projects with API billing, set `ANTHROPIC_API_KEY`. You can set both.
+3. Put project repositories in `repositories/`, or point `FACTORY_REPOSITORIES` at their folder. Then start the factory.
+
+```powershell
+docker compose up -d --build
+```
+
+Open `http://localhost:5081` and sign in with any user name and your `Factory__Password`. A project's repository is `/factory/repositories/<name>`, or an address that needs no login. Each project's `billing` setting, `Subscription` or `Api`, decides which credential its agents get.
+
+To take the accepted work out of the volume, make a bundle and fetch from it. The project ID is in the panel, written here without dashes.
+
+```powershell
+docker compose exec factory git -C /data/factory/projects/<projectId>/candidates.git bundle create /tmp/work.bundle factory/work-in-progress
+docker compose cp factory:/tmp/work.bundle .
+git -C <your repository> fetch ../work.bundle factory/work-in-progress
+```
+
+**Check the isolation and a container replacement** with the stand-in agent. It needs Docker and Node, builds the image and uses a throwaway PostgreSQL. No model is called and nothing of yours is touched.
+
+```powershell
+node tests/container-proof.mjs
+```
+
+It drafts a private test, runs a task judged by it, and runs a task that tries to open that test, another task's folder, the factory's repository, evidence, settings and API. All must be refused. It then removes the container while an agent has an uncommitted file and starts a new one. The same attempt must resume and commit that file.
+
+What it does not protect or prove:
+
+- No real model has run in the container. That needs your go-ahead.
+- Agents and checks have network access. A candidate under a private test can send the test elsewhere. The database is protected by its password alone.
+- An agent can read its own token. Use the factory on code you trust.
+- Codex works with `CODEX_API_KEY` only. Task users have no ChatGPT login.
+- A resumed run keeps its time limit, which includes the downtime. A Codex run is not resumed and counts as a failed attempt.
+- Each check downloads its packages again. Memory and CPU are not limited per task.
+- The port is published on this computer only. A server needs TLS in front of it.
+
 ## Open Factory Control Room
 
 Build the [React panel](src/Factory.Panel) before building the API. Node and npm are needed only to build the panel. Run from the repository root.
