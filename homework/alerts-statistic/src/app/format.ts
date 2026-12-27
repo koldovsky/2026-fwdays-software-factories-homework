@@ -1,3 +1,5 @@
+import { Cause } from './alerts';
+
 const MONTHS = [
   'January',
   'February',
@@ -80,7 +82,29 @@ export function formatLength(ms: number): string {
 
 /** "4 March 2024, 01:30" from a Kyiv time `YYYY-MM-DD HH:mm:ss`. The seconds are cut off. */
 export function formatTime(kyiv: string): string {
-  return `${formatDay(kyiv.slice(0, 10))}, ${kyiv.slice(11, 16)}`;
+  return `${formatDay(kyiv.slice(0, 10))}, ${formatClock(kyiv)}`;
+}
+
+/** "01:30" from a Kyiv time `YYYY-MM-DD HH:mm:ss`. The seconds are cut off. */
+export function formatClock(kyiv: string): string {
+  return kyiv.slice(11, 16);
+}
+
+// In the order in which they are written.
+const CAUSE_TEXTS: Record<Cause, string> = {
+  missile: 'missile',
+  drone: 'drone',
+  ballistic: 'ballistic',
+  'massive-drone': 'massive drone',
+  misaligned: 'misaligned',
+};
+
+/** "missile, drone" from causes in any order, each given once, or "not specified" for none. */
+export function formatCauses(causes: readonly Cause[]): string {
+  const texts = Object.entries(CAUSE_TEXTS)
+    .filter(([cause]) => causes.includes(cause as Cause))
+    .map(([, text]) => text);
+  return texts.length ? texts.join(', ') : 'not specified';
 }
 
 /** "6 June 2024 – 9 June 2024" from the first and the last day, or one date if they are the same. */

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "US-010_r1_a7833d9d1de2",
+  "status": "PENDING_REVIEW",
+  "createdAt": "2026-12-27T01:13:11.286Z",
+  "story": {
+    "id": "US-010",
+    "path": "factory/stories/US-010.md",
+    "sha256": "b7a15c7250f4a8ad2a3105b3304bf1fadd0c2c7646ed36f02d4862ab7c9ba384"
+  },
+  "change": {
+    "sha256": "a7833d9d1de2c96451c0771b3ee1da88baa1ac85accd23d36d7e2e3b17fa1bf1",
+    "baseCommit": "e78603000ac7e67b0c6d4beef4bec793bbbd4e23",
+    "summary": "The tab \"Statistics for a date\" shows a date picker for complete days and, for a picked date, four figures and a list of its alerts with start, end, full duration and causes, or \"No alerts on this date.\". Decisions of the human that apply: \"Keep them cut\" (0018, point 2: times are cut to the minute, not rounded), \"C\" (0021, point 1: the typed forms of a date), an unknown cause is shown as \"misaligned\" (0011), and \"Allow it from now on\" (0023: temporary files and test drafts may be in the scratchpad of the Claude session).",
+    "files": [
+      {
+        "path": "alerts-statistic/src/app/alerts-of-day.ts",
+        "status": "added",
+        "sha256": "ac68b80749d55b00ed5aa1995fd57cd3eb14c515f5da8551e50857ef38027519"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.html",
+        "status": "modified",
+        "sha256": "9a67723434970297b31d6d25d9c68e5ff007f3b62678249333fe1be7949d95f8"
+      },
+      {
+        "path": "alerts-statistic/src/app/app.ts",
+        "status": "modified",
+        "sha256": "06ceaca079708c36007b1243eacbce5386ed6b536c846ce528bd257b10d5c4e6"
+      },
+      {
+        "path": "alerts-statistic/src/app/date-comparison.spec.ts",
+        "status": "modified",
+        "sha256": "58e1356f5b7e0225e3bc4a5539db355b248d63075de9eb406ccf03d174ca8224"
+      },
+      {
+        "path": "alerts-statistic/src/app/date-statistics.spec.ts",
+        "status": "added",
+        "sha256": "bf5df2952d6e7b6afe64c16fd4224337f958c217d8bb15d64f67e2a55cf8dbec"
+      },
+      {
+        "path": "alerts-statistic/src/app/date-statistics.ts",
+        "status": "added",
+        "sha256": "e8bef6e39cb60701252d9cde2cda0f3ca8863a24c6bfc97def681f8fd9242545"
+      },
+      {
+        "path": "alerts-statistic/src/app/format.ts",
+        "status": "modified",
+        "sha256": "97178b9d643fb0e8ad1e789d0d34f0eeb4fb8c60484f3a75347ad84274cffe3a"
+      },
+      {
+        "path": "alerts-statistic/src/app/questions.ts",
+        "status": "modified",
+        "sha256": "670d62425613756997827cefc13f59645d5665173549f5740a1a1b85d7438ac2"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "eslint",
+      "command": "npx --no -- eslint . --max-warnings=0",
+      "exitCode": 0,
+      "seconds": 9
+    },
+    {
+      "name": "typecheck",
+      "command": "npx --no -- ngc -p tsconfig.app.json --noEmit && npx --no -- tsc -p tsconfig.spec.json --noEmit",
+      "exitCode": 0,
+      "seconds": 8
+    },
+    {
+      "name": "unit-tests",
+      "command": "npx --no -- ng test --watch=false --reporters=default --reporters=json --output-file=reports/unit-tests.json",
+      "exitCode": 0,
+      "seconds": 29,
+      "passed": 534,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npx --no -- ng build",
+      "exitCode": 0,
+      "seconds": 10
+    }
+  ],
+  "evidence": {
+    "feCheckerReview": "factory/reviews/fe-checker/US-010_2_a7833d9d1de2.md",
+    "tddLog": "factory/logs/tdd.md",
+    "screenshots": [
+      "factory/reviews/screenshots/US-010_carried-over-live_a7833d9d1de2.png",
+      "factory/reviews/screenshots/US-010_causes-live_a7833d9d1de2.png",
+      "factory/reviews/screenshots/US-010_date-live_a7833d9d1de2.png",
+      "factory/reviews/screenshots/US-010_message-live_a7833d9d1de2.png",
+      "factory/reviews/screenshots/US-010_no-alerts-live_a7833d9d1de2.png",
+      "factory/reviews/screenshots/US-010_whole-day-live_a7833d9d1de2.png"
+    ]
+  },
+  "previousRequest": null
+}

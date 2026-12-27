@@ -193,3 +193,24 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `QUESTIONS` (`questions.ts`) | `41a9c6cce4da` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `8695f2d1e32a` |
 | `App` (`app.ts`) | `57eee30876b0` | `DC`: US-009-AC1, AC4, AC8; `YD`: US-008; `WR`: US-007; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8695f2d1e32a` |
 | template `app.html` (whole file) | `def2f3f4551c` | `DC`: US-009-AC1, AC4, AC8; `YD`: US-008-AC1, AC6; `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8695f2d1e32a` |
+
+## US-010
+
+`DS` = `date-statistics.spec.ts`, `DC` = `date-comparison.spec.ts`. Files are in `alerts-statistic/src/app/`. The screenshots `US-010_*-live_a7833d9d1de2.png` show this change.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `AlertsOfDay` (`alerts-of-day.ts`) | `69ae4268e820` | type check | `a7833d9d1de2` |
+| `alertsOfDay` (`alerts-of-day.ts`) | `d5f33f768872` | `DS`: US-010-AC4, AC5, AC6, AC7, AC9 | `a7833d9d1de2` |
+| `Figure` (`date-statistics.ts`) | `b99e83a23112` | type check | `a7833d9d1de2` |
+| `Statistics` (`date-statistics.ts`) | `41bbfd94c954` | type check | `a7833d9d1de2` |
+| `timeOn` (`date-statistics.ts`) | `6100a2af5373` | `DS`: US-010-AC5, AC6 | `a7833d9d1de2` |
+| `DateStatistics` (`date-statistics.ts`) | `36db61069187` | `DS`: US-010-AC1, AC4 to AC9, AC11 | `a7833d9d1de2` |
+| `formatTime` (`format.ts`) | `50cf43be0601` | `DS`: US-010-AC5, AC6; `alert-free-period.spec.ts`: US-006 | `a7833d9d1de2` |
+| `formatClock` (`format.ts`) | `44dabed4a1ea` | `DS`: US-010-AC5 (times cut to the minute) | `a7833d9d1de2` |
+| `CAUSE_TEXTS` (`format.ts`) | `3cdae29816ec` | `DS`: US-010-AC5, AC11 | `a7833d9d1de2` |
+| `formatCauses` (`format.ts`) | `0be1285dffab` | `DS`: US-010-AC5 (order, "not specified"), AC11 | `a7833d9d1de2` |
+| `DATE_STATISTICS` (`questions.ts`) | `645240372638` | `DS`: US-010-AC4 (own tab only); `app.spec.ts`: US-001-AC1, AC2 | `a7833d9d1de2` |
+| `QUESTIONS` (`questions.ts`) | `38a5f2c74e92` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `a7833d9d1de2` |
+| `App` (`app.ts`) | `4000f03f0d1d` | `DS`: US-010-AC1, AC4, AC10; `DC`: US-009; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `a7833d9d1de2` |
+| template `app.html` (whole file) | `9a6772343497` | `DS`: US-010-AC1, AC4, AC10; `DC`: US-009-AC1, AC4, AC8; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `a7833d9d1de2` |

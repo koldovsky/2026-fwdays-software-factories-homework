@@ -466,3 +466,19 @@ The notes are those of FE-maker for change `ca574e13d08b`: these eight mutants a
 | alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
 | alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
 | alerts-statistic/src/app/format.ts:123 | EqualityOperator: `part >= 0` | Survived | none needed: the line before has already returned for a `part` of 0, so `>=` and `>` are the same here |
+
+## US-010, change a7833d9d1de2
+
+- **Date:** 2026-12-27T00:49:26.476Z
+- **Story hash:** b7a15c7250f4a8ad2a3105b3304bf1fadd0c2c7646ed36f02d4862ab7c9ba384
+- **Change hash:** a7833d9d1de2c96451c0771b3ee1da88baa1ac85accd23d36d7e2e3b17fa1bf1
+- **Run:** Full run of src/app/alerts-of-day.ts (new file); src/app/app.ts (changed statements, lines 8-8, 11-23, 28-68); src/app/date-statistics.ts (new file); src/app/format.ts (changed statements, lines 1-2, 85-107); src/app/questions.ts (changed statements, lines 28-30, 31-42)
+- **Score:** 98.7% (75 of 76 mutants caught)
+- **Not usable:** 0
+- **Time:** 150 seconds
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/alerts-of-day.ts:24 | EqualityOperator: `startDay(alert) <= day` | Survived | none needed: `<=` differs from `<` only for an alert that started on the day, and the left side of the `\|\|`, `startDay(alert) === day`, is already true for it, so this side is not evaluated |

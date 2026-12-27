@@ -766,7 +766,9 @@ describe('App comparison of a date with yearly averages', () => {
 
     for (const label of OTHER_TABS) {
       app.select(label);
-      expect(app.input()).toBeNull();
+      // "Statistics for a date" has a date picker of its own; no date, total or table of the
+      // comparison.
+      expect(app.input() !== null).toBe(label === 'Statistics for a date');
       expect(app.dates()).toEqual([]);
       expect(app.totals()).toEqual([]);
       expect(app.headings().join()).not.toBe(HEADINGS.join());

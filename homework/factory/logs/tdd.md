@@ -1007,3 +1007,97 @@ They **passed at their first run** (`--filter=does.not.select.a.day`: 30 of 30).
 | `does.not.select.a.day` | `format.ts`: the ISO form has no `^` | 1 of 30 (AC3) | "on 2024-01-03" rewritten to "3 January 2024" |
 | `does.not.select.a.day` | `format.ts`: the dotted form has no `^` | 1 of 30 (AC3) | "on 03.01.2024" rewritten to "3 January 2024" |
 | `does.not.select.a.day` | `format.ts`: the dotted form has no `$` | 1 of 30 (AC3) | "03.01.2024 10:00" rewritten to "3 January 2024" |
+
+## US-010
+
+Story version b7a15c7250f4. The new tests are in `alerts-statistic/src/app/date-statistics.spec.ts` and go through `App`. `DS` below is the describe `App statistics for a date`; `TZ` stands for `on a computer set to <UTC, Europe/Kyiv, America/New_York, Pacific/Auckland>`.
+
+### Step 1: the date picker
+
+Red run before any code (`-- --include=src/app/date-statistics.spec.ts`), through the counter. Test file SHA-256 `2ba93cb166321c4a3d271d9d273a7efa14e82cb887439119509aa389e428e171`, 9 tests: 8 failed and 1 passed. Each failure is the test's own assertion: `the date field: expected null not to be null` or `the button of the calendar: expected null not to be null`, because the tab has no date picker.
+
+| Criterion | Test (name, without the describe) |
+| --- | --- |
+| US-010-AC1 | `shows the date picker and no statistics before a date is picked` |
+| US-010-AC2 | `allows in the calendar every date from 2 to 11 February 2024` |
+| US-010-AC2 | `does not allow %s in the calendar` (2 cases) |
+| US-010-AC3 | `shows the message and no statistics for "%s" in the empty field` (4 cases) |
+
+Passed at its first run: `DS > US-010-AC1: shows only the heading without a complete day`, a test of absence; see its deliberate break in step 3.
+
+### Step 2: the statistics
+
+Red run before the step 2 code (`-- --include=src/app/date-statistics.spec.ts`), with the step 1 code in place. Test file SHA-256 `94ebc578266cc5a341f294467192b29fc64f9e0ece6c01d6699282265cc5f5a2`, 55 tests: 46 failed, each on its own `toEqual`, because the tab shows no date heading, figures, list or text; the 9 test cases of step 1, unchanged, passed.
+
+| Criterion | Test (name, without the describe) | Failure |
+| --- | --- | --- |
+| US-010-AC1 | `shows nothing of a date after the field is emptied` | no statistics before emptying |
+| US-010-AC2 | `shows the date as a heading for the first and the last complete day` | no heading |
+| US-010-AC3 | `takes the statistics away when "%s" follows an allowed date` (4 cases) | no statistics for the allowed date |
+| US-010-AC3 | `gives the statistics of 8 February for "08.02.2024"` | no statistics |
+| US-010-AC4 | `shows the figures of 8 February 2024, picked in the calendar` | no heading, no figures |
+| US-010-AC4 | `counts an alert that starts at 00:00 as started on the date` | no figures |
+| US-010-AC4 | `takes the full duration into the average and the longest, and the part into the total` | no figures |
+| US-010-AC4 | `counts and lists an alert of no length at %s` (2 cases) | no statistics |
+| US-010-AC4 | `takes the longest alert also from between the first and the last one` | no figures |
+| US-010-AC4 | `rounds the duration of an alert that ends at %s to %s` (3 cases) | no figures |
+| US-010-AC4 | `calculates the figures from exact durations` | no figures |
+| US-010-AC4 | `shows the statistics on their own tab only, and the other tabs keep theirs` | no statistics |
+| US-010-AC5 | `lists the alerts of 8 February 2024` | no headings, no rows |
+| US-010-AC5 | `writes the causes in one order, whatever their order in the records` | no rows |
+| US-010-AC5 | `lists the earliest start first, for records %s` (2 cases) | no statistics |
+| US-010-AC5 | `cuts the times to the minute` | no rows |
+| US-010-AC5 | `writes an end at midnight after the date with its date` | no rows |
+| US-010-AC5 | `lists an alert that ends on the day of loading` | no statistics |
+| US-010-AC5 | `writes the times of the repeated hour as the source gave them` | no statistics |
+| US-010-AC5 | `TZ > shows the same for $dates.0 picked in the calendar and typed` (4 x 2 cases) | no statistics |
+| US-010-AC6 | `shows the carried-over alert of 9 February 2024` | no statistics |
+| US-010-AC6 | `counts an alert that ends one second after 00:00 as carried over` | no statistics |
+| US-010-AC6 | `gives all of %s to an alert over the whole date` (3 cases) | no statistics |
+| US-010-AC6 | `counts an alert that began before the first complete day` | no statistics |
+| US-010-AC7 | `shows that there was no alert on 5 February 2024, and no figures or list` | no heading, no text |
+| US-010-AC7 | `shows no alerts for the date on which an alert ends at 00:00` | no heading, no text |
+| US-010-AC8 | `shows only the results of the new date after another date` | no statistics |
+| US-010-AC9 | `shows no alerts for a date whose only alert has not ended` | no heading, no text |
+| US-010-AC11 | `shows "misaligned" for another cause, without its name` | no statistics |
+| US-010-AC11 | `writes "misaligned" once for two other causes` | no rows |
+
+**Change of an existing test**, after the step 1 code and planned in `design.md`: `date-comparison.spec.ts`, `US-009-AC4: shows the comparison on its own tab only, and the other tables stay on theirs` expected no date field on any other tab, and "Statistics for a date" now has a date picker. It now expects a field on that tab only; the checks that no date, total or table of the comparison is shown are unchanged. SHA-256 `58e1356f5b7e0225e3bc4a5539db355b248d63075de9eb406ccf03d174ca8224`.
+
+### Step 3: US-010-AC10, and deliberate breaks
+
+3 AC10 tests were added: `shows no date picker while the history is loading`, `shows no date picker after loading failed` and `shows no date picker during a retry, and shows it after success`. Test file SHA-256 `bf5df2952d6e7b6afe64c16fd4224337f958c217d8bb15d64f67e2a55cf8dbec`, 58 tests, which all breaks below used.
+
+**Passed at their first run**, each with the break in which exactly it fails (run of all 58 tests of the file):
+
+| Test (`DS`) | Break | Result |
+| --- | --- | --- |
+| `US-010-AC1: shows only the heading without a complete day` | `nodays`: `day-picker.ts` shows the field without a complete day | only this test failed, on its own `toBeNull` for the field |
+| `US-010-AC10: shows no date picker while the history is loading` | `loading`: the component gets days while none are loaded, and `app.html` shows it while loading, but not during a retry | only this test failed, on its own `toBeNull` |
+| `US-010-AC10: shows no date picker after loading failed` | `failed`: the same days, and `app.html` shows the component after a failure | only this test failed, on its own `toBeNull` |
+| `US-010-AC10: shows no date picker during a retry, and shows it after success` | `retry`: the same days, and `app.html` shows the component during a retry only | only this test failed, on its own `toBeNull` |
+
+No other test of US-010 passed at its first run: of the 9 tests of step 1, 8 were red before their code and 1 is the first above; the 46 tests of step 2 were all red before their code; the 3 of step 3 are the others above.
+
+**Breaks for what is left out** (decision 0013), against the final code, one run each through the counter (`-- --include=src/app/date-statistics.spec.ts --filter=<filter>`), each undone at once. After each, every file in `alerts-statistic/src/app/` had the same SHA-256 as before, and a run of the whole test file passed.
+
+| Break (`--filter`) | Broken | Failed | Failure |
+| --- | --- | --- | --- |
+| `US-010-AC10` | the component is outside the check of the loaded state and gets days while none are loaded | 3 of 3 | own `toBeNull`; the retry test on its `not.toBeNull` for the loading indicator, because its first button was then that of the calendar, not "Retry" |
+| `US-010-AC9` | `alerts-of-day.ts`: an unfinished alert counts up to the time of loading | 1 of 1 | own `toEqual` |
+| `US-010-AC7` | `alerts-of-day.ts`: an alert that ends exactly at 00:00 counts as carried over | 1 of 2 | own `toEqual` |
+| `US-010-AC6` | `alerts-of-day.ts`: a carried-over alert counts as started | 6 of 6 | own `toEqual` |
+| `US-010-AC5` | `alerts-of-day.ts`: a carried-over alert is missing | 12 of 16 | own `toEqual` |
+| `US-010-AC6` | the same | 6 of 6 | own `toEqual` |
+| `US-010-AC4` | `alerts-of-day.ts`: the total uses full durations | 3 of 11 | own `toEqual` |
+| `US-010-AC4` | `alerts-of-day.ts`: the total leaves out the carried-over part | 2 of 11 | own `toEqual` |
+| `US-010-AC4` | `alerts-of-day.ts`: average and longest use only the part on the date | 3 of 11 | own `toEqual` |
+| `US-010-AC5` | `format.ts`: times are rounded | 2 of 16 | own `toEqual` |
+| `US-010-AC11` | `alerts.ts`, `format.ts`: the source's name of an unknown cause is shown | 2 of 2 | own `toEqual` |
+| `US-010-AC11` | `alerts.ts`, `format.ts`: "misaligned" for each unknown cause | 2 of 2 | own `toEqual` |
+| `US-010-AC7` | `date-statistics.ts`: figures next to "No alerts on this date." | 2 of 2 | own `toEqual` |
+| `US-010-AC7` | `answer-table.ts`, `date-statistics.ts`: an empty list next to the text | 2 of 2 | own `toEqual` |
+| `US-010-AC8` | `date-statistics.ts`: the rows of earlier dates stay | 1 of 1 | own `toEqual` |
+| `US-010-AC3` | `date-statistics.ts`: the statistics stay after a text that is not allowed | 4 of 9 | own `toEqual` |
+| `US-010-AC1:` | `day-picker.ts`: nothing is emitted for an emptied field | 1 of 3 | own `toEqual` |
+| `own.tab.only` | `app.html`: the statistics are on every tab | 1 of 1 | own `toEqual` |

@@ -23,6 +23,8 @@ Create a new rule when one is needed, for example when a mistake repeats, a revi
 
 The workspace is `homework/`. Do not read or modify anything outside it, including the course files in the repository root.
 
+The only exception: the Claude roles and the main chat may use the scratchpad folder of their own Claude session for temporary files and drafts. Nothing in it is evidence: the final tests and all records are in `homework/`, and what a review relies on can be checked there. See [decision 0023](decisions/0023-temporary-files.md).
+
 | Path | Contents |
 | --- | --- |
 | `factory/` | Factory rules (`AGENTS.md`, `rules/`), FE-checker's definition (`roles/`), hooks, stories, decisions, reviews, handoff files, logs |
