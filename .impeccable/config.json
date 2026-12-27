@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/Factory.Panel/style.css"
+        ],
+        "createdAt": "2026-12-27T18:17:52.833Z",
+        "reason": "Assistant triage 2026-12-27: selected-tab underline on nav buttons that set border-radius:0"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/Factory.Api/wwwroot/main.css"
+        ],
+        "createdAt": "2026-12-27T18:17:53.049Z",
+        "reason": "Assistant triage 2026-12-27: selected-tab underline on nav buttons that set border-radius:0"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/Factory.Api/bin/Debug/net10.0/wwwroot/main.css"
+        ],
+        "createdAt": "2026-12-27T18:17:53.292Z",
+        "reason": "Assistant triage 2026-12-27: selected-tab underline on nav buttons that set border-radius:0"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "tests/Factory.WorkflowTests/bin/Debug/net10.0/wwwroot/main.css"
+        ],
+        "createdAt": "2026-12-27T18:17:53.495Z",
+        "reason": "Assistant triage 2026-12-27: selected-tab underline on nav buttons that set border-radius:0"
+      }
+    ]
+  }
+}

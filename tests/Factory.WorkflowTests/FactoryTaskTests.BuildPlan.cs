@@ -69,6 +69,15 @@ public partial class FactoryTaskTests
     public async Task BuildPlan_web_app_from_a_brief_to_checked_and_approved_integration()
     {
         var list = await CounterPlanAsync(gitHub: true);
+        async Task AssertPublishingBlockedAsync()
+        {
+            var response = await http.PostAsJsonAsync($"projects/{list.ProjectId}/publish", new { });
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Contains("final result", await response.Content.ReadAsStringAsync());
+            Assert.Null(await RemoteAsync(Integration));
+            Assert.False(File.Exists(PullRequestFile(list.ProjectId)));
+        }
+        await AssertPublishingBlockedAsync();
         var request = new { list.ProjectId, kind = "CreateTasks" };
         var results = await Task.WhenAll(Enumerable.Range(0, 2).Select(async _ =>
             (await http.PostAsJsonAsync("tasks", request)).EnsureSuccessStatusCode().Content));
@@ -89,7 +98,18 @@ public partial class FactoryTaskTests
         var clear = code.Single(t => t.PlanKey == "clear");
         var finalId = Assert.Single(board, t => t.Kind == TaskKind.FinalCheck).TaskId;
         await StopControllerAsync();
+        // Simulate a previous controller that allowed a publication before the plan was complete.
+        var old = Guid.NewGuid();
+        await ExecuteAsync($"""
+            INSERT INTO workflow.publications
+                (id, project_id, data_directory, repository, github_repository, base, state, step, check_id, history)
+            SELECT '{old}', project_id, data_directory, '{Remote.Replace("'", "''")}', 'test/counter', 'main',
+                'Active', 'Preparing', gen_random_uuid(), '[]'::jsonb
+            FROM workflow.agent_tasks WHERE id = '{finalId}'
+            """);
         await StartControllerAsync();
+        var stopped = await PublicationAsync(old, p => p.State == PublicationStatus.Stopped);
+        Assert.Contains("final result", stopped.History.Last().Text);
         await ApproveAsync(draft);
         var commands = await SettleAsync(shell.TaskId);
         Assert.Equal(TaskQuestionKind.Commands, commands.Question!.Kind);
@@ -103,6 +123,7 @@ public partial class FactoryTaskTests
         Assert.Empty((await GetAsync(add.TaskId)).Attempts);
         await ApproveAsync(skeleton);
         skeleton = await WaitAsync(shell.TaskId, Done);
+        await AssertPublishingBlockedAsync();
         var counting = await SettleAsync(add.TaskId);
         Assert.True(Done(counting), counting.Question?.Prompt);
         Assert.Equal(skeleton.CommitSha, counting.BaseSha);
@@ -122,6 +143,7 @@ public partial class FactoryTaskTests
         reset = await WaitAsync(clear.TaskId, Done);
         var final = await SettleAsync(finalId);
         Assert.Equal(TaskQuestionKind.FinalApproval, final.Question!.Kind);
+        await AssertPublishingBlockedAsync();
         Assert.Equal(draft.HoldoutVersion, final.HoldoutVersion);
         Assert.Equal(reset.CommitSha, Assert.Single(final.Attempts).CommitSha);
         Assert.Contains("counter.js", await http.GetStringAsync($"tasks/{finalId}/diff/1"));
@@ -140,6 +162,7 @@ public partial class FactoryTaskTests
         Assert.Equal(TaskQuestionKind.Check, failed.Question!.Kind);
         Assert.Equal(changed.CommitSha, failed.Attempts.Last().CommitSha);
         Assert.Equal("HoldoutFailed", failed.Attempts.Last().VerdictReason);
+        await AssertPublishingBlockedAsync();
         Assert.DoesNotContain(TaskAnswer.Approve, failed.Question.Answers);
         var repair = await SettleAsync(await TaskAsync(list.ProjectId, """
             write counter.js document.querySelector('#add').onclick = () => count.value++
@@ -156,6 +179,8 @@ public partial class FactoryTaskTests
         Assert.True(Done(final));
         Assert.Equal(await BranchAsync(final), final.CommitSha);
         Assert.Contains("Reset", await ShowAsync(final, "index.html"));
+        Assert.Null(await RemoteAsync(Integration));
+        Assert.Equal(0, await CountAsync("SELECT count(*) FROM workflow.publications WHERE state = 'Active'"));
         Assert.Equal(HttpStatusCode.Conflict,
             (await AnswerAsync(finalId, finalQuestion, TaskAnswer.Approve)).StatusCode);
         // The whole stage goes out as one pull request, judged by the stage's private checks too.

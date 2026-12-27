@@ -121,7 +121,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | --- | --- | --- |
 | 9 · Classification · **implemented and proven offline** 27 December 2026 | [Choose a model and reasoning level](../README.md#choose-models-by-task-rating) and decide which tasks need review | A typo and a data-model design used different models. A typo request that changed login code stopped for approval after AI review |
 | 10 · Planning · **implemented and proven offline** 27 December 2026 | Turn a description into a reviewed specification and task list. See [planning a new project](#planning-a-new-project) | The [scripted rehearsal](../README.md#plan-a-new-project) rejects each document with a comment, approves the revision and blocks coding until both merge |
-| 11 · Building the plan · **implemented offline** 27 December 2026 | [Create tasks from the approved list](../README.md#build-the-approved-plan), start each after its dependencies have merged, give each agent its part of the specification and check the whole at the end | The scripted [tally counter](../README.md#try-the-tally-counter-offline) goes from one brief to a skeleton, two features and a checked local result |
+| 11 · Building the plan · **implemented and proven offline** 27 December 2026 | [Create tasks from the approved list](../README.md#build-the-approved-plan), start each after its dependencies have merged, give each agent its part of the specification and check the whole at the end | The scripted [tally counter](../README.md#try-the-tally-counter-offline) went from one brief to a skeleton, two features and a checked local result. Add and Reset worked in the browser |
 
 ### Stage 5 · Daily use
 
@@ -207,6 +207,8 @@ The earlier question of what a crash means is answered by the new priorities: a 
 If the branch advances during the task, prepare a candidate against the new tip. Send conflicts back to an agent for resolution. Check and review the resulting SHA again before advancing the branch. A failed check or missing approval leaves the branch unchanged. Dependent tasks start from the integrated result. Step 14 adds a merge queue for parallel work.
 
 **Step 13 · External delivery.** With permission to publish, push the integration branch and update the same PR for the entire request. Run final checks on the combined work. The controller may merge into the target branch only after you approve the exact final SHA. A changed SHA needs fresh checks and approval. Internal merges grant no permission to push, merge the external PR or release.
+
+**Owner decision · 27 December 2026.** For a planned project, wait for Step 11 final approval before even opening a pull request. The owner then permits publication separately. The merge still needs approval of the published SHA.
 
 **What the owner wants from it** (27 December 2026). A new medium or large project gets one PR to the main branch per stage, such as a proof of concept, merged after approval. An existing project gets every feature merged separately, after approval, which is Stage 6. The factory has one plan per project so far, so a stage is the whole plan. **Proposed later step:** plan a second stage, such as an MVP after the proof of concept, on the same project.
 

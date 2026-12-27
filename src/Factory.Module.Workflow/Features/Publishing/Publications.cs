@@ -18,6 +18,8 @@ internal sealed class Publications(WorkflowDbContext db, IProjectRegistry projec
         var source = current.Settings.Source;
         var gitHub = source?.FindGitHubRepository() ?? throw new ArgumentException(
             "Only a project on GitHub can be published. Register it with its GitHub address.");
+        if (source.Brief != null && !await PublicationAdvance.PlanApprovedAsync(db, projectId, token))
+            throw new ArgumentException(PublicationAdvance.PlanRequired);
         if (source.Checks.Count == 0)
             throw new ArgumentException("The project has no check commands, so nothing can be checked for publication.");
         var directory = Path.GetFullPath(dataDirectory);

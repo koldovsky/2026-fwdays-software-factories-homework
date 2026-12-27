@@ -18,6 +18,13 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
     // How often an idle publication asks GitHub whether the pull request or the target branch changed.
     private static readonly TimeSpan LookEvery = TimeSpan.FromMinutes(1);
 
+    internal const string PlanRequired = "Approve the plan's final result before publishing to GitHub.";
+
+    // Only the owner's approval of the current, checked integration commit marks FinalCheck Done.
+    internal static Task<bool> PlanApprovedAsync(WorkflowDbContext db, Guid projectId, CancellationToken token) =>
+        db.FactoryTasks.AnyAsync(t => t.ProjectId == projectId && t.Kind == TaskKind.FinalCheck &&
+            t.Stage == TaskStage.Done && t.State == TaskState.Active, token);
+
     public async Task AdvancePendingAsync(CancellationToken token)
     {
         var active = await db.Publications.AsNoTracking().Where(p => p.State == PublicationStatus.Active)
@@ -68,6 +75,13 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
             return;
         }
 
+        // A controller upgrade can find a permission granted while a plan was still incomplete.
+        // Retire that permission before any GitHub call. Finishing the plan alone must never start a push.
+        if (source.Brief != null && !await PlanApprovedAsync(db, publication.ProjectId, token))
+        {
+            await ChangeAsync(publication, locked => locked.Finish(PublicationStatus.Stopped, PlanRequired), token);
+            return;
+        }
         var candidates = IntegrationRequest.Candidates(publication.DataDirectory, publication.ProjectId);
         if (await LookAsync(publication, candidates, token) || publication.QuestionId != null)
             return;
@@ -274,8 +288,6 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
                 token);
         }
 
-        var unfinished = await db.FactoryTasks.AnyAsync(t => t.ProjectId == publication.ProjectId &&
-            t.Kind == TaskKind.FinalCheck && t.State != TaskState.Cancelled && t.Stage != TaskStage.Done, token);
         await ChangeAsync(publication, locked =>
         {
             locked.PublishedSha = sha;
@@ -286,7 +298,6 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
             locked.Record($"Pushed {sha} to pull request #{request.Number}.");
             locked.Ask($"{request.Url} holds commit {sha}. It passed the project's checks" +
                 (locked.HoldoutVersion == null ? "" : " and the approved private checks") + ". " +
-                (unfinished ? "The plan's final check has not passed yet. " : "") +
                 $"Approve to move '{locked.Base}' to exactly this commit. Newer accepted work, or a change of " +
                 $"'{locked.Base}', replaces this question.");
         }, token);

@@ -17,8 +17,8 @@ const steps: Record<string, string> = { Preparing: "Preparing the commit", Check
   Pushing: "Pushing to GitHub", Approval: "Waiting for your approval", Merging: "Moving the target branch" }
 const ended = { Merged: "Last pull request merged", Closed: "Pull request closed", Stopped: "Publishing stopped" }
 
-export function PublicationCard({ project, publication, name, update }: {
-  project?: Project, publication?: Publication, name?: string, update: () => void
+export function PublicationCard({ project, publication, name, awaitingPlan, update }: {
+  project?: Project, publication?: Publication, name?: string, awaitingPlan?: boolean, update: () => void
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
@@ -49,10 +49,11 @@ export function PublicationCard({ project, publication, name, update }: {
         {value === "Approve" ? "Approve merge into " + active.base : value === "Stop" ? "Stop publishing" : value}</button>)}
       {active && !active.question && active.step !== "Merging" && <button className="stop" disabled={busy}
         onClick={() => send("/publications/" + active.publicationId + "/stop", {})}>Stop publishing</button>}
-      {!active && project && <button disabled={busy} onClick={() => send("/projects/" + project.projectId + "/publish", {})}>
+      {!active && project && <button disabled={busy || awaitingPlan} onClick={() => send("/projects/" + project.projectId + "/publish", {})}>
         <Upload/>Publish accepted work</button>}
     </div>
-    {!active && project && <small>Allows one pull request. Later accepted work goes to it until it is merged or closed.</small>}
+    {!active && project && <small>{awaitingPlan ? "Approve the plan’s final result before publishing to GitHub." :
+      "Allows one pull request. Later accepted work goes to it until it is merged or closed."}</small>}
     {!!publication?.history.length && <details><summary>History</summary>
       {publication.history.map((event,i) => <p key={i}><time>{date(event.at)}</time> {event.text}</p>)}
     </details>}

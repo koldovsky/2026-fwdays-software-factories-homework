@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 10 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 13 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
@@ -594,6 +594,16 @@ Windows verification passed the TypeScript panel build, the .NET solution build 
 
 In the offline browser rehearsal the KBD-01 specification went from `96df4719` to `25169949` after requesting preservation of spaces. The list went from `6e836540` to `4a7771eb` after requesting mixed input tests. The 390 px view showed both documents. No coding task appeared until explicitly requested. The recorded Python answer started on `4a7771eb`. Both project commands, the disposable synthetic private check and scripted Codex review passed. Approval merged `7bf8ba8a` locally. The browser, controller and disposable cluster were closed. No paid providers or permanent database were used. This confirms workflow behavior only. The stand-ins use fixed example documents and cannot demonstrate live planning or reviewer quality.
 
+## Plan Step 11 · Building the plan · 27 December 2026
+
+The owner chose to run each private check when all tasks covering its criterion have merged or are under test, then repeat the full suite on the combined project. [Create tasks](../README.md#build-the-approved-plan) reads both documents from the approved list SHA. A Workflow migration adds the plan metadata and unique key per project. The explicit start lets the owner choose when to begin private drafting. Approving that draft releases the skeleton. The first task proposes commands if needed. The controller asks before running them and saves them on merge approval.
+
+The [implementation](architecture.md#step-11-of-the-plan--building-the-plan) orders contributors to a shared criterion by list order. High risk and missing private coverage require owner review alongside the usual fixed rules. Scope is limited in prompts. The plan files remain in Git. Stopping a generated prerequisite blocks dependent work permanently.
+
+Before Steps 12 and 13, Windows passed 20 focused tests with disposable PostgreSQL after the architecture test caught a generated public migration and it was made internal. [The counter cases](../tests/Factory.WorkflowTests/FactoryTaskTests.BuildPlan.cs) exercised concurrent creation, restart, separate command and merge approvals, shared criteria and uncovered work. A separate task regressed the counter while the final decision was pending. The stale approval triggered fresh checks, the suite failed and a repair needed a new approval.
+
+After Steps 12 and 13 the owner asked to continue verification. In the [offline panel](../README.md#try-the-tally-counter-offline), approved specification `6426b77b` and list `2c7b43fb` produced three coding tasks. The skeleton waited for approval of two disposable private checks, then its commands and merge. Count merged automatically. Clear required approval for high risk. The final review showed both project commands and both private checks passing on `78bff82d`. At a 390 px viewport the committed app displayed 0, 1, 2 and 0 after two Add clicks and Reset. The KBD-01 replay passed both Python commands and a disposable synthetic private check on `21c88911`. Closed the browser and stopped the temporary server and cluster. These are scripted proofs. The live Step 6 draft remains pending.
+
 ## Plan Step 12 · Production container · 27 December 2026
 
 The factory [runs in Docker](../README.md#run-the-factory-in-docker) with a Linux user for each task and check. The [design notes](architecture.md#step-12-of-the-plan--production-container) say who can read what. Choices made while building, open to change: the API asks for a password and accepts any user name, the panel is published on this computer at port 5081, the container uses the existing PostgreSQL with a database of its own, Codex works there with an API key only, and the old rehearsals refuse to start there.
@@ -612,6 +622,18 @@ Verified offline, with a local bare repository as GitHub and a stand-in for `gh`
 
 Not shown: any contact with the real GitHub or the real `gh`, its branch protection, or whether it marks the pull request merged.
 
+## Steps 11 and 13 · Approval before publication · 27 December 2026
+
+The owner requires approval of the [whole plan](../README.md#build-the-approved-plan) before even opening a pull request. A project with a brief needs FinalCheck Done before the factory accepts a publish request. Passing checks alone is insufficient. A worker finding an earlier active publication for an unfinished plan stops it before contacting GitHub. Once the owner approves the local result, publishing and moving the target branch still need separate decisions. Manual projects keep the Step 13 behavior.
+
+On Windows the TypeScript panel and .NET solution built successfully. All 19 focused tests passed with disposable PostgreSQL. [The counter test](../tests/Factory.WorkflowTests/FactoryTaskTests.BuildPlan.cs) rejected early publication before task creation, after the skeleton, at final review and after a regression. The worker retired an old permission on restart. After local approval a separate publication ran the private checks and delivered the approved SHA to the local GitHub stand-in. The other cases included shared criteria, manual publication, architecture and validation. In the browser, simulated API responses confirmed that Publish stayed disabled for pending and cancelled plans, became available after approval and remained available for a manual project. The browser and test cluster were closed. No paid calls, real GitHub operations or permanent database changes. No OS-specific changes. The full database suite and Linux were not rerun for this follow-up.
+
+```powershell
+npm --prefix src/Factory.Panel run build
+dotnet build Factory.slnx
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.BuildPlan_|FullyQualifiedName~ArchitectureTests|FullyQualifiedName~ValidationTests|FullyQualifiedName~Publishing_keeps_one_pull_request|FullyQualifiedName~Publishing_is_refused"
+```
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. [Step 11 · building the plan](plan.md#stage-4--whole-projects-from-a-description) is implemented but not fully tested, and on 27 December 2026 the owner asked to leave it as is. [Step 12 · the production container](plan.md#stage-5--daily-use) is implemented and proven offline, and so is Step 13 · delivery. Next is Step 14 · several at once. Any live trial, including Steps 7, 10, 11, 12 and 13, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. Steps 11 through 13 are implemented and proven offline. Next is [Step 14 · several at once](plan.md#stage-5--daily-use). Any live trial, including Steps 7, 10, 11, 12 and 13, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.

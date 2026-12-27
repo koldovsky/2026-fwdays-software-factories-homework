@@ -91,6 +91,8 @@ function Room() {
             <button onClick={() => setEditing(p)}>Edit models</button>
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
             {(onGitHub(p) || publicationOf(p.projectId)) && <PublicationCard project={onGitHub(p) ? p : undefined}
+              awaitingPlan={!!p.source.brief && !all.some(t => t.projectId === p.projectId &&
+                t.kind === "FinalCheck" && t.stage === "Done" && t.state === "Active")}
               publication={publicationOf(p.projectId)} update={updated}/>}
             {p.source.setup && <code>Setup · {p.source.setup}</code>}
             {p.source.checks.map((command,i) => <code key={i}>{command}</code>)}

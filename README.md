@@ -823,8 +823,9 @@ The controller can keep one pull request with the accepted work and move your ta
 - A project whose `repository` is the GitHub repository itself, because that is where the factory pushes. An address on github.com is recognised. For another way to reach it, such as an SSH host alias, add `"github": "owner/name"`. A project registered with a local path has to be registered again.
 - [GitHub CLI](https://cli.github.com/) signed in (`gh auth login`), and Git able to push with your saved login (`gh auth setup-git` for HTTPS).
 - Check commands and at least one finished task.
+- For a project registered with a brief, **Approve final result** on [Check the whole project](#build-the-approved-plan) first. Even a passing final check waits for that approval. A stopped final task keeps publication blocked.
 
-Press **Publish accepted work** on the project in the [panel](#open-factory-control-room), or send `POST /projects/{projectId}/publish` with `{}`. That permits one pull request. Nothing reaches GitHub before it.
+Press **Publish accepted work** on the project in the [panel](#open-factory-control-room), or send `POST /projects/{projectId}/publish` with `{}`. That permits one pull request. Final approval alone never publishes anything. Moving the target branch still needs a separate merge approval.
 
 | Step | What happens |
 | --- | --- |
