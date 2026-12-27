@@ -2,7 +2,8 @@
 // the records do not back is a failing test. It reads the real folder and writes nothing. It
 // fails until a human has approved, `evidence` has written proof/ and the texts are filled in.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { editable, readCandidate } from '../lib/check.mjs';
@@ -10,7 +11,7 @@ import { REASONS, controlDigest, factoryDigest, treeDigest, walk } from '../lib/
 import { price } from '../lib/evidence.mjs';
 import { renderPage } from '../lib/page.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
-import { REAL_ROOT, json, read } from './helpers.mjs';
+import { REAL_ROOT, changeJson, json, putJson, read, tempDir } from './helpers.mjs';
 
 const REPOSITORY = join(REAL_ROOT, '..');
 const TEXTS = {
@@ -23,8 +24,8 @@ const load = path => {
   return json(here(path));
 };
 
-const rows = () => {
-  const found = [...read(TEXTS.assessment).matchAll(/^- (\d\.\d) \| (0|1|2|н\/з) \| (.*)$/gm)]
+const rows = (text = read(TEXTS.assessment)) => {
+  const found = [...text.matchAll(/^- (\d\.\d) \| (0|1|2|н\/з) \| (.*)$/gm)]
     .map(([, principle, score, note]) => ({ principle, score, note: note.trim() }));
   assert.equal(new Set(found.map(row => row.principle)).size, 35);
   assert.equal(found.length, 35);
@@ -37,22 +38,39 @@ const records = (folder, prefix) => existsSync(here(folder))
   ? readdirSync(here(folder)).filter(name => new RegExp(`^${prefix}-\\d+\\.json$`).test(name)).map(name => json(here(`${folder}/${name}`)))
   : [];
 
+function assertTwos(found, drills) {
+  const twos = found.filter(row => row.score === '2');
+  assert.ok(twos.length > 0);
+  for (const { principle, note } of twos) {
+    const named = [...new Set(note.match(/\bD\d\d[a-z]?/g) ?? [])];
+    assert.ok(named.length > 0, `${principle} names no drill`);
+    for (const name of named) {
+      const lines = drills.filter(drill => drill.id === name || new RegExp(`^${name}[a-z]$`).test(drill.id));
+      assert.ok(lines.length > 0, `${principle}: ${name} is not in proof/drills.json`);
+      for (const line of lines) {
+        assert.equal(line.status, 'pass', `${principle}: ${line.id} did not pass`);
+        assert.ok(line.principles.includes(principle), `${line.id} does not list ${principle}`);
+      }
+    }
+  }
+}
+
 describe('scores', () => {
   test('every score of 2 names a drill that passed and lists that principle', () => {
+    assertTwos(rows(), load('proof/drills.json').drills);
+  });
+
+  test('control: a score of 2 on a wrong drill, on none, or on a failed one is refused', () => {
+    const text = read(TEXTS.assessment);
     const { drills } = load('proof/drills.json');
-    const twos = scored('2');
-    assert.ok(twos.length > 0);
-    for (const { principle, note } of twos) {
-      const named = [...new Set(note.match(/\bD\d\d[a-z]?/g) ?? [])];
-      assert.ok(named.length > 0, `${principle} names no drill`);
-      for (const name of named) {
-        const lines = drills.filter(drill => drill.id === name || new RegExp(`^${name}[a-z]$`).test(drill.id));
-        assert.ok(lines.length > 0, `${principle}: ${name} is not in proof/drills.json`);
-        for (const line of lines) {
-          assert.equal(line.status, 'pass', `${principle}: ${line.id} did not pass`);
-          assert.ok(line.principles.includes(principle), `${line.id} does not list ${principle}`);
-        }
-      }
+    const line = /^- 6\.4 \| 2 \| .*$/m;
+    assert.match(text, line);
+    for (const note of ['booking-factory/proof/drills.json: D12', 'booking-factory/proof/drills.json: D99', 'booking-factory/summary.html']) {
+      assert.throws(() => assertTwos(rows(text.replace(line, `- 6.4 | 2 | ${note}`)), drills), assert.AssertionError, note);
+    }
+    for (const name of ['D51', 'D52', 'D54']) {
+      const failed = drills.map(drill => drill.id === name ? { ...drill, status: 'fail' } : drill);
+      assert.throws(() => assertTwos(rows(text), failed), assert.AssertionError, name);
     }
   });
 
@@ -259,5 +277,200 @@ describe('the committed page', () => {
     assert.ok(existsSync(here('summary.html')), 'summary.html does not exist: run approve, evidence and page first');
     assertPageCounts(REAL_ROOT);
     assert.equal(read(here('summary.html')), await renderPage(REAL_ROOT), 'summary.html differs from the records: run page');
+  });
+});
+
+// --- the sentences of the texts that carry numbers ---------------------------------------------
+
+// A digest that is in some record satisfies the test above in any sentence. These sentences are
+// compared with the one record each of them speaks of.
+const short = digest => digest.slice(0, 12);
+function recorded() {
+  const releases = records('released', 'release').filter(record => record.state === 'FINISHED')
+    .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
+  return {
+    control: controlDigest(REAL_ROOT),
+    demos: ['defective', 'fixed'].map(name => load(`proof/demo-${name}.json`)),
+    attempt: load('proof/executor/attempt-1.json'),
+    release: releases.at(-1),
+    check: load('proof/released/check-1.json'),
+    drills: load('proof/drills.json').drills,
+    totals: read(here('summary.html')).match(/data-rule="total"/g).length
+  };
+}
+
+const counts = record => record.groups.map(group => `${group.passed}/${group.total}`);
+const escaped = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// "D05a, D05b" and "D41a–c" in the first column of the drill table of the README.
+const idsOf = cell => cell.replace(/(D\d\d)([a-z])–([a-z])/, (whole, id, from, to) => Array.from(
+  { length: to.charCodeAt(0) - from.charCodeAt(0) + 1 }, (_, i) => id + String.fromCharCode(from.charCodeAt(0) + i)).join(', '))
+  .split(', ');
+const sorted = list => [...new Set(list)].sort().join(' ');
+
+function textProblems({ readme, assessment }, found) {
+  const problems = [];
+  const need = (text, pattern, what) => { if (!pattern.test(text)) problems.push(what); };
+  for (const demo of found.demos) {
+    const [open, hidden] = counts(demo);
+    need(readme, new RegExp(`^${demo.verdict} +${escaped(demo.reason ?? '-')}  candidate ${short(demo.candidateDigest)}  control ${
+      short(found.control)}  public ${open}  holdout ${hidden}${demo.failedChecks.map(id => `  ${id}`).join('')}$`, 'm'), `the ${demo.verdict} line`);
+  }
+  const current = [...readme.matchAll(/чинний control `([0-9a-f]+)`/g)];
+  if (!current.length || current.some(([, digest]) => digest !== short(found.control))) problems.push('the current control digest');
+  const [open, hidden] = counts(found.attempt);
+  need(readme, new RegExp(`\`${found.attempt.verdict}\`, відкриті ${open}, holdout ${hidden}, кандидат \`${
+    short(found.attempt.candidateDigest)}\`, control \`${short(found.attempt.controlDigest)}\``), 'the row of the real run');
+  need(readme, new RegExp(`Справжній агент: \`${found.attempt.verdict}\`, кандидат \`${short(found.release.candidateDigest)}\``), 'the real agent line');
+  const [checkOpen, checkHidden] = counts(found.check);
+  need(readme, new RegExp(`proof/released/check-1\\.json\`: \`${found.check.verdict}\`, відкриті ${checkOpen}, holdout ${checkHidden}, control \`${
+    short(found.check.controlDigest)}\``), 'the sentence on the check of the released code');
+
+  const lines = found.drills.filter(drill => drill.id !== 'BASE');
+  const numbers = new Set(lines.map(drill => drill.id.slice(0, 3))).size;
+  need(readme, new RegExp(`${numbers} дрил(?:ів)?, ${found.drills.length} рядк(?:и|ів) разом із BASE`), 'the number of drills');
+  const listed = [];
+  for (const [, cell, codes, principles] of readme.matchAll(/^\| (D\d\d[^|]*?) \|[^|]*\| ([^|]*?) \| ([\d., ]+?) \|$/gm)) {
+    const ids = idsOf(cell);
+    listed.push(...ids);
+    const of = lines.filter(drill => ids.includes(drill.id));
+    const shown = [...codes.matchAll(/`([A-Z_]+)`/g)].map(match => match[1]).filter(code => REASONS.includes(code));
+    if (shown.length && sorted(shown) !== sorted(of.map(drill => drill.expected))) problems.push(`the codes of ${cell}`);
+    if (sorted(principles.split(', ')) !== sorted(of.flatMap(drill => drill.principles))) problems.push(`the principles of ${cell}`);
+  }
+  if ([...listed].sort().join() !== lines.map(drill => drill.id).sort().join()) problems.push('the list of drills');
+
+  for (const [name, text] of [['README.md', readme], ['factory-assessment.md', assessment]]) {
+    const totals = [...text.matchAll(/(\d+) підсумк/g)];
+    if (!totals.length || totals.some(([, value]) => Number(value) !== found.totals)) problems.push(`${name}: the number of recounted totals`);
+  }
+  need(readme, new RegExp(`Кодів причин ${REASONS.length}\\.`), 'the number of reason codes');
+  const without = found.drills.find(drill => drill.id === 'D54')?.without?.observed;
+  need(assessment, new RegExp(`перерахунок вимкнено: ${without}\\)`), 'what D54 showed with the recount switched off');
+  return problems;
+}
+
+describe('the numbers in the texts are those of their records', () => {
+  const texts = () => ({ readme: read(TEXTS.readme), assessment: read(TEXTS.assessment) });
+
+  test('README.md and factory-assessment.md', () => {
+    assert.deepEqual(textProblems(texts(), recorded()), []);
+  });
+
+  const wrong = [
+    ['readme', 'holdout 23/24  H04', 'holdout 24/24  H04'],
+    ['readme', 'чинний control `', 'чинний control `0'],
+    ['readme', 'holdout 24/24, кандидат', 'holdout 23/24, кандидат'],
+    ['readme', 'Справжній агент: `ACCEPTED`, кандидат `', 'Справжній агент: `ACCEPTED`, кандидат `0'],
+    ['readme', 'check-1.json`: `ACCEPTED`', 'check-1.json`: `REJECTED`'],
+    ['readme', '31 дрил,', '32 дрил,'],
+    ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `STOPPED` | 1.1 |'],
+    ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `APPROVAL_STALE` | 6.4 |'],
+    ['readme', /^\| D52 \|.*\n/m, ''],
+    ['readme', '16 підсумків', '17 підсумків'],
+    ['assessment', '16 підсумків', '15 підсумків'],
+    ['readme', 'Кодів причин 48.', 'Кодів причин 47.'],
+    ['assessment', 'перерахунок вимкнено: ALLOWED', 'перерахунок вимкнено: PAGE_MISMATCH']
+  ];
+  test('control: each wrong sentence is found', () => {
+    for (const [name, from, to] of wrong) {
+      const changed = texts();
+      changed[name] = changed[name].replace(from, to);
+      assert.notEqual(changed[name], texts()[name], `${from} is not in the text`);
+      assert.ok(textProblems(changed, recorded()).length > 0, `${from} -> ${to}`);
+    }
+  });
+});
+
+// --- the checks of the released code, and the page in a copy -----------------------------------
+
+const PARTS = ['factory.mjs', 'lib', 'pack', 'permits', 'proof', 'released', 'summary.html'];
+// The committed folder somewhere else, under another name.
+function relocated() {
+  const root = join(tempDir('factory-relocated-'), 'elsewhere');
+  mkdirSync(root);
+  for (const part of PARTS) cpSync(here(part), join(root, part), { recursive: true });
+  return root;
+}
+
+describe('the checks of the released code', () => {
+  test('one record for each candidate and control digest, never of anything but the released code', () => {
+    const checks = records('proof/released', 'check');
+    assert.ok(checks.length > 0);
+    assert.equal(new Set(checks.map(check => `${check.candidateDigest} ${check.controlDigest}`)).size, checks.length);
+    const releases = records('released', 'release').map(record => record.candidateDigest);
+    for (const check of checks) {
+      assert.deepEqual([check.role, check.state, check.schema], ['released', 'FINISHED', 1]);
+      assert.equal(check.requirement, json(here('pack/policy.json')).requirement);
+      assert.ok(releases.includes(check.candidateDigest), 'a check of something that was never released');
+      assert.ok(existsSync(here(`proof/released/check-${check.check}.json`)), 'the number is not that of the file');
+    }
+  });
+
+  test('the check under the current rules accepts the released bytes with every case passed', () => {
+    const current = records('proof/released', 'check').filter(check => check.controlDigest === controlDigest(REAL_ROOT));
+    assert.equal(current.length, 1);
+    const [check] = current;
+    const release = records('released', 'release').filter(record => record.state === 'FINISHED').at(-1);
+    assert.equal(check.candidateDigest, release.candidateDigest);
+    const bytes = new Map(walk(here(check.candidateDir)).map(({ path }) => [path, readFileSync(here(`${check.candidateDir}/${path}`))]));
+    assert.equal(treeDigest(bytes), check.candidateDigest);
+    assert.deepEqual([check.verdict, check.reason, check.failedChecks, check.breaches, check.counterexample], ['ACCEPTED', null, [], [], null]);
+    const open = json(here('pack/target/public-cases.json')).cases;
+    const hidden = json(here('pack/holdout-cases.json')).cases;
+    assert.deepEqual(check.groups.map(({ name, passed, total }) => [name, passed, total]),
+      [['public', open.length, open.length], ['holdout', hidden.length, hidden.length]]);
+    // What an answer of the record repeats is public: no hidden input is in it.
+    const inputs = [...check.feedback.matchAll(/^input (.*) -> your answer /gm)].map(([, input]) => input);
+    for (const input of inputs) assert.ok(open.some(item => JSON.stringify(item.args) === input), input);
+  });
+
+  test('price does not count a check as an attempt; control: an attempt record changes it', () => {
+    const root = relocated();
+    const before = price(root);
+    rmSync(join(root, 'proof', 'released'), { recursive: true });
+    assert.deepEqual(price(root), before);
+    assert.deepEqual(price(REAL_ROOT), before);
+    const attempt = json(join(root, 'proof', 'executor', 'attempt-1.json'));
+    putJson(join(root, 'proof', 'executor', 'attempt-2.json'), { ...attempt, attempt: 2 });
+    assert.notDeepEqual(price(root), before);
+  });
+});
+
+describe('the committed page in another place', () => {
+  const page = () => read(here('summary.html'));
+
+  test('a copy under another path and name renders the same bytes; control: a changed record does not', async () => {
+    const root = relocated();
+    assert.equal(await renderPage(root), page());
+    changeJson(join(root, 'proof', 'executor', 'attempt-1.json'), record => { record.executor.claim = 'said later'; });
+    assert.notEqual(await renderPage(root), page());
+  });
+
+  const problems = html => [
+    ...[...html.matchAll(/ href="([^"#]*)"/g)].map(([, to]) => to).filter(to => !existsSync(here(to)) ||
+      spawnSync('git', ['-C', REAL_ROOT, 'check-ignore', '-q', '--no-index', to]).status !== 1),
+    ...(html.match(/\b(?:https?:|file:|src=|<link|<iframe|@import|url\()/g) ?? [])
+  ];
+
+  test('every link opens a file that git does not ignore, and nothing is loaded', () => {
+    assert.ok([...page().matchAll(/ href="([^"#]*)"/g)].length > 20);
+    assert.deepEqual(problems(page()), []);
+  });
+
+  test('control: a missing file, an ignored one and an address are found', () => {
+    const bad = '<a href="proof/absent.json"><a href="runs"><img src="https://example.invalid/x">';
+    assert.ok(problems(bad).includes('proof/absent.json'));
+    assert.ok(problems(bad).includes('src=') && problems(bad).includes('https:'));
+  });
+
+  test('the first screen shows the candidate, the verdict, the rules, the release and what waits', () => {
+    const html = page();
+    const first = html.slice(html.indexOf('<section id="decision">'), html.indexOf('<section id="defect">'));
+    const release = records('released', 'release').filter(record => record.state === 'FINISHED').at(-1);
+    for (const shown of [short(release.candidateDigest), short(controlDigest(REAL_ROOT)), 'ACCEPTED',
+      'Уже випущено, чинні правила виконує', 'Що чекає на людину: нічого']) {
+      assert.ok(first.includes(shown), shown);
+    }
   });
 });
