@@ -214,10 +214,3 @@ After 5 failed attempts at the same task or test, stop and ask the human in the 
 Run checks only with `node factory/hooks/attempts.mjs run US-<number> <check>`, which counts the attempts. A hook stops the Architect-agent and FE-maker at the limit. What counts, and how the human's answer is recorded, is in [rules/escalation.md](rules/escalation.md).
 
 Also stop and ask the human when a review request gets no valid answer within 600 seconds. This does not count as a failed attempt. Do the same when FE-maker and the Architect-agent both disagree with a review comment.
-
-## Open items
-
-The harness is complete. Still to do:
-
-- Product requirements, including which statistical questions to answer
-- The contract of the alerts API, which the human provides
