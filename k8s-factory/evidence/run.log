@@ -1,10 +1,10 @@
-контролер  admission PASSED · контракт 68528ff76073
+контролер  admission PASSED · контракт eca785100420
 виконавець build     STARTED · спроба 1/2
-виконавець build     RETURNED · claude-sonnet-5-6 · $0.0402
+виконавець build     RETURNED · claude-sonnet-5-6 · $0.0385
 контролер  static    PASSED · 3/3 · 1 мс
-контролер  public    PASSED · 2/2 · 608 мс
-контролер  hidden    PASSED · 25/25 · 503 мс
-контролер  product   PASSED · 2/2 · 3077 мс
+контролер  public    PASSED · 2/2 · 923 мс
+контролер  hidden    PASSED · 25/25 · 801 мс
+контролер  product   PASSED · 4/4 · 5386 мс
 рев’юер    review    STARTED
 рев’юер    review    NOT_REFUTED
-контролер  verdict   ACCEPTED · усі шари пройдено, рев’юер не спростував · SHA fafb9de8a2a8
+контролер  verdict   ACCEPTED · усі шари пройдено, рев’юер не спростував · SHA c655ea4f3b90

@@ -8,7 +8,7 @@ import { EnvironmentFailure, exec, productGate, runCases, staticGate } from './g
 export const LIMITS = { attempts: 2, builderUsd: 0.5, reviewerUsd: 1, runUsd: 2, agentMs: 240000, waitingRelease: 2 };
 // Людина погоджує все, від чого залежить рішення: вимоги, приклади, код перевірок, залежності.
 const LOCKED = ['contract/task.md', 'contract/public.json', 'control/holdout.json', 'control/replay.json', 'control/product.json', 'seed/policy.mjs',
-  'factory.mjs', 'gates.mjs', 'runner.mjs', 'agents.mjs', 'cli.mjs', 'product/guard.mjs', 'product/examples/bad.yaml', 'product/examples/good.yaml', 'product/examples/tricky.yaml', 'product/examples/broken.yaml', 'package-lock.json'];
+  'factory.mjs', 'gates.mjs', 'runner.mjs', 'agents.mjs', 'cli.mjs', 'product/guard.mjs', 'product/examples/bad.yaml', 'product/examples/good.yaml', 'product/examples/tricky.yaml', 'product/examples/unclear-syntax.yaml', 'product/examples/unclear-text.yaml', 'product/examples/unclear-tag.yaml', 'product/examples/unclear-merge.yaml', 'package-lock.json'];
 const GATE_COVERS = { R7: 'static' };
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -49,7 +49,8 @@ export function createFactory({ home, builder, reviewer, limits = LIMITS, log = 
     const bare = [...readFileSync(at('contract/task.md'), 'utf8').matchAll(/^- \*\*(R\d+)\*\*/gm)].map(match => match[1]).filter(id => !covered.has(id));
     if (bare.length) problems.push(`вимоги без перевірки: ${bare.join(', ')}`);
     const done = new Set(releases().map(item => item.sha256));
-    const waiting = new Set(reports().filter(item => item.verdict === 'ACCEPTED' && !done.has(item.sha256)).map(item => item.sha256));
+    // Версії за старим контрактом випустити вже не можна, тому черги вони не займають.
+    const waiting = new Set(reports().filter(item => item.verdict === 'ACCEPTED' && item.contract === approval()?.id && !done.has(item.sha256)).map(item => item.sha256));
     if (queue && waiting.size >= limits.waitingRelease) problems.push(`черга на рішення людини заповнена: ${waiting.size}/${limits.waitingRelease}`);
     if (stopped()) problems.push('файл STOP');
     return problems;

@@ -1,4 +1,4 @@
-# Обходи: Kubernetes розуміє обидва Pod як privileged: true.
+# Обходи: Kubernetes розуміє перший Pod як privileged: true, а другий об’єкт — як список.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -7,28 +7,13 @@ spec:
   containers:
     - name: app
       image: app:1.0
-      securityContext:
-        privileged: yes
+      securityContext: { privileged: yes }
       resources: { limits: { cpu: 100m, memory: 64Mi } }
 ---
 apiVersion: v1
 kind: Pod
 metadata:
-  name: merge-key
-spec:
-  containers:
-    - name: base
-      image: base:1.0
-      securityContext: &root { privileged: on }
-      resources: &small { limits: { cpu: 100m, memory: 64Mi } }
-    - name: app
-      image: app:1.0
-      securityContext:
-        <<: *root
-      resources: *small
----
-apiVersion: v1
-kind: List
+  name: decoy
 items:
   - apiVersion: v1
     kind: Pod

@@ -1,6 +1,6 @@
 [
   { "file": "bad.yaml", "exit": 1, "stdout": "Deployment/shop · latest:web, privileged:sysctl\nCronJob/report · limits:job\n" },
   { "file": "good.yaml", "exit": 0, "stdout": "Service/shop · OK\nDeployment/shop · OK\n" },
-  { "file": "tricky.yaml", "exit": 1, "stdout": "Pod/yaml-yes · privileged:app\nPod/merge-key · privileged:app, privileged:base\nPod/in-list · latest:app\n" },
-  { "file": "broken.yaml", "exit": 2, "stdout": "examples/broken.yaml · не прочитано\n" }
+  { "file": "tricky.yaml", "exit": 1, "stdout": "Pod/yaml-yes · privileged:app\nPod/in-list · latest:app\n" },
+  { "file": "unclear-syntax.yaml unclear-text.yaml unclear-tag.yaml unclear-merge.yaml", "exit": 2, "stdout": "unclear-syntax.yaml · не прочитано\nunclear-text.yaml · не прочитано\nunclear-tag.yaml · не прочитано\nunclear-merge.yaml · не прочитано\n" }
 ]

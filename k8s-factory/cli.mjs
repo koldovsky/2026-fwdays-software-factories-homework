@@ -25,6 +25,7 @@ const commands = {
     const files = ['defects/skips-init.mjs', 'release/policy.mjs'];
     const results = await Promise.all(files.map(file => factory.runGates(join(home, file), { hidden: 'replay' })));
     results.forEach((gates, index) => console.log(`${passed(gates) ? 'REPLAY_PASSED' : 'REJECTED     '} ${digest(readFileSync(join(home, files[index]))).slice(0, 12)} ${files[index]} · ${show(gates)}${passed(gates) ? '' : ` · порушено ${gates.at(-1).failedReqs}`}`));
+    console.log('Очікувано: дефект зелений на public і падає на hidden саме через R2, випущена версія проходить усі шари.');
     fail(!passed(results[0]) && results[0].at(-1).failedReqs.join() === 'R2' && passed(results[1]));
   },
   // Регресія фабрики: кожен дефект ловить очікуваний шар, а без цього шару дефект проходить.

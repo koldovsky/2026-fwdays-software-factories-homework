@@ -149,10 +149,13 @@ describe('фабрика', { concurrency: Math.min(8, Math.ceil(availableParalle
   });
 
   test('8.1 заповнена черга рішень зупиняє нові задачі', async t => {
-    const { factory, calls } = setup(t, { limits: { waitingRelease: 1 } });
+    const { home, factory, calls } = setup(t, { limits: { waitingRelease: 1 } });
     assert.equal((await factory.build()).verdict, 'ACCEPTED');
     assert.match((await factory.build()).reason, /черга на рішення людини заповнена: 1\/1/);
     assert.equal(calls.builder.length, 1);
+    appendFileSync(join(home, 'contract/task.md'), '\n');
+    factory.approve('тест');
+    assert.deepEqual(factory.admission({ queue: true }), []);
   });
 
   test('5.2 код кандидата не має мережі, запису й середовища хоста, а перевірка далі працює', async t => {

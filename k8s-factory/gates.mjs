@@ -73,7 +73,7 @@ export async function productGate(candidate, home) {
   const mounts = [[candidate, '/work/policy.mjs'], [join(home, 'product/guard.mjs'), '/work/guard.mjs'],
     [join(home, 'product/examples'), '/work/examples'], [join(here, 'node_modules/yaml'), '/work/node_modules/yaml']];
   const scenarios = JSON.parse(readFileSync(join(home, 'control/product.json')));
-  const { stdout } = await sandbox(mounts, ['sh', '-c', 'for file; do node guard.mjs "examples/$file"; echo "exit $?"; done', 'sh', ...scenarios.map(item => item.file)]);
+  const { stdout } = await sandbox(mounts, ['sh', '-c', 'cd examples; for files; do node ../guard.mjs $files; echo "exit $?"; done', 'sh', ...scenarios.map(item => item.file)]);
   const parts = stdout.split(/(?<=^exit \d+\n)/m);
   return scenarios.map((item, index) => {
     const expected = `${item.stdout}exit ${item.exit}\n`, got = parts[index] ?? null;

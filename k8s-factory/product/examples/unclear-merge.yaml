@@ -1,0 +1,16 @@
+# kubectl бере privileged: true із merge-ключа, а не явне false.
+kind: Pod
+metadata: { name: merge }
+spec:
+  initContainers:
+    - name: base
+      image: base:1.0
+      securityContext: &root { privileged: true }
+      resources: { limits: { cpu: 100m, memory: 64Mi } }
+  containers:
+    - name: app
+      image: app:1.0
+      securityContext:
+        privileged: false
+        <<: *root
+      resources: { limits: { cpu: 100m, memory: 64Mi } }
