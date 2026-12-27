@@ -1,0 +1,20 @@
+{
+  "id": "208021df-e5de-4b0b-bada-6f2d6273f99f",
+  "started": "2026-12-24T00:21:25.653Z",
+  "maker": "external",
+  "task": "WORDS-01",
+  "contract": "9c151b00fa0a61f868a2bb508f50aca022a1a87ca41dd101a7a522d0ee7b3c07",
+  "oracle": "4be5c0278cc11f4fc64879ecf1cb5954a1fdb0c4dc726d482ce19bcf3a9f6476",
+  "sha256": "a23a2af44c681ab9bbe491580b4fddde74906e7c5f6385c0525ce124e468569b",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 0,
+      "total": 2,
+      "ms": 69
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}
