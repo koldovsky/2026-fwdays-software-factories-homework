@@ -1,0 +1,14 @@
+# selfcheck: зіпсований приклад, вердикт, ворота; ті самі ворота вимкнено
+OK   good            ACCEPTED    null
+OK   shift-button    REJECTED    G5    вимкнули G5+G6+G7+G8+GS → ACCEPTED
+OK   holdout-only    REJECTED    G8    вимкнули G8+GS → ACCEPTED
+OK   api-shape       REJECTED    G4    вимкнули G4 → ACCEPTED
+OK   quality-smell   REJECTED    GQ    вимкнули GQ → ACCEPTED
+OK   quality-config-tamper REJECTED    G0    вимкнули G0+GQ → ACCEPTED
+OK   no-reference    NOT_EARNED  G5
+OK   control-tamper  NOT_EARNED  null
+# зупинка і ліміт спроб агента
+STOP: файл homework/work/agent-run/STOP є, спроба агента не стартує
+exit=4
+ліміт спроб: дозволено 1..2
+exit=4
