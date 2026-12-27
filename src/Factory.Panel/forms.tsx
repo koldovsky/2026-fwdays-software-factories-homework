@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react"
 import { X } from "lucide-react"
-import { agentName, message, Project, request, Summary, useRead, Task } from "./api"
+import { agentName, levels, message, Models, Project, request, Summary, useRead, Task } from "./api"
 
 function Form({ title, action, close, save, children }: {
   title: string, action: string, close: () => void, save: (data: FormData) => Promise<void>, children: ReactNode
@@ -26,6 +26,45 @@ function Form({ title, action, close, save, children }: {
   </dialog>
 }
 
+function modelTable(data: FormData) {
+  if (!data.has("models")) return null
+  const choice = (level: string) => ({ model: String(data.get(level)).trim(), effort: data.get(level + "Effort") })
+  return { low: choice("low"), medium: choice("medium"), high: choice("high"), askModel: data.has("askModel") }
+}
+
+function ModelFields({ models }: { models?: Models }) {
+  const [enabled, setEnabled] = useState(!!models)
+  return <>
+    <label className="tick"><input name="models" type="checkbox" checked={enabled}
+      onChange={e => setEnabled(e.target.checked)}/>Select model and effort by task rating</label>
+    {enabled && <>
+      {levels.map(level => <div className="pair" key={level}>
+        <label>{level[0].toUpperCase() + level.slice(1)} rating<input required name={level}
+          defaultValue={models?.[level].model} placeholder="Model name"/></label>
+        <label>Reasoning effort<select name={level + "Effort"} defaultValue={models?.[level].effort ?? level}>
+          {levels.map(value => <option key={value}>{value}</option>)}
+        </select></label>
+      </div>)}
+      <label className="tick"><input type="checkbox" name="askModel" defaultChecked={models?.askModel}/>
+        Ask the low-tier model to rate coding tasks</label>
+      <small>Uses an extra provider call after the baseline. Leave off for local rules.</small>
+    </>}
+  </>
+}
+
+export function ModelForm({ project, close, saved }: { project: Project, close: () => void, saved: () => void }) {
+  return <Form title={"Models · " + project.name} action="Save models" close={close} save={async data => {
+    await request("/projects/" + project.projectId + "/models", {
+      versionId: project.versionId, models: modelTable(data)
+    })
+    saved()
+  }}>
+    <p>{agentName(project.agent.name)} · Changes apply to the next author launch, including retries.
+      Disabling the table uses {project.agent.model || "the provider default"}.</p>
+    <ModelFields models={project.agent.models}/>
+  </Form>
+}
+
 export function ProjectForm({ close, saved }: { close: () => void, saved: (id: string) => void }) {
   const [agent, setAgent] = useState("claude-code")
   const [review, setReview] = useState(false)
@@ -35,7 +74,7 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
     const result = await request<Project>("/projects", {
       name: field("name"), repository: field("repository"), base: field("base"), setup: field("setup") || null,
       checks: field("checks").split("\n").map(line => line.trim()).filter(Boolean), agent,
-      model: field("model") || null, attemptLimit: Number(field("attempts")),
+      model: field("model") || null, models: modelTable(data), attemptLimit: Number(field("attempts")),
       agentTimeLimitMinutes: Number(field("minutes")), billing: field("billing"),
       review: review ? { agent: reviewer, model: field("reviewer") || null } : null
     })
@@ -53,10 +92,11 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
       <label>Author<select value={agent} onChange={e => setAgent(e.target.value)}>
         <option value="claude-code">Claude Code</option><option value="codex">Codex</option>
       </select></label>
-      <label>Model<input key={agent} name="model" placeholder="Provider default"/></label>
+      <label>Model without a table<input key={agent} name="model" placeholder="Provider default"/></label>
       <label>Attempt limit<input name="attempts" type="number" defaultValue="3" required min={1}/></label>
       <label>Minutes per run<input name="minutes" type="number" defaultValue="30" required min={1}/></label>
     </div>
+    <ModelFields key={agent}/>
     <label>Billing<select name="billing"><option>Subscription</option><option value="Api">API key</option></select></label>
     <label className="tick"><input type="checkbox" checked={review} onChange={e => setReview(e.target.checked)}/>
       Share checked code with {agentName(reviewer)} for review</label>
@@ -77,7 +117,7 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
   return <Form title="New task" action="Start task" close={close} save={async data => {
     const result = await request<Summary>("/tasks", {
       projectId: id, kind, text: suite ? "" : data.get("text"), holdoutTaskId: suite || null,
-      requireApproval: data.has("approval")
+      requireApproval: data.has("approval"), rating: data.get("rating") || null
     })
     saved(id, result.taskId)
   }}>
@@ -98,9 +138,16 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
     {suite ? <details open><summary>Approved request</summary><p>{draft.data?.text ?? draft.error ?? "Loading…"}</p></details> :
       <label>{kind === "Setup" ? "Notes (optional)" : "Public request"}
         <textarea name="text" rows={7} placeholder="What should the agent do?" required={kind !== "Setup"}/></label>}
-    {kind === "Code" && <label className="tick"><input type="checkbox" name="approval" defaultChecked/>
-      Require my approval before merging locally</label>}
-    <div className="notice">{agentName(agent.name)} {agent.model}
+    {agent.models && <label>Starting rating<select name="rating" key={id + kind}>
+      <option value="">Automatic · {kind !== "Code" ? "Medium" : agent.models.askModel ? "Model suggestion" : "Local rules"}</option>
+      {levels.map(level => <option key={level} value={level}>{level} · {agent.models![level].model} · {agent.models![level].effort} effort</option>)}
+    </select></label>}
+    {kind === "Code" && <>
+      <label className="tick"><input type="checkbox" name="approval"/>
+        Always require my approval before merging locally</label>
+      <small>Risky changes still need approval. Other passing changes merge automatically.</small>
+    </>}
+    <div className="notice">{agentName(agent.name)} {agent.models ? "· Model by rating" : agent.model}
       {kind === "Code" && agent.review && " · Review by " + agentName(agent.review.agent)}
       {" · "}{project.billing} billing · {project.attemptLimit} attempts
       <br/>Starting sends the request to the selected providers. Runs may incur charges and execute commands with your permissions.</div>

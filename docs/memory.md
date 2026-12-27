@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 8 are implemented. See [next session](#next-session) for pending live proofs.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 9 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
@@ -571,6 +571,16 @@ Windows browser rehearsal using `-Panel` on disposable PostgreSQL, 26–27 Decem
 
 Clean npm installation, TypeScript build and .NET build on Windows. The offline suite passed 61 and skipped 157. Two runs against disposable PostgreSQL passed 21 selected tests including 11 architecture checks. The [new cases](../tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) covered inspection of a draft, rejection after restart, stale decisions, evidence tampering and renewed approval after a controller merge. Also checked valid setup answers, reading a running author's activity, stopping the author and stopping a reviewer. No full database run or Linux run. The change uses the existing cross-platform Git and agent adapters.
 
+## Plan Step 9 · Classification · 27 December 2026
+
+The owner chose **local rules by default, with an optional small-model rating per project**. [Model settings](../README.md#choose-models-by-task-rating) are versioned with the agent. Configuring a table selects a model and reasoning effort for each author launch. The single-model path remains available. Every two failed verdicts raise the next attempt's rating by one level up to High. The [workflow](architecture.md#step-9-of-the-plan--classification) records the classifier run separately from the author budget. One Workflow migration adds nullable classification, selection and review reasons.
+
+Implementation choices pending feedback include English patterns and request length for local ratings, Medium for setup and holdout drafts, and using the Low entry for a model suggestion after a passing baseline. An invalid classifier reply retains the local rating and requires review. The Step 8 browser checkbox now allows an explicit additional approval request. By default risk findings, disagreements and limits decide when to ask. Automatic checks of changed paths and patch content can miss risks. Require approval for sensitive work. Planning will supply explicit task types and criteria in later steps.
+
+The [offline browser rehearsal](../README.md#open-factory-control-room) used the saved KBD-01 answer, an updated model table with model assistance enabled, one synthetic private check and explicit owner approval. The scripted classifier suggested Low, the Claude Code stand-in used the small model with low effort, and the Codex stand-in accepted commit `565a6bb6`. Both project commands passed on `23f780c9` and the candidate. The private check passed. The cost view separated classification, author and reviewer usage, and marked the estimate as partial. Approval put that SHA on the disposable integration branch. The browser and temporary controller were stopped. No live model or permanent database was used.
+
+Windows verification passed the TypeScript panel build and .NET solution build. Two disposable PostgreSQL runs passed 21 distinct tests, with two cases repeated after the final risk pattern changes. The [seven classification scenarios](../tests/Factory.WorkflowTests/FactoryTaskTests.Classification.cs) cover both CLI argument sets, a versioned table edit, escalation after two failures, classifier restart, a failed baseline, invalid replies, overrides, plans and a login edit hidden behind a typo request. Review fallback and fresh approval for a combined commit passed too. The full database suite and Linux were not run. No OS-specific code changed. Live model selection quality and support for each model and effort pairing remain unverified.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [9 · classification](plan.md#choosing-the-model). The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [10 · planning](plan.md#planning-a-new-project). Any live trial needs a same-day go-ahead. The proposed Unicode distance unit is code points, pending owner confirmation.

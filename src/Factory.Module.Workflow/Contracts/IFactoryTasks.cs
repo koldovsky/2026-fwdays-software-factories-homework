@@ -9,7 +9,8 @@ public interface IFactoryTasks
     // Code can inherit the public request of an approved Holdout task. Setup accepts optional notes.
     // The data directory holds clones, private drafts, logs and evidence.
     Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
-        CancellationToken token = default, Guid? holdoutTaskId = null, bool requireApproval = false);
+        CancellationToken token = default, Guid? holdoutTaskId = null, bool requireApproval = false,
+        TaskRating? rating = null);
 
     Task<TaskDetails?> GetAsync(Guid taskId, CancellationToken token = default);
 
@@ -35,7 +36,14 @@ public enum TaskKind { Code, Setup, Holdout }
 
 // The columns of the board. Merge: a coding task's commit has passed everything and is going onto the integration
 // branch. Done: a coding task's commit is on it.
-public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Merge, Done }
+public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Merge, Done, Classify }
+
+public enum TaskRating { Low, Medium, High }
+public sealed record TaskClassification(TaskRating Rating, string Source, string[] ReviewReasons,
+    ClassifierRun? Classifier = null);
+public sealed record ClassifierRun(Guid RunId, Guid VersionId, string Agent, string Model, string Effort,
+    string Outcome = "Pending", decimal? CostUsd = null, long? InputTokens = null, long? OutputTokens = null);
+public sealed record AuthorSelection(TaskRating Rating, string? Model, string? Effort, int FailedChecks);
 
 public enum TaskState { Active, WaitingForHuman, Cancelled }
 
@@ -60,7 +68,7 @@ public sealed record TaskDetails(Guid TaskId, Guid ProjectId, TaskKind Kind, str
     TaskState State, DateTimeOffset CreatedAt, string? BaseSha, string? BaselineEvidence, string? CommitSha,
     string? CandidateRepository, string Branch, TaskQuestionDetails? Question,
     IReadOnlyList<TaskAttemptDetails> Attempts, Guid? HoldoutTaskId = null, string? HoldoutVersion = null,
-    string? MergedInto = null, bool RequireApproval = false);
+    string? MergedInto = null, bool RequireApproval = false, TaskClassification? Classification = null);
 
 public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind, string Prompt,
     IReadOnlyList<TaskAnswer> Answers);
@@ -70,7 +78,8 @@ public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind,
 public sealed record TaskAttemptDetails(Guid RunId, int Number, string? RunState, IReadOnlyList<string> Problems,
     string? CommitSha, string? Verdict, string? VerdictReason, string? EvidencePath, string? Model, decimal? CostUsd,
     long? InputTokens, long? OutputTokens, string? RunDirectory, string? Agent, IReadOnlyList<ReviewDetails> Reviews,
-    string? MergeOf = null, string? SinceSha = null, string? EvidenceSha256 = null);
+    string? MergeOf = null, string? SinceSha = null, string? EvidenceSha256 = null,
+    AuthorSelection? Selection = null, string[]? ReviewReasons = null);
 
 public enum ReviewOutcome { Pending, Accepted, ChangesRequested, Unavailable, Invalid, Stopped }
 public sealed record ReviewComment(bool Blocking, string Text);

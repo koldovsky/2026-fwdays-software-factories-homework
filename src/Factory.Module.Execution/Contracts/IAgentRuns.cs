@@ -33,7 +33,7 @@ public interface IAgentRuns
 public sealed record AgentRunRequest(Guid RunId, Guid ProjectId, Guid ConfigurationVersionId, string Agent,
     string? Model, AgentBilling Billing, TimeSpan TimeLimit, string Repository, string Base, string? Setup,
     TimeSpan CommandTimeout, string Task, string DataDirectory, Guid? TaskId = null, string? Since = null,
-    bool ReplyOnly = false);
+    bool ReplyOnly = false, string? Effort = null);
 
 // A task's run has ended, whatever the outcome. The report holds the details.
 public sealed record AgentRunEnded(Guid RunId) : IIntegrationEvent

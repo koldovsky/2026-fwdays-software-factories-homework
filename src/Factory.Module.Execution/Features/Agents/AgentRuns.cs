@@ -40,6 +40,8 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
     public async Task<AgentRunReport> StartAsync(AgentRunRequest request, CancellationToken token)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Task);
+        if (request.Effort is not (null or "low" or "medium" or "high"))
+            throw new ArgumentException("Unsupported reasoning effort.", nameof(request));
         ArgumentOutOfRangeException.ThrowIfEqual(request.RunId, Guid.Empty);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(request.TimeLimit, TimeSpan.Zero);
         var agent = Agent(request.Agent);
@@ -67,7 +69,7 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
             var (sha, baseline) = await AgentWorkspace.PrepareAsync(run, request.Since, request.Setup,
                 request.CommandTimeout, token);
             var launch = await agent.PrepareAsync(new(run.Id, run.ReplyOnly ? ReplyInstructions : Instructions,
-                run.Task, request.Model, run.Billing), token);
+                run.Task, request.Model, run.Billing, request.Effort), token);
             await ChangeAsync(run.Id, AgentRunState.Preparing, current =>
             {
                 current.StartingSha = sha;

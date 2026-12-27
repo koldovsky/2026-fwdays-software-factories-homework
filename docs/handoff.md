@@ -1,6 +1,8 @@
 # Implementation handoff
 
-**Next · Step 9.** [Classification](plan.md#choosing-the-model) chooses a model, reasoning level and when to require review. [Step 8](memory.md#plan-step-8--control-panel--27-december-2026) added the [browser panel](../README.md#open-factory-control-room), including an explicit approval option. Preserve any owner request for review. Automatic classification is still pending.
+**Next · Step 10.** [Planning](plan.md#planning-a-new-project) turns a description into a specification and a task list for approval. Keep the two decisions separate and prevent coding before both are approved. Paid calls need a same-day go-ahead.
+
+[Step 9](memory.md#plan-step-9--classification--27-december-2026) chooses a model, reasoning level and when to require review. The owner selected local rules with an optional small-model rating per project. Use explicit planning metadata when the architect is added. Preserve the fixed high rating for planning, owner review requests and the check of the actual change. [Step 8](memory.md#plan-step-8--control-panel--27-december-2026) added the [browser panel](../README.md#open-factory-control-room).
 
 [Step 7.5](memory.md#plan-step-75--local-integration--26-december-2026) merges accepted work onto `factory/work-in-progress`. [Step 7](memory.md#plan-step-7--review--26-december-2026) adds opt-in review after verification. See the [review test follow-up](memory.md#step-7-verification-after-local-integration--26-december-2026). [Step 6](memory.md#plan-step-6--second-provider--26-december-2026) added Codex and [paired KBD-01 replay](../README.md#replay-kbd-01). The owner asked to leave the live private suite pending. [Step 5](memory.md#plan-step-5--holdout-tests--26-december-2026) added private suites that the owner approves before use. Filesystem isolation comes in Step 12.
 

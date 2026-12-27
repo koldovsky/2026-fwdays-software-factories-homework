@@ -2,8 +2,8 @@ import { createRoot } from "react-dom/client"
 import { useState } from "react"
 import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, Inbox, ListTodo,
   Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight } from "lucide-react"
-import { agentName, date, Project, stages, Summary, useRead } from "./api"
-import { ProjectForm, TaskForm } from "./forms"
+import { agentName, date, levels, Project, stages, Summary, useRead } from "./api"
+import { ModelForm, ProjectForm, TaskForm } from "./forms"
 import { Workspace } from "./workspace"
 import "./style.css"
 
@@ -20,6 +20,7 @@ const statusIcons = { Cancelled: CircleSlash, "Needs you": CircleHelp, Done: Che
 function Room() {
   const [page, setPage] = useState("Tasks")
   const [form, setForm] = useState("")
+  const [editing, setEditing] = useState<Project>()
   const [project, setProject] = useState("")
   const [selected, setSelected] = useState("")
   const [search, setSearch] = useState("")
@@ -76,7 +77,10 @@ function Room() {
             <div className="row"><FolderGit2/><h2>{p.name}</h2>
               <button onClick={() => showTasks(p.projectId)}>View tasks <ChevronRight/></button></div>
             <p><GitBranch/> {p.source.base} · {p.source.repository}</p>
-            <p>{agentName(p.agent.name)} {p.agent.model} · {p.billing} · {p.attemptLimit} attempts · {p.agent.timeLimitMinutes} min per run</p>
+            <p>{agentName(p.agent.name)} {!p.agent.models && p.agent.model} · {p.billing} · {p.attemptLimit} attempts · {p.agent.timeLimitMinutes} min per run</p>
+            {p.agent.models && <p>{levels.map(level => level + " → " + p.agent.models![level].model +
+              " (" + p.agent.models![level].effort + ")").join(" · ")}</p>}
+            <button onClick={() => setEditing(p)}>Edit models</button>
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
             {p.source.setup && <code>Setup · {p.source.setup}</code>}
             {p.source.checks.map((command,i) => <code key={i}>{command}</code>)}
@@ -116,6 +120,8 @@ function Room() {
           </section>
         </>}
     </main>
+    {editing && <ModelForm project={editing} close={() => setEditing(undefined)}
+      saved={() => { setEditing(undefined); setRefresh(v => v + 1) }}/>}
     {form === "project" && <ProjectForm close={() => setForm("")} saved={id => showTasks(id)}/>}
     {form === "task" && <TaskForm close={() => setForm("")} list={list} tasks={all} initial={project}
       saved={showTasks}/>}

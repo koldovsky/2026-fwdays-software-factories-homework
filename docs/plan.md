@@ -119,7 +119,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 
 | Step | Afterwards the factory can | Proof |
 | --- | --- | --- |
-| 9 · Classification | Pick a model and reasoning level for each task, and decide which tasks need your review | A simple and a hard task get different models. A harmless-looking task that changes a login is sent to you |
+| 9 · Classification · **implemented and proven offline** 27 December 2026 | [Choose a model and reasoning level](../README.md#choose-models-by-task-rating) and decide which tasks need review | A typo and a data-model design used different models. A typo request that changed login code stopped for approval after AI review |
 | 10 · Planning · go-ahead | Turn a description into a reviewed specification and task list. See [planning a new project](#planning-a-new-project) | You reject one plan with a comment and approve the next. No coding starts before that |
 | 11 · Building the plan · go-ahead | Create tasks from the approved list, start each after its dependencies have merged, give each agent only its part of the specification, and check the whole at the end | A small web application is built from one description |
 
@@ -235,7 +235,7 @@ The author and the reviewer come from different providers, in either direction: 
 
 ## Choosing the model
 
-The architect rates every task it lists. The specification and the task list have a fixed high rating, and for a task you write yourself a small model suggests the rating. A table in the project's settings turns it into a model and a reasoning level. You can change the table or a single task.
+The owner chose local rules by default for tasks written by hand, with an optional small-model suggestion per project. The [Step 9 implementation](architecture.md#step-9-of-the-plan--classification) uses a versioned table in the project's settings to turn the rating into a model and a reasoning level. You can change the table or override one task's starting rating. Without a table the current model stays in use. The specification and task list have a fixed high rating. In Step 10 the architect will rate every task it lists.
 
 | Rating | Example | Starting point |
 | --- | --- | --- |

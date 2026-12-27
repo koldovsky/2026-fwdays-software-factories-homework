@@ -38,7 +38,11 @@ public sealed record ProjectSettings(
 // Which coding agent works on the project's tasks. Model and time limit are passed to it as they are.
 // A null model leaves the agent's own default.
 public sealed record AgentSettings(string Name = "claude-code", string? Model = null, int TimeLimitMinutes = 30,
-    ReviewSettings? Review = null);
+    ReviewSettings? Review = null, ModelTable? Models = null);
+
+// Each model belongs to the project's selected provider. A null table preserves single-model projects.
+public sealed record ModelTable(ModelChoice Low, ModelChoice Medium, ModelChoice High, bool AskModel = false);
+public sealed record ModelChoice(string Model, string Effort);
 
 // Only an explicitly named reviewer may receive a project's commits. Fallback runs on the author's provider.
 public sealed record ReviewSettings(string Agent, string? Model = null, string? FallbackModel = null,

@@ -51,7 +51,7 @@ i { display:inline-block; background:#74e1bc; width:8px; height:8px; border-radi
 .heading select { max-width:min(310px,100%) }
 .heading .actions,.row button { margin-left:auto }
 .actions,.row,.status,.attempt { flex-wrap:wrap }
-.stages { display:grid; grid-template-columns:repeat(9,1fr); margin-bottom:18px }
+.stages { display:grid; grid-template-columns:repeat(10,1fr); margin-bottom:18px }
 .stages button { gap:10px; padding:13px 10px; font-size:13px; font-weight:500; color:var(--muted); border-bottom:2px solid #d5dfdc }
 .stages b { font-size:15px }
 .stages [aria-pressed=true] { background:#e2eee9; border-bottom-color:var(--accent); color:#005948; font-weight:650 }
@@ -131,8 +131,8 @@ footer { margin-top:22px; justify-content:end }
   dialog[open] { animation:open .18s ease-out }
   @keyframes open { from { opacity:.6; transform:translateY(7px) } }
 }
-@media(max-width:1190px) {
-  .stages { grid-template-columns:repeat(3,1fr) }
+@media(max-width:1280px) {
+  .stages { grid-template-columns:repeat(5,1fr) }
   .stages button { justify-content:space-between; padding:8px 14px; border-bottom-width:1px }
 }
 @media(max-width:900px) {
@@ -150,7 +150,7 @@ footer { margin-top:22px; justify-content:end }
   .heading { margin:18px 0 10px; gap:12px }
   .heading .actions { margin:0; width:100% }
   .heading select { max-width:60% }
-  .stages { margin-bottom:12px }
+  .stages { grid-template-columns:repeat(2,1fr); margin-bottom:12px }
   .stages button { font-size:12px; padding:6px; gap:4px; white-space:normal; text-align:left }
   .stages b { font-size:13px }
   .board { display:block; min-height:0 }

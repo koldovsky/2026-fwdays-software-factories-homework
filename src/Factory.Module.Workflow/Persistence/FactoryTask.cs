@@ -13,6 +13,7 @@ internal sealed class FactoryTask
     public required Guid CreatedVersionId { get; init; }
     public required TaskKind Kind { get; init; }
     public bool RequireApproval { get; init; }
+    public TaskClassification? Classification { get; set; }
     public required string Text { get; init; }
     public required string DataDirectory { get; init; }
     public DateTimeOffset CreatedAt { get; private set; }
@@ -41,15 +42,21 @@ internal sealed class FactoryTask
 
     public void ReadyToMerge()
     {
-        if (!RequireApproval)
+        var reasons = ApprovalReasons();
+        if (reasons.Length == 0)
         {
             Stage = TaskStage.Merge;
             return;
         }
         Stage = TaskStage.HumanReview;
         Ask(TaskQuestionKind.Approval, $"Merge checked commit {LatestAttempt!.CommitSha} into " +
-            $"{IntegrationRequest.Branch}? Reject with a comment to request changes.");
+            $"{IntegrationRequest.Branch}? Reject with a comment to request changes.\n" +
+            string.Join("\n", reasons.Select(reason => "- " + reason)));
     }
+
+    public string[] ApprovalReasons() =>
+        [.. RequireApproval ? new[] { "Owner requested approval." } : Array.Empty<string>(),
+         .. Classification?.ReviewReasons ?? [], .. LatestAttempt?.ReviewReasons ?? []];
 
     public void Ask(TaskQuestionKind kind, string prompt)
     {
@@ -97,6 +104,8 @@ internal sealed class TaskAttempt
     public string? CheckFailure { get; init; }
     // The settings the agent was launched with.
     public Guid? ConfigurationVersionId { get; set; }
+    public AuthorSelection? Selection { get; set; }
+    public string[]? ReviewReasons { get; set; }
     // How the run ended. Null until then.
     public AgentRunState? RunState { get; set; }
     public string[] Problems { get; set; } = [];

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Factory.Infrastructure.Persistence;
+using Factory.Module.Workflow.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Factory.Module.Workflow.Persistence;
@@ -130,6 +131,9 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         task.Property(x => x.HoldoutVersion).HasColumnName("holdout_version");
         task.Property(x => x.MergedSha).HasColumnName("merged_sha");
         task.Property(x => x.RequireApproval).HasColumnName("require_approval");
+        task.Property(x => x.Classification).HasColumnName("classification").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<TaskClassification>(json, JsonSerializerOptions.Web)!);
 
         var attempt = modelBuilder.Entity<TaskAttempt>();
         attempt.ToTable("agent_attempts");
@@ -140,6 +144,10 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         attempt.Property(x => x.SinceSha).HasColumnName("since_sha");
         attempt.Property(x => x.CheckFailure).HasColumnName("check_failure");
         attempt.Property(x => x.ConfigurationVersionId).HasColumnName("configuration_version_id");
+        attempt.Property(x => x.Selection).HasColumnName("selection").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<AuthorSelection>(json, JsonSerializerOptions.Web)!);
+        attempt.Property(x => x.ReviewReasons).HasColumnName("review_reasons");
         attempt.Property(x => x.RunState).HasColumnName("run_state").HasConversion<string>();
         attempt.Property(x => x.Problems).HasColumnName("problems");
         attempt.Property(x => x.CommitSha).HasColumnName("commit_sha");

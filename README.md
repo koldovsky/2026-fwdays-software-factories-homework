@@ -2,6 +2,8 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
+**Plan Step 9 · Classification.** [Choose models by task rating](#choose-models-by-task-rating) and inspect why a request or a particular change needs human review.
+
 **Plan Step 8 · Control panel.** [Open Factory Control Room](#open-factory-control-room) to register projects, run tasks, review the checked changes and approve a local merge. Try it without calling a model.
 
 **Plan Step 7 · Review.** [Ask the other provider to review a checked commit](#review-a-checked-commit). Blocking findings go back to the author. A disagreement that lasts three rounds comes to you.
@@ -557,12 +559,12 @@ pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Panel
 
 1. Open the temporary loopback URL printed by the script. Choose **Add project**, name it KBD-01 and paste the printed repository path. Use `main`, the two printed Python checks on separate lines, Claude Code and review by Codex.
 2. Choose **New task** and **Draft private tests**. Paste the [public request](docs/KBD-01-Python.md#task-sent-to-the-factory). Start the task. Inspect the synthetic test in the pending question and approve the fixture.
-3. Start a **Code** task. Select that approved suite under **Private tests**. It supplies the exact request. Keep **Require my approval** checked.
+3. Start a **Code** task. Select that approved suite under **Private tests**. It supplies the exact request. Check **Always require my approval** to stop before integration.
 4. Inspect the diff, both project commands, the private check result, reviewer comments and costs. The offline provider responses are scripted and usage figures are synthetic. Approve the checked commit. Verify that **Done** shows its SHA on `factory/work-in-progress`. Return to the script and press Enter to discard the rehearsal.
 
 For your **persistent controller**, start the API as [below](#take-a-task-to-a-verified-commit) and open [the panel](http://127.0.0.1:5080/). Starting tasks or requesting repairs can call paid providers and run commands with your permissions. Trust the project, review scripts and keep the unauthenticated API on loopback. Closing the page leaves work running. **Stop task** cancels the whole task. An active merge cannot be cancelled.
 
-The browser requests a human decision by default for new coding tasks. The equivalent API option is `"requireApproval": true` on `POST /tasks`. Omitting it keeps automatic local integration. A rejection needs feedback and grants another attempt. Approval covers only the checked commit. A combined commit must pass again and gets its own question. This does not publish anything.
+The browser uses [risk rules](#choose-models-by-task-rating) for new coding tasks. To always require a decision, select **Always require my approval** or set `"requireApproval": true` on `POST /tasks`. A rejection needs feedback and grants another attempt. Approval covers only the checked commit. A combined commit must pass again, including any required approval. This does not publish anything.
 
 The [panel endpoints](src/Factory.Api/PanelApi.cs) serve task evidence. The task response includes the permitted answers to the current question.
 
@@ -580,6 +582,37 @@ Run the [panel tests](tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) wit
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Panel_"
 ```
 
+## Choose models by task rating
+
+Open **Projects → Edit models** in the [panel](#open-factory-control-room). Each project can name three models and set reasoning effort independently. Use identifiers and effort levels supported by your installed CLI and account. Without a table, the project keeps its configured model and the CLI's default effort. The factory still records the rating and applies review rules.
+
+For the API, add a `models` object to the [project settings](#take-a-task-to-a-verified-commit). These names are placeholders for the offline stand-in.
+
+```json
+{
+  "models": {
+    "low":    { "model": "small",  "effort": "low" },
+    "medium": { "model": "middle", "effort": "medium" },
+    "high":   { "model": "large",  "effort": "high" },
+    "askModel": false
+  }
+}
+```
+
+To change it, send the current `versionId` from `GET /projects` and the new `models` to `POST /projects/{projectId}/models`. Use `null` for `models` to restore the single model. Changing providers through the agent endpoint clears the old provider's table unless you supply a replacement.
+
+Local rules start a short typo fix at Low, a typical feature at Medium and a data-model design at High. **Ask the low-tier model** (`askModel: true`) adds a potentially paid classification run after the baseline passes. It uses the project's author provider, its Low model and a separate clone. Set **Starting rating** or send `"rating": "High"` with the task to skip that call. Plan and final-result requests always start at High. Setup and private drafts default to Medium. Each pair of failed checks raises the next author's rating by one level up to High. This grants no extra attempts.
+
+The [rules](src/Factory.Module.Workflow/Features/Tasks/ClassificationRules.cs) look at the request and compare the entire candidate to the task base. For example, a Low typo fix that edits a login function still needs approval, even with a passing AI review. A classifier can add a reason. The owner can always require approval. English keywords and known filenames are heuristics and can miss risks, especially in other languages. Require approval for sensitive work.
+
+`GET /tasks/{taskId}` shows the initial `classification`, any classifier run and its cost. Each author attempt records its `selection`, failed-check count, actual model, usage and any `reviewReasons` from the diff. The panel's **Cost** tab includes failed attempts. The [implementation notes](docs/architecture.md#step-9-of-the-plan--classification) explain recovery.
+
+After building the panel and solution, run the [classification tests](tests/Factory.WorkflowTests/FactoryTaskTests.Classification.cs) with disposable PostgreSQL and scripted providers.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Classification_"
+```
+
 ## Take a task to a verified commit
 
 A task is written text for one project. The factory works through these stages. [How the loop works](docs/architecture.md#step-3-of-the-plan-the-full-loop).
@@ -587,6 +620,7 @@ A task is written text for one project. The factory works through these stages. 
 | Stage | What happens |
 | --- | --- |
 | ToDo | Waits its turn. The factory then runs the project's setup and checks on the unchanged project. If they fail, it asks you and starts no agent |
+| Classify | If requested, a separate run suggests a rating and additional reasons for review |
 | InProgress | An agent works in the task's own clone |
 | Checks | The project's commands run on the exact commit in a fresh clone, followed by any approved holdouts attached to this task |
 | AiReview | If configured, a second agent reviews the checked commit in a fresh clone |

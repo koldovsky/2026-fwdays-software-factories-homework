@@ -34,6 +34,8 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
         ];
         if (assignment.Model != null)
             arguments.AddRange(["--model", assignment.Model]);
+        if (assignment.Effort != null)
+            arguments.AddRange(["--effort", assignment.Effort]);
         arguments.Add("-");
         return new(executable, arguments, environment, assignment.Task);
     }

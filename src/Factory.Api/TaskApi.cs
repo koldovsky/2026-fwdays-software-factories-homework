@@ -11,9 +11,11 @@ internal static class TaskApi
     private static readonly JsonSerializerOptions Json = ProjectSettingsFile.Json;
 
     private sealed record NewTask(Guid ProjectId, string? Text = null, TaskKind Kind = TaskKind.Code,
-        Guid? HoldoutTaskId = null, bool RequireApproval = false);
+        Guid? HoldoutTaskId = null, bool RequireApproval = false, TaskRating? Rating = null);
     private sealed record NewAnswer(Guid QuestionId, TaskAnswer Answer, string? Comment = null);
-    private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null, ReviewSettings? Review = null);
+    private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null, ReviewSettings? Review = null,
+        ModelTable? Models = null);
+    private sealed record ChangeModels(Guid VersionId, ModelTable? Models);
 
     public static void Map(WebApplication app, string dataDirectory)
     {
@@ -56,9 +58,22 @@ internal static class TaskApi
             var agent = current.Settings.Agent ?? new AgentSettings();
             var updatedAgent = agent with
             {
-                Name = change.Agent, Model = change.Model, Review = change.Review ?? agent.Review
+                Name = change.Agent, Model = change.Model, Review = change.Review ?? agent.Review,
+                Models = change.Models ?? (agent.Name == change.Agent ? agent.Models : null)
             };
             var settings = current.Settings with { Agent = updatedAgent };
+            var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
+            return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
+        }));
+
+        api.MapPost("/projects/{projectId:guid}/models", async (Guid projectId, HttpRequest request,
+            IProjectRegistry projects, CancellationToken token) => await HandleAsync(async () =>
+        {
+            var change = await ReadAsync<ChangeModels>(request, token);
+            var current = await projects.GetCurrentAsync(projectId, token)
+                ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
+            var agent = current.Settings.Agent ?? new AgentSettings();
+            var settings = current.Settings with { Agent = agent with { Models = change.Models } };
             var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
             return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
         }));
@@ -68,7 +83,7 @@ internal static class TaskApi
             {
                 var task = await ReadAsync<NewTask>(request, token);
                 var id = await tasks.CreateAsync(task.ProjectId, task.Kind, task.Text ?? "", dataDirectory, token,
-                    task.HoldoutTaskId, task.RequireApproval);
+                    task.HoldoutTaskId, task.RequireApproval, task.Rating);
                 return Results.Json(new { taskId = id }, Json, statusCode: StatusCodes.Status201Created);
             }));
 

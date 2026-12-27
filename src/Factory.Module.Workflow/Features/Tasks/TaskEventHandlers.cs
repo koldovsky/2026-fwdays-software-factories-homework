@@ -17,6 +17,12 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
         if (envelope.Context.TaskId is not Guid taskId)
             return;
         var task = await db.LockFactoryTaskAsync(taskId, cancellationToken);
+        if (task is { Stage: TaskStage.Classify, Classification.Classifier: { Outcome: "Pending" } classifier }
+            && classifier.RunId == message.RunId)
+        {
+            ClassificationRules.Complete(task, await runs.GetAsync(message.RunId, cancellationToken));
+            return;
+        }
         if (task is { Stage: TaskStage.AiReview, LatestAttempt: { } checkedAttempt } &&
             checkedAttempt.ReviewHistory?.Runs.LastOrDefault() is { Outcome: ReviewOutcome.Pending } review &&
             review.RunId == message.RunId)

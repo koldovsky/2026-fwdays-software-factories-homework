@@ -347,6 +347,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("baseline_evidence");
 
+                    b.Property<string>("Classification")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("classification");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -502,9 +506,17 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("reviews");
 
+                    b.PrimitiveCollection<string[]>("ReviewReasons")
+                        .HasColumnType("text[]")
+                        .HasColumnName("review_reasons");
+
                     b.Property<string>("RunState")
                         .HasColumnType("text")
                         .HasColumnName("run_state");
+
+                    b.Property<string>("Selection")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("selection");
 
                     b.Property<string>("SinceSha")
                         .IsRequired()

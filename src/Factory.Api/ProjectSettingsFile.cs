@@ -9,7 +9,7 @@ namespace Factory.Api;
 internal sealed record ProjectSettingsFile(string Name, string Repository, string Base,
     IReadOnlyList<string>? Checks = null, string? Setup = null, int CommandTimeoutMinutes = 30, int AttemptLimit = 3,
     string Agent = "claude-code", string? Model = null, int AgentTimeLimitMinutes = 30,
-    BillingMode Billing = BillingMode.Subscription, ReviewSettings? Review = null)
+    BillingMode Billing = BillingMode.Subscription, ReviewSettings? Review = null, ModelTable? Models = null)
 {
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
     {
@@ -23,5 +23,5 @@ internal sealed record ProjectSettingsFile(string Name, string Repository, strin
     public ProjectSettings ToSettings() => new(AttemptLimit, Billing,
         Verification: VerificationProfile.ProjectCommandsV1,
         Source: new ProjectSource(Repository, Base, Setup, Checks ?? [], CommandTimeoutMinutes),
-        Agent: new AgentSettings(Agent, Model, AgentTimeLimitMinutes, Review));
+        Agent: new AgentSettings(Agent, Model, AgentTimeLimitMinutes, Review, Models));
 }

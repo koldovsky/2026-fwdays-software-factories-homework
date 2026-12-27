@@ -113,6 +113,7 @@ internal static class ReviewFlow
         task.Stage = TaskStage.HumanReview;
         task.Ask(TaskQuestionKind.Disagreement, $"Round {review.Round} still blocks {review.CommitSha}.\n" +
             $"Author: {author.Message}\nReviewer: {review.Summary}\n{blocking}\n" +
+            string.Join("", task.ApprovalReasons().Select(reason => "- " + reason + "\n")) +
             "Approve this checked commit, reject with changes for the author, or stop?");
     }
 

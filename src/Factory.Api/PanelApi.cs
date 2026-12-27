@@ -42,8 +42,8 @@ internal static class PanelApi
         IAgentRuns runs, CancellationToken token)
     {
         var task = await tasks.GetAsync(taskId, token);
-        if (task == null || task.Kind == TaskKind.Holdout || !task.Attempts.Any(a =>
-            a.MergeOf == null && a.RunId == runId || a.Reviews.Any(r => r.RunId == runId)))
+        if (task == null || task.Kind == TaskKind.Holdout || (task.Classification?.Classifier?.RunId != runId &&
+            !task.Attempts.Any(a => a.MergeOf == null && a.RunId == runId || a.Reviews.Any(r => r.RunId == runId))))
             return Results.NotFound();
         return Results.Json(await runs.ActivityAsync(runId, token), Json);
     }

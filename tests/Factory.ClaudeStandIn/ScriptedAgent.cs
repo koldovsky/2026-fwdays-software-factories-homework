@@ -40,6 +40,17 @@ internal static class ScriptedAgent
 
         // A recorded response belongs to the test harness, outside both agents' clones and prompts.
         var replay = Path.GetFullPath("../../../replay");
+        if (assignment.StartsWith("Rate the coding task below.", StringComparison.Ordinal))
+        {
+            if (assignment.Contains("slow rating"))
+                await Task.Delay(6000);
+            Finish(assignment.Contains("invalid rating") ? "{}" : JsonSerializer.Serialize(new
+            {
+                rating = "Low",
+                reviewReason = assignment.Contains("needs eyes") ? "Check the visual result." : ""
+            }), 1);
+            return 0;
+        }
         if (assignment.StartsWith("Review the checked commit", StringComparison.Ordinal))
         {
             // Judge what the reviewer can actually see in its checkout, independently of the prompt.

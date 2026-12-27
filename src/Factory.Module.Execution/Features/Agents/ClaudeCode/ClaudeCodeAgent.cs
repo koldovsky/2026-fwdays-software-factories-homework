@@ -31,6 +31,8 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables) : ICodingAge
         ];
         if (assignment.Model != null)
             arguments.AddRange(["--model", assignment.Model]);
+        if (assignment.Effort != null)
+            arguments.AddRange(["--effort", assignment.Effort]);
 
         var environment = ProjectCommand.ToolEnvironment();
         environment["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false";

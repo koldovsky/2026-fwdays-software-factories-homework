@@ -12,9 +12,11 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
     ICandidateVerifier verifier, TaskAdvance advance) : IFactoryTasks
 {
     public async Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
-        CancellationToken token, Guid? holdoutTaskId, bool requireApproval)
+        CancellationToken token, Guid? holdoutTaskId, bool requireApproval, TaskRating? rating)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
+        if (rating.HasValue && !Enum.IsDefined(rating.Value))
+            throw new ArgumentException("Unknown task rating.", nameof(rating));
         if (requireApproval && kind != TaskKind.Code)
             throw new ArgumentException("Only coding tasks have a merge to approve.");
         if (!Enum.IsDefined(kind))
@@ -45,6 +47,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         {
             ProjectId = projectId, CreatedVersionId = current.VersionId, Kind = kind, Text = text,
             RequireApproval = requireApproval,
+            Classification = ClassificationRules.Rate(kind, text, rating),
             DataDirectory = Path.GetFullPath(dataDirectory), HoldoutTaskId = holdoutTaskId, HoldoutVersion = version
         };
         db.FactoryTasks.Add(task);
@@ -72,7 +75,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 attempt.VerdictReason, report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
                 current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? [], attempt.MergeOf,
-                attempt.SinceSha, report?.EvidenceSha256));
+                attempt.SinceSha, report?.EvidenceSha256, attempt.Selection, attempt.ReviewReasons));
         }
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
@@ -82,7 +85,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             $"factory/{task.Id:N}",
             question == null ? null : new(question.Id, question.Kind, question.Prompt, Answers(task, question)), attempts,
             task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion,
-            task.MergedSha == null ? null : IntegrationRequest.Branch, task.RequireApproval);
+            task.MergedSha == null ? null : IntegrationRequest.Branch, task.ApprovalReasons().Length > 0,
+            task.Classification);
     }
 
     public async Task<HoldoutSuite?> InspectDraftAsync(Guid taskId, Guid questionId, CancellationToken token)
@@ -228,7 +232,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 return false;
             task.State = TaskState.Cancelled;
             var attempt = task.LatestAttempt;
-            runId = task.Stage == TaskStage.AiReview ? attempt?.ReviewHistory?.Runs.LastOrDefault()?.RunId :
+            runId = task.Stage == TaskStage.Classify ? task.Classification?.Classifier?.RunId :
+                task.Stage == TaskStage.AiReview ? attempt?.ReviewHistory?.Runs.LastOrDefault()?.RunId :
                 attempt is { RunState: null } ? attempt.Id : null;
             await db.SaveChangesAsync(token);
             await transaction.CommitAsync(token);

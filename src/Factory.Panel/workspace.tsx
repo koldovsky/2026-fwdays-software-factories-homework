@@ -82,18 +82,20 @@ function Diff({ path }: { path: string }) {
   </>
 }
 
-function Cost({ attempts }: { attempts: Attempt[] }) {
+function Cost({ task }: { task: Task }) {
+  const { attempts, classification } = task
   const rows = attempts.flatMap(a => [
-    ...(!a.mergeOf && a.agent ? [{ role: "Attempt " + a.number, run: a as Usage }] : []),
+    ...(!a.mergeOf && a.agent ? [{ role: "Attempt " + a.number + (a.selection ? " · " + a.selection.rating : ""), run: a as Usage }] : []),
     ...a.reviews.map(r => ({ role: "Review " + r.round, run: r as Usage }))
   ])
+  if (classification?.classifier) rows.unshift({ role: "Classification", run: classification.classifier })
   const total = rows.reduce((sum, r) => sum + (r.run.costUsd ?? 0), 0)
   const peak = Math.max(1, ...rows.flatMap(({ run }) => [run.inputTokens ?? 0, run.outputTokens ?? 0]))
   const missing = rows.filter(r => r.run.costUsd == null).length
   if (!rows.length) return <p>No agent runs yet.</p>
   return <div className="cost">
     <h3>{missing === rows.length ? "No estimates reported" : "$" + total.toFixed(4) + (missing ? " · Partial estimate" : " estimated")}</h3>
-    <small>All attempts and reviews. A dash means the provider has no figure for that run.</small>
+    <small>Includes classification, attempts and reviews. A dash means the provider has no figure for that run.</small>
     <table><thead><tr><th>Run</th><th>Input</th><th>Output</th><th>USD</th></tr></thead>
       <tbody>{rows.map(({ role, run }) => <tr key={run.runId}>
         <td>{role}<small>{agentName(run.agent)} {run.model}</small></td>
@@ -120,7 +122,8 @@ export function Workspace({ id, project, refresh, update }: Props) {
   const live = task.state === "Active" && task.stage !== "Done"
   const state = task.state === "Cancelled" ? "Cancelled" : stages[task.stage]
   const reviewer = attempt?.reviews.at(-1)
-  const run = reviewer?.outcome === "Pending" ? reviewer : attempt
+  const classification = task.classification
+  const run = task.stage === "Classify" ? classification?.classifier : reviewer?.outcome === "Pending" ? reviewer : attempt
   const title = task.text.trim().split("\n")[0] || "Set up project commands"
   async function cancel() {
     if (!confirm("Stop this task and its running agent? It cannot be resumed.")) return
@@ -135,6 +138,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
     </div>
     <h2>{title.slice(0,120)}{title.length > 120 && "…"}</h2>
     <div className="status"><strong>{state}</strong>
+      {classification && task.stage !== "Classify" && <span>Initial rating · {classification.rating} ({classification.source})</span>}
       {task.mergedInto && <span><GitMerge/>{task.mergedInto} · <code title={task.commitSha}>{short(task.commitSha)}</code></span>}
       {task.requireApproval && live && task.stage !== "Merge" && <span>Approval required</span>}
       {task.holdoutTaskId && <span>Private tests attached</span>}
@@ -145,19 +149,25 @@ export function Workspace({ id, project, refresh, update }: Props) {
       <Decision key={task.question.questionId} question={task.question} task={task} update={update}/>)}
     <nav>{Object.entries(tabs).map(([name, Icon]) => <button key={name}
       aria-pressed={tab === name} onClick={() => setTab(name)}><Icon/>{name}</button>)}</nav>
-    {tab === "Cost" ? <Cost attempts={task.attempts}/> : <>
+    {tab === "Cost" ? <Cost task={task}/> : <>
       {attempt && <div className="attempt">
         <select aria-label="Attempt" value={number} onChange={e => select(Number(e.target.value))}>
           <option value="0">Latest · {last?.number}</option>
           {task.attempts.map(a => <option key={a.runId} value={a.number}>{a.mergeOf ? "Controller merge" : "Attempt"} {a.number} · {a.verdict ?? a.runState ?? "Waiting"}</option>)}
         </select>
-        <span>{attempt.mergeOf ? "Controller merge of " + short(attempt.mergeOf) : agentName(attempt.agent) ?? "Queued"} {attempt.model}</span>
+        <span>{attempt.mergeOf ? "Controller merge of " + short(attempt.mergeOf) : agentName(attempt.agent) ?? "Queued"} {attempt.model ?? attempt.selection?.model}</span>
         <code title={attempt.commitSha}>{short(attempt.commitSha)}</code>
         <b className={attempt.verdict === "Passed" ? "Done" : attempt.verdict ? "stop" : ""}>{attempt.verdict ?? attempt.runState}</b>
       </div>}
       {attempt && attempt !== last && <p className="notice">Earlier attempt. Its diff starts from the commit this attempt built on.</p>}
       {tab === "Activity" && <>
-        {!attempt && <p>{live ? "Waiting for the project baseline…" : "No agent started."}</p>}
+        {!attempt && <p>{task.stage === "Classify" ? "Rating with " + run?.model :
+          live ? "Waiting for the project baseline…" : "No agent started."}</p>}
+        {attempt?.selection && <p>{attempt.selection.rating} rating · {attempt.selection.effort ?? "Default"} effort
+          {attempt.selection.failedChecks >= 2 && " · " + attempt.selection.failedChecks + " failed checks before this attempt"}</p>}
+        {classification?.classifier && <p>Classifier · {classification.classifier.model} · {classification.classifier.outcome}</p>}
+        {!task.question && [...classification?.reviewReasons ?? [], ...attempt?.reviewReasons ?? []]
+          .map(reason => <p key={reason}>{reason}</p>)}
         {attempt?.problems.map((p,i) => <p key={i}>{p}</p>)}
         {attempt?.verdictReason && <p>{words(attempt.verdictReason)}</p>}
         {reviewer && <p>{agentName(reviewer.agent)} review · {words(reviewer.outcome)}</p>}

@@ -54,6 +54,9 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             case TaskStage.ToDo:
                 await CheckProjectAsync(task, token);
                 break;
+            case TaskStage.Classify:
+                await ClassifyAsync(task, token);
+                break;
             case TaskStage.InProgress:
                 await StartAttemptAsync(task, token);
                 break;
@@ -104,12 +107,58 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             if (report.Result.Verdict == Verdict.Passed)
             {
                 locked.BaseSha = report.CommitSha!;
-                locked.NextAttempt(locked.BaseSha, null);
+                locked.Classification ??= ClassificationRules.Rate(locked.Kind, locked.Text, null);
+                if (locked.Classification.Source == "Rules" &&
+                    current.Settings.Agent is { Models.AskModel: true } agent)
+                {
+                    var small = agent.Models.Low;
+                    locked.Classification = locked.Classification with
+                    {
+                        Classifier = new(Guid.CreateVersion7(), current.VersionId, agent.Name, small.Model, small.Effort)
+                    };
+                    locked.Stage = TaskStage.Classify;
+                }
+                else
+                    locked.NextAttempt(locked.BaseSha, null);
             }
             else
                 locked.Ask(TaskQuestionKind.Baseline,
                     drafting ? SetupMessages.NoBase(report) : TaskMessages.BaselineFailed(report));
         }, token);
+    }
+
+    private async Task ClassifyAsync(FactoryTask task, CancellationToken token)
+    {
+        var classifier = task.Classification!.Classifier!;
+        if (await runs.GetAsync(classifier.RunId, token) != null)
+            return; // Execution will deliver the result, including after a restart.
+        var current = await projects.GetCurrentAsync(task.ProjectId, token);
+        if (current?.Settings.Source is not { } source || current.VersionId != classifier.VersionId)
+        {
+            // Never launch an obsolete model or billing route.
+            await ChangeAsync(task.Id, TaskStage.Classify, locked =>
+            {
+                locked.Classification = locked.Classification! with { Classifier = null };
+                locked.Stage = TaskStage.ToDo;
+            }, token);
+            return;
+        }
+        try
+        {
+            await runs.StartAsync(new AgentRunRequest(classifier.RunId, task.ProjectId, current.VersionId,
+                classifier.Agent, classifier.Model,
+                current.Settings.Billing == BillingMode.Api ? AgentBilling.ApiKey : AgentBilling.Subscription,
+                TimeSpan.FromMinutes(current.Settings.Agent!.TimeLimitMinutes), source.Repository, task.BaseSha!,
+                null, Timeout(source), ClassificationRules.Brief(task.Text), task.DataDirectory, task.Id,
+                ReplyOnly: true, Effort: classifier.Effort), token);
+        }
+        catch (ArgumentException)
+        {
+            await ChangeAsync(task.Id, TaskStage.Classify, locked => ClassificationRules.Complete(locked, null), token);
+            return;
+        }
+        if (await db.FactoryTasks.AnyAsync(t => t.Id == task.Id && t.State == TaskState.Cancelled, token))
+            await runs.RequestStopAsync(classifier.RunId, token);
     }
 
     private async Task StartAttemptAsync(FactoryTask task, CancellationToken token)
@@ -133,11 +182,15 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             return;
         }
 
-        if (!await ChangeAsync(task.Id, TaskStage.InProgress,
-                locked => locked.LatestAttempt!.ConfigurationVersionId = current.VersionId, token))
+        var agent = current.Settings.Agent ?? new AgentSettings();
+        var selection = ClassificationRules.Select(task, agent);
+        if (!await ChangeAsync(task.Id, TaskStage.InProgress, locked =>
+            {
+                locked.LatestAttempt!.ConfigurationVersionId = current.VersionId;
+                locked.LatestAttempt.Selection = selection;
+            }, token))
             return;
 
-        var agent = current.Settings.Agent ?? new AgentSettings();
         var previous = task.Attempts.SingleOrDefault(a => a.Number == attempt.Number - 1);
         var brief = task.Kind switch
         {
@@ -149,11 +202,12 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         try
         {
             await runs.StartAsync(new AgentRunRequest(attempt.Id, task.ProjectId, current.VersionId, agent.Name,
-                agent.Model,
+                selection.Model,
                 current.Settings.Billing == BillingMode.Api ? AgentBilling.ApiKey : AgentBilling.Subscription,
                 TimeSpan.FromMinutes(agent.TimeLimitMinutes), source.Repository, task.BaseSha!,
                 task.Kind == TaskKind.Code ? source.Setup : null, Timeout(source), assignment,
-                task.DataDirectory, task.Id, attempt.SinceSha, ReplyOnly: task.Kind == TaskKind.Holdout), token);
+                task.DataDirectory, task.Id, attempt.SinceSha, ReplyOnly: task.Kind == TaskKind.Holdout,
+                Effort: selection.Effort), token);
         }
         catch (ArgumentException error)
         {
@@ -222,6 +276,14 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             ?? throw new InvalidOperationException("The recorded settings have no project commands.");
         var run = await runs.GetAsync(task.AuthorAttempt!.Id, token)
             ?? throw new InvalidOperationException("The attempt has no run.");
+        var reasons = await ClassificationRules.InspectAsync(run.CandidateRepository, task.BaseSha!,
+            attempt.CommitSha!, token);
+        if (!await ChangeAsync(task.Id, TaskStage.Checks, locked =>
+            {
+                locked.Classification ??= ClassificationRules.Rate(locked.Kind, locked.Text, null);
+                locked.LatestAttempt!.ReviewReasons = reasons;
+            }, token))
+            return;
         await verifier.VerifyCommitAsync(run.CandidateRepository, task.DataDirectory,
             new VerificationRequest(task.ProjectId, task.Id, attempt.CheckId, attempt.VerificationVersionId.Value,
                 attempt.CommitSha!, new(attempt.RequirementsVersion!, attempt.CheckerVersion!))

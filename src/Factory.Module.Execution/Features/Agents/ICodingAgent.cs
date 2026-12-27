@@ -17,7 +17,7 @@ internal interface ICodingAgent
 
 // Instructions are the factory's rules for every task. Task is the owner's text.
 internal sealed record AgentAssignment(Guid RunId, string Instructions, string Task, string? Model,
-    AgentBilling Billing);
+    AgentBilling Billing, string? Effort);
 
 // The environment is complete: the agent inherits nothing else from the controller.
 internal sealed record AgentLaunch(string Executable, IReadOnlyList<string> Arguments,

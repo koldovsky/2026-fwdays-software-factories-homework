@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react"
 
+export const levels = ["low", "medium", "high"] as const
+export type Models = Record<typeof levels[number], { model: string, effort: string }> & { askModel: boolean }
 export type Project = {
-  projectId: string, name: string, billing: string, attemptLimit: number,
+  projectId: string, versionId: string, name: string, billing: string, attemptLimit: number,
   source: { base: string, repository: string, setup?: string, checks: string[] },
-  agent: { name: string, model?: string, timeLimitMinutes: number, review?: { agent: string, model?: string } }
+  agent: { name: string, model?: string, models?: Models, timeLimitMinutes: number, review?: { agent: string, model?: string } }
 }
 
-export const stages = { ToDo: "To do", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
+export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
   HumanReview: "Human review", Merge: "Merge", Done: "Done" }
 export type Summary = {
   taskId: string, projectId: string, title: string, kind: "Setup" | "Holdout" | "Code",
@@ -21,11 +23,13 @@ export type Review = Usage & {
   comments?: { blocking: boolean, text: string }[]
 }
 export type Attempt = Usage & {
+  selection?: { rating: string, model?: string, effort?: string, failedChecks: number }, reviewReasons?: string[],
   number: number, problems: string[], reviews: Review[], commitSha?: string, mergeOf?: string,
   runState?: string, evidencePath?: string, verdict?: string, verdictReason?: string
 }
 export type Question = { questionId: string, kind: string, answers: string[], prompt: string }
 export type Task = Omit<Summary, "title"> & {
+  classification?: { rating: string, source: string, reviewReasons: string[], classifier?: Usage & { outcome: string } },
   text: string, attempts: Attempt[], baseSha?: string, mergedInto?: string, commitSha?: string,
   question?: Question, baselineEvidence?: string, holdoutTaskId?: string, requireApproval: boolean
 }
