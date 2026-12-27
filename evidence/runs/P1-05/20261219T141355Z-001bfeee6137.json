@@ -1,0 +1,49 @@
+{
+  "run_id": "20261219T141355Z-001bfeee6137",
+  "task": "P1-05",
+  "time": "2026-12-19T14:14:57Z",
+  "candidate_sha256": "001bfeee613739649571c63afd850ff66da29b521e40b72fa8c0be544d2bd906",
+  "candidate_files": 197,
+  "intake_sha256": "b3333045268e5cacf424e58f3b5ef6f881c3420ede2620fa2058a5959303dc14",
+  "policy_sha256": "ba7d9d3cbf77db5968ac0daee4728b5c04acbdf0712ffd8e24162921bb82f2ff",
+  "gates": [
+    {
+      "id": "intent-approved",
+      "status": "PASS",
+      "ms": 0,
+      "detail": "approved by <owner> at 2026-12-19T11:59:11Z"
+    },
+    {
+      "id": "integrity",
+      "status": "PASS",
+      "ms": 2101,
+      "detail": "protected files unchanged"
+    },
+    {
+      "id": "secrets",
+      "status": "PASS",
+      "ms": 1808,
+      "detail": "\u001b[90m4:13PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~10217720 bytes (10.22 MB) in 1.73s\u001b[0m\n\u001b[90m4:13PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m"
+    },
+    {
+      "id": "trace",
+      "status": "PASS",
+      "ms": 22,
+      "detail": "{\"gate\": \"trace\", \"requirements\": 36, \"covered\": 36, \"tasks\": 18, \"problems\": 0}"
+    },
+    {
+      "id": "product-tests",
+      "status": "FAIL",
+      "ms": 58046,
+      "detail": "        inv, reader, _ = collected(deny(with_second_interface(), \"ec2\", \"DescribeNetworkInterfaces\", EU))\n        assert reader.misses() == []\n>       assert inv.internet_reachable(CLOSED_INSTANCE) is None\nE       AssertionError: assert False is None\nE        +  where False = internet_reachable('arn:aws:ec2:eu-central-1:123456789012:instance/i-00000003')\nE        +    where internet_reachable = <sec_audit.inventory.Inventory object at 0x7874a7e07350>.internet_reachable\n\nproduct/tests/acceptance/test_p1_05_regressions.py:98: AssertionError\n=========================== short test summary info ============================\nFAILED product/tests/acceptance/test_p1_05_regressions.py::test_a_lambda_named_like_the_open_group_does_not_hide_the_exposed_instance_u4_b1\nFAILED product/tests/acceptance/test_p1_05_regressions.py::test_no_other_kind_sharing_an_id_changes_the_exposed_instance_u4_b1[rds-identifier-is-the-group-id]\nFAILED product/tests/acceptance/test_p1_05_regressions.py::test_no_other_kind_sharing_an_id_changes_the_exposed_instance_u4_b1[kms-key-id-is-the-group-id]\nFAILED product/tests/acceptance/test_p1_05_regressions.py::test_no_other_kind_sharing_an_id_changes_the_exposed_instance_u4_b1[guardduty-detector-id-is-the-group-id]\nFAILED product/tests/acceptance/test_p1_05_regressions.py::test_a_denied_interface_read_leaves_the_instance_undecided_not_false_u4_b2\n5 failed, 1694 passed in 57.66s"
+    },
+    {
+      "id": "holdouts",
+      "status": "NOT_RUN",
+      "ms": 0,
+      "detail": ""
+    }
+  ],
+  "verdict": "REJECTED",
+  "release": "WAIT_FOR_HUMAN"
+}
