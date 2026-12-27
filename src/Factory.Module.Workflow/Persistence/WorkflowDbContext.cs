@@ -129,6 +129,11 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         task.Property(x => x.Draft).HasColumnName("draft");
         task.Property(x => x.HoldoutTaskId).HasColumnName("holdout_task_id");
         task.Property(x => x.HoldoutVersion).HasColumnName("holdout_version");
+        task.Property(x => x.PlanKey).HasColumnName("plan_key");
+        task.HasIndex(x => new { x.ProjectId, x.PlanKey }).IsUnique();
+        task.Property(x => x.Plan).HasColumnName("plan").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<PlanStep>(json, JsonSerializerOptions.Web)!);
         task.Property(x => x.MergedSha).HasColumnName("merged_sha");
         task.Property(x => x.RequireApproval).HasColumnName("require_approval");
         task.Property(x => x.Classification).HasColumnName("classification").HasColumnType("jsonb").HasConversion(

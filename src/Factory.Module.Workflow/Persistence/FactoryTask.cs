@@ -29,7 +29,9 @@ internal sealed class FactoryTask
     public string? Draft { get; set; }
     // The approved draft and the digest of its private file, fixed when the coding task is created.
     public Guid? HoldoutTaskId { get; init; }
-    public string? HoldoutVersion { get; init; }
+    public string? HoldoutVersion { get; set; }
+    public string? PlanKey { get; init; }
+    public PlanStep? Plan { get; init; }
     // The commit that went onto the integration branch. Null until the task is merged.
     public string? MergedSha { get; set; }
     public List<TaskAttempt> Attempts { get; } = [];

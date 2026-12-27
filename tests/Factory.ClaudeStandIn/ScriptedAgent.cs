@@ -40,6 +40,7 @@ internal static class ScriptedAgent
 
         // A recorded response belongs to the test harness, outside both agents' clones and prompts.
         var replay = Path.GetFullPath("../../../replay");
+        var shared = File.Exists(Path.Combine(replay, "shared-criterion"));
         if (assignment.StartsWith("Act as the project architect.", StringComparison.Ordinal))
         {
             var list = assignment.Contains("Write factory-tasks.json in this format:");
@@ -55,7 +56,9 @@ internal static class ScriptedAgent
                   {"id":"R1","text":"Convert mistyped words.","criteria":[{"id":"C1","text":"Keep correctly typed words unchanged."}]}
                 ]}
                 """;
-            if (File.Exists(scripted))
+            if (assignment.Contains(CounterReplay.Description))
+                content = CounterReplay.Document(list, shared);
+            else if (File.Exists(scripted))
                 content = await File.ReadAllTextAsync(scripted);
             else if (retry)
                 content = content.Replace("Convert each word separately.", "Convert each word and test mixed input.")
@@ -102,12 +105,14 @@ internal static class ScriptedAgent
         }
         if (assignment.StartsWith("Draft private acceptance tests", StringComparison.Ordinal))
         {
-            var reply = await File.ReadAllTextAsync(Path.Combine(replay, "draft.json"));
+            var reply = assignment.Contains("C1 · Add one per click.") ? CounterReplay.Draft(shared) :
+                await File.ReadAllTextAsync(Path.Combine(replay, "draft.json"));
             Finish(reply, 1);
             return 0;
         }
         var answer = Path.Combine(replay, "answer");
-        if (Directory.Exists(answer) && File.Exists(Path.Combine(replay, "draft.json")))
+        var planned = assignment.StartsWith("Implement only the assigned task", StringComparison.Ordinal);
+        if (!planned && Directory.Exists(answer) && File.Exists(Path.Combine(replay, "draft.json")))
         {
             foreach (var path in Directory.EnumerateFiles(answer, "*", SearchOption.AllDirectories))
             {
@@ -122,6 +127,11 @@ internal static class ScriptedAgent
         }
 
         var script = sections[0].Split("## Notes from the owner") is [_, var notes] ? notes : sections[0];
+        if (planned)
+        {
+            var key = Regex.Match(assignment, @"\n([a-zA-Z0-9_-]+) · ").Groups[1].Value;
+            script = CounterReplay.Script(key);
+        }
 
         var turns = 0;
         foreach (var written in script.Split('\n'))

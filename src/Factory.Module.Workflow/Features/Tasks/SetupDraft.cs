@@ -44,7 +44,7 @@ internal sealed record SetupDraft(IReadOnlyList<string> Checks, string? Setup = 
             var commands = draft.Commands();
             if (draft.Setup != null)
                 commands = commands.Append(draft.Setup);
-            return commands.All(IsOneLine) ? (draft, null)
+            return draft.Failing?.Any(f => f == null) != true && commands.All(IsOneLine) ? (draft, null)
                 : (null, $"Every command in {FileName} must be one non-empty line.");
         }
         catch (JsonException error)
@@ -57,7 +57,7 @@ internal sealed record SetupDraft(IReadOnlyList<string> Checks, string? Setup = 
     public IEnumerable<string> Commands() => Checks.Concat((Failing ?? []).Select(f => f.Command));
 
     private static bool IsOneLine(string? command)
-        => !string.IsNullOrWhiteSpace(command) && command.AsSpan().IndexOfAny('\r', '\n') < 0;
+        => !string.IsNullOrWhiteSpace(command) && command.AsSpan().IndexOfAny('\r', '\n', '\0') < 0;
 }
 
 // A check the project declares that fails today.

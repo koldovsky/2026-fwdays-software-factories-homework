@@ -11,18 +11,31 @@ namespace Factory.Module.Workflow.Features.Tasks;
 
 // Does what a task needs next: the first check of the project, an agent's run or the check of its commit.
 // Slow work runs outside any transaction. Each step first looks for what already happened, so it can be repeated.
-internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry projects, ICommitCheck commits,
+internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry projects, ICommitCheck commits,
     IAgentRuns runs, ICandidateVerifier verifier, IIntegrationBranch integration, ILogger<TaskAdvance> logger)
 {
     public async Task AdvancePendingAsync(CancellationToken token)
     {
         var active = await db.FactoryTasks.AsNoTracking()
             .Where(t => t.State == TaskState.Active && t.Stage != TaskStage.Done)
-            .OrderBy(t => t.CreatedAt).Select(t => new { t.Id, t.Stage }).ToListAsync(token);
+            .OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
+            .Select(t => new { t.Id, t.Stage, t.ProjectId, t.Plan }).ToListAsync(token);
         // One task at a time: a new one starts only when no other is being worked on.
         var started = active.Where(t => t.Stage != TaskStage.ToDo).ToList();
-        foreach (var task in started.Count > 0 ? started : active.Take(1).ToList())
+        var planned = active.Where(t => t.Plan != null).Select(t => t.ProjectId).Distinct().ToArray();
+        var done = new HashSet<(Guid Project, string Key)>();
+        if (started.Count == 0 && planned.Length != 0)
         {
+            var completed = await BuildPlan.Completed(db).Where(t => planned.Contains(t.ProjectId))
+                .Select(t => new { t.ProjectId, t.PlanKey }).ToListAsync(token);
+            foreach (var item in completed)
+                done.Add((item.ProjectId, item.PlanKey!));
+        }
+        foreach (var task in started.Count > 0 ? started : active)
+        {
+            if (task.Stage == TaskStage.ToDo &&
+                task.Plan?.DependsOn.Any(key => !done.Contains((task.ProjectId, key))) == true)
+                continue;
             try
             {
                 await AdvanceAsync(task.Id, token);
@@ -36,6 +49,8 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             {
                 db.ChangeTracker.Clear();
             }
+            if (started.Count == 0)
+                break;
         }
     }
 
@@ -51,6 +66,9 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
 
         switch (task.Stage)
         {
+            case TaskStage.ToDo when task.Kind == TaskKind.FinalCheck:
+                await PrepareFinalAsync(task, token);
+                break;
             case TaskStage.ToDo:
                 await CheckProjectAsync(task, token);
                 break;
@@ -82,14 +100,15 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
     private async Task CheckProjectAsync(FactoryTask task, CancellationToken token)
     {
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
-        if (current?.Settings.Source is not { } source || task.Kind == TaskKind.Code && source.Checks.Count == 0)
+        if (current?.Settings.Source is not { } source ||
+            task.Kind == TaskKind.Code && source.Checks.Count == 0 && task.Plan?.Skeleton != true)
         {
             await AskAsync(task.Id, TaskStage.ToDo, TaskQuestionKind.Project, TaskMessages.NoProject, token);
             return;
         }
 
         // Drafting needs only a readable base. The coding task runs the project's baseline before implementation.
-        var drafting = task.Kind != TaskKind.Code;
+        var drafting = task.Kind != TaskKind.Code || task.Plan?.Skeleton == true;
         var commands = drafting ? new CheckCommands(null, ["exit 0"], Timeout(source)) : Commands(source);
         // Accepted work counts from the first check on. A setup drafts the commands of the project as its owner has it.
         var start = task.Kind == TaskKind.Setup ? new StartPoint(source.Repository, source.Base)
@@ -101,6 +120,13 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         }
         var report = await commits.CheckAsync(new CommitCheckRequest(task.ProjectId, current.VersionId,
             start.Repository, start.Revision, commands, task.DataDirectory), token);
+        if (task.Plan != null && report.CommitSha != null &&
+            !await ContainsPlanAsync(task, report.CommitSha, token))
+        {
+            await AskAsync(task.Id, TaskStage.ToDo, TaskQuestionKind.Baseline,
+                "Restore the approved plan and required merges on the integration branch, then retry.", token);
+            return;
+        }
         await ChangeAsync(task.Id, TaskStage.ToDo, locked =>
         {
             locked.BaselineEvidence = report.EvidencePath;
@@ -170,7 +196,8 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
 
         // Current settings at every launch.
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
-        if (current?.Settings.Source is not { } source || task.Kind == TaskKind.Code && source.Checks.Count == 0)
+        if (current?.Settings.Source is not { } source ||
+            task.Kind == TaskKind.Code && source.Checks.Count == 0 && task.Plan?.Skeleton != true)
         {
             await AskAsync(task.Id, TaskStage.InProgress, TaskQuestionKind.Project, TaskMessages.NoProject, token);
             return;
@@ -195,8 +222,12 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         var brief = task.Kind switch
         {
             TaskKind.Setup => SetupMessages.Brief(task),
-            TaskKind.Holdout => TaskMessages.HoldoutBrief(task.Text),
+            TaskKind.Holdout => TaskMessages.HoldoutBrief(task.Text) + (task.Plan == null ? "" :
+                "\nFor each check copy a complete criterion line including its ID and · separator as requirement. " +
+                "Cover every automatable criterion. The skeleton has not been built yet."),
             TaskKind.Specification or TaskKind.TaskList => Planning.Assignment(task),
+            TaskKind.Code when task.Plan != null => "Implement only the assigned task and criteria below. " +
+                "Do not read other tasks or change the planning documents. Commit your changes.\n\n" + task.Text,
             _ => task.Text
         };
         var assignment = TaskMessages.Assignment(brief, attempt, previous, task.Kind == TaskKind.Holdout);
@@ -206,7 +237,7 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
                 selection.Model,
                 current.Settings.Billing == BillingMode.Api ? AgentBilling.ApiKey : AgentBilling.Subscription,
                 TimeSpan.FromMinutes(agent.TimeLimitMinutes), source.Repository, task.BaseSha!,
-                task.Kind == TaskKind.Code ? source.Setup : null, Timeout(source), assignment,
+                task.Kind == TaskKind.Code && task.Plan?.Skeleton != true ? source.Setup : null, Timeout(source), assignment,
                 task.DataDirectory, task.Id, attempt.SinceSha, ReplyOnly: task.Kind == TaskKind.Holdout,
                 Effort: selection.Effort), token);
         }
@@ -275,8 +306,21 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         var pinned = await projects.GetVersionAsync(task.ProjectId, attempt.VerificationVersionId!.Value, token);
         var source = pinned?.Settings.Source
             ?? throw new InvalidOperationException("The recorded settings have no project commands.");
+        if (task.Kind == TaskKind.FinalCheck)
+        {
+            await VerifyFinalAsync(task, attempt, source, token);
+            return;
+        }
         var run = await runs.GetAsync(task.AuthorAttempt!.Id, token)
             ?? throw new InvalidOperationException("The attempt has no run.");
+        var commands = Commands(source);
+        if (task.Plan?.Skeleton == true && source.Checks.Count == 0)
+        {
+            var draft = await SkeletonCommandsAsync(task, run.CandidateRepository, token);
+            if (draft == null)
+                return;
+            commands = new(draft.Setup, draft.Checks, Timeout(source));
+        }
         var reasons = await ClassificationRules.InspectAsync(run.CandidateRepository, task.BaseSha!,
             attempt.CommitSha!, token);
         if (!await ChangeAsync(task.Id, TaskStage.Checks, locked =>
@@ -297,7 +341,8 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             new VerificationRequest(task.ProjectId, task.Id, attempt.CheckId, attempt.VerificationVersionId.Value,
                 attempt.CommitSha!, new(attempt.RequirementsVersion!, attempt.CheckerVersion!))
             {
-                Commands = plan == null ? Commands(source) : null, HoldoutVersion = task.HoldoutVersion, Plan = plan
+                Commands = plan == null ? commands : null, HoldoutVersion = task.HoldoutVersion, Plan = plan,
+                ApprovedListSha = task.Plan?.ListSha
             }, token);
     }
 
@@ -347,6 +392,8 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
     {
         var run = await runs.GetAsync(task.LatestAttempt!.Id, token);
         var suite = HoldoutSuite.Parse(run?.Message ?? "", task.Text);
+        if (task.Plan != null && suite?.Checks.Any(c => !task.Plan.Criteria.Contains(c.Requirement)) == true)
+            suite = null;
         var version = suite == null ? null : await suite.SaveAsync(task.DataDirectory, token);
         await ChangeAsync(task.Id, TaskStage.Checks, locked =>
         {
@@ -362,7 +409,9 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
             locked.Stage = TaskStage.HumanReview;
             locked.Ask(TaskQuestionKind.Approval,
                 $"Inspect the private checks at {HoldoutSuite.FileName(task.DataDirectory, version)} " +
-                $"(SHA-256 {version}). They will run with your rights. Approve, Reject with a comment, or Stop.");
+                $"(SHA-256 {version}). They will run with your rights. " +
+                (task.Plan == null ? "" : "Approval releases the planned coding tasks using project billing. ") +
+                "Approve, Reject with a comment, or Stop.");
         }, token);
     }
 

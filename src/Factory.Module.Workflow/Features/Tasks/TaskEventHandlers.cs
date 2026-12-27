@@ -52,7 +52,7 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
             case AgentRunState.Finished:
                 var current = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);
                 if (current?.Settings.Source is not { } source ||
-                    task.Kind == TaskKind.Code && source.Checks.Count == 0)
+                    task.Kind == TaskKind.Code && source.Checks.Count == 0 && task.Plan?.Skeleton != true)
                 {
                     task.Ask(TaskQuestionKind.Project, TaskMessages.NoProject);
                     break;
@@ -106,6 +106,17 @@ internal sealed class TaskCheckedHandler(ICandidateVerifier verifier, IProjectRe
             task.Ask(TaskQuestionKind.Check,
                 $"Commit {attempt.CommitSha} could not be judged ({report.Reason}). Evidence: {report.EvidencePath}. " +
                 "Retry the check, or stop the task?");
+        else if (task.Kind == TaskKind.FinalCheck)
+        {
+            task.Stage = TaskStage.HumanReview;
+            if (report.Verdict == Verdict.Passed)
+                task.Ask(TaskQuestionKind.FinalApproval,
+                    $"Project commands and approved private checks passed on {attempt.CommitSha}. " +
+                    "Inspect the combined diff and results. Approve this local result, retry after a repair task, or stop.");
+            else
+                task.Ask(TaskQuestionKind.Check, $"The combined project failed on {attempt.CommitSha} " +
+                    $"({report.Reason}). Inspect Checks, merge a repair task and retry, or stop.");
+        }
         else if (report.Verdict == Verdict.Passed)
         {
             var current = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);

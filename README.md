@@ -2,6 +2,8 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
+**Plan Steps 10 and 11.** [Plan a new project](#plan-a-new-project) from a brief, then [build the approved plan](#build-the-approved-plan). Try the tally counter offline with scripted agents.
+
 **Plan Step 9 · Classification.** [Choose models by task rating](#choose-models-by-task-rating) and inspect why a request or a particular change needs human review.
 
 **Plan Step 8 · Control panel.** [Open Factory Control Room](#open-factory-control-room) to register projects, run tasks, review the checked changes and approve a local merge. Try it without calling a model.
@@ -622,7 +624,7 @@ Registration saves the brief without starting agents. Use **New task → Write t
 
 1. Inspect the checked specification, acceptance criteria, diff and AI review. **Reject** with a comment to get a new commit, checks and review. The previous question cannot approve the replacement.
 2. **Approve and start task list** merges the specification locally. The controller queues a second planning task using that specification. Open **Write the task list** on the board and check each task's instructions, dependencies, coverage, complexity and risk against the approved specification.
-3. **Approve task list** merges that document. Planning ends here. No coding tasks are created. Manual code requests need both merges and project checks. If you stop a planning task, use **New task** to restart the missing document.
+3. **Approve task list** merges that document. You can now [create the tasks](#build-the-approved-plan). Manual code requests need both merges and project checks. If you stop a planning document, use **New task** to restart the missing document.
 
 For the API, include these fields alongside the usual repository, name and base in `POST /projects`.
 
@@ -644,6 +646,35 @@ Send `{"projectId":"<id>","kind":"Specification"}` to `POST /tasks`. Use the usu
 
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Planning_"
+```
+
+## Build the approved plan
+
+Choose **New task → Create tasks from the approved list** or send `{"projectId":"<id>","kind":"CreateTasks"}` to `POST /tasks`. The controller reads the approved commit and records the creation step, each coding task, a private test draft and a final check on the board. Repeating the request returns the same creation task ID. Creation uses no model. **The private test draft starts immediately using project billing.**
+
+1. Inspect the private scripts before approving them. Approval releases the first coding task and authorizes subsequent tasks to run as their prerequisites merge. Scripts and project commands run with your rights.
+2. The first task builds the skeleton. With no existing checks it also proposes `factory-setup.json`. Inspect the diff and commands before choosing **Allow commands**. After checks and AI review, **Approve merge** saves those settings and releases the skeleton for local integration.
+3. A coding task gets instructions, the stack and relevant requirements and criteria. The architect's complexity selects the initial model. High risk, missing private coverage and fixed review rules can require your approval. Each eligible private check runs on the last task contributing to its criterion. Shared criteria impose an order on their contributors.
+4. Open **Check the whole project**. Review the diff from the approved list, project commands and full private suite against the combined commit. If a repair is needed, create a manual code task and select **Retry** after its merge. **Approve final result** accepts only the checked local SHA. A moved branch, changed settings or altered evidence triggers a new check and question. This does not publish or push anything.
+
+`GET /tasks/{taskId}` includes `planKey`, the approved `plan.listSha`, dependencies, risk, criterion lines and outstanding `waitingFor` keys. `$suite` means private test approval. Stopping a generated prerequisite permanently blocks its dependents. Use rejection with a comment to request a revision instead. See [workflow and recovery](docs/architecture.md#step-11-of-the-plan--building-the-plan).
+
+### Try the tally counter offline
+
+Build the panel and solution and start the [temporary panel](#open-factory-control-room) with `pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Panel`. This uses the same disposable controller and initial repository as the converter demo. Enter the printed repository and base, leave commands blank and enable planning. The [scripted agent](tests/Factory.ClaudeStandIn/CounterReplay.cs) recognizes this exact description.
+
+| Field | Value |
+| --- | --- |
+| Description | A tally counter web app |
+| Statement of work | Start at zero. Add one with a button and clear the count with Reset. |
+| Technology stack | HTML and JavaScript |
+
+Start the specification, approve both documents, then create the tasks. Inspect the two synthetic checks. Approve the draft, the skeleton commands and the skeleton merge. Count merges automatically. Clear has deliberately high risk to exercise human review. Approve it, inspect the combined result and approve the final SHA. The offline providers return fixed answers. They cannot assess new briefs.
+
+To repeat the [HTTP scenarios](tests/Factory.WorkflowTests/FactoryTaskTests.BuildPlan.cs) independently of the interactive panel, stop the panel with Enter first. Have Node.js and Git on PATH.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.BuildPlan_"
 ```
 
 ## Take a task to a verified commit

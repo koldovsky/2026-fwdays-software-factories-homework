@@ -16,6 +16,8 @@ public sealed record IntegrationRequest(Guid ProjectId, Guid TaskId, string Repo
     string DataDirectory)
 {
     public const string Branch = "factory/work-in-progress";
+    public static string Candidates(string directory, Guid projectId) =>
+        Path.Combine(Path.GetFullPath(directory), "projects", projectId.ToString("N"), "candidates.git");
 }
 
 // Repository holds Revision, to check it before an agent starts. Problem says why no task can start.

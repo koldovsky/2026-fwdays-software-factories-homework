@@ -16,6 +16,9 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
 {
     private readonly Dictionary<CheckVersions, ISyntheticCheck> installed = checks.ToDictionary(check => check.Versions);
 
+    public Task<ApprovedPlan> ReadApprovedPlanAsync(string repository, string listSha, CancellationToken token)
+        => PlanCheck.ReadApprovedAsync(repository, listSha, token);
+
     public Task<VerificationReport?> FindAsync(Guid attemptId, CancellationToken token)
         => db.Reports.AsNoTracking().SingleOrDefaultAsync(r => r.AttemptId == attemptId, token);
 
@@ -69,7 +72,10 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
         CheckResult result;
         try
         {
-            if (request.Plan != null)
+            if (request.ApprovedListSha is { } approved && !await PlanCheck.UnchangedAsync(source, approved,
+                request.CandidateSha, token))
+                result = new(Verdict.Failed, "Restore factory-spec.json and factory-tasks.json to the approved plan.");
+            else if (request.Plan != null)
                 result = await PlanCheck.RunAsync(source, request, token);
             else if (request.Commands is { } commands)
             {

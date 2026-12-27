@@ -12,7 +12,8 @@ export type Project = {
 export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
   HumanReview: "Human review", Merge: "Merge", Done: "Done" }
 export type Summary = {
-  taskId: string, projectId: string, title: string, kind: "Setup" | "Holdout" | "Code" | "Specification" | "TaskList",
+  taskId: string, projectId: string, title: string, planKey?: string,
+  kind: "Setup" | "Holdout" | "Code" | "Specification" | "TaskList" | "CreateTasks" | "FinalCheck",
   stage: keyof typeof stages, state: "Active" | "WaitingForHuman" | "Cancelled", createdAt: string
 }
 export type Usage = {
@@ -30,6 +31,8 @@ export type Attempt = Usage & {
 }
 export type Question = { questionId: string, kind: string, answers: string[], prompt: string }
 export type Task = Omit<Summary, "title"> & {
+  planKey?: string, plan?: { listSha: string, risk?: string, dependsOn: string[], criteria: string[] },
+  waitingFor?: string[], holdoutVersion?: string,
   classification?: { rating: string, source: string, reviewReasons: string[], classifier?: Usage & { outcome: string } },
   text: string, attempts: Attempt[], baseSha?: string, mergedInto?: string, commitSha?: string,
   question?: Question, baselineEvidence?: string, holdoutTaskId?: string, requireApproval: boolean

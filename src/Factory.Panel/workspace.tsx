@@ -51,7 +51,7 @@ function Decision({ task, question, update }: { task: Task, question: Question, 
   const privateDraft = task.kind === "Holdout" && question.kind === "Approval"
   async function answer(value: string) {
     if (value === "Reject" && !comment.trim()) { setError("Enter a comment explaining what to change."); return }
-    if (value === "Stop" && !confirm("Stop this task? It cannot be resumed.")) return
+    if (value === "Stop" && !confirm(stopMessage(task))) return
     setBusy(true); setError("")
     try {
       await request("/tasks/" + task.taskId + "/answers", { questionId: question.questionId, answer: value, comment })
@@ -77,9 +77,16 @@ function Decision({ task, question, update }: { task: Task, question: Question, 
         onClick={() => answer(value)}>{value === "Approve" && <Check/>}
         {value === "DropFailing" ? "Save passing checks only" : value === "Approve" && task.kind === "Specification" ?
           "Approve and start task list" : value === "Approve" && task.kind === "TaskList" ? "Approve task list" :
+          value === "Approve" && question.kind === "Commands" ? "Allow commands" :
+          value === "Approve" && task.kind === "FinalCheck" ? "Approve final result" :
           value === "Approve" && task.kind === "Code" ? "Approve merge" : value}
       </button>)}</div>
   </section>
+}
+
+function stopMessage(task: Task) {
+  return "Stop this task? It cannot be resumed." +
+    (task.plan && task.kind !== "FinalCheck" ? " Dependent tasks and the final check will stay blocked." : "")
 }
 
 function Stream({ path, live }: { path: string, live: boolean }) {
@@ -159,7 +166,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
   const run = task.stage === "Classify" ? classification?.classifier : reviewer?.outcome === "Pending" ? reviewer : attempt
   const title = task.text.trim().split("\n")[0] || "Set up project commands"
   async function cancel() {
-    if (!confirm("Stop this task and its running agent? It cannot be resumed.")) return
+    if (!task || !confirm(stopMessage(task))) return
     setStopping(true)
     try { await request(root + "/cancel", {}); update() }
     catch (e) { setProblem(message(e)); setStopping(false) }
@@ -174,9 +181,14 @@ export function Workspace({ id, project, refresh, update }: Props) {
       {classification && task.stage !== "Classify" && <span>Initial rating · {classification.rating} ({classification.source})</span>}
       {task.mergedInto && <span><GitMerge/>{task.mergedInto} · <code title={task.commitSha}>{short(task.commitSha)}</code></span>}
       {task.requireApproval && live && task.stage !== "Merge" && <span>Approval required</span>}
-      {task.holdoutTaskId && <span>Private tests attached</span>}
+      {task.holdoutTaskId && task.holdoutVersion && <span>Private tests attached</span>}
+      {task.plan && <span>Approved list · <code title={task.plan.listSha}>{short(task.plan.listSha)}</code></span>}
+      {task.plan?.risk && <span>{task.plan.risk} risk</span>}
     </div>
+    {task.plan && task.stage === "ToDo" && live && !!task.waitingFor?.length && <p className="notice">Waiting for {task.waitingFor.map(key =>
+      key === "$suite" ? "private test approval" : key + " to merge").join(", ")}</p>}
     {task.text && <details className="request"><summary>Full request</summary><p>{task.text}</p></details>}
+    {task.kind === "FinalCheck" && task.commitSha && <p>Approved local result · <code>{task.commitSha}</code></p>}
     {(task.kind === "Specification" || task.kind === "TaskList") && attempt?.verdict === "Passed" &&
       <DocumentPreview key={attempt.commitSha} path={root + "/plan/" + attempt.number}/>}
     {task.question && (attempt !== last ?
@@ -190,13 +202,15 @@ export function Workspace({ id, project, refresh, update }: Props) {
           <option value="0">Latest · {last?.number}</option>
           {task.attempts.map(a => <option key={a.runId} value={a.number}>{a.mergeOf ? "Controller merge" : "Attempt"} {a.number} · {a.verdict ?? a.runState ?? "Waiting"}</option>)}
         </select>
-        <span>{attempt.mergeOf ? "Controller merge of " + short(attempt.mergeOf) : agentName(attempt.agent) ?? "Queued"} {attempt.model ?? attempt.selection?.model}</span>
+        <span>{task.kind === "FinalCheck" ? "Combined result" : attempt.mergeOf ?
+          "Controller merge of " + short(attempt.mergeOf) : agentName(attempt.agent) ?? "Queued"} {attempt.model ?? attempt.selection?.model}</span>
         <code title={attempt.commitSha}>{short(attempt.commitSha)}</code>
         <b className={attempt.verdict === "Passed" ? "Done" : attempt.verdict ? "stop" : ""}>{attempt.verdict ?? attempt.runState}</b>
       </div>}
       {attempt && attempt !== last && <p className="notice">Earlier attempt. Its diff starts from the commit this attempt built on.</p>}
       {tab === "Activity" && <>
-        {!attempt && <p>{task.stage === "Classify" ? "Rating with " + run?.model :
+        {!attempt && !task.waitingFor?.length && <p>{task.kind === "CreateTasks" ? "Created by the controller without a model." :
+          task.stage === "Classify" ? "Rating with " + run?.model :
           live ? "Waiting for the project baseline…" : "No agent started."}</p>}
         {attempt?.selection && <p>{attempt.selection.rating} rating · {attempt.selection.effort ?? "Default"} effort
           {attempt.selection.failedChecks >= 2 && " · " + attempt.selection.failedChecks + " failed checks before this attempt"}</p>}
@@ -215,7 +229,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
       {tab === "Checks" && <>
         {attempt?.evidencePath && <Checks key={attempt.evidencePath} path={root + "/checks/" + attempt.number} label="Attempt"/>}
         {task.baselineEvidence ? <Checks key={task.baselineEvidence} path={root + "/checks/0"}
-          label={task.kind === "Code" ? "Baseline" : "Repository access"}/> : <p>No check results yet.</p>}
+          label={task.kind === "Code" ? "Baseline" : "Repository access"}/> : !attempt?.evidencePath && <p>No check results yet.</p>}
       </>}
       {tab === "Review" && (attempt?.reviews.length ? attempt.reviews.map(r =>
         <article key={r.runId}><h3>Round {r.round} · {words(r.outcome)}</h3>

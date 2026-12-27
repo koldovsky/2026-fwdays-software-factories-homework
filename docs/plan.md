@@ -121,7 +121,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | --- | --- | --- |
 | 9 · Classification · **implemented and proven offline** 27 December 2026 | [Choose a model and reasoning level](../README.md#choose-models-by-task-rating) and decide which tasks need review | A typo and a data-model design used different models. A typo request that changed login code stopped for approval after AI review |
 | 10 · Planning · **implemented and proven offline** 27 December 2026 | Turn a description into a reviewed specification and task list. See [planning a new project](#planning-a-new-project) | The [scripted rehearsal](../README.md#plan-a-new-project) rejects each document with a comment, approves the revision and blocks coding until both merge |
-| 11 · Building the plan · go-ahead | Create tasks from the approved list, start each after its dependencies have merged, give each agent only its part of the specification, and check the whole at the end | A small web application is built from one description |
+| 11 · Building the plan · **implemented offline** 27 December 2026 | [Create tasks from the approved list](../README.md#build-the-approved-plan), start each after its dependencies have merged, give each agent its part of the specification and check the whole at the end | The scripted [tally counter](../README.md#try-the-tally-counter-offline) goes from one brief to a skeleton, two features and a checked local result |
 
 ### Stage 5 · Daily use
 
@@ -223,6 +223,8 @@ If the branch advances during the task, prepare a candidate against the new tip.
 - Checks run on documents too. Every requirement needs an acceptance criterion, every criterion needs a task, and the order must not contain a circle.
 - **Task 3 needs no model.** The architect writes the list in a fixed format, so ordinary code can create the tasks. The step still shows on the board.
 - For a new project, the first created task builds an empty skeleton in the chosen stack, together with the [project setup](#project-setup). Holdout tests are drafted from the approved specification before coding starts.
+
+**Step 11 implementation.** Start task creation explicitly after the list merges. Inspect the private test draft before coding. The owner chose to run each check once its criterion's contributors have merged or are under test, then repeat the full suite at the end. Contributors to the same criterion run in list order. The final result needs separate approval of the checked local SHA. See [the workflow](architecture.md#step-11-of-the-plan--building-the-plan).
 
 ## Review by another provider
 

@@ -2,13 +2,14 @@ import { createRoot } from "react-dom/client"
 import { useState } from "react"
 import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, Inbox, ListTodo,
   Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight, FileText } from "lucide-react"
-import { agentName, date, levels, Project, stages, Summary, useRead } from "./api"
+import { agentName, date, levels, Project, stages, Summary, useRead, words } from "./api"
 import { ModelForm, ProjectForm, TaskForm } from "./forms"
 import { Workspace } from "./workspace"
 import "./style.css"
 
 const stageList = Object.entries(stages)
-const kindIcon = { Setup: Wrench, Code: CodeXml, Holdout: ShieldCheck, Specification: FileText, TaskList: ListTodo }
+const kindIcon = { Setup: Wrench, Code: CodeXml, Holdout: ShieldCheck, Specification: FileText, TaskList: ListTodo,
+  CreateTasks: ListTodo, FinalCheck: CheckCircle2 }
 function status(task: Summary) {
   if (task.state === "Cancelled") return "Cancelled"
   if (task.state === "WaitingForHuman") return "Needs you"
@@ -86,7 +87,8 @@ function Room() {
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
             {p.source.setup && <code>Setup · {p.source.setup}</code>}
             {p.source.checks.map((command,i) => <code key={i}>{command}</code>)}
-            {!p.source.checks.length && <p>Run a setup task before requesting code.</p>}
+            {!p.source.checks.length && <p>{p.source.brief ? "The first planned task will propose setup and checks." :
+              "Run a setup task before requesting code."}</p>}
           </article>)}
         </section> : <>
           <div className="stages" aria-label="Filter by stage">
@@ -106,7 +108,7 @@ function Room() {
               <div className="queue">{filtered.map(t => {
                 const Icon = kindIcon[t.kind], State = statusIcons[status(t)]
                 return <button key={t.taskId} aria-pressed={t.taskId === current?.taskId} onClick={() => setSelected(t.taskId)}>
-                  <small><Icon/>{t.kind === "TaskList" ? "Task list" : t.kind} · {byId(t.projectId)?.name ?? "Archived project"}</small>
+                  <small><Icon/>{words(t.kind)} · {byId(t.projectId)?.name ?? "Archived project"}</small>
                   <strong>{t.title || "Set up project commands"}</strong>
                   <small className={t.state === "Cancelled" ? "cancelled" : t.state === "WaitingForHuman" ? "waiting" : t.stage}>
                     <State/>{t.state === "Active" ? stages[t.stage] : status(t)}<time>{date(t.createdAt)}</time>

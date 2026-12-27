@@ -53,6 +53,7 @@ public sealed record CommitCheckReport(string? CommitSha, CheckResult Result, st
 
 public interface ICandidateVerifier
 {
+    Task<ApprovedPlan> ReadApprovedPlanAsync(string repository, string listSha, CancellationToken token);
     Task<VerificationReport> VerifyAsync(LocalRepository repository, VerificationRequest request,
         CancellationToken token = default);
     // Checks a commit using project commands in a new clone or by reading planning documents from Git.
@@ -80,11 +81,24 @@ public sealed record CheckVersions(string RequirementsVersion, string CheckerVer
 // BaseSha tracks the integration base. The approved specification stays fixed across later merges.
 public sealed record PlanningInputs(string BaseSha, string? SpecificationSha = null);
 
+public sealed record ApprovedPlan(ApprovedPlan.Specification Spec, ApprovedPlan.TaskList List)
+{
+    public sealed record Specification(Requirement[] Requirements);
+    public sealed record Requirement(string Id, string Text, Criterion[] Criteria);
+    public sealed record Criterion(string Id, string Text);
+    public sealed record TaskList(Item[] Tasks);
+    public sealed record Item(string Id, string Title, string Instructions, string[] DependsOn,
+        string[] Criteria, string Complexity, string Risk);
+}
+
 public sealed record VerificationRequest(Guid ProjectId, Guid TaskId, Guid AttemptId,
     Guid ConfigurationVersionId, string CandidateSha, CheckVersions Versions)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlanningInputs? Plan { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ApprovedListSha { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CheckCommands? Commands { get; init; }

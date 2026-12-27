@@ -8,6 +8,7 @@ public interface IFactoryTasks
 {
     // Code can inherit the public request of an approved Holdout task. Setup accepts optional notes.
     // Specification and TaskList take their input from the project's registered brief.
+    // CreateTasks materializes the approved list. Only the controller queues FinalCheck.
     // The data directory holds clones, private drafts, logs and evidence.
     Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
         CancellationToken token = default, Guid? holdoutTaskId = null, bool requireApproval = false,
@@ -27,13 +28,13 @@ public interface IFactoryTasks
     // merged.
     Task<bool> CancelAsync(Guid taskId, CancellationToken token = default);
 
-    // Moves tasks on: one is worked on at a time, the oldest first. Slow steps run inside this call, and calling
+    // Moves tasks on: one is worked on at a time, the oldest ready task first. Slow steps run inside this call, and calling
     // it again after a restart repeats nothing.
     Task AdvanceAsync(CancellationToken token = default);
 }
 
 // Setup drafts project commands. Holdout drafts private checks for one public request.
-public enum TaskKind { Code, Setup, Holdout, Specification, TaskList }
+public enum TaskKind { Code, Setup, Holdout, Specification, TaskList, CreateTasks, FinalCheck }
 
 // Code and planning documents pass through Merge before Done. Drafts finish directly after approval.
 public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Merge, Done, Classify }
@@ -48,7 +49,8 @@ public sealed record AuthorSelection(TaskRating Rating, string? Model, string? E
 public enum TaskState { Active, WaitingForHuman, Cancelled }
 
 // Approval and Disagreement take Approve or Reject. Failing takes Retry, Reject or DropFailing, which saves only
-// the commands that passed. Every other question takes Retry. Stop answers any of them.
+// the commands that passed. Commands asks before testing a skeleton. FinalApproval allows Approve or Retry.
+// Every other question takes Retry. Stop answers any of them.
 public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 
 // Why a task waits. Baseline: the checks fail before any work. Check: a commit could not be judged.
@@ -57,10 +59,14 @@ public enum TaskAnswer { Retry, Stop, Approve, Reject, DropFailing }
 // Setup: the agent found no command that could be a check.
 // Review: no valid verdict. Disagreement: the last permitted round still has blocking comments.
 // Merge: the commit cannot go onto the integration branch until the owner does something.
-public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing, Review, Disagreement, Merge }
+public enum TaskQuestionKind { Baseline, AttemptLimit, Check, Run, Project, Approval, Setup, Failing, Review, Disagreement, Merge, Commands, FinalApproval }
+
+// Keys refer to the approved list. Reserved controller keys start with '$', outside the architect's ID alphabet.
+public sealed record PlanStep(string ListSha, string[] DependsOn, string[] Criteria, TaskRating? Risk = null,
+    bool Skeleton = false);
 
 public sealed record TaskSummary(Guid TaskId, Guid ProjectId, TaskKind Kind, string Title, TaskStage Stage,
-    TaskState State, DateTimeOffset CreatedAt);
+    TaskState State, DateTimeOffset CreatedAt, string? PlanKey = null);
 
 // Holdout has no candidate. On a completed Code task CommitSha is the verified commit, and MergedInto names the
 // branch of CandidateRepository that holds it.
@@ -68,7 +74,8 @@ public sealed record TaskDetails(Guid TaskId, Guid ProjectId, TaskKind Kind, str
     TaskState State, DateTimeOffset CreatedAt, string? BaseSha, string? BaselineEvidence, string? CommitSha,
     string? CandidateRepository, string Branch, TaskQuestionDetails? Question,
     IReadOnlyList<TaskAttemptDetails> Attempts, Guid? HoldoutTaskId = null, string? HoldoutVersion = null,
-    string? MergedInto = null, bool RequireApproval = false, TaskClassification? Classification = null);
+    string? MergedInto = null, bool RequireApproval = false, TaskClassification? Classification = null,
+    string? PlanKey = null, PlanStep? Plan = null, string[]? WaitingFor = null);
 
 public sealed record TaskQuestionDetails(Guid QuestionId, TaskQuestionKind Kind, string Prompt,
     IReadOnlyList<TaskAnswer> Answers);

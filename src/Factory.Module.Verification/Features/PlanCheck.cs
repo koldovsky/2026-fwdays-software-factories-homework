@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Factory.Module.Verification.Contracts;
 using static Factory.Infrastructure.Local.LocalRepository;
+using static Factory.Module.Verification.Contracts.ApprovedPlan;
 
 namespace Factory.Module.Verification.Features;
 
@@ -10,12 +11,26 @@ internal static class PlanCheck
 {
     private const string SpecificationFile = "factory-spec.json";
     private const string ListFile = "factory-tasks.json";
-    private sealed record Specification(Requirement[] Requirements);
-    private sealed record Requirement(string Id, string Text, Criterion[] Criteria);
-    private sealed record Criterion(string Id, string Text);
-    private sealed record TaskList(Item[] Tasks);
-    private sealed record Item(string Id, string Title, string Instructions, string[] DependsOn,
-        string[] Criteria, string Complexity, string Risk);
+
+    internal static async Task<bool> UnchangedAsync(string repository, string approved, string sha, CancellationToken token)
+    {
+        RequireCommitId(approved);
+        return await GitAsync(repository, token, "diff", "--no-ext-diff", "--no-textconv", "--name-only",
+            approved, sha, "--", SpecificationFile, ListFile) == "";
+    }
+
+    internal static async Task<ApprovedPlan> ReadApprovedAsync(string repository, string sha, CancellationToken token)
+    {
+        RequireCommitId(sha);
+        return new(await ReadAsync<Specification>(repository, sha, SpecificationFile, token),
+            await ReadAsync<TaskList>(repository, sha, ListFile, token));
+    }
+
+    private static async Task<T> ReadAsync<T>(string repository, string sha, string name, CancellationToken token)
+    {
+        var body = await GitAsync(repository, token, "cat-file", "blob", $"{sha}:{name}");
+        return JsonSerializer.Deserialize<T>(body.TrimStart('\uFEFF'), Json) ?? throw new JsonException();
+    }
 
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -47,7 +62,7 @@ internal static class PlanCheck
 
         try
         {
-            var specification = await ReadAsync<Specification>(SpecificationFile);
+            var specification = await ReadAsync<Specification>(repository, sha, SpecificationFile, token);
             var ids = new HashSet<string>();
             var criteria = new HashSet<string>();
             if (specification == null || specification.Requirements.Length == 0)
@@ -65,7 +80,7 @@ internal static class PlanCheck
             if (!list)
                 return new(Verdict.Passed, "SpecificationPassed");
 
-            var tasks = await ReadAsync<TaskList>(ListFile);
+            var tasks = await ReadAsync<TaskList>(repository, sha, ListFile, token);
             if (tasks == null || tasks.Tasks.Length == 0)
                 return new(Verdict.Failed, "Supply at least one task.");
             var earlier = new HashSet<string>();
@@ -92,12 +107,6 @@ internal static class PlanCheck
         catch (JsonException error)
         {
             return new(Verdict.Failed, $"Invalid {file} format at {error.Path}, line {error.LineNumber + 1}.");
-        }
-
-        async Task<T?> ReadAsync<T>(string name)
-        {
-            var body = await GitAsync(repository, token, "cat-file", "blob", $"{sha}:{name}");
-            return JsonSerializer.Deserialize<T>(body.TrimStart('\uFEFF'), Json);
         }
     }
 

@@ -97,7 +97,7 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
     </>}
     <label>Setup command (optional)<input name="setup" placeholder="npm ci"/></label>
     <label>Check commands<textarea name="checks" rows={3} placeholder={"npm test\nnpm run lint"}/></label>
-    <small>Enter one command per line or leave blank to draft checks in a setup task.</small>
+    <small>Enter one command per line or leave blank to draft checks {planning ? "with the skeleton" : "in a setup task"}.</small>
     <div className="pair">
       <label>Author<select value={agent} onChange={e => setAgent(e.target.value)}>
         <option value="claude-code">Claude Code</option><option value="codex">Codex</option>
@@ -123,16 +123,19 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
   const spec = plans.find(t => t.kind === "Specification")
   const listTask = plans.find(t => t.kind === "TaskList")
   const brief = project.source.brief
-  const blocked = brief && listTask?.stage !== "Done"
-  const next = brief && !spec ? "Specification" : brief && spec?.stage === "Done" && !listTask ? "TaskList" : ""
+  const pendingSuite = tasks.some(t => t.projectId === id && t.planKey === "$suite" && t.stage !== "Done")
+  const blocked = brief && (listTask?.stage !== "Done" || pendingSuite)
+  const next = brief && !spec ? "Specification" : brief && spec?.stage === "Done" && !listTask ? "TaskList" :
+    listTask?.stage === "Done" && !plans.some(t => t.kind === "CreateTasks") ? "CreateTasks" : ""
   const [choice, setKind] = useState("")
   const kind = choice || next || (project.source.checks.length && !blocked ? "Code" : "Setup")
   const planning = kind === "Specification" || kind === "TaskList"
+  const building = kind === "CreateTasks"
   const [suite, setSuite] = useState("")
-  const approved = tasks.filter(t => t.projectId === id && t.kind === "Holdout" && t.stage === "Done")
+  const approved = tasks.filter(t => t.projectId === id && t.kind === "Holdout" && !t.planKey && t.stage === "Done")
   const draft = useRead<Task>(suite ? "/tasks/" + suite : "")
   const { agent } = project
-  return <Form title="New task" action="Start task" close={close} save={async data => {
+  return <Form title="New task" action={building ? "Create tasks" : "Start task"} close={close} save={async data => {
     const result = await request<Summary>("/tasks", {
       projectId: id, kind, text: suite ? "" : data.get("text"), holdoutTaskId: suite || null,
       requireApproval: data.has("approval"), rating: data.get("rating") || null
@@ -144,24 +147,30 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
       setKind("")
     }}>{list.map(p => <option value={p.projectId} key={p.projectId}>{p.name}</option>)}</select></label>
     <label>Task type<select value={kind} onChange={e => { setKind(e.target.value); setSuite("") }}>
-      {next && <option value={next}>{next === "Specification" ? "Write the specification" : "Restart task list"}</option>}
+      {next && <option value={next}>{next === "Specification" ? "Write the specification" :
+        next === "CreateTasks" ? "Create tasks from the approved list" : "Restart task list"}</option>}
       <option value="Code" disabled={!project.source.checks.length || blocked}>Code</option>
       <option value="Setup">Draft setup and checks</option>
       <option value="Holdout">Draft private tests</option>
     </select></label>
-    {blocked && <small>Code unlocks after both planning documents merge and project checks are configured.</small>}
-    {!blocked && !project.source.checks.length && <small>Approve setup commands before starting a coding task.</small>}
+    {blocked && <small>{pendingSuite ? "Planned coding waits for private test approval." :
+      "Code unlocks after both planning documents merge and project checks are configured."}</small>}
+    {!blocked && !building && !project.source.checks.length && <small>Approve setup commands before starting a coding task.</small>}
     {kind === "Code" && !!approved.length && <label>Private tests<select value={suite} onChange={e => setSuite(e.target.value)}>
       <option value="">Project checks only</option>
       {approved.map(t => <option key={t.taskId} value={t.taskId}>{t.title} · {t.taskId.slice(-6)}</option>)}
     </select></label>}
-    {planning && brief ? <div>
+    {building ? <div>
+      <strong>Build the approved plan</strong>
+      <p>The controller creates each task once and starts a private test draft. Review the tests before coding starts.</p>
+      <small>The skeleton comes first. Each task waits for its dependencies to merge. You approve the final checked commit.</small>
+    </div> : planning && brief ? <div>
       <strong>Project brief · {brief.stack}</strong><p>{brief.description}</p><p>{brief.statementOfWork}</p>
       <small>High rating · Approving the specification starts task list drafting. Each document requires a separate approval.</small>
     </div> : suite ? <details open><summary>Approved request</summary><p>{draft.data?.text ?? draft.error ?? "Loading…"}</p></details> :
       <label>{kind === "Setup" ? "Notes (optional)" : "Public request"}
         <textarea name="text" rows={7} placeholder="What should the agent do?" required={kind !== "Setup"}/></label>}
-    {agent.models && !planning && <label>Starting rating<select name="rating" key={id + kind}>
+    {agent.models && !planning && !building && <label>Starting rating<select name="rating" key={id + kind}>
       <option value="">Automatic · {kind !== "Code" ? "Medium" : agent.models.askModel ? "Model suggestion" : "Local rules"}</option>
       {levels.map(level => <option key={level} value={level}>{level} · {agent.models![level].model} · {agent.models![level].effort} effort</option>)}
     </select></label>}
@@ -171,7 +180,7 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
       <small>Risky changes still need approval. Other passing changes merge automatically.</small>
     </>}
     <div className="notice">{agentName(agent.name)} {agent.models ? "· Model by rating" : agent.model}
-      {(kind === "Code" || planning) && agent.review && " · Review by " + agentName(agent.review.agent)}
+      {(kind === "Code" || planning || building) && agent.review && " · Review by " + agentName(agent.review.agent)}
       {" · "}{project.billing} billing · {project.attemptLimit} attempts
       <br/>Starting sends the request to the selected providers. Runs may incur charges and execute commands with your permissions.</div>
   </Form>

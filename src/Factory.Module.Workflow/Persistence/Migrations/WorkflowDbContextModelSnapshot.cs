@@ -391,6 +391,14 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("merged_sha");
 
+                    b.Property<string>("Plan")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("plan");
+
+                    b.Property<string>("PlanKey")
+                        .HasColumnType("text")
+                        .HasColumnName("plan_key");
+
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
@@ -415,6 +423,9 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnName("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "PlanKey")
+                        .IsUnique();
 
                     b.ToTable("agent_tasks", "workflow");
                 });

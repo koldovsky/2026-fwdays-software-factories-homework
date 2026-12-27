@@ -25,7 +25,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         if (holdoutTaskId is Guid draftId)
         {
             var draft = await db.FactoryTasks.AsNoTracking().SingleOrDefaultAsync(t => t.Id == draftId, token);
-            if (kind != TaskKind.Code || draft is not { Kind: TaskKind.Holdout, Stage: TaskStage.Done,
+            if (kind != TaskKind.Code || draft is not { Kind: TaskKind.Holdout, Stage: TaskStage.Done, Plan: null,
                     Draft: not null } || draft.ProjectId != projectId || text != "" && text != draft.Text)
                 throw new ArgumentException("Use an approved holdout for this project and the same request.");
             text = draft.Text;
@@ -39,6 +39,14 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
         if (current.Settings is not { Source: not null, Verification: VerificationProfile.ProjectCommandsV1 })
             throw new ArgumentException("The project needs a repository.", nameof(projectId));
+        if (kind == TaskKind.FinalCheck)
+            throw new ArgumentException("Only the factory can schedule the final check.");
+        if (kind == TaskKind.CreateTasks)
+        {
+            if (!string.IsNullOrWhiteSpace(text) || rating.HasValue)
+                throw new ArgumentException("Create tasks takes only the approved list.");
+            return await BuildPlan.CreateAsync(db, verifier, current, dataDirectory, token);
+        }
         if (kind is TaskKind.Specification or TaskKind.TaskList)
         {
             if (current.Settings.Source.Brief == null || !string.IsNullOrWhiteSpace(text) || rating.HasValue)
@@ -52,6 +60,9 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         if (kind == TaskKind.Code && current.Settings.Source.Checks.Count == 0)
             throw new ArgumentException("The project has no check commands yet. Create a Setup task first.",
                 nameof(projectId));
+        if (kind == TaskKind.Code && await db.FactoryTasks.AnyAsync(t => t.ProjectId == projectId &&
+            t.Kind == TaskKind.Holdout && t.PlanKey != null && t.Stage != TaskStage.Done, token))
+            throw new ArgumentException("Approve the plan's private checks before coding.");
 
         var task = new FactoryTask
         {
@@ -103,7 +114,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             run = current ?? run;
             var report = await verifier.FindAsync(attempt.CheckId, token);
             attempts.Add(new(attempt.Id, attempt.Number, current?.State.ToString(), current?.Problems ?? [],
-                attempt.MergeOf == null ? current?.CommitSha : attempt.CommitSha, attempt.Verdict?.ToString(),
+                attempt.CommitSha ?? current?.CommitSha, attempt.Verdict?.ToString(),
                 attempt.VerdictReason, report?.EvidencePath ?? attempt.CheckEvidence,
                 current?.Model, current?.CostUsd, current?.InputTokens, current?.OutputTokens,
                 current?.RunDirectory, current?.Agent, attempt.ReviewHistory?.Runs ?? [], attempt.MergeOf,
@@ -112,13 +123,14 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         var question = task.OpenQuestion;
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
             task.BaseSha, task.BaselineEvidence,
-            task.Stage == TaskStage.Done ? task.LatestAttempt!.CommitSha : null,
-            task.Kind == TaskKind.Holdout ? null : run?.CandidateRepository,
-            $"factory/{task.Id:N}",
+            task.Stage == TaskStage.Done ? task.LatestAttempt?.CommitSha : null,
+            task.Kind == TaskKind.FinalCheck ? BuildPlan.Repository(task) :
+                task.Kind == TaskKind.Holdout ? null : run?.CandidateRepository,
+            task.Kind == TaskKind.FinalCheck ? IntegrationRequest.Branch : $"factory/{task.Id:N}",
             question == null ? null : new(question.Id, question.Kind, question.Prompt, Answers(task, question)), attempts,
             task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion,
             task.MergedSha == null ? null : IntegrationRequest.Branch, task.ApprovalReasons().Length > 0,
-            task.Classification);
+            task.Classification, task.PlanKey, task.Plan, await BuildPlan.WaitingAsync(db, task, token));
     }
 
     public async Task<HoldoutSuite?> InspectDraftAsync(Guid taskId, Guid questionId, CancellationToken token)
@@ -133,14 +145,15 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
 
     public async Task<IReadOnlyList<TaskSummary>> ListAsync(CancellationToken token)
     {
-        var tasks = await db.FactoryTasks.AsNoTracking().OrderBy(t => t.CreatedAt).ToListAsync(token);
+        var tasks = await db.FactoryTasks.AsNoTracking().OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).ToListAsync(token);
         return tasks.Select(t => new TaskSummary(t.Id, t.ProjectId, t.Kind, Title(t.Text), t.Stage, t.State,
-            t.CreatedAt)).ToList();
+            t.CreatedAt, t.PlanKey)).ToList();
     }
 
     private static TaskAnswer[] Answers(FactoryTask task, TaskQuestion question) => question.Kind switch
     {
-        TaskQuestionKind.Approval or TaskQuestionKind.Disagreement =>
+        TaskQuestionKind.FinalApproval => [TaskAnswer.Approve, TaskAnswer.Retry, TaskAnswer.Stop],
+        TaskQuestionKind.Approval or TaskQuestionKind.Disagreement or TaskQuestionKind.Commands =>
             [TaskAnswer.Approve, TaskAnswer.Reject, TaskAnswer.Stop],
         TaskQuestionKind.Failing when SetupDraft.FromJson(task.Draft!).Checks.Count > 0 =>
             [TaskAnswer.Retry, TaskAnswer.Reject, TaskAnswer.DropFailing, TaskAnswer.Stop],
@@ -175,17 +188,39 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         question.AnsweredAt = DateTimeOffset.UtcNow;
         if (answer == TaskAnswer.Stop)
             task.State = TaskState.Cancelled;
+        else if (task.Kind == TaskKind.FinalCheck)
+        {
+            var attempt = task.LatestAttempt;
+            if (answer == TaskAnswer.Approve && attempt?.Verdict == Verdict.Passed &&
+                attempt.VerificationVersionId == current!.VersionId &&
+                await verifier.FindAsync(attempt.CheckId, token) is { } report &&
+                await verifier.EvidenceIntactAsync(report, token) &&
+                await BuildPlan.TipAsync(task, token) == attempt.CommitSha)
+                task.Stage = TaskStage.Done;
+            else
+                task.Stage = TaskStage.ToDo; // Retry, or stale evidence. Always judge the current branch anew.
+            task.State = TaskState.Active;
+        }
+        else if (answer == TaskAnswer.Approve && question.Kind == TaskQuestionKind.Commands)
+        {
+            task.State = TaskState.Active;
+            task.Stage = TaskStage.Checks;
+        }
         else if (answer is TaskAnswer.Approve or TaskAnswer.DropFailing)
         {
             if (task.Kind is TaskKind.Code or TaskKind.Specification or TaskKind.TaskList)
             {
                 if (task.LatestAttempt?.Verdict != Verdict.Passed)
                     throw new InvalidOperationException("Only a checked commit can be approved.");
+                if (task.Plan?.Skeleton == true && task.Draft != null)
+                    question.AnswerVersionId = await SaveSetupAsync(task, current!, token);
             }
             else if (task.Kind == TaskKind.Holdout)
             {
-                if (await HoldoutSuite.LoadAsync(task.DataDirectory, task.Draft!, token) == null)
+                if (await HoldoutSuite.LoadAsync(task.DataDirectory, task.Draft!, token) is not { } suite)
                     throw new ArgumentException("The proposed holdout is missing or changed. Reject to redraft.");
+                if (task.Plan != null)
+                    await BuildPlan.AttachAsync(db, task, suite, token);
             }
             else
                 question.AnswerVersionId = await SaveSetupAsync(task, current!, token);

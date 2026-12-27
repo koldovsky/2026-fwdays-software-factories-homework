@@ -57,7 +57,8 @@ internal static class Planning
         """ : """
         Read the approved factory-spec.json. Leave it unchanged. Write factory-tasks.json in this format:
         {"tasks":[{"id":"T1","title":"...","instructions":"...","dependsOn":[],"criteria":["C1"],"complexity":"Medium","risk":"Low"}]}
-        Start with the empty skeleton in the chosen stack and project setup. Give each task actionable instructions.
+        Start with the empty skeleton in the chosen stack and project setup, then add features in later tasks.
+        Give each task actionable instructions including any relevant interfaces and file paths.
         Order tasks so dependsOn contains only IDs of earlier tasks. List each reference once.
         Use exact criterion IDs and cover every criterion. Infrastructure tasks may have an empty criteria array.
         Rate complexity and risk independently as Low, Medium or High.

@@ -9,7 +9,7 @@ namespace Factory.Module.Execution.Features.Agents;
 internal static class AgentWorkspace
 {
     public static string CandidateRepository(string dataDirectory, Guid projectId) =>
-        Path.Combine(Path.GetFullPath(dataDirectory), "projects", projectId.ToString("N"), "candidates.git");
+        IntegrationRequest.Candidates(dataDirectory, projectId);
 
     // Where the factory leaves a commit it made or accepted for a task's clone.
     public static string IncomingRef(Guid taskId) => $"refs/heads/incoming/{taskId:N}";
