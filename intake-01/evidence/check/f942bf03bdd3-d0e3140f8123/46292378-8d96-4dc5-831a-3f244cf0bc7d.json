@@ -1,0 +1,43 @@
+{
+  "id": "46292378-8d96-4dc5-831a-3f244cf0bc7d",
+  "task": "INTAKE-01",
+  "started": "2026-12-21T19:48:23.236Z",
+  "finished": "2026-12-21T19:48:23.386Z",
+  "maker": "claude-sonnet:a1-e1dfebb7",
+  "role": "controller",
+  "node": "v24.24.0",
+  "sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "contract": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+  "publicCases": "ed5cd6a02be7f5fa346a92b3569cc0489227f27cb73e09cef4ad286b19eb6652",
+  "oracle": "d0e3140f812360d285a08597e0252a5edc519f4323b2bdbc07cd628488abd40f",
+  "usd": 0.04603890000000001,
+  "verdict": "REJECTED",
+  "reason": "public",
+  "gates": [
+    {
+      "name": "approval",
+      "passed": 3,
+      "total": 3,
+      "ms": 0
+    },
+    {
+      "name": "static",
+      "passed": 4,
+      "total": 4,
+      "ms": 1
+    },
+    {
+      "name": "public",
+      "passed": 0,
+      "total": 4,
+      "ms": 148
+    }
+  ],
+  "failures": [
+    "P1: крок 1: код 1 Error [ERR_ACCESS_DENIED]: fsync API is disabled when Permission Model is enabled.",
+    "P2: крок 1: код 1 Error [ERR_ACCESS_DENIED]: fsync API is disabled when Permission Model is enabled.",
+    "P3: крок 1: код 1 Error [ERR_ACCESS_DENIED]: fsync API is disabled when Permission Model is enabled.",
+    "P4: збій посередині операції 1: крок 2: код 1 Error [ERR_ACCESS_DENIED]: fsync API is disabled when Permission Model is enabled."
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe",
+  "task": "INTAKE-01",
+  "started": "2026-12-21T19:44:09.426Z",
+  "finished": "2026-12-21T19:44:09.615Z",
+  "maker": "initial:naive",
+  "role": "controller",
+  "node": "v24.24.0",
+  "sha256": "c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d",
+  "contract": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+  "publicCases": "ed5cd6a02be7f5fa346a92b3569cc0489227f27cb73e09cef4ad286b19eb6652",
+  "oracle": "d0e3140f812360d285a08597e0252a5edc519f4323b2bdbc07cd628488abd40f",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "reason": "public",
+  "gates": [
+    {
+      "name": "approval",
+      "passed": 3,
+      "total": 3,
+      "ms": 0
+    },
+    {
+      "name": "static",
+      "passed": 4,
+      "total": 4,
+      "ms": 1
+    },
+    {
+      "name": "public",
+      "passed": 3,
+      "total": 4,
+      "ms": 186
+    }
+  ],
+  "failures": [
+    "P2: заявок 2, очікували 1"
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

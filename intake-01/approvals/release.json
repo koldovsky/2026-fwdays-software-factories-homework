@@ -1,0 +1,10 @@
+{
+  "task": "INTAKE-01",
+  "report": "c4982a27-433b-444f-a58c-5680ea90a7cc",
+  "sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "contract": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+  "oracle": "8c09524b2702168945bab77954f75cced1b0bdd4f9de06a91583586cf2e46753",
+  "checker": "a8ec2397c2c673ede580488e901473ffd5968b87c7ff47340187e2e3e3701aaf",
+  "released_by": "автор ДЗ (людина; чат 2026-12-21: «Принято»)",
+  "at": "2026-12-21T21:39:40.263Z"
+}

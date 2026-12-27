@@ -1,0 +1,23 @@
+{
+  "id": "a1-e1dfebb7",
+  "attempt": 1,
+  "series": "f942bf03bdd3-d0e3140f8123",
+  "started": "2026-12-21T19:47:49.403Z",
+  "finished": "2026-12-21T19:48:09.409Z",
+  "role": "executor",
+  "model": "sonnet",
+  "budget_usd": 0.5,
+  "exit": 0,
+  "signal": null,
+  "timed_out": false,
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "usd": 0.04603890000000001,
+  "base_sha256": "c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d",
+  "result_sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "changed_files": [
+    "intake.mjs"
+  ],
+  "tampered_files": []
+}

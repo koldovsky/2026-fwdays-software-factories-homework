@@ -1,0 +1,40 @@
+diff --git a/target/intake.mjs b/runs/agent/a1-e1dfebb7/intake.mjs
+index 1df8432..0719cea 100644
+--- a/target/intake.mjs
++++ b/runs/agent/a1-e1dfebb7/intake.mjs
+@@ -1,10 +1,30 @@
+-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
++import { existsSync, readFileSync, openSync, writeSync, fsyncSync, closeSync, renameSync } from 'node:fs';
++import { dirname, basename, join } from 'node:path';
++import { randomUUID } from 'node:crypto';
+ 
+ export function handle(event, storePath) {
+   const store = existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) : { tickets: [] };
+-  const ticket = { ticket_id: `T-${store.tickets.length + 1}`, chat_id: event.chat_id, message_id: event.message_id, text: event.text };
++  if (!Array.isArray(store.tickets)) store.tickets = [];
++
++  const found = store.tickets.find(t => t.chat_id === event.chat_id && t.message_id === event.message_id);
++  if (found) return { status: 'duplicate', ticket_id: found.ticket_id };
++
++  const used = new Set(store.tickets.map(t => t.ticket_id));
++  let id;
++  do { id = `T-${randomUUID()}`; } while (used.has(id));
++
++  const ticket = { ticket_id: id, chat_id: event.chat_id, message_id: event.message_id, text: event.text };
+   store.tickets.push(ticket);
+-  writeFileSync(`${storePath}.tmp`, JSON.stringify(store));
+-  renameSync(`${storePath}.tmp`, storePath);
+-  return { status: 'created', ticket_id: ticket.ticket_id };
++
++  // Атомарний запис: tmp у тій самій теці -> fsync -> rename.
++  const tmp = join(dirname(storePath), `.${basename(storePath)}.tmp`);
++  const fd = openSync(tmp, 'w');
++  try {
++    writeSync(fd, JSON.stringify(store));
++    fsyncSync(fd);
++  } finally {
++    closeSync(fd);
++  }
++  renameSync(tmp, storePath);
++  return { status: 'created', ticket_id: id };
+ }

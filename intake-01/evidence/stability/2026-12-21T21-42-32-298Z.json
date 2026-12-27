@@ -1,0 +1,29 @@
+{
+  "node": "v24.24.0",
+  "checker": "a8ec2397c2c673ede580488e901473ffd5968b87c7ff47340187e2e3e3701aaf",
+  "oracle": "8c09524b2702168945bab77954f75cced1b0bdd4f9de06a91583586cf2e46753",
+  "summary": {
+    "control/naive.mjs": {
+      "sha256": "c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d",
+      "runs": 10,
+      "distinct_outcomes": [
+        "REJECTED · approval 3/3 · static 4/4 · public 3/4"
+      ],
+      "flaky": false,
+      "ms_min": 364,
+      "ms_median": 377,
+      "ms_max": 436
+    },
+    "target/intake.mjs": {
+      "sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+      "runs": 10,
+      "distinct_outcomes": [
+        "ACCEPTED · approval 3/3 · static 4/4 · public 4/4 · holdout 9/9 · crash 4/4"
+      ],
+      "flaky": false,
+      "ms_min": 8332,
+      "ms_median": 8520,
+      "ms_max": 9133
+    }
+  }
+}

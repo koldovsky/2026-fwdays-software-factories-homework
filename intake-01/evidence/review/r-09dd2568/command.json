@@ -1,0 +1,44 @@
+{
+  "claude": "~/.nvm/versions/node/v22.14.0/bin/claude",
+  "argv": [
+    "-p",
+    "--model",
+    "sonnet",
+    "--max-budget-usd",
+    "0.5",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--restricted",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--no-session-persistence",
+    "--disable-slash-commands",
+    "--permission-mode",
+    "dontAsk",
+    "--permission-prompts",
+    "none",
+    "--tools",
+    "Read,Glob,Grep",
+    "--allowedTools",
+    "Read",
+    "Glob",
+    "Grep"
+  ],
+  "prompt": "Ти незалежний рев’юер. У цій теці: requirement.md (вимога), base.mjs (версія з відомим дефектом), candidate.mjs (кандидат), candidate.diff, results/*.json (результати автоматичної перевірки; деталі прихованих кейсів не розкриваються).\nСпробуй спростувати приймання. Наведи контрприклад, файл і рядок та спосіб відтворення. Якщо дефект не підтверджено, назви неперевірені ризики.\nПеревір також, чи відмова base.mjs сталася з очікуваної причини.\nФормат відповіді українською:\nВЕРДИКТ: ДЕФЕКТ ПІДТВЕРДЖЕНО | ДЕФЕКТ НЕ ПІДТВЕРДЖЕНО\nКОНТРПРИКЛАДИ: для кожного — файл:рядок, вхід (сховище до + послідовність подій/збій), очікувано, отримано, як відтворити.\nНЕПЕРЕВІРЕНІ РИЗИКИ: список.\nНе вигадуй результатів запуску: у тебе немає інструментів виконання коду, лише читання.",
+  "given": {
+    "base.mjs": "c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d",
+    "candidate.diff": "8112d33824f01851c3f5d8837f088087091586af37152b006b0da69840b8b22b",
+    "candidate.mjs": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+    "requirement.md": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+    "results/accepted-candidate.json": "d6134ce248da7dee6b8d4329afd0e006996046ca1b5aa0af60d8d7383c52793c",
+    "results/rejected-base.json": "cc979ef6a4301205413b7a0b18a5a627295d878547aaef072cd37a3fff6d83ec"
+  },
+  "accepted": "63d2f2ce-3c66-4d95-809a-f0217c963228",
+  "rejected": "7b0b5c9f-ed40-49d8-a191-ca94b5074af4",
+  "limits": {
+    "model": "sonnet",
+    "budgetUsd": 0.5,
+    "timeoutMs": 600000
+  }
+}

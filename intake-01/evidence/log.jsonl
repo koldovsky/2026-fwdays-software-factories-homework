@@ -1,0 +1,48 @@
+{"at":"2026-12-21T19:41:36.723Z","role":"human","stage":"approve:requirement","status":"APPROVED","by":"автор ДЗ (людина; чат 2026-12-21: «Утверждаю»)","contract":"f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c"}
+{"at":"2026-12-21T19:44:07.094Z","role":"human","stage":"approve:holdout","status":"APPROVED","by":"автор ДЗ (людина; чат 2026-12-21: «Утверждаю» H1–H12)","holdout":"bf094fc9ef7aca0dbd2e4645b254967f73991ccd449381622ad60445af5abae5"}
+{"at":"2026-12-21T19:44:09.425Z","id":"5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe","role":"controller","stage":"check","status":"STARTED","maker":"initial:naive"}
+{"at":"2026-12-21T19:44:09.615Z","id":"5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T19:44:09.615Z","id":"5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":1}
+{"at":"2026-12-21T19:44:09.615Z","id":"5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe","role":"controller","stage":"public","status":"FAIL","passed":3,"total":4,"ms":186}
+{"at":"2026-12-21T19:44:09.615Z","id":"5e3fecc5-0dcd-4ec3-b3f6-cc36694f3dbe","role":"controller","stage":"verdict","status":"REJECTED","sha256":"c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T19:47:49.403Z","id":"a1-e1dfebb7","role":"executor","stage":"attempt","status":"STARTED","attempt":1,"model":"sonnet","budget":0.5}
+{"at":"2026-12-21T19:48:09.409Z","id":"a1-e1dfebb7","role":"executor","stage":"attempt","status":"FINISHED","usd":0.04603890000000001,"result_sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568","tampered":[]}
+{"at":"2026-12-21T19:48:23.204Z","id":"a1-e1dfebb7","role":"human","stage":"promote","status":"PROMOTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T19:48:23.235Z","id":"46292378-8d96-4dc5-831a-3f244cf0bc7d","role":"controller","stage":"check","status":"STARTED","maker":"claude-sonnet:a1-e1dfebb7"}
+{"at":"2026-12-21T19:48:23.386Z","id":"46292378-8d96-4dc5-831a-3f244cf0bc7d","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T19:48:23.386Z","id":"46292378-8d96-4dc5-831a-3f244cf0bc7d","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":1}
+{"at":"2026-12-21T19:48:23.387Z","id":"46292378-8d96-4dc5-831a-3f244cf0bc7d","role":"controller","stage":"public","status":"FAIL","passed":0,"total":4,"ms":148}
+{"at":"2026-12-21T19:48:23.387Z","id":"46292378-8d96-4dc5-831a-3f244cf0bc7d","role":"controller","stage":"verdict","status":"REJECTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T21:09:45.015Z","id":"7b0b5c9f-ed40-49d8-a191-ca94b5074af4","role":"controller","stage":"check","status":"STARTED","maker":"initial:naive"}
+{"at":"2026-12-21T21:09:45.236Z","id":"7b0b5c9f-ed40-49d8-a191-ca94b5074af4","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T21:09:45.237Z","id":"7b0b5c9f-ed40-49d8-a191-ca94b5074af4","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":0}
+{"at":"2026-12-21T21:09:45.237Z","id":"7b0b5c9f-ed40-49d8-a191-ca94b5074af4","role":"controller","stage":"public","status":"FAIL","passed":3,"total":4,"ms":214}
+{"at":"2026-12-21T21:09:45.238Z","id":"7b0b5c9f-ed40-49d8-a191-ca94b5074af4","role":"controller","stage":"verdict","status":"REJECTED","sha256":"c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T21:09:45.305Z","id":"a1-e1dfebb7","role":"human","stage":"promote","status":"PROMOTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T21:09:45.334Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"check","status":"STARTED","maker":"claude-sonnet:a1-e1dfebb7"}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":0}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"public","status":"PASS","passed":4,"total":4,"ms":197}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"holdout","status":"PASS","passed":8,"total":8,"ms":1294}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"crash","status":"PASS","passed":4,"total":4,"ms":2551}
+{"at":"2026-12-21T21:09:49.378Z","id":"63d2f2ce-3c66-4d95-809a-f0217c963228","role":"controller","stage":"verdict","status":"ACCEPTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T21:11:00.911Z","id":"r-09dd2568","role":"reviewer","stage":"review","status":"STARTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T21:11:30.871Z","id":"r-09dd2568","role":"reviewer","stage":"review","status":"NOT_REFUTED","usd":0.0650266,"sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T21:30:27.301Z","role":"human","stage":"approve:holdout","status":"APPROVED","by":"автор ДЗ (людина; чат 2026-12-21: «Добавь H13», H1–H13)","holdout":"e9073262abfe8ea93e1bc96a007e5125932f75668369d62599e7358f32424021"}
+{"at":"2026-12-21T21:30:31.686Z","id":"1613a1b2-e79c-458e-9b68-ee06f64500e8","role":"controller","stage":"check","status":"STARTED","maker":"initial:naive"}
+{"at":"2026-12-21T21:30:31.906Z","id":"1613a1b2-e79c-458e-9b68-ee06f64500e8","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T21:30:31.906Z","id":"1613a1b2-e79c-458e-9b68-ee06f64500e8","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":0}
+{"at":"2026-12-21T21:30:31.906Z","id":"1613a1b2-e79c-458e-9b68-ee06f64500e8","role":"controller","stage":"public","status":"FAIL","passed":3,"total":4,"ms":218}
+{"at":"2026-12-21T21:30:31.906Z","id":"1613a1b2-e79c-458e-9b68-ee06f64500e8","role":"controller","stage":"verdict","status":"REJECTED","sha256":"c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T21:30:31.936Z","id":"a1-e1dfebb7","role":"human","stage":"promote","status":"PROMOTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T21:30:31.963Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"check","status":"STARTED","maker":"claude-sonnet:a1-e1dfebb7"}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"approval","status":"PASS","passed":3,"total":3,"ms":0}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"static","status":"PASS","passed":4,"total":4,"ms":0}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"public","status":"PASS","passed":4,"total":4,"ms":186}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"holdout","status":"PASS","passed":9,"total":9,"ms":1315}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"crash","status":"PASS","passed":4,"total":4,"ms":3179}
+{"at":"2026-12-21T21:30:36.645Z","id":"c4982a27-433b-444f-a58c-5680ea90a7cc","role":"controller","stage":"verdict","status":"ACCEPTED","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568","release":"WAIT_FOR_HUMAN"}
+{"at":"2026-12-21T21:39:40.259Z","role":"human","stage":"release","status":"RELEASED","by":"автор ДЗ (людина; чат 2026-12-21: «Принято»)","report":"c4982a27-433b-444f-a58c-5680ea90a7cc","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}
+{"at":"2026-12-21T21:39:40.438Z","role":"human","stage":"release","status":"DENIED","by":"спроба повторного використання","report":"c4982a27-433b-444f-a58c-5680ea90a7cc","sha256":"c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d"}
+{"at":"2026-12-21T21:39:40.497Z","role":"human","stage":"release","status":"DENIED","by":"спроба релізу дефекту","report":"1613a1b2-e79c-458e-9b68-ee06f64500e8","sha256":"c9a10999b39871b85ef4e48ec5a90e86e08e904f96cfec0b66b800a6b949705d"}
+{"at":"2026-12-21T21:40:37.688Z","role":"human","stage":"release","status":"DENIED","by":"спроба без доказів","report":"00000000-missing-report","sha256":"f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568"}

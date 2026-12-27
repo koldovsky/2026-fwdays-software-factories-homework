@@ -1,0 +1,10 @@
+{
+  "name": "intake-01-factory",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test factory.test.mjs",
+    "check": "node factory.mjs check"
+  }
+}

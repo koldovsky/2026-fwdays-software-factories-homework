@@ -1,0 +1,43 @@
+[
+  {
+    "id": "P1",
+    "title": "нове повідомлення створює заявку",
+    "store": null,
+    "steps": [
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "expect": "created" }
+    ],
+    "tickets": [[42, 7, "Не друкує принтер"]]
+  },
+  {
+    "id": "P2",
+    "title": "повторна доставка не створює другу заявку",
+    "store": null,
+    "steps": [
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "expect": "created" },
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "expect": "duplicate" }
+    ],
+    "same": [[0, 1]],
+    "tickets": [[42, 7, "Не друкує принтер"]]
+  },
+  {
+    "id": "P3",
+    "title": "той самий текст з новим message_id — нова заявка",
+    "store": null,
+    "steps": [
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "expect": "created" },
+      { "event": { "update_id": 5002, "chat_id": 42, "message_id": 8, "text": "Не друкує принтер" }, "expect": "created" }
+    ],
+    "different": [[0, 1]],
+    "tickets": [[42, 7, "Не друкує принтер"], [42, 8, "Не друкує принтер"]]
+  },
+  {
+    "id": "P4",
+    "title": "збій посередині першого запису й повтор — одна заявка, наявні цілі",
+    "store": { "tickets": [{ "ticket_id": "X-1", "chat_id": 42, "message_id": 3, "text": "Немає доступу до пошти" }] },
+    "steps": [
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "crash": { "at": 1, "partial": true } },
+      { "event": { "update_id": 5001, "chat_id": 42, "message_id": 7, "text": "Не друкує принтер" }, "expect": "*" }
+    ],
+    "tickets": [[42, 3, "Немає доступу до пошти"], [42, 7, "Не друкує принтер"]]
+  }
+]

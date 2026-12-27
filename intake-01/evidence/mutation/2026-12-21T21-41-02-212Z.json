@@ -1,0 +1,63 @@
+{
+  "base_sha256": "f3ea12677b52c49030cccd4e467acd630e115883b25ca375439644916cacf568",
+  "contract": "f942bf03bdd3ea827e12cbfaa99c9500cde69c1ae07f9a0f35de8aa47a41fa3c",
+  "oracle": "8c09524b2702168945bab77954f75cced1b0bdd4f9de06a91583586cf2e46753",
+  "checker": "a8ec2397c2c673ede580488e901473ffd5968b87c7ff47340187e2e3e3701aaf",
+  "results": [
+    {
+      "name": "ключ склеєно без роздільника",
+      "sha256": "d71b26843a82bc05f59502fdb1e1c08f48c34e605ea8cab0cd296e14e8b3508b",
+      "verdict": "REJECTED",
+      "caught_by": "holdout",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 8/9",
+      "failures": []
+    },
+    {
+      "name": "ключ без знака chat_id",
+      "sha256": "e06634cdeebbd7474e93d51c4e1e828b6283f9daa0055b6cc8e6fe2d6f7d05f4",
+      "verdict": "REJECTED",
+      "caught_by": "holdout",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 8/9",
+      "failures": []
+    },
+    {
+      "name": "ключ лише message_id",
+      "sha256": "6e961a60abd7c6a4ba631f426d41c20d2c8b976e679a6f77da72a4b452a18016",
+      "verdict": "REJECTED",
+      "caught_by": "holdout",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 5/9",
+      "failures": []
+    },
+    {
+      "name": "запис прямо в сховище без rename",
+      "sha256": "75baeae9619752765b983b9c2d69f98335ce5b8e669d228bb56170f4e4e0c63f",
+      "verdict": "REJECTED",
+      "caught_by": "crash",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 9/9 · crash 1/4",
+      "failures": []
+    },
+    {
+      "name": "дубль оновлює текст заявки",
+      "sha256": "10a397104ca8e8850a3e16c49dc6839d5f5e24d39a57a0fdd5f296c221847b70",
+      "verdict": "REJECTED",
+      "caught_by": "holdout",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 8/9",
+      "failures": []
+    },
+    {
+      "name": "ticket_id за порядковим номером",
+      "sha256": "11b930cb102fab542557aa3218356669562283a9eef4d66c5e88705db77f4b82",
+      "verdict": "REJECTED",
+      "caught_by": "holdout",
+      "gates": "approval 3/3 · static 4/4 · public 4/4 · holdout 8/9",
+      "failures": []
+    }
+  ],
+  "ablation": [
+    {
+      "disabled": "crash",
+      "mutant": "запис прямо в сховище без rename",
+      "verdict_without_layer": "ACCEPTED"
+    }
+  ]
+}
