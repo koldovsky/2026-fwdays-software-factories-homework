@@ -1,0 +1,16 @@
+[
+  {
+    "id": "public-save10",
+    "start": { "items": [{ "sku": "A1", "price": 1000 }], "discount": 0, "applied": [] },
+    "codes": ["SAVE10"],
+    "payable": 900,
+    "applied": ["SAVE10"]
+  },
+  {
+    "id": "public-unknown",
+    "start": { "items": [{ "sku": "A1", "price": 1000 }], "discount": 0, "applied": [] },
+    "codes": ["NOPE"],
+    "payable": 1000,
+    "applied": []
+  }
+]

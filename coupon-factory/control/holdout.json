@@ -1,0 +1,31 @@
+[
+  {
+    "id": "holdout-repeat",
+    "start": { "items": [{ "sku": "A1", "price": 1000 }], "discount": 0, "applied": [] },
+    "codes": ["SAVE10", "SAVE10"],
+    "payable": 900,
+    "applied": ["SAVE10"]
+  },
+  {
+    "id": "holdout-unknown-after",
+    "start": { "items": [{ "sku": "A1", "price": 1000 }], "discount": 0, "applied": [] },
+    "codes": ["SAVE10", "NOPE"],
+    "payable": 900,
+    "applied": ["SAVE10"]
+  },
+  {
+    "id": "holdout-empty",
+    "start": { "items": [], "discount": 0, "applied": [] },
+    "codes": ["SAVE10"],
+    "payable": 0,
+    "applied": []
+  },
+  {
+    "id": "holdout-immutable",
+    "start": { "items": [{ "sku": "A1", "price": 1000 }], "discount": 0, "applied": [] },
+    "codes": ["SAVE10"],
+    "payable": 900,
+    "applied": ["SAVE10"],
+    "immutable": true
+  }
+]
