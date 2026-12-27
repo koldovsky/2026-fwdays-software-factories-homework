@@ -1,0 +1,4 @@
+[
+  {"req": "R1", "args": ["abcdef", 2, 0], "expect": ["ab", "cd", "ef"]},
+  {"req": "R3", "args": ["abcde", 3, 1], "expect": ["abc", "cde"]}
+]
