@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 1 | target/task.md: відбиток у звітах; зміну вимоги не пробували
+- 1.2 | 1 | factory.test.mjs: без прикладів NOT_EARNED; зв'язок із правилами ручний
+- 1.3 | 0 | 
+- 2.1 | 1 | evidence/README.md: команди повтору, перевірено на чистому клоні
+- 2.2 | 1 | evidence/README.md: агент мав лише три файли
+- 2.3 | 1 | evidence/reports/: кожен запуск у JSON; відновлення не пробували
+- 2.4 | 2 | evidence/logs/review-2-sonnet.txt: без пояснень автора дефект знайдено; відео 3:32
+- 3.1 | 2 | evidence/reports/3-defect-rejected.json: public 2/2, та REJECTED; відео 2:47
+- 3.2 | 2 | evidence/reports/1-initial-rejected.json: після public 0/2 holdout не йде; відео 3:05
+- 3.3 | 1 | evidence/reports/4-stop-not-earned.json: STOP діє; ліміти вручну; відео 3:41
+- 4.1 | 2 | evidence/reports/3-defect-rejected.json: точне порівняння дало 2/5; відео 2:47
+- 4.2 | 1 | evidence/README.md: holdout поза текою агента, заборони ОС немає
+- 4.3 | 2 | factory.test.mjs: без прикладів чи результату NOT_EARNED
+- 4.4 | 2 | evidence/logs/review-2-sonnet.txt: дефект знайдено, є відтворення; відео 3:32
+- 4.5 | 2 | evidence/reports/3-defect-rejected.json: public 2/2, holdout 2/5; відео 2:47
+- 4.6 | 1 | evidence/logs/attempt-1-haiku.txt: публічний тест показав помилку
+- 4.7 | 0 | 
+- 5.1 | 1 | evidence/README.md: дані навчальні, без MCP; мережу не обмежено
+- 5.2 | 0 | 
+- 5.3 | 1 | evidence/reports/2-agent-accepted.json: WAIT_FOR_HUMAN після ACCEPTED; відео 1:45
+- 5.4 | 0 | 
+- 6.1 | 1 | evidence/reports/: ID, час, SHA, вердикт; рев'ю записано вручну; відео 3:05
+- 6.2 | 1 | evidence/README.md, «Ланцюжок»: вимога, код, рев'ю, вердикт
+- 6.3 | 1 | evidence/README.md, «Економіка»: $0.1406 на прийняту зміну
+- 6.4 | 1 | evidence/README.md: вердикти й час; відкатів не було; відео 3:05
+- 7.1 | 0 | 
+- 7.2 | 0 | 
+- 7.3 | 0 | 
+- 8.1 | 0 | 
+- 8.2 | 0 | 
+- 8.3 | 1 | task-card.md: відповідальний є, ліміти без механізму
+- 9.1 | 0 | 
+- 9.2 | 0 | 
+- 9.3 | 0 | 
+- 9.4 | 1 | control/evaluate.mjs: без змін для CSV-01 і WORDS-01, лише JS
