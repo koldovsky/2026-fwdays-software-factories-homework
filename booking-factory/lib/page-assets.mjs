@@ -24,6 +24,8 @@ a.fact:hover { color: var(--link); text-decoration-style: solid; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
 code, bdi { overflow-wrap: anywhere; }
 code { font-size: .9em; }
+/* The commands of the human: a flag is never broken between its hyphens. */
+.waiting code, .command code { white-space: nowrap; }
 .small, .note, .label, .gloss, .rule, .dim, figcaption { color: var(--muted); }
 .small, .note { font-size: .82rem; }
 .ok { color: var(--good); }
@@ -63,9 +65,9 @@ nav { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; font-size: .88rem; }
 .big { font-size: 1.6rem; font-weight: 750; line-height: 1.2; }
 .big .mark { font-size: .8em; vertical-align: .1em; }
 .rows { list-style: none; margin: .25rem 0; padding: 0; }
-.rows li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: .5rem; border-top: 1px solid var(--line); padding: .05rem 0; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(55%); align-items: baseline; column-gap: .5rem; border-top: 1px solid var(--line); padding: .05rem 0; }
 .rows .count { font-weight: 650; text-align: right; }
-.rows li.period { justify-content: flex-start; font-size: .75rem; column-gap: .3rem; }
+.rows li.period { display: flex; flex-wrap: wrap; justify-content: flex-start; font-size: .75rem; column-gap: .3rem; }
 .from { margin-top: auto; padding-top: .25rem; font-size: .75rem; color: var(--muted); }
 .from ul { margin: .25rem 0; padding-left: 1rem; overflow-wrap: anywhere; }
 summary { cursor: pointer; }
@@ -80,6 +82,9 @@ svg text { fill: var(--ink); font: 13px system-ui, sans-serif; }
 svg rect.main { stroke-width: 3; }
 svg rect.alert { stroke: var(--bad); fill: var(--bad-tint); stroke-width: 3; stroke-dasharray: 7 3; }
 svg rect.soft { stroke-dasharray: 2 3; }
+svg rect.hit { fill: var(--bad); stroke: var(--bad); }
+/* A halo in the colour of the page, so that no grid line runs through a text. */
+svg text { paint-order: stroke; stroke: var(--card); stroke-width: 4; stroke-linejoin: round; }
 svg line.axis, svg line.soft { stroke: var(--line); }
 svg line.main { stroke-width: 3; }
 svg line.alert { stroke: var(--bad); stroke-width: 3; stroke-dasharray: 7 3; }
@@ -114,6 +119,21 @@ button:hover { border-color: var(--link); }
 .controls:not([hidden]) ~ .steps .current .chip { outline: 3px solid var(--link); outline-offset: 1px; }
 .controls:not([hidden]) ~ .steps .later .chip { opacity: .4; }
 @media (prefers-reduced-motion: no-preference) { .chip { transition: opacity .25s, outline-color .25s; } }
+
+details[name] > summary a.fact { pointer-events: none; text-decoration: none; }
+summary .rec { float: right; margin-left: .75rem; font-weight: 400; font-size: .82rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .6rem; }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: .4rem .75rem; }
+.card h3 { margin-top: .3rem; }
+.card.absent { border-style: dashed; color: var(--muted); }
+.code.diff { counter-reset: none; }
+.code.diff li::before { content: ''; }
+.code.diff li.added::before { content: '+'; font-weight: 700; }
+.code.diff li.removed::before { content: '−'; font-weight: 700; }
+.code.diff li.added { background: var(--good-tint); }
+.code.diff li.removed { background: var(--bad-tint); }
+.code ins { text-decoration: none; }
+ol.agent { margin: .3rem 0; }
 
 .columns { display: flex; flex-wrap: wrap; gap: .1rem 1.5rem; margin: .25rem 0; padding-left: 1.2rem; font-size: .85rem; }
 .cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .35rem; align-items: start; }

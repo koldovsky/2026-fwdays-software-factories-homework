@@ -18,13 +18,15 @@ import { runInputs } from '../lib/json-cases.mjs';
 import { SCRIPT, STYLE } from '../lib/page-assets.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
 import { assertPageCurrent, renderPage, writePage } from '../lib/page.mjs';
+import { runReview } from '../lib/review.mjs';
+import { defectFinding, passesButWrong } from '../pack/drills.mjs';
 import { qualify } from '../lib/qualify.mjs';
 import { allowRelease } from '../lib/release.mjs';
-import { cases as viewCases, draw, say } from '../pack/view.mjs';
+import { about, cases as viewCases, draw, say } from '../pack/view.mjs';
 import {
-  DEFECTIVE, FIXED, REAL_ROOT, allowPaged, approve, changeJson, check, cli, copyFactory, json, launchOf, put, putJson,
+  DEFECTIVE, FIXED, HOLDOUT, failedBy, REAL_ROOT, WAIVE, WAIVED, allowPaged, approve, changeJson, check, cli, copyFactory, json, launchOf, put, putJson,
   read, renew, replaceOnce, series, tempDir, checkReleasedHost, releaseHost,
-  hostPolicy, publishAsWithDocker
+  hostPolicy, publishAsWithDocker, holdoutCases, publicCases, releasedUnderVersionOne, standIn
 } from './helpers.mjs';
 
 const page = root => join(root, 'summary.html');
@@ -80,6 +82,22 @@ const attempted = world('attempted', async () => {
 
 // The same, then permitted, released and published as `evidence` publishes on a machine with
 // Docker: every kind of record exists.
+// One review call with a stand-in that gives these findings.
+async function paidReview(root, target, findings = [], risks = []) {
+  const cli = standIn(root, { launches: [launchOf(null, { result: JSON.stringify({ findings, risks }), total_cost_usd: 0.05 })] });
+  return runReview({ root, ...target, command: cli.command, contained: null });
+}
+
+// The same as `attempted` after a valid review of the accepted attempt.
+const reviewed = world('reviewed', async () => {
+  const root = await attempted();
+  await paidReview(root, { knownDefect: true }, [defectFinding]);
+  await paidReview(root, { report: join(root, 'proof', 'executor', 'attempt-2.json') });
+  markPaid(root);
+  await writePage(root);
+  return root;
+});
+
 const full = world('full', async () => {
   const root = await attempted();
   const digest = json(attemptFile(root, 2)).candidateDigest;
@@ -117,7 +135,7 @@ async function preview(name, root) {
 // --- what a page may hold --------------------------------------------------------------------
 
 const TAGS = new Set(('!doctype html head meta title style body section h1 h2 h3 p ul ol li a span code details summary pre ' +
-  'table tr th td div strong button figure figcaption svg rect line text script main nav bdi br').split(' '));
+  'table tr th td div strong button figure figcaption svg rect line text script main nav bdi br ins del').split(' '));
 const ATTRIBUTES = new Set(('html lang charset http-equiv content name class id href title data-rule data-field data-records ' +
   'data-record data-do hidden type tabindex viewbox width height role aria-label x y x1 y1 x2 y2 open name').split(' '));
 
@@ -433,6 +451,10 @@ const valueAt = (data, field) => field === '.' ? data : field.split('.').reduce(
 // The test's own reading of a shown value.
 function assertFact(root, { rule, field, records, value }) {
   const where = `${records} ${field}`;
+  // A total over records that do not exist yet counts nothing; it then links nowhere (below).
+  if (rule === 'total' && records === 'proof/review' && !existsSync(join(root, records))) {
+    return assert.ok(['0', '0.0000'].includes(value), where);
+  }
   assert.ok(existsSync(join(root, records)), where);
   if (rule === 'total') return;
   if (field.endsWith('.status') && field.startsWith('drills.')) {
@@ -488,7 +510,8 @@ describe('every number names a record and is the number of that record', () => {
     assert.deepEqual(totalsOf(bytes(root)), {
       latestAttempt: '2', latestCandidate: digestOfSecond(root).slice(0, 12), latestVerdict: 'ACCEPTED', latestReason: 'немає',
       lastRelease: '1', answer: '✔ Уже випущено, чинні правила виконує', currentRecord: 'proof/released/check-1.json', attempts: '2', accepted: '1', refused: '1', notEarned: '0', unfinished: '0',
-      durationMs: `${(durations / 1000).toFixed(3)} с`, spentUsd: '0.2000', acceptedChanges: '1', priceUsd: '0.2000'
+      durationMs: `${(durations / 1000).toFixed(3)} с`, spentUsd: '0.2000', acceptedChanges: '1', priceUsd: '0.2000',
+      reviewCalls: '0', reviewUsd: '0.0000'
     });
     assert.equal(price(root).totalUsd, 0.2);
   });
@@ -533,7 +556,7 @@ describe('the first screen answers by the state of the records', () => {
   });
 
   test('accepted and free: the full allow command with the full digest', async () => {
-    const root = await attempted();
+    const root = await reviewed();
     assert.deepEqual(answerOf(bytes(root)), ['yes', '✔', 'Перешкод немає, рішення за людиною']);
     const first = sectionOf(bytes(root), 'decision');
     assert.match(first, new RegExp(`factory\\.mjs allow</code>\\s*<a [^>]*>${digestOfSecond(root)}</a>\\s*<code>--by`));
@@ -561,13 +584,16 @@ describe('the first screen answers by the state of the records', () => {
     assert.ok(sectionOf(html, 'decision').includes('правила спроби (попередні правила)'));
     assert.ok(sectionOf(html, 'decision').includes('за попередніми правилами; за чинними ще не перевірено'));
     assert.ok(!sectionOf(html, 'decision').includes('<p class="label">за чинними правилами</p>'));
-    assert.ok(sectionOf(html, 'decision').includes('потім дозволити: <code>allow</code>; без цього дозволу <code>release</code> звіт не прийме, '
-      + 'а сторінка таку перевірку не записує'));
+    const waits = waitingHtml(html);
+    for (const part of ['<code>check</code>', '<code>allow</code>', '<code>review --paid</code>', '<code>release</code>']) {
+      assert.ok(waits.includes(part), part);
+    }
     await preview('earlier-rules', root);
   });
 
   const endings = {
-    'refused twice': [[launchOf(DEFECTIVE), launchOf(`${DEFECTIVE}\n`)], 'no', { attempts: '2', refused: '2', latestReason: 'COUNTEREXAMPLE' }],
+    'refused three times': [[launchOf(DEFECTIVE), launchOf(`${DEFECTIVE}\n`), launchOf(`${DEFECTIVE}\n\n`)], 'no',
+      { attempts: '3', refused: '3', latestReason: 'COUNTEREXAMPLE' }],
     'unknown cost': [[launchOf(FIXED, { total_cost_usd: undefined })], 'no',
       { attempts: '1', notEarned: '1', latestReason: 'COST_UNKNOWN', spentUsd: 'не визначено COST_UNKNOWN' }],
     'no change': [[launchOf(null), launchOf(null)], 'wait', { attempts: '1', notEarned: '1' }]
@@ -751,7 +777,7 @@ describe('the schedule of the pack', () => {
     const root = await full();
     const blocks = caseBlocks(bytes(root));
     const cases = viewCases();
-    assert.equal(blocks.length, 28);
+    assert.equal(blocks.length, holdoutCases().length + publicCases().length);
     cases.forEach((item, index) => {
       const drawn = draw(item.input, item.expected);
       assert.ok(blocks[index].includes('вхід: <code>') && blocks[index].includes('очікувано: <code>'), item.id);
@@ -770,7 +796,8 @@ describe('the schedule of the pack', () => {
       checked += 1;
       const [request, existing] = item.input;
       const bookings = [request, ...existing];
-      const bars = drawn.shapes.filter(shape => shape.type === 'rect');
+      // The free time around a request and the part of a booking inside it are not bookings.
+      const bars = drawn.shapes.filter(shape => shape.type === 'rect' && !['soft', 'hit'].includes(shape.kind));
       assert.equal(bars.length, bookings.length, item.id);
       // One scale for all: width per millisecond, and the left edge of each start time.
       const length = booking => Date.parse(booking.end) - Date.parse(booking.start);
@@ -860,7 +887,7 @@ describe('the schedule of the pack', () => {
     replaceOnce(view, 'export function draw(', 'function draw(');
     await approve(root);
     const html = await renderPage(root);
-    assert.equal(caseBlocks(html).length, 28);
+    assert.equal(caseBlocks(html).length, viewCases().length);
     assert.doesNotMatch(html, /<svg/);
     assert.ok(html.includes('вхід: <code>'));
   });
@@ -1021,7 +1048,7 @@ const HINT = '  this call permitted nothing; run: page, read the page, then repe
 async function refusedByPage(root, reason, detail) {
   const before = existsSync(page(root)) ? bytes(root) : null;
   for (const attempt of ['first', 'second']) {
-    const run = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']);
+    const run = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]);
     assert.equal(run.code, 3, `${attempt}: ${run.out}${run.err}`);
     assert.match(run.err, new RegExp(`^NOT_EARNED {2}${reason} {2}`), attempt);
     assert.match(run.err, detail, attempt);
@@ -1033,7 +1060,7 @@ async function refusedByPage(root, reason, detail) {
 
 async function thenAllowed(root) {
   assert.equal(cli(root, ['page']).code, 0);
-  const run = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']);
+  const run = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]);
   assert.equal(run.code, 0, run.err);
   assert.equal(json(permitFile(root)).candidateDigest, digestOfSecond(root));
 }
@@ -1066,7 +1093,7 @@ describe('allow refuses until the page shows what the records give', () => {
     await writeApproval(root, { by: 'test', kind: 'factory' });
     assert.equal(cli(root, ['page']).code, 0);
     changeJson(attemptFile(root, 1), r => { r.executor.claim = 'another claim'; });
-    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']).code, 0);
+    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]).code, 0);
   });
 
   test('a builder that counts an attempt twice is caught by the recount; without the call the page is allowed', async () => {
@@ -1081,7 +1108,7 @@ describe('allow refuses until the page shows what the records give', () => {
     replaceOnce(join(root, 'lib', 'release.mjs'), 'assertPageCounts(root);', '');
     await writeApproval(root, { by: 'test', kind: 'factory' });
     assert.equal(cli(root, ['page']).code, 0);
-    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']).code, 0);
+    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]).code, 0);
     assert.ok(existsSync(permitFile(root)));
   });
 
@@ -1094,7 +1121,7 @@ describe('allow refuses until the page shows what the records give', () => {
       const root = await attempted();
       fault(root);
       await writePage(root);
-      await assert.rejects(allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner' }), { reason });
+      await assert.rejects(allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner', waived: WAIVED }), { reason });
       assert.ok(!existsSync(permitFile(root)));
     });
   }
@@ -1104,7 +1131,7 @@ describe('allow refuses until the page shows what the records give', () => {
     replaceOnce(join(root, 'lib', 'gates.mjs'), 'allow: [factoryApproved]', 'allow: []');
     rmSync(join(root, 'permits', 'factory-approval.json'));
     assert.equal(cli(root, ['page']).code, 0);
-    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']).code, 0);
+    assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]).code, 0);
   });
 
 });
@@ -1130,7 +1157,7 @@ describe('each command that writes a committed record builds the page last', () 
     await rebuilds(root, ['qualify'], 0);
     // `allow` needs the page it checks, and leaves one that shows the new permission.
     assert.equal(cli(root, ['page']).code, 0);
-    const allowed = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']);
+    const allowed = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]);
     assert.equal(allowed.code, 0, allowed.err);
     await assertPageCurrent(root);
     assert.deepEqual(answerOf(bytes(root)), ['yes', '✔', 'Дозволено, чекає release']);
@@ -1175,12 +1202,12 @@ describe('each command that writes a committed record builds the page last', () 
     assert.equal(json(join(root, 'permits', 'approval.json')).controlDigest, controlDigest(root));
     assert.equal(bytes(root), before);
     // A failed qualification stays exit 1, a refusal stays exit 3.
-    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H08"]', '"failedChecks": ["H04"]');
+    replaceOnce(join(root, 'pack', 'versions.json'), JSON.stringify(failedBy('wrong-order')).replaceAll(',', ', '), '["H04"]');
     assert.equal(cli(root, ['approve', '--by', 'Owner']).code, 0);
     const failed = cli(root, ['qualify']);
     assert.deepEqual([failed.code, failed.err], [1, notRebuilt]);
     put(join(root, 'STOP'), '');
-    const stopped = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner']);
+    const stopped = cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]);
     assert.equal(stopped.code, 3);
     // A refused `allow` wrote nothing, so it rebuilds nothing and says nothing about the page.
     assert.match(stopped.err, /^NOT_EARNED {2}STOPPED {2}.*\n$/);
@@ -1362,7 +1389,7 @@ describe('a candidate cannot open node:sqlite', () => {
 
 // A page that shows something else than the records give now.
 const staleAfter = root => changeJson(attemptFile(root, 1), r => { r.executor.claim = 'said later'; });
-const allowArgs = (root, by = 'Owner') => ['allow', digestOfSecond(root), '--by', by];
+const allowArgs = (root, by = 'Owner') => ['allow', digestOfSecond(root), '--by', by, ...WAIVE];
 
 // Each refusal: how to cause it, with what name, and how to take the cause away again.
 const appended = file => root => {
@@ -1412,7 +1439,7 @@ describe('allow never rebuilds the page after a refusal', () => {
   test('NOT_ACCEPTED with a current page does not write the page again', async () => {
     const root = await attempted();
     const before = statSync(page(root)).ino;
-    const run = cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner']);
+    const run = cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner', ...WAIVE]);
     assert.match(run.err, /^NOT_EARNED {2}NOT_ACCEPTED/);
     assert.equal(statSync(page(root)).ino, before);
   });
@@ -1440,7 +1467,7 @@ const LATE = '2099-01-01T00:00:00.000Z';
 const demoFile = (root, name) => join(root, 'proof', `demo-${name}.json`);
 const permitFor = async (root, candidateDigest) => {
   await writePage(root);
-  return allowRelease(root, { candidateDigest, by: 'Owner' });
+  return allowRelease(root, { candidateDigest, by: 'Owner', waived: WAIVED });
 };
 const refusedDigest = async (root, digest) => {
   await assert.rejects(permitFor(root, digest), { reason: 'NOT_ACCEPTED' });
@@ -1466,13 +1493,13 @@ describe('allow refuses a digest that the newest record under the current rules 
     await refusedDigest(root, A);
   });
 
-  test('the newest of two records decides', async () => {
-    for (const [finishedAt, refused] of [[LATE, true], ['2000-01-01T00:00:00.000Z', false]]) {
+  // Any refusal of these bytes under the current rules decides, however old it is.
+  test('a refusal decides, also beside a newer acceptance', async () => {
+    for (const finishedAt of [LATE, '2000-01-01T00:00:00.000Z']) {
       const root = await full();
       changeJson(demoFile(root, 'defective'), r => { r.candidateDigest = A; r.finishedAt = finishedAt; });
       changeJson(demoFile(root, 'fixed'), r => { r.candidateDigest = A; });
-      if (refused) await refusedDigest(root, A);
-      else assert.equal((await permitFor(root, A)).unshown, undefined);
+      await refusedDigest(root, A);
     }
   });
 
@@ -1492,7 +1519,7 @@ describe('allow refuses a digest that the newest record under the current rules 
 
   test('a digest the page does not show is allowed with the note; the page candidate without it', async () => {
     const root = await attempted();
-    const unshown = cli(root, ['allow', A, '--by', 'Owner']);
+    const unshown = cli(root, ['allow', A, '--by', 'Owner', ...WAIVE]);
     assert.equal(unshown.code, 0, unshown.err);
     assert.ok(unshown.out.endsWith(UNSHOWN), unshown.out);
     const shown = cli(root, allowArgs(root));
@@ -1503,10 +1530,12 @@ describe('allow refuses a digest that the newest record under the current rules 
 
   test('control: without that refusal the refused digest is allowed', async () => {
     const root = await attempted();
-    replaceOnce(join(root, 'lib', 'release.mjs'), "if (known?.verdict === 'REJECTED') throw", "if (known?.verdict === 'never') throw");
+    replaceOnce(join(root, 'lib', 'release.mjs'),
+      'const { newest: known, refused } = verdictsOf(root, control.controlDigest, candidateDigest);\n  if (refused) throw',
+      'const { newest: known, refused } = verdictsOf(root, control.controlDigest, candidateDigest);\n  if (false) throw');
     await writeApproval(root, { by: 'test', kind: 'factory' });
     assert.equal(cli(root, ['page']).code, 0);
-    assert.equal(cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner']).code, 0);
+    assert.equal(cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner', ...WAIVE]).code, 0);
   });
 });
 
@@ -1542,11 +1571,11 @@ describe('the recount computes the answer of the first screen itself', () => {
   test('a decision without the refused branch passes the byte comparison and fails the recount', async () => {
     const root = await refusedOnly();
     await wrongBuilder(root, "else if (current.data.verdict !== 'ACCEPTED') state = 'refused';", '');
-    assert.equal(answerOf(bytes(root))[0], 'yes');
-    refusesCount(root, /total answer: the page shows "✔ Перешкод немає, рішення за людиною", the records give "✖ Ні: кандидата не прийнято/);
+    assert.notEqual(answerOf(bytes(root))[0], 'no');
+    refusesCount(root, /total answer: the page shows "… Потрібне рев’ю[^"]*", the records give "✖ Ні: кандидата не прийнято/);
     await writeApproval(root, { by: 'test', kind: 'factory' });
     assert.equal(cli(root, ['page']).code, 0);
-    const run = cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner']);
+    const run = cli(root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner', ...WAIVE]);
     assert.match(run.err, /^NOT_EARNED {2}PAGE_MISMATCH {2}total answer/);
   });
 
@@ -1582,6 +1611,15 @@ describe('the recount computes the answer of the first screen itself', () => {
 async function approveForTheSameRuns(root) {
   await approve(root);
   for (const attempt of [1, 2]) changeJson(attemptFile(root, attempt), r => { r.controlDigest = controlDigest(root); });
+}
+
+// A view whose case of interest is H04, with fillers up to the counts of the records: a run whose
+// counts differ from the list of cases gets no column, so nothing would be drawn of it.
+function casesLike(input, expected) {
+  const one = (id, group) => `{ id: '${id}', rule: 'R3', group: '${group}', source: '${group}-cases.json', input: ${input}, expected: ${expected} }`;
+  const list = [one('H04', 'holdout'), ...Array.from({ length: holdoutCases().length - 1 }, (_, i) => one(`X${i}`, 'holdout')),
+    ...publicCases().map((item, i) => one(`Y${i}`, 'public'))];
+  return `export const cases = () => [${list.join(', ')}];`;
 }
 
 // --- odd recorded answers ---------------------------------------------------------------------
@@ -1627,7 +1665,7 @@ describe('an odd recorded answer still gives a page, and never reads like the ex
       assert.ok(said.length <= 80 && said.isWellFormed(), said);
       assert.notEqual(said, EXPECTED_H04);
       // The release path stays open.
-      await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner' });
+      await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner', waived: WAIVED });
     });
   }
 
@@ -1637,11 +1675,11 @@ describe('an odd recorded answer still gives a page, and never reads like the ex
     await series(root, [launchOf(odd), launchOf(FIXED)]);
     assert.equal(json(attemptFile(root, 1)).verdict, 'REJECTED');
     await writePage(root);
-    await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner' });
+    await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner', waived: WAIVED });
   });
 
   // A view that cannot describe one recorded answer.
-  const touchy = `export const cases = () => [{ id: 'H04', rule: 'R3', group: 'holdout', source: 'holdout-cases.json', input: 1, expected: 'e' }];
+  const touchy = `${casesLike('1', "'e'")}
 export const say = answer => { if (answer !== 'e') throw new Error('odd'); return 'e'; };
 export const draw = (input, answer) => { if (answer !== 'e') throw new Error('odd'); return { why: 'no drawing' }; };
 `;
@@ -1666,7 +1704,7 @@ export const draw = (input, answer) => { if (answer !== 'e') throw new Error('od
     await assert.rejects((await engineModule(root, 'page.mjs')).renderPage(root), { reason: 'CONTROL_PACKAGE_INVALID' });
   });
 
-  const oneWord = `export const cases = () => [{ id: 'H04', rule: 'R3', group: 'holdout', source: 'holdout-cases.json', input: 1, expected: 'e' }];
+  const oneWord = `${casesLike('1', "'e'")}
 export const say = () => 'однаково';
 export const draw = () => ({ why: 'no drawing' });
 `;
@@ -1751,7 +1789,7 @@ describe('what was judged under earlier rules is marked, and a missing result is
 
   test('control: under the current rules no section carries the mark', async () => {
     const marks = marksOfEarlier(bytes(await full()));
-    assert.deepEqual(marks, { candidate: false, release: false, control: 0, defect: false, player: 0, columns: 0, currentCells: 28 * 7, attempts: 0, drills: 0 });
+    assert.deepEqual(marks, { candidate: false, release: false, control: 0, defect: false, player: 0, columns: 0, currentCells: viewCases().length * 7, attempts: 0, drills: 0 });
   });
 
   test('control: a result that was recorded reads as a match', async () => {
@@ -1764,14 +1802,9 @@ describe('what was judged under earlier rules is marked, and a missing result is
     changeJson(join(root, 'pack', 'holdout-cases.json'), list => { list.cases.push({ ...list.cases[0], id: 'H99' }); });
     await approve(root);
     const html = await renderPage(root);
-    for (const id of ['H99', 'H01']) {
-      const line = answerLine(html, id, SECOND_RUN);
-      assert.ok(line.includes('не відомо: перелік випадків відтоді змінився') && !line.includes(SAME), line);
-      assert.ok(line.includes('(за попередніми правилами)'), line);
-    }
-    // Another group kept its size, but the run is of earlier rules: no expected answer of now.
-    const kept = answerLine(html, 'P01', SECOND_RUN);
-    assert.ok(kept.includes('пройдено за тодішніми правилами') && !kept.includes(SAME), kept);
+    // A run of an earlier list holds counts only: it says nothing of one case, and the page says so.
+    for (const id of ['H99', 'H01', 'P01']) assert.equal(answerLine(html, id, SECOND_RUN), undefined, id);
+    assert.match(sectionOf(html, 'cases'), /перелік випадків відтоді змінився/);
   });
 
   test('a run that stopped before the cases: "не запускався в цьому записі" for every case', async () => {
@@ -1827,7 +1860,7 @@ describe('files changed after the release, kept files, the view and linked folde
     rmSync(join(root, 'released', 'booking.mjs'));
     await writePage(root);
     assert.equal(answerOf(bytes(root))[2], ALTERED);
-    await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner' });
+    await allowRelease(root, { candidateDigest: digestOfSecond(root), by: 'Owner', waived: WAIVED });
   });
 
   test('a kept file with another extension is printed and not linked', async () => {
@@ -1842,7 +1875,7 @@ describe('files changed after the release, kept files, the view and linked folde
     assertSelfContained(html);
   });
 
-  const listCases = "export const cases = () => [{ id: 'H04', rule: 'R3', group: 'holdout', source: 'holdout-cases.json', input: [1, 2], expected: 2 }];\n";
+  const listCases = `${casesLike('[1, 2]', '2')}\n`;
   const mutating = `${listCases}export const draw = input => { const found = String(input.length); input.length = 0; return { why: found }; };\n`;
   // A coordinate that is a number when it is tested and markup when it is printed.
   const getter = `${listCases}export const draw = () => { let reads = 0; return { width: 10, height: 10, title: 't',
@@ -1880,7 +1913,7 @@ describe('files changed after the release, kept files, the view and linked folde
     const html = await renderPage(root);
     assert.ok(sectionOf(html, 'defect').includes('<h2>Підготовлена дефектна версія, яку фабрика відхилила</h2>'));
     assert.match(html, /<h1>\s*<a [^>]*>BOOK-01<\/a>\s*<\/h1>/);
-    assert.equal(caseBlocks(html).length, 28);
+    assert.equal(caseBlocks(html).length, viewCases().length);
   });
 
   // proof/ or proof/released/ that leads out of the factory.
@@ -1899,9 +1932,9 @@ describe('files changed after the release, kept files, the view and linked folde
       link(root, outside);
       await assert.rejects(checkReleasedHost(root), { reason: 'RECORD_INVALID' });
       assert.equal(written(outside), false);
-      replaceOnce(join(root, 'lib', 'release.mjs'), "if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');", '');
+      replaceOnce(join(root, 'lib', 'evidence.mjs'), "if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');", '');
       await approve(root, 'factory');
-      await (await engineModule(root, 'release.mjs')).checkReleased(root, { contained: null });
+      await (await engineModule(root, 'evidence.mjs')).checkReleased(root, { contained: null });
       assert.equal(written(outside), true);
     });
   }
@@ -1924,9 +1957,10 @@ describe('the layout of the page', () => {
     const first = sectionOf(html, 'decision');
     assert.deepEqual([...first.matchAll(/<div class="(banner|tile) (\w+)">/g)].map(found => found[2]),
       ['yes', 'candidate', 'release', 'money', 'control']);
-    assert.match(visible(tileOf(html, 'candidate')), /відкриті випадки 4 із 4 приховані випадки 24 із 24/);
-    assert.match(visible(tileOf(html, 'control')), /приховані випадки 23 із 24.*приховані випадки 24 із 24/);
-    assert.match(visible(tileOf(html, 'money')), / 2 із 2 /);
+    assert.match(visible(tileOf(html, 'candidate')), new RegExp(`відкриті випадки 4 із 4 приховані випадки ${HOLDOUT} із ${HOLDOUT}`));
+    assert.match(visible(tileOf(html, 'control')), new RegExp(
+      `приховані випадки ${HOLDOUT - failedBy('defective').length} із ${HOLDOUT}.*приховані випадки ${HOLDOUT} із ${HOLDOUT}`));
+    assert.match(visible(tileOf(html, 'money')), / 2 із 3 /);
     // Field names and record paths are only in the closed list of sources.
     for (const name of ['candidate', 'release', 'money', 'control']) {
       const tile = tileOf(html, name);
@@ -1954,7 +1988,8 @@ describe('the layout of the page', () => {
     const section = sectionOf(bytes(root), 'drills');
     const summary = visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(section)[1]).trim();
     assert.equal(summary, `${record.passed} із ${record.total} дрилів пройдено: кожна несправність дала очікуваний результат`);
-    assert.deepEqual([record.passed, record.total, record.failed, record.notRun], [42, 42, 0, 0]);
+    assert.ok(record.total > 0);
+    assert.deepEqual([record.passed, record.failed, record.notRun], [record.total, 0, 0]);
     assert.ok(visible(section).includes(`не пройшли 0 · NOT RUN HERE, окремо від пройдених: 0`));
     for (const drill of record.drills) {
       assert.match(drill.fault, /[а-яіїєґ]{3}/i, drill.id);
@@ -1965,12 +2000,14 @@ describe('the layout of the page', () => {
 
   test('control: the tiles, the stages and the drill summary follow their records', async () => {
     const root = await full();
-    changeJson(join(root, 'proof', 'drills.json'), r => { r.passed = 41; r.failed = 1; });
-    changeJson(join(root, 'proof', 'released', 'check-1.json'), r => { r.groups[1].total = 25; });
+    const { total } = json(join(root, 'proof', 'drills.json'));
+    changeJson(join(root, 'proof', 'drills.json'), r => { r.passed = total - 1; r.failed = 1; });
+    changeJson(join(root, 'proof', 'released', 'check-1.json'), r => { r.groups[1].total = HOLDOUT + 1; });
     const html = await renderPage(root);
-    assert.match(visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(sectionOf(html, 'drills'))[1]), /41 із 42/);
-    assert.match(visible(tileOf(html, 'candidate')), /приховані випадки 24 із 25/);
-    assert.match(visible(players(html).at(-1)), /24 із 25/);
+    assert.match(visible(/<p class="summary">([\s\S]*?)<\/p>/.exec(sectionOf(html, 'drills'))[1]), new RegExp(`${total - 1} із ${total}`));
+    const changed = `${HOLDOUT} із ${HOLDOUT + 1}`;
+    assert.ok(visible(tileOf(html, 'candidate')).includes(`приховані випадки ${changed}`));
+    assert.ok(visible(players(html).at(-1)).includes(changed));
   });
 
   test('approvals and the permission show the role and the record, never the name', async () => {
@@ -2257,7 +2294,7 @@ describe('the notes of allow', () => {
     const root = await attempted();
     stoppedAttempt(root, 1, 'COST_UNKNOWN');
     await writePage(root);
-    return [root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner']];
+    return [root, ['allow', json(attemptFile(root, 1)).candidateDigest, '--by', 'Owner', ...WAIVE]];
   };
 
   test('a candidate whose newest record is NOT_EARNED: allowed, with the reason', async () => {
@@ -2408,15 +2445,15 @@ describe('the drill sentence follows the record, and a stop file is not a record
     assert.ok(summaryOf(bytes(await full())).endsWith(`дрилів пройдено: ${SENTENCE}`));
   });
 
-  for (const [name, change] of [['a failed drill', r => { r.passed = 40; r.failed = 2; }], ['a drill not run', r => { r.passed = 41; r.notRun = 1; }]]) {
+  for (const [name, change] of [['a failed drill', r => { r.passed -= 2; r.failed = 2; }], ['a drill not run', r => { r.passed -= 1; r.notRun = 1; }]]) {
     test(`${name}: the sentence stops at "пройдено"`, async () => {
       const summary = summaryOf(await renderPage(await drillsOf(change)));
-      assert.match(summary, /^4[01] із 42 дрилів пройдено$/);
+      assert.match(summary, /^\d+ із \d+ дрилів пройдено$/);
     });
   }
 
   test('control: an unconditional sentence claims it beside a failed drill', async () => {
-    const root = await drillsOf(r => { r.passed = 40; r.failed = 2; });
+    const root = await drillsOf(r => { r.passed -= 2; r.failed = 2; });
     replaceOnce(join(root, 'lib', 'page.mjs'), "all ? ':", "true ? ':");
     assert.ok(summaryOf(await (await engineModule(root, 'page.mjs')).renderPage(root)).includes(SENTENCE));
   });
@@ -2464,15 +2501,17 @@ describe('the refused version is a prepared demonstration, never the code of the
 // --- step 2: the next step when nothing is accepted, rules changed after the attempt -----------
 
 const waitingHtml = html => /<p class="waiting">Що чекає на людину: ([\s\S]*?)<\/p>/.exec(html)[1];
-const RUN_AGENT = 'запустити агента: <code>execute --paid</code> (платно); реліз прийнятого кандидата — лише після дозволу <code>allow</code>';
-const NONE_LEFT = 'спроби вичерпано: рішення за людиною; реліз — лише після дозволу <code>allow</code>';
+// The facts of the line: which paid commands it names, in what order, and what a release needs.
+const commandsOf = line => [...line.matchAll(/<code>([^<]*)<\/code>/g)].map(found => found[1]);
+const BEFORE_RELEASE = ['allow', 'review --paid', 'allow … --waive-review'];
+const RUN_AGENT = ['review --paid --known-defect', 'execute --paid', ...BEFORE_RELEASE];
 
 describe('what waits for the human with no candidate or a refused one', () => {
   test('no candidate yet: the paid command is named, and that a release needs allow', async () => {
     const root = await copyFactory('ready');
     await approveBy(root);
     await writePage(root);
-    assert.equal(waitingHtml(bytes(root)), RUN_AGENT);
+    assert.deepEqual(commandsOf(waitingHtml(bytes(root))), RUN_AGENT);
   });
 
   test('refused with an attempt left: the same next step', async () => {
@@ -2483,16 +2522,17 @@ describe('what waits for the human with no candidate or a refused one', () => {
     rmSync(attemptFile(root, 2));
     await writePage(root);
     assert.equal(answerOf(bytes(root))[0], 'no');
-    assert.equal(waitingHtml(bytes(root)), RUN_AGENT);
+    assert.deepEqual(commandsOf(waitingHtml(bytes(root))), RUN_AGENT);
   });
 
   test('refused with the attempts used up: no paid command is offered', async () => {
     const root = await copyFactory('ready');
     await approveBy(root);
-    await series(root, [launchOf(DEFECTIVE), launchOf(`${DEFECTIVE}\n`)]);
+    await series(root, [launchOf(DEFECTIVE), launchOf(`${DEFECTIVE}\n`), launchOf(`${DEFECTIVE}\n\n`)]);
     await writePage(root);
     assert.equal(answerOf(bytes(root))[0], 'no');
-    assert.equal(waitingHtml(bytes(root)), NONE_LEFT);
+    assert.match(waitingHtml(bytes(root)), /спроби вичерпано/);
+    assert.deepEqual(commandsOf(waitingHtml(bytes(root))), BEFORE_RELEASE);
   });
 
   test('a handed-over attempt keeps its own line instead', async () => {
@@ -2649,7 +2689,8 @@ describe('the words of step 2 on the page', () => {
       assert.ok(casesHead(html).includes(`версія <bdi>${name}</bdi>, адаптер <bdi>python</bdi>, тут не запускалася`), name);
     }
     for (const block of caseBlocks(html)) {
-      const lines = block.split('<li><span class="mark ').filter(line => line.includes('(Python)'));
+      // The answer lines only: each cell above them carries the name of its run as well.
+      const lines = block.split('<ul class="answers">')[1].split('<li><span class="mark ').filter(line => line.includes('(Python)'));
       assert.equal(lines.length, 2);
       for (const line of lines) assert.ok(line.includes('не запускався в цьому записі') && !line.includes(SAME), line);
     }
@@ -2660,6 +2701,122 @@ describe('the words of step 2 on the page', () => {
       assert.ok(!item.includes('відмінних повторів'), item);
     }
     assert.ok(visible(qualificationList(html)).includes('Версії, які тут не запускалися, у це «пройдено» не входять.'));
+    assertPageCounts(root);
+  });
+});
+
+// --- step 3: the states a review and a new rule add, and the three runs -------------------------
+
+const WRONG = passesButWrong.apply({ 'booking.mjs': FIXED })['booking.mjs'];
+
+describe('the first screen after a review', () => {
+  test('accepted and not reviewed: neither yes nor no; a review or a recorded decision is named', async () => {
+    const root = await attempted();
+    assert.deepEqual(answerOf(bytes(root)), ['wait', '…', 'Потрібне рев’ю або записане рішення без нього']);
+    const waits = waitingHtml(bytes(root));
+    assert.ok(waits.includes('review --paid --known-defect') && waits.includes('--waive-review'), waits);
+  });
+
+  test('a confirmed defect: no, whatever the verdict of the cases, and no allow command', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(WRONG)]);
+    await paidReview(root, { knownDefect: true }, [defectFinding]);
+    await paidReview(root, { report: attemptFile(root, 1) }, [passesButWrong.finding]);
+    await writePage(root);
+    const [tone] = answerOf(bytes(root));
+    assert.equal(tone, 'no');
+    assert.doesNotMatch(sectionOf(bytes(root), 'decision'), /factory\.mjs allow<\/code>/);
+    assert.doesNotMatch(waitingHtml(bytes(root)), /--waive-review/);
+    assertPageCounts(root);
+    await preview('review-defect', root);
+  });
+
+  test('what the reviewer wrote is shown as text only, and the same records give the same bytes', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(FIXED)]);
+    const hostile = '<img src=x onerror=alert(1)></details><script>alert(2)</script>';
+    const finding = { ...passesButWrong.finding, why: hostile, input: [{ ...passesButWrong.finding.input[0], title: hostile }, passesButWrong.finding.input[1]] };
+    await paidReview(root, { knownDefect: true }, [defectFinding, finding], [hostile]);
+    await writePage(root);
+    const html = bytes(root);
+    assert.ok(!html.includes('<img src=x') && !html.includes('<script>alert'));
+    assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+    assertSelfContained(html);
+    assertPageCounts(root);
+    assert.equal(await renderPage(root), html);
+  });
+});
+
+describe('three runs: the released code, the new rule and the repair', () => {
+  const refusedRelease = world('refused-release', async () => {
+    const root = await copyFactory('ready');
+    await releasedUnderVersionOne(root);
+    await checkReleasedHost(root);
+    await writePage(root);
+    return root;
+  });
+  const MARKED = '// <img src=x onerror=alert(1)> repaired';
+  const repaired = world('repaired', async () => {
+    const root = await refusedRelease();
+    await series(root, [launchOf(`${MARKED}\n${FIXED}`)]);
+    await writePage(root);
+    return root;
+  });
+
+  test('before the repair: the new rule is said to be no mistake of the agent; no code comparison', async () => {
+    const root = await refusedRelease();
+    const html = bytes(root);
+    assert.match(sectionOf(html, 'decision'), /Це не помилка агента/);
+    // What the new rule asks, in the words of the pack.
+    assert.ok(sectionOf(html, 'decision').includes(about().rules.R10));
+    // One run is still missing; the review of the repair is no run and is said in a note.
+    assert.equal(sectionOf(html, 'repair').split('<div class="card absent">').length - 1, 1);
+    assert.match(sectionOf(html, 'repair'), /<p class="note"><strong>Рев’ю ремонту<\/strong>[^<]*ще не запускалося/);
+    assert.doesNotMatch(html, /<ins>|<del>/);
+    assertPageCounts(root);
+    await preview('new-rule', root);
+  });
+
+  test('the checks of the released code and the runs have distinct titles', async () => {
+    const titles = [...bytes(await repaired()).matchAll(/<details name="run"(?: open)?>\s*<summary>([\s\S]*?)<span class="dim">/g)]
+      .map(found => visible(found[1]).trim());
+    assert.ok(titles.some(title => title.includes('Перевірка випущеного коду')), titles.join(' | '));
+    assert.equal(new Set(titles).size, titles.length, titles.join(' | '));
+  });
+
+  test('the changed lines of the repair are text only, and the bytes do not change', async () => {
+    const root = await repaired();
+    const html = bytes(root);
+    const section = sectionOf(html, 'repair');
+    assert.match(section, /<ins>\/\/ &lt;img src=x onerror=alert\(1\)&gt; repaired<\/ins>/);
+    assert.match(section, /<del>/);
+    assert.ok(!html.includes('<img src=x'));
+    assertSelfContained(html);
+    assertPageCounts(root);
+    assert.equal(await renderPage(root), html);
+    await preview('repaired', root);
+  });
+});
+
+// Third reading, finding 69: the page sends the human where the next step is.
+describe('what waits after a call that could not end well', () => {
+  const stoppedReview = async (root, findings) => {
+    const cli = standIn(root, { launches: [launchOf(null, { result: JSON.stringify({ findings, risks: [] }), total_cost_usd: 0.05 })] });
+    await runReview({ root, report: attemptFile(root, 1), command: cli.command, contained: null });
+  };
+
+  test('a dropped finding: no waiver is offered anywhere on the first screen', async () => {
+    const root = await copyFactory('ready');
+    await approveBy(root);
+    await series(root, [launchOf(WRONG)]);
+    await paidReview(root, { knownDefect: true }, [defectFinding]);
+    const [request, existing] = passesButWrong.finding.input;
+    await stoppedReview(root, [{ ...passesButWrong.finding, input: [{ ...request, title: 'R1\u200b' }, existing] }]);
+    await writePage(root);
+    assert.equal(answerOf(bytes(root))[0] === 'yes', false);
+    assert.doesNotMatch(sectionOf(bytes(root), 'decision'), /--waive-review/);
     assertPageCounts(root);
   });
 });

@@ -18,7 +18,7 @@ import { runSeries } from '../lib/executor.mjs';
 import { checkCandidate, stageProblem } from '../lib/check.mjs';
 import { inspect } from '../pack/checker.mjs';
 import {
-  DEFECTIVE, DOCKER_PATH, FIXED, PLAIN_PATH, REAL_ROOT, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip,
+  DEFECTIVE, DOCKER_PATH, FIXED, HOLDOUT, failedBy, PLAIN_PATH, REAL_ROOT, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip,
   holdoutCases, json, launchOf, ledger, publicCases, publishAsWithDocker, put, putJson, qualifiedAsWithDocker, read, releaseHost, standIn, tempDir,
   withDocker, withoutAdapterVersions, withoutContainer
 } from './helpers.mjs';
@@ -329,7 +329,7 @@ describe('drills without a container program', () => {
   test('the lines that need it are NOT RUN HERE, counted apart from the passes', async () => {
     const root = await copyFactory('bare');
     const result = await runDrills(root);
-    assert.deepEqual([result.passed, result.failed, result.notRun, result.total], [37, 0, 5, 42]);
+    assert.deepEqual([result.passed, result.failed, result.notRun, result.total], [44, 0, 5, 49]);
     const skipped = result.drills.filter(drill => drill.status === 'not-run-here');
     assert.deepEqual(skipped.map(drill => [drill.id, drill.observed]), NOT_HERE.map(id => [id, 'ISOLATION_UNAVAILABLE']));
   });
@@ -339,7 +339,7 @@ describe('drills without a container program', () => {
     changeJson(join(root, 'pack', 'policy.json'), withoutContainer);
     changeJson(join(root, 'pack', 'versions.json'), withoutAdapterVersions);
     const result = await runDrills(root);
-    assert.deepEqual([result.passed, result.failed, result.notRun, result.total], [36, 0, 0, 36]);
+    assert.deepEqual([result.passed, result.failed, result.notRun, result.total], [43, 0, 0, 43]);
     const ids = result.drills.map(drill => drill.id);
     for (const id of [...NOT_HERE, 'D45']) assert.ok(!ids.includes(id), id);
   });
@@ -581,8 +581,8 @@ describe('real containers', { skip: dockerSkip }, () => {
     'a proxy variable': ['args => [args[0], "--env", "HTTP_PROXY=x", ...args.slice(1)]', /a proxy variable is set/],
     'a network': ['args => args.map((arg, i) => args[i - 1] === "--network" ? "bridge" : arg)', /an active network interface/],
     'one more mount': ['args => [args[0], "--tmpfs", "/scratch", ...args.slice(1)]', /a mount that was not asked for: \/scratch/],
-    // The refusal shows the folder, /dev/shm, as <path>.
-    'shared memory to write to': ['args => args.filter((arg, i) => arg !== "--ipc" && args[i - 1] !== "--ipc")', /^writing succeeded in <path>$/],
+    // Each place is named in words, so that the refusal says which folder took the write.
+    'shared memory to write to': ['args => args.filter((arg, i) => arg !== "--ipc" && args[i - 1] !== "--ipc")', /^writing succeeded in the shared memory folder$/],
     'no memory limit': ['args => args.filter((arg, i) => !/^--memory/.test(arg) && !/^--memory/.test(args[i - 1] ?? ""))', /the limit of memory is not the one asked for/],
     'no process limit': ['args => args.filter((arg, i) => arg !== "--pids-limit" && args[i - 1] !== "--pids-limit")', /the limit of pids is not the one asked for/],
     'capabilities kept': ['args => args.filter((arg, i) => arg !== "--cap-drop" && args[i - 1] !== "--cap-drop")', /a capability is left: CapBnd/],
@@ -718,16 +718,16 @@ describe('real containers', { skip: dockerSkip }, () => {
     await withDocker(() => qualify(root));
     const python = json(join(root, 'proof', 'qualification.json')).versions.filter(version => version.adapter === 'python');
     assert.deepEqual(python.map(version => [version.name, version.isolation, version.observed.length, version.differing, version.observed[0].groups]), [
-      ['defective-py', 'container', 3, 0, [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: 23, total: 24 }]],
-      ['fixed-py', 'container', 3, 0, [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: 24, total: 24 }]]
+      ['defective-py', 'container', 3, 0, [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: HOLDOUT - failedBy('defective-py').length, total: HOLDOUT }]],
+      ['fixed-py', 'container', 3, 0, [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: HOLDOUT, total: HOLDOUT }]]
     ]);
 
     const refused = cli(root, ['check', '--adapter', 'python', source('defective-py')], { env: dockerEnv() });
     assert.equal(refused.code, 1, refused.out + refused.err);
-    assert.match(refused.out, /^REJECTED\s+COUNTEREXAMPLE .*public 4\/4\s+holdout 23\/24\s+H04$/m);
+    assert.match(refused.out, new RegExp(`^REJECTED\\s+COUNTEREXAMPLE .*public 4/4\\s+holdout ${HOLDOUT - failedBy('defective-py').length}/${HOLDOUT}\\s+${failedBy('defective-py').join('\\s+')}$`, 'm'));
     const accepted = cli(root, ['check', '--adapter', 'python', source('fixed-py')], { env: dockerEnv() });
     assert.equal(accepted.code, 0, accepted.out + accepted.err);
-    assert.match(accepted.out, /^ACCEPTED .*public 4\/4\s+holdout 24\/24$/m);
+    assert.match(accepted.out, new RegExp(`^ACCEPTED .*public 4/4\\s+holdout ${HOLDOUT}/${HOLDOUT}$`, 'm'));
     const without = cli(root, ['check', '--adapter', 'python', source('fixed-py')]);
     assert.equal(without.code, 3, without.out + without.err);
     assert.match(without.out, /^NOT_EARNED\s+ISOLATION_UNAVAILABLE/);

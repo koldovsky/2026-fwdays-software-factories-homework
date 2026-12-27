@@ -1,10 +1,14 @@
 // Records that are kept: ledgers of paid or one-time steps, and the published proof.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { Refusal, assertNotStopped, isObject, readJson, walk, writeJson } from './control.mjs';
-import { runDemo } from './check.mjs';
+import {
+  Refusal, assertNotStopped, isHex, isObject, isRelativePath, isText, loadControl, readJson, treeDigest, walk, writeBytes,
+  writeJson
+} from './control.mjs';
+import { checkCandidate, editable, insideRoot, readCandidate, runDemo, stageProblem, versionOf } from './check.mjs';
 import { qualify } from './qualify.mjs';
 
 export { writeJson };
@@ -33,19 +37,23 @@ const recordFile = (folder, name, number) => join(folder, `${name}-${number}.jso
 export const startRecord = (folder, name, number, record) =>
   writeJson(recordFile(folder, name, number), { ...record, state: 'STARTED' }, { flag: 'wx' });
 
+// What a started record learns before it ends, so that a stop cannot lose it.
+export const keepStarted = (folder, name, number, record) =>
+  writeJson(recordFile(folder, name, number), { ...record, state: 'STARTED' });
+
 export const finishRecord = (folder, name, number, record) =>
   writeJson(recordFile(folder, name, number), { ...record, state: 'FINISHED' });
 
 // The ledger of paid executor attempts.
 export const attemptLedger = root => [join(root, 'proof', 'executor'), 'attempt'];
 
-// The attempts, after a look at the whole folder: an entry that belongs to no record means that
-// a record was renamed or removed, and then neither the count nor the cost can be trusted.
-export function readAttempts(root) {
-  const [folder, name] = attemptLedger(root);
+// A ledger after a look at its whole folder: an entry that belongs to no record means that a
+// record was renamed or removed, and then neither the count nor the cost can be trusted. An
+// attempt may have a folder with the candidate it kept.
+function wholeLedger(folder, name, keepsFolders) {
   const records = readLedger(folder, name);
   if (!existsSync(folder)) return records;
-  const known = new Set(records.flatMap((record, index) => [`${name}-${index + 1}.json`, `${name}-${index + 1}`]));
+  const known = new Set(records.flatMap((record, index) => [`${name}-${index + 1}.json`, ...(keepsFolders ? [`${name}-${index + 1}`] : [])]));
   const odd = readdirSync(folder, { withFileTypes: true })
     .filter(entry => !known.has(entry.name) || entry.isDirectory() === entry.name.endsWith('.json'))
     .map(entry => entry.name);
@@ -53,25 +61,156 @@ export function readAttempts(root) {
   return records;
 }
 
-// Money spent on all paid attempts, failed ones included, per accepted change: one change is one
-// requirement with an accepted result of the real CLI. The stand-in never counts. An unknown
-// cost or nothing accepted gives no number, only the reason.
-export function price(root) {
-  const paid = readAttempts(root).filter(record => {
-    if (record.state !== 'FINISHED') return true;
-    if (!['claude-code', 'stand-in'].includes(record.executor?.kind)) {
-      throw new Refusal('RECORD_INVALID', `attempt ${record.attempt} does not say which CLI ran`);
-    }
-    return record.executor.kind === 'claude-code';
+// A record says its own number, so that two of them cannot stand for one.
+function numbered(records, field, name) {
+  records.forEach((record, index) => {
+    if (record[field] !== index + 1) throw new Refusal('RECORD_INVALID', `${name}-${index + 1}.json: not its number`);
   });
-  const cost = record => record.state === 'FINISHED' && Number.isFinite(record.executor.costUsd) && record.executor.costUsd > 0
-    ? record.executor.costUsd : null;
-  const known = paid.every(record => cost(record) !== null);
-  const accepted = new Set(paid.filter(record => record.state === 'FINISHED' && record.verdict === 'ACCEPTED')
-    .map(record => record.requirement)).size;
-  const totalUsd = known ? paid.reduce((total, record) => total + cost(record), 0) : null;
+  return records;
+}
+
+export const readAttempts = root => numbered(wholeLedger(...attemptLedger(root), true), 'attempt', 'attempt');
+
+// The ledger of paid review calls.
+export const reviewLedger = root => [join(root, 'proof', 'review'), 'call'];
+
+const OUTCOMES = ['CONFIRMED', 'DISPUTED', 'NOT_REPEATED'];
+// A recorded finding is repeated as it stands, so it must be whole. `note` and `asExpected` are
+// written with the repetition.
+const isFinding = found => isObject(found) && found.input !== undefined && found.expected !== undefined &&
+  typeof found.rule === 'string' && Number.isInteger(found.line) && typeof found.why === 'string' &&
+  OUTCOMES.includes(found.outcome) && (found.note === undefined || typeof found.note === 'string') &&
+  (found.asExpected === undefined || typeof found.asExpected === 'boolean');
+
+export function readReviews(root) {
+  const records = numbered(wholeLedger(...reviewLedger(root), false), 'call', 'call');
+  // Every reader takes a record from here; a damaged field must not reach one, where it would
+  // throw, or read as "no finding", "nothing dropped" or another control package.
+  for (const { call, findings, risks, dropped, settledUnder } of records) {
+    // A started call may hold none of them.
+    if ((findings !== undefined && !(Array.isArray(findings) && findings.every(isFinding))) ||
+      (risks !== undefined && !(Array.isArray(risks) && risks.every(risk => typeof risk === 'string'))) ||
+      (dropped !== undefined && !(Number.isInteger(dropped) && dropped >= 0)) ||
+      (settledUnder !== undefined && !isHex(settledUnder))) {
+      throw new Refusal('RECORD_INVALID', `call-${call}.json: its findings, risks, dropped or settledUnder are not of the recorded form`);
+    }
+  }
+  return records;
+}
+
+// Whether a record of a review holds a defect that the controller confirmed.
+export const confirmedIn = record => Array.isArray(record.findings) && record.findings.some(finding => finding?.outcome === 'CONFIRMED');
+
+// The same, confirmed by a controller with this control package: the one of the call, or the one
+// under which its findings were repeated for the first time.
+export const confirmedUnder = (record, controlDigest) =>
+  confirmedIn(record) && (record.settledUnder ?? record.controlDigest) === controlDigest;
+
+// Money spent on all paid attempts and review calls, failed ones included, per accepted change:
+// one change is one version of the requirement with an accepted result of the real CLI in which
+// no review confirmed a defect. The stand-in never counts. An unknown cost or nothing accepted
+// gives no number, only the reason.
+export function price(root) {
+  // Unfinished records count: their cost is unknown.
+  const real = (records, holder, what) => records.filter(record => {
+    if (record.state !== 'FINISHED') return true;
+    if (!['claude-code', 'stand-in'].includes(record[holder]?.kind)) {
+      throw new Refusal('RECORD_INVALID', `${what} ${record[what === 'attempt' ? 'attempt' : 'call']} does not say which CLI ran`);
+    }
+    return record[holder].kind === 'claude-code';
+  });
+  const attempts = real(readAttempts(root), 'executor', 'attempt');
+  const reviews = readReviews(root);
+  const calls = real(reviews, 'reviewer', 'call');
+  const costs = [...attempts.map(record => [record, 'executor']), ...calls.map(record => [record, 'reviewer'])]
+    .map(([record, holder]) => record.state === 'FINISHED' && Number.isFinite(record[holder].costUsd) && record[holder].costUsd > 0
+      ? record[holder].costUsd : null);
+  const known = costs.every(cost => cost !== null);
+  const refuted = new Set(reviews.filter(record => record.state === 'FINISHED' && record.kind === 'candidate' && confirmedIn(record))
+    .map(record => record.candidateDigest));
+  const accepted = new Set(attempts.filter(record => record.state === 'FINISHED' && record.verdict === 'ACCEPTED' &&
+    !refuted.has(record.candidateDigest)).map(record => `${record.requirement} ${versionOf(record)}`)).size;
+  const totalUsd = known ? costs.reduce((total, cost) => total + cost, 0) : null;
   const reason = !known ? 'COST_UNKNOWN' : accepted === 0 ? 'NO_ACCEPTED_CHANGES' : null;
-  return { usd: reason ? null : totalUsd / accepted, reason, totalUsd, accepted, calls: paid.length };
+  return { usd: reason ? null : totalUsd / accepted, reason, totalUsd, accepted, calls: attempts.length + calls.length, reviews: calls.length };
+}
+
+const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// A report of a check, or the record of an attempt, made under the current rules.
+export function readReport(path, control) {
+  if (!existsSync(path)) throw new Refusal('REPORT_MISSING', 'the report does not exist');
+  let report;
+  try { report = readJson(path); } catch { throw new Refusal('REPORT_INVALID', 'the report is not readable JSON'); }
+  const valid = isObject(report) && report.schema === 1 && typeof report.runId === 'string' && RUN_ID.test(report.runId) &&
+    isText(report.verdict) &&
+    report.requirement === control.policy.requirement && isHex(report.candidateDigest) &&
+    report.controlDigest === control.controlDigest && isRelativePath(report.candidateDir);
+  if (!valid) throw new Refusal('REPORT_INVALID', 'a required field is missing, or the control digest is not the current one');
+  if (report.adapter !== undefined) throw new Refusal('REPORT_INVALID', 'a report of another adapter releases nothing');
+  const stages = stageProblem(report);
+  if (stages) throw new Refusal('RECORD_INVALID', stages);
+  return report;
+}
+
+// The candidate a report names, read again and compared with its digest.
+export function candidateOf(root, report, control) {
+  const source = join(root, report.candidateDir);
+  if (!existsSync(source)) throw new Refusal('CANDIDATE_MISSING', report.candidateDir);
+  if (insideRoot(root, source) === null) throw new Refusal('REPORT_INVALID', 'candidateDir is outside the factory');
+  const candidate = readCandidate(source, { base: control.base, ...control.policy });
+  if (candidate.digest !== report.candidateDigest) throw new Refusal('CANDIDATE_DIGEST_MISMATCH', 'the candidate changed after the report');
+  return { source, ...candidate };
+}
+
+// A link in released/ would make a release delete or write files somewhere else.
+export function assertPlainFolder(folder) {
+  const found = lstatSync(folder, { throwIfNoEntry: false });
+  if (found && (!found.isDirectory() || walk(folder).some(entry => !entry.regular))) {
+    throw new Refusal('RECORD_INVALID', 'released/ holds a link or a special file');
+  }
+}
+
+// The files of released/ that a candidate may change, which must be those of the release record.
+export function releasedFiles(root, editablePaths, digest) {
+  const folder = join(root, 'released');
+  const files = new Map(walk(folder).filter(entry => editable(editablePaths, entry.path))
+    .map(({ path }) => [path, readFileSync(join(folder, path))]));
+  if (treeDigest(files) !== digest) throw new Refusal('RECORD_INVALID', 'released/ differs from the last finished release record');
+  return files;
+}
+
+// The released code under the current rules, kept in proof/released/check-<n>.json. The same
+// code under the same rules is checked once. Null before the first release; a check that earns
+// no verdict is returned and leaves no record. `written` marks a record this call made.
+export async function checkReleased(root, { contained = {} } = {}) {
+  const folder = join(root, 'released');
+  assertPlainFolder(folder);
+  const last = readLedger(folder, 'release').filter(record => record.state === 'FINISHED').at(-1);
+  if (!last) return null;
+  const control = await loadControl(root);
+  const files = releasedFiles(root, control.policy.editablePaths, last.candidateDigest);
+  const ledger = join(root, 'proof', 'released');
+  // A link here would make the record land outside the factory.
+  for (const folder of [join(root, 'proof'), ledger]) {
+    const found = lstatSync(folder, { throwIfNoEntry: false });
+    if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');
+  }
+  const records = readLedger(ledger, 'check');
+  const newest = records.at(-1);
+  if (newest?.candidateDigest === last.candidateDigest && newest.controlDigest === control.controlDigest) return newest;
+
+  // A copy, because released/ also holds the release records and changes with the next release.
+  const source = join(root, 'runs', 'released', randomUUID(), 'source');
+  for (const [path, bytes] of files) writeBytes(join(source, path), bytes, { flag: 'wx' });
+  const { report, feedback } = await checkCandidate({ root, source, role: 'released', dir: 'released', contained });
+  if (report.verdict === 'NOT_EARNED') return report;
+  const attempt = readAttempts(root).find(record => record.candidateDigest === report.candidateDigest && record.candidateDir);
+  const record = {
+    ...report, candidateDir: attempt?.candidateDir ?? null, check: records.length + 1, state: 'FINISHED', feedback
+  };
+  writeJson(join(ledger, `check-${record.check}.json`), record, { flag: 'wx' });
+  return { ...record, written: true };
 }
 
 // Everything `demo` needs from the repository, and nothing else.
@@ -122,7 +261,6 @@ function holdsCurrent(proof, demo, drills) {
 // 'written', 'kept' or 'removed'. The qualification has its own rule of keeping (lib/qualify.mjs).
 export async function publishEvidence(root) {
   const { runDrills } = await import('./drills.mjs');
-  const { checkReleased } = await import('./release.mjs');
   assertNotStopped(root);
   const proof = join(root, 'proof');
   let demo;

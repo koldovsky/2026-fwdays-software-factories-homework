@@ -1,36 +1,40 @@
 // The BOOK-01 pack through the real engine, and the seam that lets another requirement in.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { chmodSync, existsSync, rmSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { runDemo } from '../lib/check.mjs';
-import { cleanText, controlDigest, findUnsafe, loadControl, treeDigest, walk } from '../lib/control.mjs';
+import { containerOf } from '../lib/isolation.mjs';
+import { runInputs } from '../lib/json-cases.mjs';
+import { cleanText, controlDigest, findUnsafe, loadControl, treeDigest, versionFiles, walk } from '../lib/control.mjs';
 import { writePage } from '../lib/page.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
 import { coverage, inspect } from '../pack/checker.mjs';
 import {
-  DEFECTIVE, FIXED, REAL_ROOT, STUB, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, holdoutCases, json,
+  DEFECTIVE, FIRST_RELEASE, FIXED, HOLDOUT, REAL_ROOT, STUB, dockerSkip, failedBy, tempDir, withDocker, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, holdoutCases, json,
   launchOf, publicCases, put, putJson, read, renew, replaceOnce, series, releaseHost
 } from './helpers.mjs';
 
 const groupsOf = report => report.groups.map(({ name, passed, total }) => `${name} ${passed}/${total}`);
 
 describe('the control pair', () => {
-  test('the pack holds 4 public and 24 holdout cases and covers R1-R9 and S1-S4', () => {
+  test('the pack holds 4 public cases and the holdout, and covers R1-R10 and S1-S4', () => {
     assert.equal(publicCases().length, 4);
-    assert.equal(holdoutCases().length, 24);
+    assert.equal(holdoutCases().length, HOLDOUT);
     const rules = Object.keys(coverage()).sort();
-    assert.deepEqual(rules, ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'S1', 'S2', 'S3', 'S4']);
+    assert.deepEqual(rules, ['R1', 'R10', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'S1', 'S2', 'S3', 'S4']);
   });
 
-  test('the defective version passes 4/4 public, fails H04 alone and is REJECTED', async () => {
+  test('the defective version passes 4/4 public, fails its named cases, H04 first, and is REJECTED', async () => {
     const root = await copyFactory();
     const { report } = await check(root, DEFECTIVE);
     assert.equal(report.verdict, 'REJECTED');
     assert.equal(report.reason, 'COUNTEREXAMPLE');
-    assert.deepEqual(groupsOf(report), ['public 4/4', 'holdout 23/24']);
-    assert.deepEqual(report.failedChecks, ['H04']);
+    assert.deepEqual(groupsOf(report), ['public 4/4', `holdout ${HOLDOUT - failedBy('defective').length}/${HOLDOUT}`]);
+    assert.deepEqual(report.failedChecks, failedBy('defective'));
+    assert.equal(report.failedChecks[0], 'H04');
     assert.deepEqual(report.counterexample, {
       checkId: 'H04', rule: 'R3',
       expected: { accepted: false, reason: 'OVERLAP', conflictIds: ['B-1'] },
@@ -39,12 +43,12 @@ describe('the control pair', () => {
     assert.equal(report.release, 'NOT_ALLOWED');
   });
 
-  test('the fixed version passes 4/4 and 24/24 and waits for a human', async () => {
+  test('the fixed version passes every case and waits for a human', async () => {
     const root = await copyFactory();
     const { report } = await check(root, FIXED);
     assert.equal(report.verdict, 'ACCEPTED');
     assert.equal(report.reason, null);
-    assert.deepEqual(groupsOf(report), ['public 4/4', 'holdout 24/24']);
+    assert.deepEqual(groupsOf(report), ['public 4/4', `holdout ${HOLDOUT}/${HOLDOUT}`]);
     assert.deepEqual(report.failedChecks, []);
     assert.equal(report.release, 'WAIT_FOR_HUMAN');
     assert.equal(report.isolation, 'node-permission');
@@ -76,6 +80,157 @@ describe('the control pair', () => {
     });
     await approve(root);
     assert.equal((await runDemo(root)).ok, false);
+  });
+});
+
+// Reviewer findings 47 and 55: wrong forms of R10 that the first 37 holdout cases accepted, each
+// written as a change of the fixed version. The requirement must refuse each.
+const overlapFilter = '.filter(other => other.roomId === wanted.roomId && wanted.start - gap < other.end && other.start < wanted.end + gap)';
+const wrongGap = {
+  // Gap seen only where a widened end of the request falls inside a booking.
+  'a booking wholly inside the free time is missed': `.filter(other => other.roomId === wanted.roomId && (
+      (wanted.start < other.end && other.start < wanted.end) ||
+      (other.start <= wanted.start - gap && wanted.start - gap < other.end) ||
+      (other.start < wanted.end + gap && wanted.end + gap <= other.end)))`,
+  // Conflicts of the gap reported only when nothing overlaps the request itself (breaks R5).
+  'the conflicts of the gap are dropped beside a direct overlap': `.filter((other, index, all) => {
+      const direct = item => item.roomId === wanted.roomId && wanted.start < item.end && item.start < wanted.end;
+      return all.some(direct) ? direct(other)
+        : other.roomId === wanted.roomId && wanted.start - gap < other.end && other.start < wanted.end + gap;
+    })`,
+  // Third reading, finding 66.
+  'direct overlaps are listed before the conflicts of the gap': `.filter(other => other.roomId === wanted.roomId && wanted.start - gap < other.end && other.start < wanted.end + gap)
+    .sort((a, b) => (b.start < wanted.end && wanted.start < b.end) - (a.start < wanted.end && wanted.start < a.end))`,
+  // Second look, finding 56.
+  'only the nearest booking on each side is seen': `.filter((other, index, all) => {
+      const near = item => item.roomId === wanted.roomId && wanted.start - gap < item.end && item.start < wanted.end + gap;
+      if (!near(other)) return false;
+      if (other.start < wanted.end && wanted.start < other.end) return true;
+      const before = other.end <= wanted.start;
+      const side = all.filter(item => near(item) && (before ? item.end <= wanted.start : item.start >= wanted.end));
+      return side.every(item => before ? item.end <= other.end : item.start >= other.start);
+    })`,
+  'the gap of an existing booking widens the request': `.filter((other, index) => {
+      const more = gap && Number.isInteger(existing[index].gapMinutes) ? Math.max(gap, existing[index].gapMinutes * 60000) : gap;
+      return other.roomId === wanted.roomId && wanted.start - more < other.end && other.start < wanted.end + more;
+    })`,
+  'exactly gapMinutes before the following booking is refused': `.filter(other => other.roomId === wanted.roomId && wanted.start - gap < other.end &&
+      (gap ? other.start <= wanted.end + gap : other.start < wanted.end))`
+};
+
+describe('the holdout pins the boundaries of R10', () => {
+  for (const [name, filter] of Object.entries(wrongGap)) {
+    test(`findings 47, 56 and 66: a version where ${name} is REJECTED`, async () => {
+      const root = await copyFactory();
+      assert.ok(FIXED.includes(overlapFilter));
+      const { report } = await check(root, FIXED.replace(overlapFilter, filter));
+      assert.deepEqual([report.verdict, report.reason], ['REJECTED', 'COUNTEREXAMPLE'], JSON.stringify(report.groups));
+      assert.ok(report.failedChecks.every(id => Number(id.slice(1)) > 24), report.failedChecks.join(' '));
+    });
+  }
+
+  test('finding 56: a version that judges gapMinutes only when the room has a booking is REJECTED', async () => {
+    const root = await copyFactory();
+    const lazy = FIXED.replace('if (gap === null) return', 'if (wanted === null || (gap === null && Array.isArray(existing) && existing.length)) return');
+    assert.notEqual(lazy, FIXED);
+    const { report } = await check(root, lazy);
+    assert.deepEqual([report.verdict, report.reason], ['REJECTED', 'COUNTEREXAMPLE'], JSON.stringify(report.groups));
+  });
+
+  test('finding 55: a boolean gapMinutes is in the holdout and is an invalid request', () => {
+    const found = holdoutCases().filter(item => typeof item.args[0]?.gapMinutes === 'boolean');
+    assert.ok(found.some(item => item.args[0].gapMinutes === true), 'no case with gapMinutes true');
+    for (const item of found) assert.equal(item.expected.reason, 'INVALID_REQUEST', item.id);
+  });
+});
+
+describe('R10: gapMinutes', () => {
+  const B1 = { id: 'B-1', roomId: 'R1', start: '2026-05-04T10:00Z', end: '2026-05-04T11:00Z' };
+  const request = more => ({ roomId: 'R1', start: '2026-05-04T11:00Z', end: '2026-05-04T12:00Z', ...more });
+  const free = { accepted: true, reason: null, conflictIds: [] };
+  const taken = { accepted: false, reason: 'OVERLAP', conflictIds: ['B-1'] };
+  const invalid = { accepted: false, reason: 'INVALID_REQUEST', conflictIds: [] };
+  const table = [
+    ['absent', {}, free], ['zero', { gapMinutes: 0 }, free], ['one minute', { gapMinutes: 1 }, taken],
+    ['a day', { gapMinutes: 1440 }, taken], ['negative', { gapMinutes: -1 }, invalid], ['a fraction', { gapMinutes: 0.5 }, invalid],
+    ['text', { gapMinutes: '0' }, invalid], ['null', { gapMinutes: null }, invalid], ['true', { gapMinutes: true }, invalid],
+    ['false', { gapMinutes: false }, invalid], ['a list', { gapMinutes: [] }, invalid], ['an object', { gapMinutes: {} }, invalid]
+  ];
+  const inputs = table.map(([, more]) => [request(more), [B1]]);
+  const wanted = table.map(([name, , expected]) => [name, expected]);
+  const named = run => run.results?.map((result, index) => [table[index][0], result.value]) ?? run;
+
+  test('the fixed version, each value in the restricted process', () => {
+    const candidatePath = join(REAL_ROOT, 'pack', 'versions', 'fixed', 'booking.mjs');
+    assert.deepEqual(named(runInputs({ candidatePath, entry: 'decideBooking', inputs, timeoutMs: 20000, isolation: 'node-permission' })), wanted);
+  });
+
+  test('the Python version gives the same answers, in its container', { skip: dockerSkip }, async () => {
+    const folder = tempDir();
+    const candidatePath = join(folder, 'booking.py');
+    put(candidatePath, read(join(REAL_ROOT, 'pack', 'versions', 'fixed-py', 'booking.py')));
+    chmodSync(folder, 0o755);
+    chmodSync(candidatePath, 0o644);
+    const policy = json(join(REAL_ROOT, 'pack', 'policy.json'));
+    const isolation = { ...containerOf(policy, {}, 'python'), mode: 'container', snapshot: folder };
+    const run = await withDocker(async () =>
+      runInputs({ candidatePath, entry: 'decideBooking', inputs, timeoutMs: 20000, isolation, adapter: 'python' }));
+    assert.deepEqual(named(run), wanted);
+  });
+
+  test('the public cases are those of version 1: four, none with gapMinutes', () => {
+    assert.deepEqual(publicCases().map(item => item.id), ['P01', 'P02', 'P03', 'P04']);
+    assert.ok(!read(join(REAL_ROOT, 'pack', 'target', 'public-cases.json')).includes('gapMinutes'));
+  });
+
+  test('the released code of attempt 1 is REJECTED under version 2, first on H25', async () => {
+    const root = await copyFactory();
+    const { report } = await check(root, FIRST_RELEASE);
+    const failed = failedBy('first-release');
+    assert.deepEqual([report.verdict, report.reason, report.failedChecks], ['REJECTED', 'COUNTEREXAMPLE', failed]);
+    assert.equal(failed[0], 'H25');
+    assert.deepEqual(groupsOf(report), ['public 4/4', `holdout ${HOLDOUT - failed.length}/${HOLDOUT}`]);
+  });
+});
+
+// Counts and lists are read from the pack here, so that a new case moves no number in this file.
+describe('the prepared versions against every case of the pack', () => {
+  const versions = () => json(join(REAL_ROOT, 'pack', 'versions.json')).versions;
+  const behaves = version => version.expect.verdict === 'ACCEPTED' || version.expect.reason === 'COUNTEREXAMPLE';
+  const everyCase = () => [...publicCases(), ...holdoutCases()];
+  const wrongOn = (results, cases) => cases.filter((item, index) => !isDeepStrictEqual(results[index].value, item.expected)).map(item => item.id);
+
+  test('no case refuses a fixed JavaScript version; each defective one is refused by exactly its list', async () => {
+    const cases = everyCase();
+    const control = await loadControl(await copyFactory('ready'));
+    const javascript = control.versions.filter(item => behaves(item) && !item.name.endsWith('-py'));
+    assert.deepEqual(javascript.map(item => item.name).sort(), ['defective', 'first-release', 'fixed', 'wrong-order']);
+    for (const version of javascript) {
+      const candidatePath = join(tempDir(), 'booking.mjs');
+      put(candidatePath, versionFiles(control.files, version).get('booking.mjs'));
+      const run = runInputs({ candidatePath, entry: 'decideBooking', inputs: cases.map(item => item.args), timeoutMs: 20000, isolation: 'node-permission' });
+      const failed = wrongOn(run.results, cases);
+      assert.deepEqual(failed, version.expect.failedChecks, version.name);
+      assert.equal(failed.length > 0, version.expect.verdict === 'REJECTED', version.name);
+    }
+  });
+
+  test('the same for both Python versions, in their container', { skip: dockerSkip }, async () => {
+    const cases = everyCase();
+    const policy = json(join(REAL_ROOT, 'pack', 'policy.json'));
+    const python = versions().filter(item => item.name.endsWith('-py'));
+    assert.equal(python.length, 2);
+    for (const version of python) {
+      const folder = tempDir();
+      const candidatePath = join(folder, 'booking.py');
+      put(candidatePath, read(join(REAL_ROOT, 'pack', 'versions', version.name, 'booking.py')));
+      chmodSync(folder, 0o755);
+      chmodSync(candidatePath, 0o644);
+      const isolation = { ...containerOf(policy, {}, 'python'), mode: 'container', snapshot: folder };
+      const run = await withDocker(async () => runInputs({ candidatePath, entry: 'decideBooking',
+        inputs: cases.map(item => item.args), timeoutMs: 60000, isolation, adapter: 'python' }));
+      assert.deepEqual(wrongOn(run.results, cases), version.expect.failedChecks, version.name);
+    }
   });
 });
 
@@ -222,15 +377,18 @@ describe('hostile candidate text is judged in bounded time', () => {
 });
 
 describe('extra properties are ignored by the requirement', () => {
-  for (const [name, object] of [['the request', 'request'], ['an existing record', 'existing?.[0]']]) {
-    test(`a candidate that refuses an unknown property of ${name} fails H22 alone`, async () => {
+  // `gapMinutes` is a property of the request (R10) and an unknown one of an existing record, where
+  // the cases about whose `gapMinutes` counts hold it too.
+  const strictOn = [['the request', 'request', ", 'gapMinutes'", ['H22']], ['an existing record', 'existing?.[0]', '', ['H22', 'H37', 'H46', 'H53']]];
+  for (const [name, object, known, failed] of strictOn) {
+    test(`a candidate that refuses an unknown property of ${name} fails ${failed.join(' and ')}`, async () => {
       const root = await copyFactory();
       const strict = FIXED.replace('const wanted = toBooking(request);',
-        `if (Object.keys(${object} ?? {}).some(key => !['id', 'roomId', 'start', 'end'].includes(key))) return answer(false, 'INVALID_REQUEST');
+        `if (Object.keys(${object} ?? {}).some(key => !['id', 'roomId', 'start', 'end'${known}].includes(key))) return answer(false, 'INVALID_REQUEST');
   const wanted = toBooking(request);`);
       const { report } = await check(root, strict);
       assert.equal(report.verdict, 'REJECTED');
-      assert.deepEqual(report.failedChecks, ['H22']);
+      assert.deepEqual(report.failedChecks, failed);
     });
   }
 });
@@ -268,7 +426,7 @@ describe('content rule S5', () => {
 
 describe('reuse: the engine knows no requirement', () => {
   const engine = () => ['factory.mjs', ...walk(join(REAL_ROOT, 'lib')).map(({ path }) => `lib/${path}`)];
-  const TERMS = /BOOK-01|BOOK_01|decideBooking|roomId|conflictIds|OVERLAP|INVALID_(REQUEST|INTERVAL|EXISTING)|booking\.mjs|\b(R[1-9]|S[1-5]|P0[1-4]|H0[1-9]|H1[0-9]|H2[0-4])\b|booking|кімнат|бронюван/i;
+  const TERMS = /BOOK-01|BOOK_01|decideBooking|roomId|conflictIds|OVERLAP|INVALID_(REQUEST|INTERVAL|EXISTING)|booking\.mjs|gapMinutes|\b(R[1-9]|R10|S[1-5]|P0[1-4]|H0[1-9]|H[1-9][0-9])\b|booking|кімнат|бронюван/i;
 
   test('no engine file names anything of BOOK-01', () => {
     assert.ok(engine().length >= 14);
@@ -286,17 +444,19 @@ describe('reuse: the engine knows no requirement', () => {
     rmSync(pack, { recursive: true });
     const limits = ['editablePaths', 'checkTimeoutMs', 'maxCandidateBytes', 'isolation.mode', 'executor.maxAttempts',
       'executor.maxUsdPerAttempt', 'executor.cliBudgetUsd', 'executor.timeoutMs', 'executor.tools',
-      'executor.allowedTools', 'context.maxBytes', 'qualification.repeats'];
+      'executor.allowedTools', 'context.maxBytes', 'qualification.repeats', 'requirementVersion', 'review.maxCalls',
+      'review.maxUsdPerCall', 'review.cliBudgetUsd', 'review.timeoutMs', 'review.maxFindings'];
     putJson(join(pack, 'policy.json'), {
-      requirement: 'SUM-01', editablePaths: ['add.mjs'], contentRule: 'C9', checkTimeoutMs: 5000, maxCandidateBytes: 4096,
+      requirement: 'SUM-01', requirementVersion: 1, editablePaths: ['add.mjs'], contentRule: 'C9', checkTimeoutMs: 5000, maxCandidateBytes: 4096,
       isolation: { mode: 'node-permission' },
       executor: {
         maxAttempts: 2, maxUsdPerAttempt: 0.5, cliBudgetUsd: 0.4, timeoutMs: 30000, model: 'sonnet',
         tools: ['Read', 'Edit', 'Write'], allowedTools: ['Edit(./add.mjs)'], minimumVersion: '2.1.257'
       },
+      review: { model: 'opus', effort: 'low', maxCalls: 1, maxUsdPerCall: 0.25, cliBudgetUsd: 0.2, timeoutMs: 30000, maxFindings: 3 },
       context: { files: ['add.mjs', 'public-cases.json', 'task.md'], maxBytes: 4096 },
       qualification: { repeats: 1 },
-      roles: { executor: { untrustedInput: true } },
+      roles: { executor: { untrustedInput: true }, reviewer: { untrustedInput: true } },
       owners: Object.fromEntries(limits.map(name => [name, { mechanism: 'engine', owner: 'owner' }]))
     });
     put(join(pack, 'target', 'task.md'), '# Sum\n\n- **A1.** add(a, b) returns the sum.\n- **C9.** No unsafe content.\n');
@@ -354,11 +514,12 @@ export const judge = () => {
     // The command the page names works as it stands, from the folder of the factory, whose name is
     // another one here.
     await writePage(root);
-    const hint = /<code>(node factory\.mjs allow)<\/code>\s*<a [^>]*>([0-9a-f]{64})<\/a>\s*<code>--by/.exec(read(join(root, 'summary.html')));
+    // There is no review of this candidate, so the command the page names records that decision.
+    const hint = /<code>(node factory\.mjs allow)<\/code>\s*<a [^>]*>([0-9a-f]{64})<\/a>\s*<code>--by "[^"<]*" --waive-review "[^"<]*"/.exec(read(join(root, 'summary.html')).replaceAll('&quot;', '"'));
     assert.ok(hint, 'no command on the page');
     assert.equal(hint[2], attempts[0].candidateDigest);
     assert.ok(!read(join(root, 'summary.html')).includes(basename(root)));
-    const allowed = spawnSync(process.execPath, [...hint[1].split(' ').slice(1), hint[2], '--by', 'test'], { cwd: root, encoding: 'utf8' });
+    const allowed = spawnSync(process.execPath, [...hint[1].split(' ').slice(1), hint[2], '--by', 'test', '--waive-review', 'no reviewer for a sum'], { cwd: root, encoding: 'utf8' });
     assert.equal(allowed.status, 0, allowed.stderr);
     await releaseHost(root, join(root, 'proof', 'executor', 'attempt-1.json'));
     assert.equal(read(join(root, 'released', 'add.mjs')), 'export const add = (a, b) => b + a;\n');
@@ -398,7 +559,7 @@ export const judge = () => {
   test('loadControl returns the check ids of the content rule and of the coverage', async () => {
     const root = await copyFactory();
     const control = await loadControl(root);
-    assert.equal(control.checkIds.length, 1 + 4 + 4 + 24);
+    assert.equal(control.checkIds.length, 1 + 4 + 4 + HOLDOUT);
     assert.equal(json(join(root, 'pack', 'policy.json')).contentRule, control.checkIds[0]);
     assert.ok(!relative(root, control.root));
   });

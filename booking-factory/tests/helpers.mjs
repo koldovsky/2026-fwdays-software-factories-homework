@@ -102,6 +102,12 @@ export const version = name => read(join(REAL_ROOT, 'pack', 'versions', name, 'b
 export const FIXED = version('fixed');
 export const DEFECTIVE = version('defective');
 export const STUB = read(join(REAL_ROOT, 'pack', 'target', 'booking.mjs'));
+// The number of holdout cases of the sealed pack, written once: the other tests read it from here,
+// and pack.test.mjs holds the pack to it.
+export const HOLDOUT = json(join(REAL_ROOT, 'pack', 'holdout-cases.json')).cases.length;
+// The check ids the pack says a prepared version fails.
+export const failedBy = name => json(join(REAL_ROOT, 'pack', 'versions.json')).versions
+  .find(item => item.name === name).expect.failedChecks;
 export const publicCases = () => json(join(REAL_ROOT, 'pack', 'target', 'public-cases.json')).cases;
 export const holdoutCases = () => json(join(REAL_ROOT, 'pack', 'holdout-cases.json')).cases;
 
@@ -148,10 +154,15 @@ export async function copyFactory(level = 'approved') {
   return root;
 }
 
+// A release needs a valid review or a recorded decision to do without one. Tests that are not about
+// the review record that decision (the review itself is in review.test.mjs).
+export const WAIVED = 'a test does without a review';
+export const WAIVE = ['--waive-review', WAIVED];
+
 // `allow` needs a page that shows what the records give, so the human's two steps: `page`, `allow`.
 export async function allowPaged(root, permission) {
   await writePage(root);
-  return allowRelease(root, permission);
+  return allowRelease(root, { waived: WAIVED, ...permission }, { contained: null });
 }
 
 // After a deliberate change of the copy: approve it anew and qualify it.
@@ -249,7 +260,7 @@ export async function qualifiedAsWithDocker(root) {
       if (item.status !== 'not-run-here') return item;
       const { name, adapter, expected } = item;
       const { verdict, reason, failedChecks } = expected;
-      const groups = [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: 24 - failedChecks.length, total: 24 }];
+      const groups = [{ name: 'public', passed: 4, total: 4 }, { name: 'holdout', passed: HOLDOUT - failedChecks.length, total: HOLDOUT }];
       const observed = Array.from({ length: record.repeats }, () => ({ verdict, reason, failedChecks, groups }));
       return { name, adapter, isolation: 'container', expected, observed, differing: 0 };
     });
@@ -267,3 +278,30 @@ export function cli(root, args, options = {}) {
     { encoding: 'utf8', env, cwd: tempDir('factory-cwd-'), timeout: 120000, ...options });
   return { code: child.status, out: child.stdout, err: child.stderr };
 }
+
+// The state the paid series of step 3 starts from, made by the factory itself in a throw-away
+// copy: the rules of version 1 (no R10), the code of attempt 1 accepted, permitted and released
+// by its attempt record, then the sealed files of version 2 back and approved anew.
+export async function releasedUnderVersionOne(root) {
+  const pack = join(root, 'pack');
+  const saved = ['policy.json', 'versions.json', 'holdout-cases.json', join('target', 'task.md')]
+    .map(path => [join(pack, path), read(join(pack, path))]);
+  changeJson(join(pack, 'policy.json'), policy => { policy.requirementVersion = 1; });
+  changeJson(join(pack, 'holdout-cases.json'), data => { data.cases = data.cases.filter(item => Number(item.id.slice(1)) <= 24); });
+  changeJson(join(pack, 'versions.json'), data => {
+    data.versions = data.versions.filter(item => item.name !== 'first-release');
+    for (const item of data.versions) item.expect.failedChecks = item.expect.failedChecks.filter(id => !/^H(2[5-9]|[3-9]\d)$/.test(id));
+  });
+  const task = join(pack, 'target', 'task.md');
+  put(task, read(task).split('\n').filter(line => !line.startsWith('- **R10.**')).join('\n'));
+  if (!(await renew(root)).passed) throw new Error('version 1 of the pack did not qualify');
+  const { attempts } = await series(root, [launchOf(FIRST_RELEASE, { total_cost_usd: 0.0484867 })]);
+  if (attempts[0]?.verdict !== 'ACCEPTED') throw new Error('the code of attempt 1 was not accepted under version 1');
+  const attempt = join(root, 'proof', 'executor', 'attempt-1.json');
+  await allowPaged(root, { candidateDigest: attempts[0].candidateDigest, by: 'Owner' });
+  await releaseHost(root, attempt);
+  for (const [path, content] of saved) put(path, content);
+  if (!(await renew(root)).passed) throw new Error('version 2 of the pack did not qualify');
+  return attempts[0].candidateDigest;
+}
+export const FIRST_RELEASE = version('first-release');

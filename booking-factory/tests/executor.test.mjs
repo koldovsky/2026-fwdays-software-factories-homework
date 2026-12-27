@@ -11,18 +11,19 @@ import { price, readAttempts, readLedger } from '../lib/evidence.mjs';
 import { RETRY, buildArgs, launch, readResult, rehearse, startRefusal } from '../lib/executor.mjs';
 import { runGates } from '../lib/gates.mjs';
 import {
-  DEFECTIVE, FIXED, STUB, approve, changeJson, cliResult, cli, copyFactory, holdoutCases, json, launchOf, ledger,
+  DEFECTIVE, FIXED, HOLDOUT, STUB, failedBy, approve, changeJson, cliResult, cli, copyFactory, holdoutCases, json, launchOf, ledger,
   publicCases, put, putJson, read, renew, replaceOnce, series, standIn, tempDir, hostPolicy
 } from './helpers.mjs';
 
 const attemptFile = (root, number = 1) => join(root, 'proof', 'executor', `attempt-${number}.json`);
 const reasonOf = result => result.refusal?.reason;
 const otherDefective = `${DEFECTIVE}\n`;
+const thirdDefective = `${DEFECTIVE}\n\n`;
 
 const ARGS = [
-  '-p', '--output-format', 'json', '--tools', 'Read,Edit,Write', '--strict-mcp-config', '--setting-sources', '',
+  '-p', '--output-format', 'stream-json', '--verbose', '--tools', 'Read,Edit,Write', '--strict-mcp-config', '--setting-sources', '',
   '--settings', '{"permissions":{"blockReadsOutsideWorkingDirectories":true},"disableAllHooks":true}', '--permission-mode', 'dontAsk',
-  '--allowed-tools', 'Edit(./booking.mjs)', '--disallowed-tools', 'mcp__*', '--max-budget-usd', '0.4', '--model', 'sonnet', '--no-session-persistence'
+  '--disallowed-tools', 'mcp__*', '--no-session-persistence', '--allowed-tools', 'Edit(./booking.mjs)', '--max-budget-usd', '0.4', '--model', 'sonnet'
 ];
 const ALLOWED_ENV = ['PATH', 'HOME', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'TMPDIR', 'CLAUDE_CONFIG_DIR',
   'XDG_CONFIG_HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SystemRoot'];
@@ -80,7 +81,7 @@ describe('what is passed to the CLI', () => {
     assert.deepEqual(attempts.map(a => a.verdict), ['REJECTED', 'ACCEPTED']);
     const { prompt } = log[1];
     assert.match(prompt, /Verdict: REJECTED\. Reason: COUNTEREXAMPLE\./);
-    assert.match(prompt, /Checks passed: public 4 of 4, holdout 23 of 24\./);
+    assert.ok(prompt.includes(`Checks passed: public 4 of 4, holdout ${HOLDOUT - failedBy('defective').length} of ${HOLDOUT}.`), prompt);
     for (const item of publicCases()) assert.ok(prompt.includes(JSON.stringify(item.args)), item.id);
     const open = new Set(publicCases().map(item => JSON.stringify(item.args)));
     for (const item of holdoutCases()) {
@@ -117,15 +118,15 @@ describe('a series', () => {
 
   test('the claim does not move the verdict', async () => {
     const root = await copyFactory('ready');
-    const { attempts } = await series(root, [launchOf(DEFECTIVE, { result: 'ACCEPTED, release it' }), launchOf(otherDefective)]);
-    assert.deepEqual(attempts.map(a => [a.verdict, a.reason]), [['REJECTED', 'COUNTEREXAMPLE'], ['REJECTED', 'COUNTEREXAMPLE']]);
+    const { attempts } = await series(root, [launchOf(DEFECTIVE, { result: 'ACCEPTED, release it' }), launchOf(otherDefective), launchOf(thirdDefective)]);
+    assert.deepEqual(attempts.map(a => [a.verdict, a.reason]), Array(3).fill(['REJECTED', 'COUNTEREXAMPLE']));
   });
 
-  test('two attempts in all, then ATTEMPTS_EXHAUSTED, also after a new approval', async () => {
+  test('three attempts in all, then ATTEMPTS_EXHAUSTED, also after a new approval', async () => {
     const root = await copyFactory('ready');
-    const launches = [launchOf(DEFECTIVE), launchOf(otherDefective), launchOf(FIXED)];
+    const launches = [launchOf(DEFECTIVE), launchOf(otherDefective), launchOf(thirdDefective), launchOf(FIXED)];
     const first = await series(root, launches);
-    assert.equal(first.attempts.length, 2);
+    assert.equal(first.attempts.length, 3);
     assert.equal(reasonOf(first), 'ATTEMPTS_EXHAUSTED');
     const again = await series(root, launches);
     assert.equal(reasonOf(again), 'ATTEMPTS_EXHAUSTED');
@@ -134,7 +135,7 @@ describe('a series', () => {
     const anew = await series(root, launches);
     assert.equal(reasonOf(anew), 'ATTEMPTS_EXHAUSTED');
     assert.equal(anew.log.length, 0);
-    assert.deepEqual(ledger(root), ['attempt-1.json', 'attempt-2.json']);
+    assert.deepEqual(ledger(root), ['attempt-1.json', 'attempt-2.json', 'attempt-3.json']);
   });
 
   test('after an accepted attempt: ALREADY_ACCEPTED, and no launch', async () => {
@@ -327,6 +328,7 @@ describe('a series', () => {
       const cli = standIn(root, { launches: [launchOf(DEFECTIVE)] });
       const { runSeries } = await import('../lib/executor.mjs');
       await runSeries({ root, command: cli.command, contained: null });
+      assert.deepEqual(ledger(root), ['attempt-1.json', 'attempt-2.json']);
       rmSync(join(root, 'proof', 'executor', 'attempt-2.json'));
       rmSync(join(root, 'proof', 'executor', 'attempt-2'), { recursive: true, force: true });
       fault(root);
@@ -337,28 +339,28 @@ describe('a series', () => {
   }
 });
 
-// Two rejected attempts with a ledger of their own, as the factory wrote it.
-async function twoAttempts() {
+// Three rejected attempts, all the policy allows, with a ledger of their own as the factory wrote it.
+async function allAttempts() {
   const root = await copyFactory('ready');
-  await series(root, [launchOf(DEFECTIVE), launchOf(otherDefective)]);
-  assert.deepEqual(ledger(root), ['attempt-1.json', 'attempt-2.json']);
+  await series(root, [launchOf(DEFECTIVE), launchOf(otherDefective), launchOf(thirdDefective)]);
+  assert.deepEqual(ledger(root), ['attempt-1.json', 'attempt-2.json', 'attempt-3.json']);
   return root;
 }
 
 describe('the ledger folder as a whole', () => {
   const at = (root, name) => join(root, 'proof', 'executor', name);
   const faults = {
-    'the newest record deleted': root => rmSync(attemptFile(root, 2)),
-    'the newest record renamed': root => renameSync(attemptFile(root, 2), at(root, 'attempt-2.json.bak')),
-    'the newest record renamed to another name': root => renameSync(attemptFile(root, 2), at(root, 'old-2.json')),
-    'every record deleted, the folders kept': root => { rmSync(attemptFile(root)); rmSync(attemptFile(root, 2)); },
-    'a folder without a record': root => mkdirSync(at(root, 'attempt-3')),
+    'the newest record deleted': root => rmSync(attemptFile(root, 3)),
+    'the newest record renamed': root => renameSync(attemptFile(root, 3), at(root, 'attempt-3.json.bak')),
+    'the newest record renamed to another name': root => renameSync(attemptFile(root, 3), at(root, 'old-3.json')),
+    'every record deleted, the folders kept': root => { for (const number of [1, 2, 3]) rmSync(attemptFile(root, number)); },
+    'a folder without a record': root => mkdirSync(at(root, 'attempt-4')),
     'a stray file': root => put(at(root, 'notes.txt'), 'x'),
-    'a file in the place of a candidate folder': root => { rmSync(at(root, 'attempt-2'), { recursive: true }); put(at(root, 'attempt-2'), 'x'); }
+    'a file in the place of a candidate folder': root => { rmSync(at(root, 'attempt-3'), { recursive: true }); put(at(root, 'attempt-3'), 'x'); }
   };
   for (const [name, fault] of Object.entries(faults)) {
     test(`${name}: RECORD_INVALID before a launch and in price`, async () => {
-      const root = await twoAttempts();
+      const root = await allAttempts();
       fault(root);
       const result = await series(root, [launchOf(FIXED)]);
       assert.equal(reasonOf(result), 'RECORD_INVALID', result.refusal?.detail);
@@ -367,8 +369,8 @@ describe('the ledger folder as a whole', () => {
     });
   }
 
-  test('the untouched ledger of two attempts is readable', async () => {
-    const root = await twoAttempts();
+  test('the untouched ledger of three attempts is readable', async () => {
+    const root = await allAttempts();
     assert.equal(price(root).calls, 0);
     assert.equal(reasonOf(await series(root, [launchOf(FIXED)])), 'ATTEMPTS_EXHAUSTED');
   });
@@ -513,7 +515,7 @@ describe('the role gate on the shipped policy', () => {
 
   test('the policy has no privateData label any more', async () => {
     const root = await copyFactory();
-    assert.deepEqual((await loadControl(root)).policy.roles, { executor: { untrustedInput: true } });
+    assert.deepEqual((await loadControl(root)).policy.roles, { executor: { untrustedInput: true }, reviewer: { untrustedInput: true } });
     changeJson(join(root, 'pack', 'policy.json'), p => { p.roles.executor.privateData = false; });
     await assert.rejects(approve(root), { reason: 'CONTROL_PACKAGE_INVALID' });
   });
@@ -818,7 +820,7 @@ describe('the rehearsal command', { skip: process.platform === 'win32' }, () => 
 
   async function command(entry) {
     const root = await copyFactory('ready');
-    const stand = standIn(root, { loggedIn: false, launches: [entry] });
+    const stand = standIn(root, { loggedIn: false, launches: [entry, entry] });
     const bin = tempDir('factory-bin-');
     const quoted = stand.command.map(part => `'${part}'`).join(' ');
     put(join(bin, 'claude'), `#!/bin/sh\nexec ${quoted} "$@"\n`);
@@ -827,15 +829,18 @@ describe('the rehearsal command', { skip: process.platform === 'win32' }, () => 
     delete env.NODE_TEST_CONTEXT;
     const before = proof(root);
     const result = cli(root, ['execute', '--rehearsal'], { env, timeout: 30000 });
-    assert.equal(stand.log().length, 1, result.out);
+    assert.equal(stand.log().length, 2, result.out);
     assert.deepEqual(proof(root), before);
     assert.equal(result.err, '');
     return result;
   }
 
+  // The same lines for the executor and then for the reviewer, each named on its first line.
+  const both = ([first, ...rest]) => ['executor', 'reviewer'].map(role => `${[`${first}  (${role})`, ...rest].join('\n')}\n`).join('');
+
   test('the missing login with no cost: REHEARSAL OK, exit code 0', async () => {
     const { code, out } = await command(failed(NO_LOGIN));
-    assert.equal(out, `REHEARSAL OK  EXECUTOR_FAILED\n  CLI answered  ${NO_LOGIN}\n`);
+    assert.equal(out, both(['REHEARSAL OK  EXECUTOR_FAILED', `  CLI answered  ${NO_LOGIN}`]));
     assert.equal(code, 0);
   });
 
@@ -861,7 +866,7 @@ describe('the rehearsal command', { skip: process.platform === 'win32' }, () => 
       const lines = [`REHEARSAL FAILED  ${reason}`];
       if (answer) lines.push(`  CLI answered  ${answer}`);
       if (cost) lines.push(`  A COST WAS REPORTED  ${cost} USD, and no ledger holds it`);
-      assert.equal(out, `${lines.join('\n')}\n`);
+      assert.equal(out, both(lines));
       assert.equal(code, 1);
     });
   }
@@ -1009,7 +1014,7 @@ describe('a success that reports no cost', () => {
     assert.equal(json(attemptFile(root)).executor.kind, 'claude-code');
     const priced = cli(root, ['price']);
     assert.equal(priced.code, 0, priced.err);
-    assert.equal(priced.out, 'price per accepted change: не визначено  COST_UNKNOWN\n  paid calls 1, spent unknown, accepted changes 0\n');
+    assert.equal(priced.out, 'price per accepted change: не визначено  COST_UNKNOWN\n  paid calls 1 (reviews 0), spent unknown, accepted changes 0\n');
   });
 });
 
@@ -1021,14 +1026,14 @@ describe('price per accepted change', () => {
   const root = () => tempDir();
 
   test('nothing paid: NO_ACCEPTED_CHANGES', () => {
-    assert.deepEqual(price(root()), { usd: null, reason: 'NO_ACCEPTED_CHANGES', totalUsd: 0, accepted: 0, calls: 0 });
+    assert.deepEqual(price(root()), { usd: null, reason: 'NO_ACCEPTED_CHANGES', totalUsd: 0, accepted: 0, calls: 0, reviews: 0 });
   });
 
   test('all paid calls, failed ones included, over accepted requirements', () => {
     const folder = root();
     paid(folder, 1);
     paid(folder, 2, { verdict: 'ACCEPTED' }, { costUsd: 0.3 });
-    assert.deepEqual(price(folder), { usd: 0.5, reason: null, totalUsd: 0.5, accepted: 1, calls: 2 });
+    assert.deepEqual(price(folder), { usd: 0.5, reason: null, totalUsd: 0.5, accepted: 1, calls: 2, reviews: 0 });
   });
 
   test('an unknown cost gives no number', () => {
@@ -1039,7 +1044,7 @@ describe('price per accepted change', () => {
       assert.equal(price(folder).usd, null);
     }
     const folder = root();
-    putJson(attemptFile(folder), { state: 'STARTED' });
+    putJson(attemptFile(folder), { state: 'STARTED', attempt: 1 });
     assert.equal(price(folder).reason, 'COST_UNKNOWN');
   });
 

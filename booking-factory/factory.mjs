@@ -17,17 +17,22 @@
 //   page                                              anyone: build summary.html from the records
 //   execute --rehearsal                               the real CLI without a login, free
 //   execute --paid                                    human, costs money
+//   review --paid --known-defect | <report.json>      human, costs money: one call
+//   review --replay                                   anyone: the recorded findings again, no model
+//   trace <requirement id>                            anyone: from the requirement to the release
 //   allow <candidate digest> --by "<name>"            human
+//         [--waive-review "<reason>"]                 release without a valid review
 //   release <report.json>                             human
 //
 // Exit codes: 0 done as expected; 1 REJECTED or not as expected; 2 usage; 3 NOT_EARNED or refused.
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanText, isHex, toRefusal, writeApproval } from './lib/control.mjs';
+import { cleanText, isHex, oneLine, toRefusal, writeApproval } from './lib/control.mjs';
 import { runDemo } from './lib/check.mjs';
 import { runDrills } from './lib/drills.mjs';
 import { price, publishEvidence } from './lib/evidence.mjs';
 import { rehearse, runSeries } from './lib/executor.mjs';
+import { replay, runReview, trace } from './lib/review.mjs';
 import { checkAs } from './lib/gates.mjs';
 import { qualify } from './lib/qualify.mjs';
 import { writePage } from './lib/page.mjs';
@@ -73,8 +78,14 @@ function printQualification({ repeats, passed, versions, kept }) {
   if (kept) console.log('  proof/qualification.json holds what did not run here for these files; it is not overwritten');
 }
 
-// Set by the paid series when it recorded at least one attempt.
+// Set by a paid command when it wrote a record.
 let wrote = false;
+
+// Findings are text of the reviewer: each value is printed cleaned, on one line.
+const printFinding = found => console.log(`  ${found.outcome}  rule ${cleanText(found.rule, 20).replaceAll('\n', ' ')}  input ${cleanText(JSON.stringify(found.input), 300)}\n`
+  + `    reviewer expects ${cleanText(JSON.stringify(found.expected), 200)}\n    reference gives  ${cleanText(JSON.stringify(found.reference), 200)}\n`
+  + `    candidate gives  ${cleanText(JSON.stringify(found.candidate), 200)}\n`
+  + `    reviewer says: ${cleanText(found.why, 300).replaceAll('\n', ' ')}\n    controller says: ${cleanText(found.note, 200)}`);
 
 // Each command takes the arguments after its name and returns an exit code; null means wrong usage.
 const COMMANDS = {
@@ -150,38 +161,109 @@ const COMMANDS = {
   },
   async price(rest) {
     if (rest.length) return null;
-    const { usd, reason, totalUsd, accepted, calls } = price(root);
+    const { usd, reason, totalUsd, accepted, calls, reviews } = price(root);
     console.log(`price per accepted change: ${reason ? `не визначено  ${reason}` : `${usd.toFixed(4)} USD`}`);
-    console.log(`  paid calls ${calls}, spent ${totalUsd === null ? 'unknown' : `${totalUsd.toFixed(4)} USD`}, accepted changes ${accepted}`);
+    console.log(`  paid calls ${calls} (reviews ${reviews}), spent ${totalUsd === null ? 'unknown' : `${totalUsd.toFixed(4)} USD`}, accepted changes ${accepted}`);
     return 0;
   },
   async execute([mode, ...rest]) {
     if (rest.length) return null;
     if (mode === '--rehearsal') {
-      const result = await rehearse({ root });
-      console.log(`${result.ok ? 'REHEARSAL OK' : 'REHEARSAL FAILED'}  ${result.reason ?? 'the CLI reported success'}${result.detail ? `  ${result.detail}` : ''}`);
-      if (result.answer) console.log(`  CLI answered  ${result.answer}`);
-      if (result.costUsd) console.log(`  A COST WAS REPORTED  ${result.costUsd} USD, and no ledger holds it`);
-      if (result.stderr) console.log(result.stderr);
-      return result.ok ? 0 : 1;
+      let ok = true;
+      for (const role of ['executor', 'reviewer']) {
+        const result = await rehearse({ root, role });
+        ok &&= result.ok;
+        console.log(`${result.ok ? 'REHEARSAL OK' : 'REHEARSAL FAILED'}  ${result.reason ?? 'the CLI reported success'}  (${role})${result.detail ? `  ${result.detail}` : ''}`);
+        if (result.answer) console.log(`  CLI answered  ${result.answer}`);
+        if (result.costUsd) console.log(`  A COST WAS REPORTED  ${result.costUsd} USD, and no ledger holds it`);
+        if (result.stderr) console.log(result.stderr);
+      }
+      return ok ? 0 : 1;
     }
     if (mode !== '--paid') return null;
-    const { attempts, refusal, stderr } = await runSeries({ root });
+    const { attempts, refusal, stderr, released } = await runSeries({ root });
+    if (released) console.log(`released code under the current rules, proof/released/check-${released.check}.json\n${line(released)}`);
     for (const record of attempts) {
       console.log(`attempt ${record.attempt}  cost ${record.executor.costUsd ?? 'unknown'} USD`);
       console.log(line(record));
+      // In full, because \`allow\` takes the whole digest.
+      console.log(`  candidate  ${record.candidateDigest ?? '-'}`);
       console.log(`  report     ${shown(join(root, 'proof', 'executor', `attempt-${record.attempt}.json`))}`);
     }
-    wrote = attempts.length > 0;
+    wrote = attempts.length > 0 || Boolean(released);
     if (stderr) console.log(stderr);
     if (refusal) console.log(`STOPPED BY THE CONTROLLER  ${refusal.reason}  ${refusal.detail}`);
     const last = attempts.at(-1);
     return last ? EXIT[last.verdict] : 3;
   },
+  async review([mode, target, ...rest]) {
+    if (rest.length) return null;
+    if (mode === '--replay') {
+      if (target !== undefined) return null;
+      const { calls, apart, repeated, first, settled, same } = await replay(root);
+      for (const call of calls) {
+        const found = !call.same ? 'OTHER OUTCOMES' : call.first ? 'repeated for the first time' : 'same outcomes';
+        console.log(`call ${call.call}  ${oneLine(call.kind ?? '-')}  ${oneLine(call.result ?? call.reason ?? 'unfinished')}  ${found}`);
+        call.findings.forEach(printFinding);
+      }
+      if (apart) console.log(`not repeated: ${apart} records that are unfinished, of another version of the requirement or of an earlier known defect`);
+      console.log(`repeated findings: ${repeated}`);
+      if (first) console.log(`repeated for the first time: ${first}, written to ${settled.map(number => `proof/review/call-${number}.json`).join(' ')}`);
+      wrote = settled.length > 0;
+      if (!same) {
+        console.log('REPLAY  another outcome than the recorded one');
+        return 1;
+      }
+      // With nothing compared, nothing was shown to be the same.
+      console.log(repeated ? 'REPLAY  the recorded reproductions give the same outcomes'
+        : first ? 'REPLAY  repeated for the first time, nothing to compare with' : 'REPLAY  NOTHING TO REPEAT: no record holds a finding');
+      return repeated ? 0 : 3;
+    }
+    if (mode !== '--paid' || target === undefined) return null;
+    const knownDefect = target === '--known-defect';
+    const { number, record, stderr } = await runReview({ root, ...(knownDefect ? { knownDefect } : { report: target }) });
+    wrote = true;
+    console.log(`review call ${number}  ${record.kind}  cost ${record.reviewer.costUsd ?? `not readable, counted as ${record.reviewer.countedUsd ?? 'unknown'}`} USD`);
+    record.findings.forEach(printFinding);
+    for (const risk of record.risks) console.log(`  risk  ${cleanText(risk, 300).replaceAll('\n', ' ')}`);
+    console.log(`  candidate  ${record.candidateDigest}\n  written    proof/review/call-${number}.json`);
+    if (record.dropped) console.log(`  dropped    ${record.dropped} findings were not kept`);
+    if (record.detail) console.log(`  detail     ${oneLine(record.detail)}`);
+    if (record.answerFile) console.log(`  answer     ${record.answerFile} (not committed)`);
+    if (stderr) console.log(stderr);
+    console.log(`${record.result ?? 'NOT_EARNED'}${record.result ? '' : `  ${record.reason}`}`);
+    if (record.result === null) return 3;
+    return record.reason === null ? 0 : 1;
+  },
+  async trace([requirement, ...rest]) {
+    if (requirement === undefined || rest.length) return null;
+    const { lines, status, missing, broken } = await trace(root, requirement);
+    for (const text of lines) console.log(text);
+    if (status === 'COMPLETE') {
+      console.log('TRACE COMPLETE');
+      return 0;
+    }
+    console.log(status === 'BROKEN' ? 'TRACE BROKEN  TRACE_BROKEN' : 'TRACE INCOMPLETE  (code TRACE_BROKEN: links are missing, listed below)');
+    for (const what of broken) console.log(`  contradicts  ${what}`);
+    for (const what of missing) console.log(`  missing      ${what}`);
+    return 3;
+  },
   async allow([candidateDigest, flag, by, ...rest]) {
-    if (!isHex(candidateDigest) || flag !== '--by' || by === undefined || rest.length) return null;
-    const permission = await allowRelease(root, { candidateDigest, by });
+    const [waiver, waived, ...more] = rest;
+    if (!isHex(candidateDigest) || flag !== '--by' || by === undefined || more.length ||
+      (waiver !== undefined && (waiver !== '--waive-review' || waived === undefined))) return null;
+    const permission = await allowRelease(root, { candidateDigest, by, waived });
     console.log(`ALLOWED  candidate ${permission.candidateDigest}\n  written  permits/release.json`);
+    console.log(permission.review.waived === undefined ? `  review   call ${permission.review.call}`
+      : `  review   skipped by the decision of a human: ${cleanText(permission.review.waived)}`);
+    if (permission.waiverUnused) console.log('  note     there is a valid review, so the waiver was not needed and is not recorded');
+    (permission.disputed ?? []).forEach(printFinding);
+    for (const { call, count } of permission.dropped ?? []) console.log(`  dropped  review call ${call}: ${count} findings were not kept`);
+    for (const { call, reason, detail, answerFile } of permission.unusable ?? []) {
+      console.log(`  review   call ${call} ended without a result: ${oneLine(reason ?? 'unfinished')}${
+        detail ? ` (${oneLine(detail)})` : ''}${answerFile ? `, answer ${oneLine(answerFile)}` : ''}`);
+    }
+    for (const risk of permission.risks ?? []) console.log(`  risk     ${cleanText(risk, 300).replaceAll('\n', ' ')}`);
     if (permission.unshown) console.log('  note     the page shows no verdict of this candidate under the current rules');
     if (permission.unearned) console.log(`  note     the newest record of this candidate says NOT_EARNED ${cleanText(permission.unearned)}`);
     if (permission.altered) console.log('  note     the files in released/ differ from the last release');
@@ -191,6 +273,7 @@ const COMMANDS = {
     if (report === undefined || rest.length) return null;
     const { number, record } = await release(root, report);
     console.log(`RELEASED  candidate ${record.candidateDigest}\n  written  released/release-${number}.json`);
+    if (record.review.waived !== undefined) console.log(`  review   skipped by the decision of a human: ${cleanText(record.review.waived)}`);
     return 0;
   }
 };
@@ -205,7 +288,9 @@ const USAGE = `usage: node factory.mjs <command>
   price
   page
   execute --rehearsal | --paid
-  allow <candidate digest> --by "<name>"
+  review --replay | --paid --known-defect | --paid <report.json>
+  trace <requirement id>
+  allow <candidate digest> --by "<name>" [--waive-review "<reason>"]
   release <report.json>`;
 
 // These write a committed record, so the page is built again after them. Never after a refusal

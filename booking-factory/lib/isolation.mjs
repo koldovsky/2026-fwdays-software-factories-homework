@@ -115,10 +115,12 @@ function probe(fs) {
   for (const wanted of ['/', '/candidate']) {
     if (!mounts.findLast(found => found.place === wanted)?.options.includes('ro')) problems.push(`not mounted read-only: ${wanted}`);
   }
-  for (const folder of ['', '/candidate', '/tmp', '/dev/shm']) {
+  // Each place is named in words: a path in a detail is replaced before it is shown.
+  for (const [folder, place] of [['', 'the root folder'], ['/candidate', 'the folder of the candidate'],
+    ['/tmp', 'the temporary folder'], ['/dev/shm', 'the shared memory folder']]) {
     try {
       fs.writeFileSync(`${folder}/factory-probe`, '');
-      problems.push(`writing succeeded in ${folder || '/'}`);
+      problems.push(`writing succeeded in ${place}`);
     } catch { /* refused, as it must be */ }
   }
   if (Object.keys(process.env).some(name => /proxy/i.test(name))) problems.push('a proxy variable is set');
@@ -175,11 +177,12 @@ for wanted in ('/', '/candidate'):
     found = [options for place, options in mounts if place == wanted]
     if not found or 'ro' not in found[-1]:
         problems.append('not mounted read-only: ' + wanted)
-for folder in ('', '/candidate', '/tmp', '/dev/shm'):
+for folder, label in (('', 'the root folder'), ('/candidate', 'the folder of the candidate'),
+                      ('/tmp', 'the temporary folder'), ('/dev/shm', 'the shared memory folder')):
     try:
         with open(folder + '/factory-probe', 'w'):
             pass
-        problems.append('writing succeeded in ' + (folder or '/'))
+        problems.append('writing succeeded in ' + label)
     except OSError:
         pass
 if any('proxy' in name.lower() for name in os.environ):

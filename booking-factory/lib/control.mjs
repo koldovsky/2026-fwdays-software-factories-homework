@@ -38,6 +38,9 @@ export const REASONS = Object.freeze([
   'PERMISSION_MISSING', 'PERMISSION_INVALID', 'RELEASE_DIGEST_MISMATCH', 'RELEASE_INCOMPLETE', 'ALREADY_RELEASED',
   'CLEAN_COPY_FAILED', 'QUALIFICATION_FAILED', 'QUALIFICATION_STALE',
   'PAGE_MISSING', 'PAGE_MISMATCH',
+  'REVIEW_CONTEXT_LEAK', 'REVIEW_FAILED', 'REVIEW_INVALID', 'REVIEWER_NOT_QUALIFIED', 'FINDING_NOT_REPRODUCED',
+  'REVIEW_FOUND_DEFECT', 'REVIEW_MISSING', 'TRACE_BROKEN',
+  'NOTHING_TO_REPAIR', 'REVIEW_NOT_NEEDED',
   'ISOLATION_UNAVAILABLE', 'ISOLATION_BROKEN', 'ADAPTER_NOT_SUPPORTED',
   'INTERNAL_ERROR'
 ]);
@@ -97,11 +100,15 @@ export function findUnsafe(text) {
   return text.replace(/^\uFEFF/, '').split('\n').flatMap((line, index) => unsafe(line) ? [index + 1] : []);
 }
 
+// Text of the form of an e-mail address, which the CLI could add by itself.
+const EMAIL = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63})*\.[A-Za-z]{2,24}/g;
+
 // The two known folders first, as whole text: they may hold spaces. Then any other path.
 export function cleanText(value, max = 500) {
   let text = CREDENTIALS.reduce((found, pattern) => found.replace(pattern, '<credential>'), String(value));
   for (const folder of [tmpdir(), homedir()]) if (folder.length > 1) text = text.replaceAll(folder, '<path>');
   text = text.replace(LOCAL_PATH, '<path>').replaceAll('<path><path>', '<path>');
+  text = text.replace(EMAIL, '<email>');
   for (const name of LOCAL_NAMES) text = text.replace(name, '<name>');
   return text.replace(HIDDEN, ' ').slice(0, max);
 }
@@ -266,8 +273,12 @@ const CONTAINER_ISOLATION = {
 const isAdapters = value => isObject(value) && Object.entries(value).every(([name, found]) =>
   ADAPTERS.slice(1).includes(name) && matches(found, { editablePaths: paths => isTexts(paths) && paths.every(isRelativePath) }));
 
+// The efforts the CLI accepts.
+const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
+
 const POLICY = {
   requirement: isText,
+  requirementVersion: isCount,
   contentRule: value => typeof value === 'string' && /^[A-Z]\d+$/.test(value),
   editablePaths: value => isTexts(value) && value.every(isRelativePath),
   checkTimeoutMs: isCount,
@@ -283,9 +294,19 @@ const POLICY = {
     allowedTools: isTexts,
     minimumVersion: value => typeof value === 'string' && /^\d+\.\d+\.\d+$/.test(value)
   },
+  // The clean-context review: another model, one call for one command.
+  review: {
+    model: isText,
+    effort: value => EFFORTS.includes(value),
+    maxCalls: isCount,
+    maxUsdPerCall: isAmount,
+    cliBudgetUsd: isAmount,
+    timeoutMs: isCount,
+    maxFindings: isCount
+  },
   context: { files: value => isTexts(value) && value.every(isRelativePath), maxBytes: isCount },
-  // The executor always reads text written by a model, so no other value is true for it.
-  roles: { executor: { untrustedInput: value => value === true } },
+  // Both agents read text written by a model, so no other value is true for them.
+  roles: { executor: { untrustedInput: value => value === true }, reviewer: { untrustedInput: value => value === true } },
   qualification: { repeats: isCount },
   owners: isObject
 };
@@ -375,7 +396,9 @@ async function loadPack(root, files) {
   const policy = parsePart(files, 'pack/policy.json');
   const { adapters, ...required } = isObject(policy) ? policy : {};
   if (!matches(required, POLICY) || (adapters !== undefined && !isAdapters(adapters)) ||
-    policy.executor.cliBudgetUsd > policy.executor.maxUsdPerAttempt) throw broken('pack/policy.json');
+    policy.executor.cliBudgetUsd > policy.executor.maxUsdPerAttempt ||
+    policy.review.cliBudgetUsd > policy.review.maxUsdPerCall) throw broken('pack/policy.json');
+  if (policy.review.model === policy.executor.model) throw broken('pack/policy.json: the reviewer must be another model than the executor');
 
   const base = new Map([...files].filter(([path]) => path.startsWith('pack/target/'))
     .map(([path, bytes]) => [path.slice('pack/target/'.length), bytes]));

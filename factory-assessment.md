@@ -17,7 +17,7 @@
 - 2.1 | 2 | booking-factory/proof/drills.json: D37 CLEAN_COPY_FAILED без файла в копії
 - 2.2 | 2 | booking-factory/proof/drills.json: D15 CONTEXT_TOO_LARGE, запусків 0
 - 2.3 | 2 | booking-factory/proof/drills.json: D30 ALREADY_RELEASED після відновлення
-- 2.4 | 0 | booking-factory/README.md: рев'юера в чистому контексті не побудовано
+- 2.4 | 0 | booking-factory/README.md: рев'юер у чистому контексті побудовано (крок 3), платного рев'ю ще не було
 
 ## 3. Керування
 
@@ -30,7 +30,7 @@
 - 4.1 | 2 | booking-factory/proof/drills.json: D08 COUNTEREXAMPLE за порядок id
 - 4.2 | 1 | booking-factory/proof/drills.json: D09, D10; відмови читання самим CLI не бачили
 - 4.3 | 2 | booking-factory/proof/drills.json: D11 REPORT_MISSING; released/release-1.json
-- 4.4 | 0 | booking-factory/README.md: незалежного рев'ю з відомим дефектом немає
+- 4.4 | 0 | booking-factory/README.md: рев'ю з відомим дефектом побудовано (крок 3), платного запису ще немає
 - 4.5 | 2 | booking-factory/proof/drills.json: D12 COUNTEREXAMPLE, відкриті 4/4, holdout ні
 - 4.6 | 1 | booking-factory/tests/executor.test.mjs: свої відповіді лише між спробами
 - 4.7 | 2 | booking-factory/proof/drills.json: D18 STRUCTURE_VIOLATION, D19 UNSAFE_CONTENT

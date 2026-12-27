@@ -1,5 +1,6 @@
 {
   "requirement": "BOOK-01",
+  "requirementVersion": 2,
   "editablePaths": ["booking.mjs"],
   "contentRule": "S5",
   "checkTimeoutMs": 5000,
@@ -16,7 +17,7 @@
   },
   "adapters": { "python": { "editablePaths": ["booking.py"] } },
   "executor": {
-    "maxAttempts": 2,
+    "maxAttempts": 3,
     "maxUsdPerAttempt": 0.5,
     "cliBudgetUsd": 0.4,
     "timeoutMs": 600000,
@@ -25,10 +26,25 @@
     "allowedTools": ["Edit(./booking.mjs)"],
     "minimumVersion": "2.1.257"
   },
+  "review": {
+    "model": "opus",
+    "effort": "medium",
+    "maxCalls": 3,
+    "maxUsdPerCall": 0.25,
+    "cliBudgetUsd": 0.2,
+    "timeoutMs": 300000,
+    "maxFindings": 5
+  },
   "context": { "files": ["booking.mjs", "public-cases.json", "task.md"], "maxBytes": 24576 },
   "qualification": { "repeats": 3 },
-  "roles": { "executor": { "untrustedInput": true } },
+  "roles": { "executor": { "untrustedInput": true }, "reviewer": { "untrustedInput": true } },
   "owners": {
+    "requirementVersion":        { "mechanism": "lib/check.mjs: version of the requirement named in every record", "owner": "human owner" },
+    "review.maxCalls":           { "mechanism": "lib/review.mjs: review ledger", "owner": "human owner" },
+    "review.maxUsdPerCall":      { "mechanism": "lib/review.mjs: reported cost against the cap", "owner": "human owner" },
+    "review.cliBudgetUsd":       { "mechanism": "lib/review.mjs: budget passed to the CLI", "owner": "human owner" },
+    "review.timeoutMs":          { "mechanism": "lib/review.mjs: the CLI process is killed", "owner": "human owner" },
+    "review.maxFindings":        { "mechanism": "lib/review.mjs: size of the reviewer's answer", "owner": "human owner" },
     "editablePaths":             { "mechanism": "lib/check.mjs: scope of the candidate folder", "owner": "human owner" },
     "adapters.python.editablePaths": { "mechanism": "lib/check.mjs: scope of a Python candidate folder", "owner": "human owner" },
     "checkTimeoutMs":            { "mechanism": "lib/json-cases.mjs: the candidate process is killed", "owner": "human owner" },

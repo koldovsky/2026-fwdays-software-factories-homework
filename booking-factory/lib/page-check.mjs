@@ -4,7 +4,9 @@
 // arithmetic, and reads every number of the page on disk back against the record it names.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Refusal, controlDigest, factoryDigest, isRelativePath, oneLine, readJson, treeDigest, walk } from './control.mjs';
+import {
+  Refusal, controlDigest, coveredFiles, factoryDigest, isHex, isObject, isRelativePath, oneLine, readJson, readVersions, treeDigest, versionFiles, walk
+} from './control.mjs';
 
 const mismatch = what => new Refusal('PAGE_MISMATCH', oneLine(what));
 const differs = (where, page, records) => mismatch(`${where}: the page shows "${page}", the records give "${records}"`);
@@ -30,6 +32,21 @@ function list(root, folder, name) {
   });
 }
 
+// Its own check of the fields of a review record that the recount reads, before it reads them.
+function reviewRecords(root) {
+  const fits = (value, check) => value === undefined || check(value);
+  const listOf = check => value => Array.isArray(value) && value.every(check);
+  const finding = found => isObject(found) && ['CONFIRMED', 'DISPUTED', 'NOT_REPEATED'].includes(found.outcome);
+  const records = list(root, 'proof/review', 'call');
+  for (const { file, data } of records) {
+    if (!fits(data.findings, listOf(finding)) || !fits(data.risks, listOf(risk => typeof risk === 'string')) ||
+      !fits(data.dropped, count => Number.isInteger(count) && count >= 0) || !fits(data.settledUnder, isHex)) {
+      throw invalid(`${file}: its findings, risks, dropped or settledUnder are not of the recorded form`);
+    }
+  }
+  return records;
+}
+
 const elapsed = data => Date.parse(data.finishedAt) - Date.parse(data.startedAt);
 const inSeconds = ms => {
   if (!Number.isFinite(ms)) throw invalid('a time of a record is missing');
@@ -42,6 +59,8 @@ const ANSWERS = {
   none: '… Кандидата ще немає',
   outdated: '… Поки ні: вердикт лише за попередніми правилами',
   refused: '✖ Ні: кандидата не прийнято за чинними правилами',
+  defect: '✖ Ні: REVIEW_FOUND_DEFECT, рев’ю підтвердило дефект',
+  review: '… Потрібне рев’ю або записане рішення без нього',
   released: '✔ Уже випущено, чинні правила виконує',
   permitted: '✔ Дозволено, чекає release',
   free: '✔ Перешкод немає, рішення за людиною'
@@ -58,6 +77,36 @@ function altered(root, digest) {
   const entries = all.filter(entry => inside(entry.path));
   return all.some(entry => !inside(entry.path) && !/^release-\d+\.json$/.test(entry.path)) || !entries.every(entry => entry.regular) ||
     treeDigest(new Map(entries.map(({ path }) => [path, readFileSync(join(folder, path))]))) !== digest;
+}
+
+// Whether a recorded review confirmed a defect of the candidate, and whether one of them is a
+// review by the current setup of a reviewer that has found the known defect.
+function reviewed(root, digest) {
+  const records = reviewRecords(root).map(item => item.data)
+    .filter(data => data.state === 'FINISHED' || data.findings?.length);
+  if (records.length === 0) return { confirmed: false, valid: false };
+  const policy = load(root, 'pack/policy.json');
+  const files = coveredFiles(root);
+  const inside = path => policy.editablePaths.some(entry => entry.endsWith('/') ? path.startsWith(entry) : path === entry);
+  const task = treeDigest(new Map([...files].filter(([path]) => path.startsWith('pack/target/'))
+    .map(([path, bytes]) => [path.slice('pack/target/'.length), bytes])));
+  const bad = readVersions(root, files).find(version => version.demo && version.expect.verdict === 'REJECTED');
+  const defect = treeDigest(new Map([...versionFiles(files, bad)].filter(([path]) => inside(path))));
+  const current = data => data.targetDigest === task && data.requirement === policy.requirement &&
+    data.reviewer?.model === policy.review?.model && data.reviewer?.effort === policy.review?.effort;
+  const found = new Set(records.filter(data => data.kind === 'known-defect' && data.result === 'QUALIFIED' &&
+    data.candidateDigest === defect && current(data)).map(data => data.reviewerDigest));
+  const mine = records.filter(data => data.candidateDigest === digest);
+  // A confirmation of an earlier control package is repeated by `allow`, whose result stands.
+  const control = controlDigest(root);
+  return {
+    confirmed: mine.some(data => (data.settledUnder ?? data.controlDigest) === control && Array.isArray(data.findings) &&
+      data.findings.some(finding => finding?.outcome === 'CONFIRMED')),
+    // Findings that were written and not repeated yet leave the review open.
+    valid: !mine.some(data => data.findings?.some(finding => finding?.outcome === 'NOT_REPEATED')) &&
+      mine.some(data => data.state === 'FINISHED' && data.kind === 'candidate' && data.result === 'NO_CONFIRMED_DEFECT' &&
+        current(data) && found.has(data.reviewerDigest))
+  };
 }
 
 // The answer of the first screen, and the file of the record its verdict is taken from.
@@ -80,11 +129,18 @@ function decision(root, candidate, releases) {
     if (!candidate) return 'none';
     if (!current) return 'outdated';
     if (current.data.verdict !== 'ACCEPTED') return 'refused';
+    const review = reviewed(root, digest);
+    if (review.confirmed) return 'defect';
     if (last?.data.candidateDigest === digest) return 'released';
-    return permission?.controlDigest === control && permission.candidateDigest === digest ? 'permitted' : 'free';
+    if (permission?.controlDigest === control && permission.candidateDigest === digest) return 'permitted';
+    return review.valid ? 'free' : 'review';
   };
   const name = state();
-  return { answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', free: name === 'free', verdictFrom: (current ?? candidate)?.file ?? null };
+  // These two states show the command of the human, with the whole digest.
+  return {
+    answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', command: name === 'free' || name === 'review',
+    verdictFrom: (current ?? candidate)?.file ?? null
+  };
 }
 
 function totals(root) {
@@ -102,20 +158,34 @@ function totals(root) {
     durationMs += elapsed(item.data);
     if (candidateDigest) candidate = item;
   }
-  // Money: every attempt of the real CLI, and every unfinished one, whose cost nobody knows.
+  // Money: every attempt and review call of the real CLI, and every unfinished one, whose cost
+  // nobody knows.
+  const reviews = reviewRecords(root);
+  const refuted = new Set(reviews.filter(({ data }) => data.state === 'FINISHED' && data.kind === 'candidate' &&
+    data.findings?.some(finding => finding?.outcome === 'CONFIRMED')).map(({ data }) => data.candidateDigest));
   let spent = 0;
+  let reviewSpent = 0;
   const changes = new Set();
+  const add = (sum, cost) => sum === null || !(Number.isFinite(cost) && cost > 0) ? null : sum + cost;
   for (const { data } of attempts) {
     const open = data.state !== 'FINISHED';
     if (!open && data.executor?.kind !== 'claude-code') continue;
-    const cost = open ? null : data.executor.costUsd;
-    spent = spent === null || !(Number.isFinite(cost) && cost > 0) ? null : spent + cost;
-    if (!open && data.verdict === 'ACCEPTED') changes.add(data.requirement);
+    spent = add(spent, open ? null : data.executor.costUsd);
+    if (!open && data.verdict === 'ACCEPTED' && !refuted.has(data.candidateDigest)) {
+      changes.add(`${data.requirement} ${data.requirementVersion ?? 1}`);
+    }
+  }
+  for (const { data } of reviews) {
+    const open = data.state !== 'FINISHED';
+    if (!open && data.reviewer?.kind !== 'claude-code') continue;
+    const cost = open ? null : data.reviewer.costUsd;
+    spent = add(spent, cost);
+    reviewSpent = add(reviewSpent, cost);
   }
   const price = spent === null ? 'не визначено COST_UNKNOWN'
     : changes.size === 0 ? 'не визначено NO_ACCEPTED_CHANGES' : (spent / changes.size).toFixed(4);
   const last = releases.at(-1);
-  const { answer, currentRecord, free, verdictFrom } = decision(root, candidate, releases);
+  const { answer, currentRecord, command, verdictFrom } = decision(root, candidate, releases);
   const values = {
     attempts: String(attempts.length),
     accepted: String(accepted),
@@ -123,6 +193,8 @@ function totals(root) {
     notEarned: String(notEarned),
     unfinished: String(attempts.length - finished.length),
     durationMs: inSeconds(durationMs),
+    reviewCalls: String(reviews.length),
+    reviewUsd: reviewSpent === null ? 'не визначено COST_UNKNOWN' : reviewSpent.toFixed(4),
     spentUsd: spent === null ? 'не визначено COST_UNKNOWN' : spent.toFixed(4),
     acceptedChanges: String(changes.size),
     priceUsd: price,
@@ -134,13 +206,13 @@ function totals(root) {
     answer,
     currentRecord
   };
-  return { values, attempts, candidate, free, verdictFrom };
+  return { values, attempts, candidate, command, verdictFrom };
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 const decoded = value => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ENTITIES[name]);
 
-const FACT = /^<a class="fact" data-rule="(field|duration|total)" data-field="([A-Za-z0-9._]+)" data-records="([A-Za-z0-9._/-]+)"(?: href="\3")? title="[^"<>]*">([^<>]*)<\/a>$/;
+const FACT = /^<a class="fact" data-rule="(field|duration|total)" data-field="([A-Za-z0-9._]+)" data-records="([A-Za-z0-9._/-]+)"(?: href="\3")? title="[^"<>]*">([^<>]*)<\/a>[,.;:!?)]*$/;
 
 // Every fact of the page, in order. A line that claims to be one and cannot be read is refused.
 function factsOf(lines) {
@@ -200,9 +272,9 @@ function checkRuns(lines, facts, attempts) {
 }
 
 // The digest the human is told to copy and the large verdict belong to the computed candidate.
-function checkDecision(facts, { candidate, free, verdictFrom }) {
+function checkDecision(facts, { candidate, command, verdictFrom }) {
   const full = facts.filter(item => item.rule === 'field' && item.field === 'candidateDigest' && item.value.length === 64);
-  if (full.length !== (free ? 1 : 0)) throw differs('full candidate digests', full.length, free ? 1 : 0);
+  if (full.length !== (command ? 1 : 0)) throw differs('full candidate digests', full.length, command ? 1 : 0);
   for (const { records, value } of full) {
     if (records !== candidate.file || value !== candidate.data.candidateDigest) {
       throw differs('the digest of the allow command', value, candidate.data.candidateDigest);

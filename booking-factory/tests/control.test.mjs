@@ -14,7 +14,8 @@ import {
   writeApproval
 } from '../lib/control.mjs';
 import {
-  DEFECTIVE, FIXED, REAL_ROOT, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, json, put, putJson, read, replaceOnce
+  DEFECTIVE, FIXED, HOLDOUT, REAL_ROOT, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, json, put, putJson, read, replaceOnce,
+  failedBy
 } from './helpers.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -31,10 +32,12 @@ async function notEarned(root, reason, files = FIXED) {
 }
 
 describe('reason codes', () => {
-  test('there are 51, without repeats, and an unknown one cannot be thrown', () => {
-    assert.equal(REASONS.length, 51);
-    assert.equal(new Set(REASONS).size, 51);
-    for (const reason of ['PAGE_MISSING', 'PAGE_MISMATCH', 'ISOLATION_UNAVAILABLE', 'ISOLATION_BROKEN', 'ADAPTER_NOT_SUPPORTED']) {
+  test('there are 61, without repeats, and an unknown one cannot be thrown', () => {
+    assert.equal(REASONS.length, 61);
+    assert.equal(new Set(REASONS).size, 61);
+    for (const reason of ['PAGE_MISSING', 'PAGE_MISMATCH', 'ISOLATION_UNAVAILABLE', 'ISOLATION_BROKEN', 'ADAPTER_NOT_SUPPORTED',
+      'REVIEW_CONTEXT_LEAK', 'REVIEW_FAILED', 'REVIEW_INVALID', 'REVIEWER_NOT_QUALIFIED', 'FINDING_NOT_REPRODUCED',
+      'REVIEW_FOUND_DEFECT', 'REVIEW_MISSING', 'TRACE_BROKEN', 'NOTHING_TO_REPAIR', 'REVIEW_NOT_NEEDED']) {
       assert.ok(REASONS.includes(reason), reason);
     }
     assert.throws(() => new Refusal('MADE_UP'), /unknown reason code/);
@@ -156,7 +159,17 @@ describe('a broken control package', () => {
   });
 
   const policy = {
-    'an unknown block': p => { p.review = {}; },
+    'an unknown block': p => { p.reviews = {}; },
+    'no version of the requirement': p => { delete p.requirementVersion; },
+    'the requirement version zero': p => { p.requirementVersion = 0; },
+    'no review block': p => { delete p.review; },
+    'no reviewer role': p => { delete p.roles.reviewer; },
+    'a reviewer whose input is called trusted': p => { p.roles.reviewer.untrustedInput = false; },
+    'an unknown review effort': p => { p.review.effort = 'none'; },
+    'no review calls': p => { p.review.maxCalls = 0; },
+    'no limit of findings': p => { delete p.review.maxFindings; },
+    'a review CLI budget above the cap of a call': p => { p.review.cliBudgetUsd = 0.3; },
+    'an extra property of the review block': p => { p.review.tools = ['Read']; },
     'a missing block': p => { delete p.qualification; },
     'a negative limit': p => { p.checkTimeoutMs = -1; },
     'a fractional count': p => { p.executor.maxAttempts = 1.5; },
@@ -191,6 +204,15 @@ describe('a broken control package', () => {
       await assert.rejects(approve(root), { reason: 'CONTROL_PACKAGE_INVALID' });
     });
   }
+
+  test('a reviewer of the same model as the executor is refused at load', async () => {
+    const root = await copyFactory('bare');
+    changeJson(join(root, 'pack', 'policy.json'), p => { p.review.model = p.executor.model; });
+    const refusal = { reason: 'CONTROL_PACKAGE_INVALID', detail: 'pack/policy.json: the reviewer must be another model than the executor' };
+    await assert.rejects(approve(root), refusal);
+    forgeApproval(root);
+    assert.equal((await notEarned(root, 'CONTROL_PACKAGE_INVALID')).detail, refusal.detail);
+  });
 
   // Listed as not run on every machine, such an adapter would never fail.
   const never = {
@@ -238,10 +260,10 @@ describe('a broken control package', () => {
 
   test('a rule without a case: RULE_WITHOUT_CASE', async () => {
     const root = await copyFactory('bare');
-    put(join(root, 'pack', 'target', 'task.md'), `${read(join(root, 'pack', 'target', 'task.md'))}\n- **R10.** New rule.\n`);
+    put(join(root, 'pack', 'target', 'task.md'), `${read(join(root, 'pack', 'target', 'task.md'))}\n- **R99.** New rule.\n`);
     await approve(root);
     const report = await notEarned(root, 'RULE_WITHOUT_CASE');
-    assert.ok(report.detail.includes('R10'));
+    assert.ok(report.detail.includes('R99'));
     assert.equal(report.candidateDigest, null);
   });
 
@@ -250,7 +272,10 @@ describe('a broken control package', () => {
     const file = join(root, 'pack', 'policy.json');
     const original = read(file);
     const names = Object.keys(JSON.parse(original).owners);
-    assert.equal(names.length, 16);
+    assert.equal(names.length, 22);
+    for (const name of ['requirementVersion', 'review.maxCalls', 'review.maxUsdPerCall', 'review.cliBudgetUsd', 'review.timeoutMs', 'review.maxFindings']) {
+      assert.ok(names.includes(name), name);
+    }
     const faults = [...names.map(name => [name, p => { delete p.owners[name]; }]),
       ['checkTimeoutMs', p => { p.owners.checkTimeoutMs.owner = ''; }],
       ['checkTimeoutMs', p => { delete p.owners.checkTimeoutMs.mechanism; }]];
@@ -345,7 +370,7 @@ describe('stop file', () => {
     put(join(root, 'pack', 'checker.mjs'), `import { writeFileSync } from 'node:fs';\n${read(join(root, 'pack', 'checker.mjs'))}`);
     await approve(root);
     const report = await notEarned(root, 'STOPPED');
-    assert.deepEqual(report.groups.map(({ name, passed }) => [name, passed]), [['public', 4], ['holdout', 24]]);
+    assert.deepEqual(report.groups.map(({ name, passed }) => [name, passed]), [['public', 4], ['holdout', HOLDOUT]]);
   });
 });
 
@@ -403,7 +428,7 @@ describe('a candidate cannot reach the controller by a signal', () => {
     assert.match(good.out, /^ACCEPTED /);
     const bad = checked(root, withHost(SIGNALS, DEFECTIVE));
     assert.equal(bad.code, 1, bad.out);
-    assert.match(bad.out, /^REJECTED\s+COUNTEREXAMPLE .*H04$/m);
+    assert.match(bad.out, new RegExp(`^REJECTED\\s+COUNTEREXAMPLE .*${failedBy('defective').join('\\s+')}$`, 'm'));
   });
 
   test('an unguarded call to kill is a wrong answer, not a signal', async () => {

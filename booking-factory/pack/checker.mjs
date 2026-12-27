@@ -1,9 +1,10 @@
 // The checks of BOOK-01: structure rules S1 to S4 of the text, then public and holdout JSON
 // cases compared by exact value. S1 to S4 are maintainability rules, not isolation: they match
 // how a form is used, are easy to pass on purpose and count inside comments too.
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { judgeCases as runSuite, loadCases } from '../lib/json-cases.mjs';
+import { judgeCases as runSuite, loadCases, runInputs } from '../lib/json-cases.mjs';
 
 // Another adapter runs its own form of the file against the same cases, through the same judge.
 const FILES = { python: 'booking.py' };
@@ -103,4 +104,65 @@ export function inspect(files) {
 
 export function judge(options) {
   return judgeCases({ ...options, suite: suite(), file: 'booking.mjs', entry: 'decideBooking' });
+}
+
+// What a finding of the clean-context review holds here. It is part of the reviewer's instruction.
+export const FINDING = 'In every finding "input" is the JSON array [request, existing], the two arguments of decideBooking; '
+  + '"expected" is the object {"accepted", "reason", "conflictIds"} that the requirement asks for that input; "rule" is the id '
+  + 'of one rule of the requirement, such as "R3"; "line" is a line number of booking.mjs. Only inputs that the requirement '
+  + 'covers count: no repeated ids in existing, and no existing bookings of one room that overlap each other.';
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isTime = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(value) &&
+  !Number.isNaN(Date.parse(value)) && `${new Date(value).toISOString().slice(0, 16)}Z` === value;
+
+// What the requirement says nothing about, or null. A broken record is covered: it is refused.
+function uncovered(existing) {
+  if (!Array.isArray(existing)) return null;
+  const records = existing.filter(isRecord);
+  const ids = records.map(record => record.id).filter(id => typeof id === 'string');
+  if (new Set(ids).size !== ids.length) return 'existing repeats an id';
+  const slots = records.filter(({ roomId, start, end }) => typeof roomId === 'string' && isTime(start) && isTime(end) && start < end);
+  const overlaps = slots.some((one, index) => slots.slice(index + 1)
+    .some(other => other.roomId === one.roomId && one.start < other.end && other.start < one.end));
+  return overlaps ? 'existing bookings of one room overlap' : null;
+}
+
+// These failures are the candidate's own: it gave no answer where the reference gave one.
+const NO_ANSWER = ['TIMEOUT', 'ACCESS_DENIED', 'CANDIDATE_FAILED'];
+
+// Repeats one finding of a reviewer. It is confirmed whenever its input is covered by the
+// requirement and the candidate answers it otherwise than the reference version, whatever the
+// reviewer wrote as the expected answer or the rule: a mistake in those words must not hide a
+// real difference. `asExpected` says whether the reviewer also gave the answer of the reference
+// and a rule that has a case. The answers are compared here, in the controller; a finding is data and nothing else.
+export function reproduce({ candidateDir, referenceDir, finding, timeoutMs, isolation }) {
+  const disputed = (why, more = {}) => ({ outcome: 'DISPUTED', why, ...more });
+  const { input, rule, expected } = finding;
+  if (!Array.isArray(input) || input.length !== 2) return disputed('the input is not the two arguments of the function');
+  const outside = uncovered(input[1]);
+  if (outside) return disputed(`outside the requirement: ${outside}`);
+  const run = folder => runInputs({
+    candidatePath: join(folder, 'booking.mjs'), entry: 'decideBooking', inputs: [input], timeoutMs,
+    isolation: isolation === 'node-permission' ? isolation : { ...isolation, snapshot: folder }
+  });
+  // The reference runs first: if it cannot run, this place is at fault and nothing is concluded.
+  const reference = run(referenceDir);
+  if (reference.failure) return { failure: reference.failure };
+  const [right] = reference.results;
+  if (!Object.hasOwn(right, 'value')) return disputed('the reference version gives no answer for this input');
+  let candidate = run(candidateDir);
+  // A slow machine must not make a defect: silence by time counts only when it repeats.
+  if (candidate.failure?.reason === 'TIMEOUT') candidate = run(candidateDir);
+  if (candidate.failure && !NO_ANSWER.includes(candidate.failure.reason)) return { failure: candidate.failure };
+  const [found] = candidate.failure ? [{ noAnswer: candidate.failure.reason }] : candidate.results;
+  const answer = Object.hasOwn(found, 'value') ? found.value : found;
+  const asExpected = isDeepStrictEqual(right.value, expected) && !caseProblem({ args: input, expected }) &&
+    suite().some(group => group.cases.some(item => item.rule === rule));
+  const both = { reference: right.value, candidate: answer, asExpected };
+  if (Object.hasOwn(found, 'value') && isDeepStrictEqual(found.value, right.value)) {
+    return disputed('the candidate answers as the reference version does', both);
+  }
+  const words = asExpected ? '' : '; the expected answer or the rule that the reviewer wrote is wrong';
+  return { outcome: 'CONFIRMED', why: `the candidate does not answer as the reference version does${words}`, ...both };
 }

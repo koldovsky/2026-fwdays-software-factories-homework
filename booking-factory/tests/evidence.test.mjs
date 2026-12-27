@@ -456,7 +456,7 @@ describe('the checks of the released code', () => {
     }
   });
 
-  test('the check under the current rules accepts the released bytes with every case passed', () => {
+  test('the check under the current rules says what the released bytes are by those rules', () => {
     const current = records('proof/released', 'check').filter(check => check.controlDigest === controlDigest(REAL_ROOT));
     assert.equal(current.length, 1);
     const [check] = current;
@@ -464,11 +464,18 @@ describe('the checks of the released code', () => {
     assert.equal(check.candidateDigest, release.candidateDigest);
     const bytes = new Map(walk(here(check.candidateDir)).map(({ path }) => [path, readFileSync(here(`${check.candidateDir}/${path}`))]));
     assert.equal(treeDigest(bytes), check.candidateDigest);
-    assert.deepEqual([check.verdict, check.reason, check.failedChecks, check.breaches, check.counterexample], ['ACCEPTED', null, [], [], null]);
+    // Until a repair is released, the code of attempt 1 stands released and version 2 refuses it:
+    // then the record holds exactly what the sealed list of that code says. Anything else passes all.
+    const { expect } = json(here('pack/versions.json')).versions.find(version => version.name === 'first-release');
+    const firstBytes = readFileSync(here('pack/versions/first-release/booking.mjs'));
+    const old = check.candidateDigest === treeDigest(new Map([['booking.mjs', firstBytes]]));
+    const failed = old ? expect.failedChecks : [];
+    assert.deepEqual([check.verdict, check.reason, check.failedChecks, check.breaches, check.counterexample?.checkId ?? null],
+      old ? ['REJECTED', 'COUNTEREXAMPLE', failed, [], failed[0]] : ['ACCEPTED', null, [], [], null]);
     const open = json(here('pack/target/public-cases.json')).cases;
     const hidden = json(here('pack/holdout-cases.json')).cases;
     assert.deepEqual(check.groups.map(({ name, passed, total }) => [name, passed, total]),
-      [['public', open.length, open.length], ['holdout', hidden.length, hidden.length]]);
+      [['public', open.length, open.length], ['holdout', hidden.length - failed.length, hidden.length]]);
     // What an answer of the record repeats is public: no hidden input is in it.
     const inputs = [...check.feedback.matchAll(/^input (.*) -> your answer /gm)].map(([, input]) => input);
     for (const input of inputs) assert.ok(open.some(item => JSON.stringify(item.args) === input), input);
@@ -517,8 +524,11 @@ describe('the committed page in another place', () => {
     const html = page();
     const first = html.slice(html.indexOf('<section id="decision">'), html.indexOf('<section id="defect">'));
     const release = records('released', 'release').filter(record => record.state === 'FINISHED').at(-1);
-    for (const shown of [short(release.candidateDigest), short(controlDigest(REAL_ROOT)), 'ACCEPTED',
-      'Уже випущено, чинні правила виконує', 'Що чекає на людину: нічого']) {
+    const check = records('proof/released', 'check').find(found => found.controlDigest === controlDigest(REAL_ROOT));
+    const expected = check.verdict === 'ACCEPTED'
+      ? ['ACCEPTED', 'Уже випущено, чинні правила виконує', 'Що чекає на людину: нічого']
+      : ['REJECTED', 'випущена функція не виконує чинні правила', 'Це не помилка агента'];
+    for (const shown of [short(release.candidateDigest), short(controlDigest(REAL_ROOT)), ...expected]) {
       assert.ok(first.includes(shown), shown);
     }
   });

@@ -36,12 +36,35 @@ def _to_booking(record):
     return {"id": record.get("id"), "roomId": room, "start": start, "end": end}
 
 
-# Whether the request starts or ends inside the booking. The end of the request is not
+# Whether the request, widened by the gap, starts or ends inside the booking. Its end is not
 # included, so the last instant of it lies before `end`.
-def _overlaps_edge(wanted, other):
-    starts_inside = other["start"] <= wanted["start"] < other["end"]
-    ends_inside = other["start"] < wanted["end"] <= other["end"]
+def _overlaps_edge(wanted, other, gap):
+    start, end = _minutes(wanted["start"]) - gap, _minutes(wanted["end"]) + gap
+    other_start, other_end = _minutes(other["start"]), _minutes(other["end"])
+    starts_inside = other_start <= start < other_end
+    ends_inside = other_start < end <= other_end
     return starts_inside or ends_inside
+
+
+# Minutes since a fixed day, so that a gap can be added. The date is already known to exist.
+def _minutes(time):
+    year, month, day = int(time[0:4]), int(time[5:7]), int(time[8:10])
+    year -= month <= 2
+    of_era = year % 400
+    of_year = (153 * ((month + 9) % 12) + 2) // 5 + day - 1
+    days = year // 400 * 146097 + of_era * 365 + of_era // 4 - of_era // 100 + of_year
+    return days * 1440 + int(time[11:13]) * 60 + int(time[14:16])
+
+
+# The free minutes the request asks for around itself: 0 without the property, None when it is
+# not a whole number of zero or more. True and False are not numbers.
+def _to_gap(request):
+    if "gapMinutes" not in request:
+        return 0
+    gap = request["gapMinutes"]
+    if isinstance(gap, bool) or not isinstance(gap, (int, float)) or not (gap >= 0 and gap % 1 == 0):
+        return None
+    return int(gap)
 
 
 def _answer(accepted, reason, conflict_ids=None):
@@ -51,7 +74,8 @@ def _answer(accepted, reason, conflict_ids=None):
 # A missing or an extra argument is answered as the JavaScript version answers it.
 def decideBooking(request=None, existing=None, *_):
     wanted = _to_booking(request)
-    if wanted is None:
+    gap = None if wanted is None else _to_gap(request)
+    if gap is None:
         return _answer(False, "INVALID_REQUEST")
     if wanted["end"] <= wanted["start"]:
         return _answer(False, "INVALID_INTERVAL")
@@ -64,5 +88,5 @@ def decideBooking(request=None, existing=None, *_):
         return _answer(False, "INVALID_EXISTING")
 
     conflict_ids = [other["id"] for other in bookings
-                    if other["roomId"] == wanted["roomId"] and _overlaps_edge(wanted, other)]
+                    if other["roomId"] == wanted["roomId"] and _overlaps_edge(wanted, other, gap)]
     return _answer(False, "OVERLAP", conflict_ids) if conflict_ids else _answer(True, None)

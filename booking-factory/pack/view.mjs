@@ -12,10 +12,17 @@ export function about() {
     title: 'Бронювання кімнат без перетинів',
     defect: { checkId: 'H04', headline: 'Демонстраційна версія з дефектом приймає бронювання, яке накриває вже зайнятий час' },
     groups: { public: 'відкриті випадки', holdout: 'приховані випадки' },
+    // The forms of a count: for 1, for 2 to 4 and for 5 or more.
+    counted: {
+      public: ['відкритий випадок', 'відкриті випадки', 'відкритих випадків'],
+      holdout: ['прихований випадок', 'приховані випадки', 'прихованих випадків']
+    },
+    // What a rule asks, in one sentence, for the first screen.
+    rules: { R10: 'Кімнаті потрібно стільки вільних хвилин до і після бронювання, скільки просить запит (gapMinutes).' },
     versions: {
       defective: 'з дефектом', fixed: 'виправлена',
       'wrong-order': 'з неправильним порядком', 'added-import': 'з доданим імпортом',
-      'defective-py': 'з дефектом (Python)', 'fixed-py': 'виправлена (Python)'
+      'first-release': 'перший випуск агента', 'defective-py': 'з дефектом (Python)', 'fixed-py': 'виправлена (Python)'
     }
   };
 }
@@ -77,17 +84,41 @@ const HOUR = 3600000;
 const WIDTH = 390;
 const LEFT = 86;
 const TOP = 24;
-const LANE = 28;
+// A lane holds its label above its bar, so that no border runs through a text.
+const LANE = 38;
+const BAR = 18;
+// About the widest a character of a label gets.
+const CHARACTER = 7.5;
+
+// The free minutes between two bookings that do not overlap, or null when they do.
+const freeBetween = (one, other) => one.end <= other.start ? (other.start - one.end) / 60000
+  : other.end <= one.start ? (one.start - other.end) / 60000 : null;
+
+// What the dashed boxes mean, in words, for a request that asks for free time.
+function gapNotes(wanted, bookings, minutes) {
+  const same = bookings.filter(item => item.roomId === wanted.roomId);
+  const short = same.map(item => [item, freeBetween(wanted, item)]).filter(([, free]) => free !== null && free < minutes);
+  return [
+    `Пунктир біля запиту: вільний час, якого вимагає правило R10 (gapMinutes = ${minutes}): ${minutes} хв до запиту і ${minutes} хв після.`,
+    ...short.slice(0, 4).map(([item, free]) => `Між бронюванням ${cut(item.id, 16)} і запитом вільних хвилин: ${free}, а потрібно ${minutes}. `
+      + 'За R10 це конфлікт, хоча самі часи не перетинаються.'),
+    ...(short.length ? ['Суцільний червоний відрізок: частина бронювання, що заходить у потрібний вільний час.'] : [])
+  ];
+}
 
 export function draw(input, answer) {
   const [request, existing] = input;
   const wanted = slot(request);
   if (wanted === null) return { why: 'запит без кімнати, з неправильним часом або кінцем не пізніше початку' };
+  // The free time asked for before and after the request. Only the request has it.
+  const minutes = Object.hasOwn(request, 'gapMinutes') ? request.gapMinutes : 0;
+  if (!(Number.isInteger(minutes) && minutes >= 0)) return { why: 'gapMinutes запиту не є цілим числом нуль або більше' };
+  const gap = minutes * 60000;
   if (!Array.isArray(existing)) return { why: 'existing не є списком' };
   const bookings = existing.map(slot);
   if (!bookings.every(item => item !== null && isName(item.id))) return { why: 'в existing є неправильний запис' };
   if (bookings.length > 40) return { why: 'забагато бронювань для одного малюнка' };
-  const all = [wanted, ...bookings];
+  const all = [{ start: wanted.start - gap, end: wanted.end + gap }, ...bookings];
   const from = Math.floor(Math.min(...all.map(item => item.start)) / HOUR) * HOUR;
   const to = Math.ceil(Math.max(...all.map(item => item.end)) / HOUR) * HOUR;
   const hours = (to - from) / HOUR;
@@ -98,6 +129,7 @@ export function draw(input, answer) {
   const conflicts = isObject(answer) && Array.isArray(answer.conflictIds) ? answer.conflictIds : [];
   const height = TOP + rooms.length * (2 * LANE + 10);
   const shapes = [];
+  const width = item => Math.round((x(item.end) - x(item.start)) * 10) / 10;
   const every = Math.max(1, Math.ceil(hours / 6));
   for (let hour = 0; hour <= hours; hour += every) {
     const at = x(from + hour * HOUR);
@@ -105,17 +137,40 @@ export function draw(input, answer) {
     shapes.push({ type: 'text', x: at - 16, y: 12, text: new Date(from + hour * HOUR).toISOString().slice(11, 16), kind: 'axis' });
   }
   const bar = (item, y, kind, label) => {
-    shapes.push({ type: 'rect', x: x(item.start), y, w: Math.round((x(item.end) - x(item.start)) * 10) / 10, h: LANE - 6, kind });
-    shapes.push({ type: 'text', x: x(item.start) + 3, y: y + 16, text: cut(label, 80), kind: kind === 'soft' ? 'plain' : kind });
+    shapes.push({ type: 'rect', x: x(item.start), y: y + 15, w: width(item), h: BAR, kind });
+    // The free time around the request is an area of its own and has no label.
+    if (!label) return;
+    const at = Math.max(LEFT, Math.min(x(item.start), WIDTH - 4 - label.length * CHARACTER));
+    shapes.push({ type: 'text', x: Math.round(at * 10) / 10, y: y + 11, text: cut(label, 80), kind });
+  };
+  // The part of a booking inside the free time of the request, thick enough to be seen.
+  const intrusion = (start, end, y) => {
+    if (end <= start) return;
+    shapes.push({ type: 'rect', x: x(start), y: y + 15, w: Math.max(5, width({ start, end })), h: BAR, kind: 'hit' });
   };
   rooms.forEach((room, index) => {
     const y = TOP + index * (2 * LANE + 10);
-    shapes.push({ type: 'text', x: 4, y: y + 16, text: cut(`кімната ${room}`, 13), kind: 'plain' });
+    shapes.push({ type: 'text', x: 4, y: y + 28, text: cut(`кімната ${room}`, 13), kind: 'plain' });
     for (const item of bookings.filter(booking => booking.roomId === room)) {
       const clash = conflicts.includes(item.id);
       bar(item, y, clash ? 'alert' : 'plain', `${cut(item.id, 16)}${clash ? ' конфлікт' : ''}`);
     }
-    if (room === wanted.roomId) bar(wanted, y + LANE, 'main', `запит: ${cut(say(answer), 24)}`);
+    if (room === wanted.roomId) {
+      if (gap) {
+        bar({ start: wanted.start - gap, end: wanted.start }, y + LANE, 'soft', '');
+        bar({ start: wanted.end, end: wanted.end + gap }, y + LANE, 'soft', '');
+      }
+      bar(wanted, y + LANE, 'main', `запит: ${cut(say(answer), 24)}`);
+      if (gap) {
+        for (const item of bookings.filter(booking => booking.roomId === room && freeBetween(wanted, booking) !== null)) {
+          intrusion(Math.max(item.start, wanted.start - gap), Math.min(item.end, wanted.start), y);
+          intrusion(Math.max(item.start, wanted.end), Math.min(item.end, wanted.end + gap), y);
+        }
+      }
+    }
   });
-  return { width: WIDTH, height, title: cut(`Розклад: запит і наявні бронювання, відповідь ${say(answer)}`, 80), shapes };
+  return {
+    width: WIDTH, height, title: cut(`Розклад: запит і наявні бронювання, відповідь ${say(answer)}`, 80), shapes,
+    ...(gap ? { notes: gapNotes(wanted, bookings, minutes) } : {})
+  };
 }

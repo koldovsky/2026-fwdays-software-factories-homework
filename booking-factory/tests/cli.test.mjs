@@ -6,13 +6,13 @@ import { describe, test } from 'node:test';
 import { runDemo } from '../lib/check.mjs';
 import { controlDigest, factoryDigest } from '../lib/control.mjs';
 import {
-  DEFECTIVE, FIXED, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip, json, put, putJson,
+  DEFECTIVE, FIXED, HOLDOUT, failedBy, WAIVE, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip, json, put, putJson,
   read, releaseHost, replaceOnce, renew
 } from './helpers.mjs';
 
 const DRILL_IDS = ['BASE', 'D01', 'D02', 'D03', 'D04', 'D05a', 'D05b', 'D06', 'D07a', 'D07b', 'D08', 'D09', 'D10', 'D11',
-  'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D22', 'D23', 'D30', 'D34', 'D35', 'D37', 'D38', 'D39',
-  'D41a', 'D41b', 'D41c', 'D51', 'D52', 'D54', 'BASE-C', 'D43', 'D44', 'D45', 'D46', 'D47'];
+  'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D22', 'D23', 'D24', 'D25', 'D26', 'D27', 'D29', 'D30', 'D34', 'D35',
+  'D37', 'D38', 'D39', 'D41a', 'D41b', 'D41c', 'D50', 'D51', 'D52', 'D54', 'D53', 'BASE-C', 'D43', 'D44', 'D45', 'D46', 'D47'];
 
 describe('usage', () => {
   const wrong = [
@@ -43,8 +43,8 @@ describe('verdicts and exit codes', () => {
     assert.equal(json(join(root, 'permits', 'approval.json')).approvedBy, 'Owner');
     const after = cli(root, ['demo']);
     assert.equal(after.code, 0, after.out);
-    assert.match(after.out, /^REJECTED\s+COUNTEREXAMPLE\s+candidate [0-9a-f]{12}\s+control [0-9a-f]{12}\s+public 4\/4\s+holdout 23\/24\s+H04$/m);
-    assert.match(after.out, /^ACCEPTED\s+-\s+candidate [0-9a-f]{12}\s+control [0-9a-f]{12}\s+public 4\/4\s+holdout 24\/24$/m);
+    assert.match(after.out, new RegExp(`^REJECTED\\s+COUNTEREXAMPLE\\s+candidate [0-9a-f]{12}\\s+control [0-9a-f]{12}\\s+public 4/4\\s+holdout ${HOLDOUT - failedBy('defective').length}/${HOLDOUT}\\s+${failedBy('defective').join('\\s+')}$`, 'm'));
+    assert.match(after.out, new RegExp(`^ACCEPTED\\s+-\\s+candidate [0-9a-f]{12}\\s+control [0-9a-f]{12}\\s+public 4/4\\s+holdout ${HOLDOUT}/${HOLDOUT}$`, 'm'));
     assert.ok(after.out.includes(controlDigest(root)));
   });
 
@@ -62,7 +62,7 @@ describe('verdicts and exit codes', () => {
     assert.equal(cli(root, ['approve', '--factory', '--by', 'Owner']).code, 0);
     assert.equal(json(join(root, 'permits', 'factory-approval.json')).factoryDigest, factoryDigest(root));
     const { report, reportPath } = await check(root, FIXED);
-    assert.equal(cli(root, ['allow', report.candidateDigest, '--by', 'Owner']).code, 0);
+    assert.equal(cli(root, ['allow', report.candidateDigest, '--by', 'Owner', ...WAIVE]).code, 0);
     return { root, report, reportPath };
   }
 
@@ -124,7 +124,7 @@ describe('verdicts and exit codes', () => {
   test('qualify: 0 passed, 1 failed', async () => {
     const root = await copyFactory();
     assert.equal(cli(root, ['qualify']).code, 0);
-    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H08"]', '"failedChecks": ["H04"]');
+    replaceOnce(join(root, 'pack', 'versions.json'), JSON.stringify(failedBy('wrong-order')).replaceAll(',', ', '), '["H04"]');
     assert.equal(cli(root, ['approve', '--by', 'Owner']).code, 0);
     const failed = cli(root, ['qualify']);
     assert.equal(failed.code, 1);
@@ -143,7 +143,7 @@ describe('drills and evidence', () => {
       const root = await copyFactory();
       const { code, out, err } = cli(root, ['evidence'], { env: dockerEnv() });
       assert.equal(code, 0, out + err);
-      assert.match(out, /passed 42 of 42, not run here 0/);
+      assert.match(out, /passed 49 of 49, not run here 0/);
       assert.match(out, /^defective-py \(python\) +expected COUNTEREXAMPLE +observed COUNTEREXAMPLE +repeats 3, differing 0$/m);
       assert.match(out, /^fixed-py \(python\) +expected ACCEPTED +observed ACCEPTED +repeats 3, differing 0$/m);
       assert.deepEqual(readdirSync(join(root, 'proof')).sort(), PUBLISHED);
@@ -151,7 +151,7 @@ describe('drills and evidence', () => {
       assert.equal(Object.keys(drills)[0], 'summary');
       assert.deepEqual(drills.drills.map(drill => drill.id), DRILL_IDS);
       assert.deepEqual(drills.drills.filter(drill => drill.status !== 'pass'), []);
-      assert.equal(new Set(drills.drills.map(drill => drill.id.replace(/[a-z]$/, '')).filter(id => !id.startsWith('BASE'))).size, 36);
+      assert.equal(new Set(drills.drills.map(drill => drill.id.replace(/[a-z]$/, '')).filter(id => !id.startsWith('BASE'))).size, 43);
       // D54's control: with the recount call removed, the same page is allowed.
       assert.deepEqual(drills.drills.find(drill => drill.id === 'D54').without, { observed: 'ALLOWED' });
       assert.ok(JSON.stringify(drills.summary).length < 2000);
@@ -162,7 +162,7 @@ describe('drills and evidence', () => {
       const published = proofFiles(root);
       const without = cli(root, ['evidence']);
       assert.equal(without.code, 0, without.out + without.err);
-      assert.match(without.out, /passed 37 of 42, not run here 5/);
+      assert.match(without.out, /passed 44 of 49, not run here 5/);
       assert.ok(without.out.includes(`\n${NOT_HERE}\nKEPT: the published results of these files\n`), without.out);
       assert.deepEqual(proofFiles(root), published);
     });
@@ -172,7 +172,7 @@ describe('drills and evidence', () => {
     for (const name of PUBLISHED) put(join(root, 'proof', name), '{}');
     const { code, out, err } = cli(root, ['evidence']);
     assert.equal(code, 1, out + err);
-    assert.match(out, /passed 37 of 42, not run here 5/);
+    assert.match(out, /passed 44 of 49, not run here 5/);
     for (const id of ['BASE-C', 'D43', 'D44', 'D46', 'D47']) assert.match(out, new RegExp(`^${id} .* observed ISOLATION_UNAVAILABLE  NOT RUN HERE$`, 'm'));
     assert.match(out, /^D45 .*ISOLATION_UNAVAILABLE  pass$/m);
     assert.match(out, /^defective-py \(python\) +expected COUNTEREXAMPLE +NOT RUN HERE$/m);
@@ -190,7 +190,7 @@ describe('drills and evidence', () => {
     const { results } = await runDemo(root);
     for (const result of results) putJson(join(proof, `demo-${result.version}.json`), result.report);
     putJson(join(proof, 'drills.json'), {
-      controlDigest: controlDigest(root), factoryDigest: factoryDigest(root), passed: 42, failed: 0, notRun: 0, total: 42,
+      controlDigest: controlDigest(root), factoryDigest: factoryDigest(root), passed: 49, failed: 0, notRun: 0, total: 49,
       drills: DRILL_IDS.map(id => ({ id, principles: [], fault: 'f', expected: 'ACCEPTED', observed: 'ACCEPTED', status: 'pass', without: null }))
     });
     changeJson(join(proof, 'qualification.json'), record => {

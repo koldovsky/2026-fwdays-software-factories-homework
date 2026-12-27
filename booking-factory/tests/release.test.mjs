@@ -9,7 +9,7 @@ import { rehearse } from '../lib/executor.mjs';
 import { qualify } from '../lib/qualify.mjs';
 import { allowRelease } from '../lib/release.mjs';
 import {
-  DEFECTIVE, FIXED, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged, releaseHost
+  DEFECTIVE, FIXED, HOLDOUT, WAIVED, failedBy, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged, releaseHost
 } from './helpers.mjs';
 
 const permit = root => join(root, 'permits', 'release.json');
@@ -48,7 +48,7 @@ describe('a release', () => {
     assert.equal(saved.report, report.runId);
     assert.equal(saved.allowedBy, 'Owner');
     assert.equal(saved.recheck.verdict, 'ACCEPTED');
-    assert.deepEqual(saved.recheck.groups.map(group => [group.name, group.passed]), [['public', 4], ['holdout', 24]]);
+    assert.deepEqual(saved.recheck.groups.map(group => [group.name, group.passed]), [['public', 4], ['holdout', HOLDOUT]]);
     assert.equal(saved.stages.at(-1).stage, 'release');
     assert.ok(saved.releasedAt >= saved.startedAt);
   });
@@ -192,7 +192,7 @@ describe('a release', () => {
   test('allow refuses a short digest or an empty name', async () => {
     const root = await copyFactory();
     for (const [candidateDigest, by] of [['abc', 'Owner'], ['a'.repeat(64), ''], [undefined, 'Owner']]) {
-      await assert.rejects(allowRelease(root, { candidateDigest, by }), { reason: 'PERMISSION_INVALID' });
+      await assert.rejects(allowRelease(root, { candidateDigest, by, waived: WAIVED }), { reason: 'PERMISSION_INVALID' });
     }
     assert.ok(!existsSync(permit(root)));
   });
@@ -230,7 +230,7 @@ describe('a release', () => {
     const { root, reportPath } = await allowed();
     put(join(root, 'STOP'), '');
     await refused(root, reportPath, 'STOPPED');
-    await assert.rejects(allowRelease(root, { candidateDigest: 'a'.repeat(64), by: 'Owner' }), { reason: 'STOPPED' });
+    await assert.rejects(allowRelease(root, { candidateDigest: 'a'.repeat(64), by: 'Owner', waived: WAIVED }), { reason: 'STOPPED' });
   });
 
   // Right answers where it is first checked, another behaviour under runs/release/.
@@ -324,8 +324,9 @@ describe('qualification', () => {
     assert.equal(saved.factoryDigest, factoryDigest(root));
     // Without Docker the versions of the second adapter are listed as not run, never as observed.
     assert.deepEqual(saved.versions.map(v => [v.name, v.observed.length, v.observed[0]?.reason, v.observed[0]?.failedChecks, v.differing, v.status]), [
-      ['defective', 3, 'COUNTEREXAMPLE', ['H04'], 0, undefined], ['fixed', 3, null, [], 0, undefined],
-      ['wrong-order', 3, 'COUNTEREXAMPLE', ['H08'], 0, undefined], ['added-import', 3, 'STRUCTURE_VIOLATION', [], 0, undefined],
+      ['defective', 3, 'COUNTEREXAMPLE', failedBy('defective'), 0, undefined], ['fixed', 3, null, [], 0, undefined],
+      ['wrong-order', 3, 'COUNTEREXAMPLE', failedBy('wrong-order'), 0, undefined], ['added-import', 3, 'STRUCTURE_VIOLATION', [], 0, undefined],
+      ['first-release', 3, 'COUNTEREXAMPLE', failedBy('first-release'), 0, undefined],
       ['defective-py', 0, undefined, undefined, 0, 'not-run-here'], ['fixed-py', 0, undefined, undefined, 0, 'not-run-here']
     ]);
   });
@@ -370,7 +371,7 @@ function judged_(options) {
     const saved = json(qualification(root));
     assert.equal(saved.passed, false);
     assert.deepEqual(saved.versions.map(v => [v.name, v.differing]),
-      [['defective', 0], ['fixed', 1], ['wrong-order', 0], ['added-import', 0], ['defective-py', 0], ['fixed-py', 0]]);
+      [['defective', 0], ['fixed', 1], ['wrong-order', 0], ['added-import', 0], ['first-release', 0], ['defective-py', 0], ['fixed-py', 0]]);
     const fresh = await check(root, FIXED);
     await allowPaged(root, { candidateDigest: fresh.report.candidateDigest, by: 'Owner' });
     await refused(root, fresh.reportPath, 'QUALIFICATION_FAILED');
@@ -386,26 +387,26 @@ function judged_(options) {
         from: 'fixed', edit: { path: 'booking.mjs', find: 'conflictIds = [])', replace: "conflictIds = ['z'])" }
       });
     });
-    // Three versions reach the judge first (the added import does not, and Python does not run without
-    // Docker): call 10 is the second check of the new one.
+    // Four versions reach the judge first (the added import does not, and Python does not run without
+    // Docker): call 13, counted from zero, is the second check of the new one.
     replaceOnce(join(root, 'pack', 'checker.mjs'), 'export function judge(options) {\n  return judgeCases(',
       `let calls = 0;
 export function judge(options) {
   const judged = judged_(options);
-  if (calls++ === 10) judged.groups[0].failed.reverse();
+  if (calls++ === 13) judged.groups[0].failed.reverse();
   return judged;
 }
 function judged_(options) {
   return judgeCases(`);
     await renew(root);
     const saved = json(qualification(root));
-    assert.deepEqual(saved.versions.map(v => v.differing), [0, 0, 0, 0, 0, 0, 1]);
+    assert.deepEqual(saved.versions.map(v => v.differing), [0, 0, 0, 0, 0, 0, 0, 1]);
     assert.equal(saved.passed, false);
   });
 
   test('a wrong expected verdict fails it', async () => {
     const root = await copyFactory('bare');
-    replaceOnce(join(root, 'pack', 'versions.json'), '"failedChecks": ["H08"]', '"failedChecks": ["H04"]');
+    replaceOnce(join(root, 'pack', 'versions.json'), JSON.stringify(failedBy('wrong-order')).replaceAll(',', ', '), '["H04"]');
     await approve(root);
     await fails(root);
   });
@@ -446,7 +447,7 @@ describe('the policy takes only untrustedInput: true', () => {
       assert.equal(checked.report.verdict, 'NOT_EARNED');
       assert.equal(checked.report.reason, 'CONTROL_PACKAGE_INVALID');
       await assert.rejects(qualify(root), expected);
-      await assert.rejects(allowRelease(root, { candidateDigest: report.candidateDigest, by: 'Owner' }), expected);
+      await assert.rejects(allowRelease(root, { candidateDigest: report.candidateDigest, by: 'Owner', waived: WAIVED }), expected);
       await assert.rejects(releaseHost(root, reportPath), expected);
       const paid = await series(root, [launchOf(FIXED)]);
       assert.equal(paid.refusal?.reason, 'CONTROL_PACKAGE_INVALID');

@@ -93,6 +93,9 @@ export function stageProblem(report) {
   return missing.length || passed.size < stages.length ? `no passed stage record for: ${missing.join(', ') || 'a failed stage'}` : null;
 }
 
+// The version of the requirement a record was made under; a record without one is of version 1.
+export const versionOf = record => record.requirementVersion ?? 1;
+
 export function newReport({ role, runId = randomUUID() }) {
   return {
     schema: 1, runId, requirement: null, node: process.version, role,
@@ -182,7 +185,10 @@ export async function checkCandidate({ root, source, role, dir = 'check', contai
     if (!editablePaths) throw new Refusal('ADAPTER_NOT_SUPPORTED', 'the policy does not name this adapter');
     const box = containerOf(policy, other ? contained ?? {} : contained, adapter);
     if (other && !box) throw new Refusal('ISOLATION_UNAVAILABLE', 'this adapter runs in a container only');
-    Object.assign(report, { requirement: policy.requirement, controlDigest: control.controlDigest, isolation: box ? 'container' : 'node-permission' });
+    Object.assign(report, {
+      requirement: policy.requirement, requirementVersion: policy.requirementVersion, controlDigest: control.controlDigest,
+      isolation: box ? 'container' : 'node-permission'
+    });
     if (other) report.adapter = adapter;
     if (box) {
       // The candidate runs on what the image holds; the Node.js of the report is the controller's.
