@@ -6,12 +6,12 @@
 Усі шляхи нижче — від кореня цього репозиторію. Контрольні досліди запускає `python3 factory/test_factory.py`, назва тесту вказана в доказі.
 
 ## 1. Намір
-- 1.1 | 2 | factory/test_factory.py, test_1_1_changed_task_voids_approval: після зміни вимоги старе погодження не діє. Погодження: factory/control/approval.json
-- 1.2 | 2 | factory/test_factory.py, test_1_2_requirement_without_check_is_refused: без перевірки для R4 запуск не починається
+- 1.1 | 2 | Після зміни вимоги старе погодження не діє: контролер зупиняється з повідомленням «після погодження змінено: task». Тест test_1_1_changed_task_voids_approval: https://github.com/olgaitlt/release-guard-factory/blob/0db78abd370995846eaa48480f838ecba837fd23/factory/test_factory.py#L51-L56 · Погодження з відбитками: https://github.com/olgaitlt/release-guard-factory/blob/0db78abd370995846eaa48480f838ecba837fd23/factory/control/approval.json
+- 1.2 | 2 | Якщо забрати перевірки для R4, запуск не починається: «вимоги без перевірки: R4». Тест test_1_2_requirement_without_check_is_refused: https://github.com/olgaitlt/release-guard-factory/blob/0db78abd370995846eaa48480f838ecba837fd23/factory/test_factory.py#L65-L70
 - 1.3 | 0 |
 
 ## 2. Контекст
-- 2.1 | 1 | factory/README.md: вимога, правила й команди в Git, перевірка відтворюється з чистого клону. Рішення щодо меж описано коротко, окремих записів рішень немає
+- 2.1 | 1 | Вимога, правила й команди зберігаються в Git: https://github.com/olgaitlt/release-guard-factory/blob/0db78abd370995846eaa48480f838ecba837fd23/factory/README.md · З чистого клону коміту 0db78ab повторено перевірки без моделі: стара версія REJECTED 7/11, нова ACCEPTED 11/11, 12 із 12 тестів пройшли. Окремих записів архітектурних рішень немає
 - 2.2 | 1 | factory/config.json, поле context: агент отримує задачу, файл для зміни та два файли даних. Межу розміру контексту не перевіряли
 - 2.3 | 1 | factory/store/runs/20261227-181811-6d5d42/report.json: стан зберігається у файлах. Відновлення перерваного запуску не реалізовано
 - 2.4 | 0 |
