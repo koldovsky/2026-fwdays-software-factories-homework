@@ -1,23 +1,26 @@
 {
   "schema": 1,
   "requirement": "BOOK-01",
-  "controlDigest": "c36423ea0256902ddd005b367827715f01f491722aef934c07d7740fe9c39f6b",
+  "controlDigest": "6262ce44e8a74d61b05922a4c5ca835919689182146e6fbc7949fc8c2daffb68",
   "files": {
-    "lib/check.mjs": "c9f1e10be39d475009a1e1dfcc2a9b360b582da3cb0d42dd77e647fc347587cd",
-    "lib/control.mjs": "962bc90d689eab40fa78a773680a0ba9c3b28fede1578c544ccd39a018013e8a",
-    "lib/json-cases.mjs": "1db1a2aef274534add79212e57c20890b5d374c4c607e8e5ba2eea5993a1de90",
-    "pack/checker.mjs": "756ca7bfe73cffb6a127773ce102622e5aa989cf7b1bbd3a04dab74e613e450a",
+    "lib/check.mjs": "6cfe1ade85306580cd025fe2a5e1153f39d3e12263c196dff7e7071bb6e09b43",
+    "lib/control.mjs": "479d493d7f23a220569f09ccd6959deddec2c7e58ea20861fd0fb48b8226d973",
+    "lib/isolation.mjs": "991665b658f087a2b90319127701266eeb99fcd1f3cfe3a98ace475c841831be",
+    "lib/json-cases.mjs": "a8327a68c969441ddbddabc0e9e0dd7f5269cd9a29deb4f821bd4fe3a7a75e70",
+    "pack/checker.mjs": "b8e3ad12dd60b47602184c2decae1b6696343a391a245b26f0a97440cfcccd5b",
     "pack/drills.mjs": "7f59c4c6f43dbd5d8a955907f61f72d644341038b5c9bd7b41e8de06cd52a818",
     "pack/holdout-cases.json": "50bac4820a695c9f43518ae647fb1d717724bab59787d9d47eba38854c1ff400",
-    "pack/policy.json": "8147e2fd939ea44500fa827b33f0c44b3b31721c2aa80a646a15aea2b68d62a4",
+    "pack/policy.json": "ec342914209f031fab110738dbf282023cfc9907804183e316d94b821f19a0da",
     "pack/target/booking.mjs": "2f7e0f7eaaa64dce248c9e898d0edb6a8def6a2f6945140e2cd5484feec3ca4d",
     "pack/target/public-cases.json": "db6ccc6eae916fb93e23208ee41db48c1152c8507998514431333b6741df4c4b",
     "pack/target/task.md": "ea54d0cd99f07c78f8a16fbd47552d00f3e8719575a427536c503274b8ae3735",
-    "pack/versions.json": "275d99b38fca4c5e7e40a45e3b73d87da99b2a4399afae8f05c7da0d8d1086fc",
+    "pack/versions.json": "2a8b4a90e19f462677a83e3bd3612d2e534ab71d5a873b0444b067309427baa1",
+    "pack/versions/defective-py/booking.py": "d1d5a421f4599a610ef49365571dca2e8e74e0858ad7ead8dd24fdc10d8ba99a",
     "pack/versions/defective/booking.mjs": "8ee2c980083ea458ad06fdab9840c203c865f7b3b2c1ac155ccf5b6766c1f85f",
+    "pack/versions/fixed-py/booking.py": "53961fd2eadb22d97a34716406e9b7ebfce2d5756bff0fcbcf92caf88004da6e",
     "pack/versions/fixed/booking.mjs": "0dca31b0562b82dba079167f344cfba90e140d8e62cdee116c7e49f00a9dc90d",
-    "pack/view.mjs": "2b3f597c82a95026d6a76f76a7dd8bcfc9e1c945f99e6a24e735264c00be0185"
+    "pack/view.mjs": "1d7fdc84f0299c92bda8808cff854b50559faab0f45f023aa6724c6d5dcabfd4"
   },
   "approvedBy": "vitalii",
-  "approvedAt": "2026-12-27T11:30:57.681Z"
+  "approvedAt": "2026-12-27T19:04:45.901Z"
 }
