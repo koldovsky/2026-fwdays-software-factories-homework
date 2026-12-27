@@ -55,7 +55,7 @@ public interface ICandidateVerifier
 {
     Task<VerificationReport> VerifyAsync(LocalRepository repository, VerificationRequest request,
         CancellationToken token = default);
-    // Runs the project's commands on a commit of any Git repository, in a fresh clone under the data directory.
+    // Checks a commit using project commands in a new clone or by reading planning documents from Git.
     Task<VerificationReport> VerifyCommitAsync(string repository, string dataDirectory, VerificationRequest request,
         CancellationToken token = default);
     // The project command that ended a failed check, read from intact evidence. Null when there is none.
@@ -71,13 +71,21 @@ public sealed record CheckVersions(string RequirementsVersion, string CheckerVer
     public static CheckVersions Kbd01PublicV1 { get; } = new("kbd-01-public/v1", "kbd-01-utf8/v1");
     // The commands themselves belong to the project settings version recorded beside this label.
     public static CheckVersions ProjectCommandsV1 { get; } = new("project-settings/v1", "exit-code/v1");
+    public static CheckVersions SpecificationV1 { get; } = new("project-brief/v1", "specification/v1");
+    public static CheckVersions TaskListV1 { get; } = new("approved-specification/v1", "task-list/v1");
     public static CheckVersions ProjectCommands(string? holdoutVersion) => holdoutVersion == null
         ? ProjectCommandsV1 : new("project-settings/v1", $"exit-code/v1+holdout/v1/{holdoutVersion}");
 }
 
+// BaseSha tracks the integration base. The approved specification stays fixed across later merges.
+public sealed record PlanningInputs(string BaseSha, string? SpecificationSha = null);
+
 public sealed record VerificationRequest(Guid ProjectId, Guid TaskId, Guid AttemptId,
     Guid ConfigurationVersionId, string CandidateSha, CheckVersions Versions)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlanningInputs? Plan { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CheckCommands? Commands { get; init; }
 

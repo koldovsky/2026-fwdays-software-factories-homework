@@ -26,8 +26,8 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
     public Task<VerificationReport> VerifyCommitAsync(string repository, string dataDirectory,
         VerificationRequest request, CancellationToken token)
     {
-        if (request.Commands == null)
-            throw new InvalidOperationException("Only project commands judge a commit outside a task worktree.");
+        if (request.Commands == null && request.Plan == null)
+            throw new InvalidOperationException("A commit needs project commands or a document check.");
         return VerifyAsync(Path.GetFullPath(dataDirectory), repository, null, request, token);
     }
 
@@ -41,7 +41,16 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
             : request.HoldoutVersion != null || request.Versions == CheckVersions.ProjectCommandsV1)
             throw new InvalidOperationException("Project commands and their checker version go together.");
         ISyntheticCheck? check = null;
-        if (request.Commands == null && !installed.TryGetValue(request.Versions, out check))
+        if (request.Plan is { } plan)
+        {
+            RequireCommitId(plan.BaseSha);
+            if (plan.SpecificationSha != null)
+                RequireCommitId(plan.SpecificationSha);
+            var expected = plan.SpecificationSha == null ? CheckVersions.SpecificationV1 : CheckVersions.TaskListV1;
+            if (request.Commands != null || request.Versions != expected)
+                throw new InvalidOperationException("Unknown planning check.");
+        }
+        else if (request.Commands == null && !installed.TryGetValue(request.Versions, out check))
             throw new InvalidOperationException("No checker registered for the captured versions.");
 
         if (await FindAsync(request.AttemptId, token) is { } existing)
@@ -60,7 +69,9 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
         CheckResult result;
         try
         {
-            if (request.Commands is { } commands)
+            if (request.Plan != null)
+                result = await PlanCheck.RunAsync(source, request, token);
+            else if (request.Commands is { } commands)
             {
                 // A separate clone: project commands leave packages and build output behind.
                 var (sha, checksResult) = await projectCheck.RunAsync(source, request.CandidateSha, commands,

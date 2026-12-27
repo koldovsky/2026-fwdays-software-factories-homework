@@ -574,6 +574,7 @@ The [panel endpoints](src/Factory.Api/PanelApi.cs) serve task evidence. The task
 | `/tasks/{id}/activity/{runId}` | Recent author or reviewer activity, excluding private drafting |
 | `/tasks/{id}/diff/{number}` | Recorded commit range and a bounded patch for that attempt |
 | `/tasks/{id}/checks/{number}` | Commands, output and public holdout results. Use 0 for the baseline |
+| `/tasks/{id}/plan/{number}` | The specification and, for a task list, its ordered tasks at the checked commit of a passing attempt |
 | `/tasks/{id}/draft/{questionId}` | Private scripts for that open holdout approval only |
 
 Run the [panel tests](tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) with disposable PostgreSQL after building.
@@ -611,6 +612,38 @@ After building the panel and solution, run the [classification tests](tests/Fact
 
 ```powershell
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Classification_"
+```
+
+## Plan a new project
+
+Start with a Git repository containing at least one commit. No application, setup script or project checks are needed for planning. In **Add project** select **Plan a new project before coding**. Supply the description, statement of work and stack. Choose the architect's provider under **Author**. The other provider reviews the plan. Projects without a brief keep the existing manual workflow.
+
+Registration saves the brief without starting agents. Use **New task → Write the specification** when ready to share it. The architect uses the High model when configured. On a live controller, starting the specification, approving it and requesting changes can all trigger paid runs with your permissions.
+
+1. Inspect the checked specification, acceptance criteria, diff and AI review. **Reject** with a comment to get a new commit, checks and review. The previous question cannot approve the replacement.
+2. **Approve and start task list** merges the specification locally. The controller queues a second planning task using that specification. Open **Write the task list** on the board and check each task's instructions, dependencies, coverage, complexity and risk against the approved specification.
+3. **Approve task list** merges that document. Planning ends here. No coding tasks are created. Manual code requests need both merges and project checks. If you stop a planning task, use **New task** to restart the missing document.
+
+For the API, include these fields alongside the usual repository, name and base in `POST /projects`.
+
+```json
+{
+  "brief": {
+    "description": "A keyboard converter",
+    "statementOfWork": "Convert mistyped words. Preserve correctly typed words and spaces.",
+    "stack": "Python"
+  },
+  "agent": "claude-code",
+  "review": { "agent": "codex" }
+}
+```
+
+Send `{"projectId":"<id>","kind":"Specification"}` to `POST /tasks`. Use the usual [task answers](#take-a-task-to-a-verified-commit) for each document. Find the automatically created `TaskList` in `GET /tasks`. You can explicitly start `TaskList` only to replace a stopped list. The [formats](src/Factory.Module.Workflow/Features/Tasks/Planning.cs) and [checks](src/Factory.Module.Verification/Features/PlanCheck.cs) are independent of the project's stack.
+
+**Offline proof.** Build the panel and solution and start the [temporary panel](#open-factory-control-room). Use the printed repository path, base and checks with the example brief above. Reject the first specification with “Preserve spaces too.” The scripted revision adds spaces. Approve it, reject the task list with “Test mixed input”, then approve the revision. The stand-ins replay fixed examples and cannot assess arbitrary requests. Stop the rehearsal with Enter. To exercise the same workflow and failing document checks on disposable PostgreSQL, run this separately.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Planning_"
 ```
 
 ## Take a task to a verified commit

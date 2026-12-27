@@ -11,6 +11,37 @@ type Report = {
 }
 const tabs = { Activity, Diff: FileDiff, Checks: ListChecks, Review: MessagesSquare, Cost: Wallet }
 
+type Plan = {
+  commitSha: string,
+  specification: { requirements: { id: string, text: string, criteria: { id: string, text: string }[] }[] },
+  list?: { tasks: { id: string, title: string, instructions: string, dependsOn: string[], criteria: string[],
+    complexity: string, risk: string }[] }
+}
+
+function DocumentPreview({ path }: { path: string }) {
+  const { data, error } = useRead<Plan>(path)
+  if (!data) return <p>{error ?? "Reading the checked commit…"}</p>
+  const requirements = data.specification.requirements
+  const entries = data.list?.tasks
+  return <div className="plan">
+    <h3>{entries ? "Task list" : "Specification"} · {short(data.commitSha)}</h3>
+    {entries?.map(item => <article key={item.id}>
+      <strong>{item.id} · {item.title}</strong>
+      <p>{item.instructions}</p>
+      <small>{item.complexity} complexity · {item.risk} risk · {item.dependsOn.length ?
+        "After " + item.dependsOn.join(", ") : "No dependencies"}</small>
+      <small>Criteria · {item.criteria.join(", ") || "None"}</small>
+    </article>)}
+    <details open={!entries}>
+      <summary>{entries ? "Approved specification" : "Requirements and acceptance criteria"}</summary>
+      {requirements.map(r => <article key={r.id}>
+        <strong>{r.id} · {r.text}</strong>
+        {r.criteria.map(c => <p key={c.id}>{c.id} · {c.text}</p>)}
+      </article>)}
+    </details>
+  </div>
+}
+
 function Decision({ task, question, update }: { task: Task, question: Question, update: () => void }) {
   const [comment, setComment] = useState("")
   const [inspect, setInspect] = useState(false)
@@ -44,7 +75,9 @@ function Decision({ task, question, update }: { task: Task, question: Question, 
       <button key={value} className={i === 0 ? "primary" : value === "Stop" ? "stop" : ""}
         disabled={busy || (value === "Approve" && privateDraft && (!inspect || !draft.data))}
         onClick={() => answer(value)}>{value === "Approve" && <Check/>}
-        {value === "DropFailing" ? "Save passing checks only" : value === "Approve" && task.kind === "Code" ? "Approve merge" : value}
+        {value === "DropFailing" ? "Save passing checks only" : value === "Approve" && task.kind === "Specification" ?
+          "Approve and start task list" : value === "Approve" && task.kind === "TaskList" ? "Approve task list" :
+          value === "Approve" && task.kind === "Code" ? "Approve merge" : value}
       </button>)}</div>
   </section>
 }
@@ -133,7 +166,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
   }
   return <div className="workspace">
     {(error || problem) && <div role="alert">{error || problem}</div>}
-    <div className="row meta"><small>{project?.name ?? "Archived project"} · {task.kind} · {date(task.createdAt)}</small>
+    <div className="row meta"><small>{project?.name ?? "Archived project"} · {words(task.kind)} · {date(task.createdAt)}</small>
       {live && task.stage !== "Merge" && <button className="stop" disabled={stopping} onClick={cancel}><Square/>Stop task</button>}
     </div>
     <h2>{title.slice(0,120)}{title.length > 120 && "…"}</h2>
@@ -144,7 +177,9 @@ export function Workspace({ id, project, refresh, update }: Props) {
       {task.holdoutTaskId && <span>Private tests attached</span>}
     </div>
     {task.text && <details className="request"><summary>Full request</summary><p>{task.text}</p></details>}
-    {task.question && (attempt !== last && tab !== "Cost" ?
+    {(task.kind === "Specification" || task.kind === "TaskList") && attempt?.verdict === "Passed" &&
+      <DocumentPreview key={attempt.commitSha} path={root + "/plan/" + attempt.number}/>}
+    {task.question && (attempt !== last ?
       <button onClick={() => select(0)}>Return to latest attempt to answer</button> :
       <Decision key={task.question.questionId} question={task.question} task={task} update={update}/>)}
     <nav>{Object.entries(tabs).map(([name, Icon]) => <button key={name}

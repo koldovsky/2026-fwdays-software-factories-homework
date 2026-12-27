@@ -22,6 +22,7 @@ internal static class PanelApi
         api.MapGet("/tasks/{taskId:guid}/activity/{runId:guid}", ActivityAsync);
         api.MapGet("/tasks/{taskId:guid}/diff/{number:int}", DiffAsync);
         api.MapGet("/tasks/{taskId:guid}/checks/{number:int}", ChecksAsync);
+        api.MapGet("/tasks/{taskId:guid}/plan/{number:int}", PlanAsync);
         api.MapGet("/tasks/{taskId:guid}/draft/{questionId:guid}",
             async (Guid taskId, Guid questionId, IFactoryTasks tasks, CancellationToken token) =>
                 await tasks.InspectDraftAsync(taskId, questionId, token) is { } draft
@@ -46,6 +47,34 @@ internal static class PanelApi
             !task.Attempts.Any(a => a.MergeOf == null && a.RunId == runId || a.Reviews.Any(r => r.RunId == runId))))
             return Results.NotFound();
         return Results.Json(await runs.ActivityAsync(runId, token), Json);
+    }
+
+    private static async Task<IResult> PlanAsync(Guid taskId, int number, IFactoryTasks tasks, CancellationToken token)
+    {
+        var task = await tasks.GetAsync(taskId, token);
+        var attempt = task?.Attempts.SingleOrDefault(a => a.Number == number);
+        if (task?.CandidateRepository == null || task.Kind is not (TaskKind.Specification or TaskKind.TaskList) ||
+            attempt is not { CommitSha: { } sha, Verdict: "Passed" })
+            return Results.NotFound();
+        try
+        {
+            LocalRepository.RequireCommitId(sha);
+            async Task<JsonElement> ReadAsync(string file)
+            {
+                var content = await LocalRepository.GitAsync(task.CandidateRepository, token,
+                    "cat-file", "blob", $"{sha}:{file}");
+                return JsonSerializer.Deserialize<JsonElement>(content.TrimStart('\uFEFF'));
+            }
+            return Results.Json(new
+            {
+                commitSha = sha, specification = await ReadAsync("factory-spec.json"),
+                list = task.Kind == TaskKind.TaskList ? await ReadAsync("factory-tasks.json") : (JsonElement?)null
+            }, Json);
+        }
+        catch (Exception error) when (error is IOException or TimeoutException or UnauthorizedAccessException or JsonException)
+        {
+            return Results.Problem("Could not read the checked planning documents.");
+        }
     }
 
     private static async Task<IResult> DiffAsync(Guid taskId, int number, IFactoryTasks tasks, CancellationToken token)

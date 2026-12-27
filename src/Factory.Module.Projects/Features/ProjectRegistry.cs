@@ -38,6 +38,8 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
         Validate(settings);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var current = await LockForEditAsync(projectId, expectedVersionId, cancellationToken);
+        if (settings.Source?.Brief != current.Settings.Source?.Brief)
+            throw new ArgumentException("The initial project brief is fixed at registration.");
         if (settings == current.Settings)
             return current;
 
@@ -119,6 +121,14 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
             throw new ArgumentException("Project commands need a source, and only they use one.", nameof(settings));
         if (settings.Source is { } source)
             Validate(source);
+        if (settings.Source?.Brief is { } brief)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(brief.Description);
+            ArgumentException.ThrowIfNullOrWhiteSpace(brief.StatementOfWork);
+            ArgumentException.ThrowIfNullOrWhiteSpace(brief.Stack);
+            if (settings.Agent?.Review == null)
+                throw new ArgumentException("Planning requires a reviewer from another provider.");
+        }
         if (settings.Agent is { } agent)
         {
             // Both become command-line values, so neither may look like an option or hold a space.

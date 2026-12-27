@@ -58,7 +58,7 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
                     break;
                 }
                 // The commit, the settings and both versions are fixed here, before anything judges it.
-                var versions = CheckVersions.ProjectCommands(task.HoldoutVersion);
+                var versions = task.Versions();
                 attempt.VerificationVersionId = current.VersionId;
                 attempt.RequirementsVersion = versions.RequirementsVersion;
                 attempt.CheckerVersion = versions.CheckerVersion;
@@ -111,11 +111,14 @@ internal sealed class TaskCheckedHandler(ICandidateVerifier verifier, IProjectRe
             var current = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);
             if (current == null)
                 task.Ask(TaskQuestionKind.Check, "Project unavailable. Restore the project and retry, or stop?");
-            else if (current.Settings.Agent?.Review == null)
+            else if (current.Settings.Agent?.Review == null && task.Kind == TaskKind.Code)
                 task.ReadyToMerge();
             else
                 task.Stage = TaskStage.AiReview;
         }
+        else if (task.Kind is TaskKind.Specification or TaskKind.TaskList)
+            task.NextAttempt(attempt.CommitSha!, $"Document check failed on {attempt.CommitSha}. " +
+                $"{report.Reason} Commit a correction on top of it.");
         else if (report.Reason == "HoldoutFailed")
         {
             var requirement = await verifier.ReadFailedRequirementAsync(report, cancellationToken);

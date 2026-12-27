@@ -53,7 +53,7 @@ A third of the factory's code (1,395 of 4,181 lines, without migrations) launche
 | --- | --- |
 | To do | The task waits for the tasks it depends on. The factory picks a [model and reasoning level](#choosing-the-model) |
 | In progress | An agent works in its own copy of the project. The result is one exact commit |
-| Checks | The factory runs the project's commands and the holdout tests. A failure goes back to the agent |
+| Checks | The factory checks planning documents against their format and coverage rules. For code it runs the project's commands and holdout tests. A failure goes back to the agent |
 | AI review | A model from another provider reviews the commit. Blocking comments go back to the author |
 | Human review | Only for tasks that [need you](#when-a-person-must-review) |
 | Done | The controller has [merged the task](#task-merges-and-delivery) into the integration branch. Dependent tasks can now use it |
@@ -120,7 +120,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | Step | Afterwards the factory can | Proof |
 | --- | --- | --- |
 | 9 · Classification · **implemented and proven offline** 27 December 2026 | [Choose a model and reasoning level](../README.md#choose-models-by-task-rating) and decide which tasks need review | A typo and a data-model design used different models. A typo request that changed login code stopped for approval after AI review |
-| 10 · Planning · go-ahead | Turn a description into a reviewed specification and task list. See [planning a new project](#planning-a-new-project) | You reject one plan with a comment and approve the next. No coding starts before that |
+| 10 · Planning · **implemented and proven offline** 27 December 2026 | Turn a description into a reviewed specification and task list. See [planning a new project](#planning-a-new-project) | The [scripted rehearsal](../README.md#plan-a-new-project) rejects each document with a comment, approves the revision and blocks coding until both merge |
 | 11 · Building the plan · go-ahead | Create tasks from the approved list, start each after its dependencies have merged, give each agent only its part of the specification, and check the whole at the end | A small web application is built from one description |
 
 ### Stage 5 · Daily use
@@ -210,6 +210,8 @@ If the branch advances during the task, prepare a candidate against the new tip.
 
 **The owner described this process on 25 December 2026.** Its use case is a new small or medium project. Planning uses ordinary tasks with the same stages as coding.
 
+**Step 10 implementation.** Register a project with a brief, then explicitly start the specification. Each of the two documents gets its own AI and owner review. Approving the specification starts the task list once the controller merges that specification. Approving the list ends planning. [Document checks and recovery](architecture.md#step-10-of-the-plan--planning) work before the new application has setup or check commands. Step 11 creates the listed tasks.
+
 | Task | Result | Who works on it | Reviewed by |
 | --- | --- | --- | --- |
 | 1 · Write the specification | Requirements with acceptance criteria | The architect, for example Opus | The other provider, for example Astra |
@@ -219,7 +221,7 @@ If the branch advances during the task, prepare a candidate against the new tip.
 
 - The specification and the list are files in the project's repository. Your approval therefore belongs to one exact commit, as with code.
 - Checks run on documents too. Every requirement needs an acceptance criterion, every criterion needs a task, and the order must not contain a circle.
-- **Task 3 needs no model (proposed).** The architect writes the list in a fixed format, so ordinary code can create the tasks. It costs nothing and cannot forget or reword one. The step still shows on the board.
+- **Task 3 needs no model.** The architect writes the list in a fixed format, so ordinary code can create the tasks. The step still shows on the board.
 - For a new project, the first created task builds an empty skeleton in the chosen stack, together with the [project setup](#project-setup). Holdout tests are drafted from the approved specification before coding starts.
 
 ## Review by another provider
@@ -235,7 +237,7 @@ The author and the reviewer come from different providers, in either direction: 
 
 ## Choosing the model
 
-The owner chose local rules by default for tasks written by hand, with an optional small-model suggestion per project. The [Step 9 implementation](architecture.md#step-9-of-the-plan--classification) uses a versioned table in the project's settings to turn the rating into a model and a reasoning level. You can change the table or override one task's starting rating. Without a table the current model stays in use. The specification and task list have a fixed high rating. In Step 10 the architect will rate every task it lists.
+The owner chose local rules by default for tasks written by hand, with an optional small-model suggestion per project. The [Step 9 implementation](architecture.md#step-9-of-the-plan--classification) uses a versioned table in the project's settings to turn the rating into a model and a reasoning level. You can change the table or override one task's starting rating. Without a table the current model stays in use. The specification and task list have a fixed high rating. The architect rates each listed task for complexity and risk.
 
 | Rating | Example | Starting point |
 | --- | --- | --- |

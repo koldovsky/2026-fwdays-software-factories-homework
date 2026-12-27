@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 9 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 10 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
@@ -581,6 +581,16 @@ The [offline browser rehearsal](../README.md#open-factory-control-room) used the
 
 Windows verification passed the TypeScript panel build and .NET solution build. Two disposable PostgreSQL runs passed 21 distinct tests, with two cases repeated after the final risk pattern changes. The [seven classification scenarios](../tests/Factory.WorkflowTests/FactoryTaskTests.Classification.cs) cover both CLI argument sets, a versioned table edit, escalation after two failures, classifier restart, a failed baseline, invalid replies, overrides, plans and a login edit hidden behind a typo request. Review fallback and fresh approval for a combined commit passed too. The full database suite and Linux were not run. No OS-specific code changed. Live model selection quality and support for each model and effort pairing remain unverified.
 
+## Plan Step 10 · Planning · 27 December 2026
+
+The [planning flow](../README.md#plan-a-new-project) takes a description, statement of work and stack. Implementation choices include an optional fixed brief at registration, an explicit start after registration and a single planning sequence per project. A registered brief requires a reviewer. Projects without one retain their manual workflow. The agent selected for High work acts as architect. Planning uses no classifier or project setup and needs an initial Git commit. Existing JSON settings and string task kinds support this without a migration.
+
+The [two document checks](architecture.md#step-10-of-the-plan--planning) read committed Git objects. The reviewer and owner judge meaning and feasibility. Rejection needs a comment. A new commit needs its own checks and review. Marking the specification Done queues its task list atomically. The task list must preserve the approved specification. Both approvals are required before the controller accepts coding requests for that project. The listed tasks are still data in `factory-tasks.json`.
+
+Windows verification passed the TypeScript panel build, the .NET solution build and 21 focused tests on the final run with disposable PostgreSQL. The [four planning scenarios](../tests/Factory.WorkflowTests/FactoryTaskTests.Planning.cs) cover rejection of both documents, a restart, stale answers, duplicate starts, cancellation, missing coverage, cycles, unrelated edits and a combined SHA requiring fresh review. The other cases cover architecture, validation, classification and AI review. No OS-specific code changed. The full database suite and Linux were not run.
+
+In the offline browser rehearsal the KBD-01 specification went from `96df4719` to `25169949` after requesting preservation of spaces. The list went from `6e836540` to `4a7771eb` after requesting mixed input tests. The 390 px view showed both documents. No coding task appeared until explicitly requested. The recorded Python answer started on `4a7771eb`. Both project commands, the disposable synthetic private check and scripted Codex review passed. Approval merged `7bf8ba8a` locally. The browser, controller and disposable cluster were closed. No paid providers or permanent database were used. This confirms workflow behavior only. The stand-ins use fixed example documents and cannot demonstrate live planning or reviewer quality.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. A separate paid Step 7 rehearsal needs its own go-ahead. The next implementation step is [10 · planning](plan.md#planning-a-new-project). Any live trial needs a same-day go-ahead. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. The next implementation step is [11 · building the plan](plan.md#stage-4--whole-projects-from-a-description). Create the listed tasks in ordinary code, ensure each appears once, use the approved criteria and ratings, wait for dependencies to merge and check the whole project. Any live trial, including Steps 7 and 10, needs a same-day go-ahead. The proposed Unicode distance unit is code points, pending owner confirmation.

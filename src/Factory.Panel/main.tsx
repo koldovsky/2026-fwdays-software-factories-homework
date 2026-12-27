@@ -1,14 +1,14 @@
 import { createRoot } from "react-dom/client"
 import { useState } from "react"
 import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, Inbox, ListTodo,
-  Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight } from "lucide-react"
+  Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight, FileText } from "lucide-react"
 import { agentName, date, levels, Project, stages, Summary, useRead } from "./api"
 import { ModelForm, ProjectForm, TaskForm } from "./forms"
 import { Workspace } from "./workspace"
 import "./style.css"
 
 const stageList = Object.entries(stages)
-const kindIcon = { Setup: Wrench, Code: CodeXml, Holdout: ShieldCheck }
+const kindIcon = { Setup: Wrench, Code: CodeXml, Holdout: ShieldCheck, Specification: FileText, TaskList: ListTodo }
 function status(task: Summary) {
   if (task.state === "Cancelled") return "Cancelled"
   if (task.state === "WaitingForHuman") return "Needs you"
@@ -77,6 +77,8 @@ function Room() {
             <div className="row"><FolderGit2/><h2>{p.name}</h2>
               <button onClick={() => showTasks(p.projectId)}>View tasks <ChevronRight/></button></div>
             <p><GitBranch/> {p.source.base} · {p.source.repository}</p>
+            {p.source.brief && <details><summary>Project brief · {p.source.brief.stack}</summary>
+              <p>{p.source.brief.description}</p><p>{p.source.brief.statementOfWork}</p></details>}
             <p>{agentName(p.agent.name)} {!p.agent.models && p.agent.model} · {p.billing} · {p.attemptLimit} attempts · {p.agent.timeLimitMinutes} min per run</p>
             {p.agent.models && <p>{levels.map(level => level + " → " + p.agent.models![level].model +
               " (" + p.agent.models![level].effort + ")").join(" · ")}</p>}
@@ -104,7 +106,7 @@ function Room() {
               <div className="queue">{filtered.map(t => {
                 const Icon = kindIcon[t.kind], State = statusIcons[status(t)]
                 return <button key={t.taskId} aria-pressed={t.taskId === current?.taskId} onClick={() => setSelected(t.taskId)}>
-                  <small><Icon/>{t.kind} · {byId(t.projectId)?.name ?? "Archived project"}</small>
+                  <small><Icon/>{t.kind === "TaskList" ? "Task list" : t.kind} · {byId(t.projectId)?.name ?? "Archived project"}</small>
                   <strong>{t.title || "Set up project commands"}</strong>
                   <small className={t.state === "Cancelled" ? "cancelled" : t.state === "WaitingForHuman" ? "waiting" : t.stage}>
                     <State/>{t.state === "Active" ? stages[t.stage] : status(t)}<time>{date(t.createdAt)}</time>
@@ -116,7 +118,8 @@ function Room() {
               refresh={refresh} update={() => setRefresh(v => v + 1)}/> :
               <div className="empty"><GitMerge/><h2>{scoped.length ? "No matching tasks" : "No tasks yet"}</h2>
                 {scoped.length ? <button onClick={() => showTasks(project)}>Clear filters</button> :
-                  <p>Use New task to start a request or draft project checks.</p>}</div>}
+                  <p>{byId(project)?.source.brief ? "Use New task to start the specification." :
+                    "Use New task to start a request or draft project checks."}</p>}</div>}
           </section>
         </>}
     </main>

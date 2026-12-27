@@ -4,14 +4,15 @@ export const levels = ["low", "medium", "high"] as const
 export type Models = Record<typeof levels[number], { model: string, effort: string }> & { askModel: boolean }
 export type Project = {
   projectId: string, versionId: string, name: string, billing: string, attemptLimit: number,
-  source: { base: string, repository: string, setup?: string, checks: string[] },
+  source: { base: string, repository: string, setup?: string, checks: string[],
+    brief?: { description: string, statementOfWork: string, stack: string } },
   agent: { name: string, model?: string, models?: Models, timeLimitMinutes: number, review?: { agent: string, model?: string } }
 }
 
 export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
   HumanReview: "Human review", Merge: "Merge", Done: "Done" }
 export type Summary = {
-  taskId: string, projectId: string, title: string, kind: "Setup" | "Holdout" | "Code",
+  taskId: string, projectId: string, title: string, kind: "Setup" | "Holdout" | "Code" | "Specification" | "TaskList",
   stage: keyof typeof stages, state: "Active" | "WaitingForHuman" | "Cancelled", createdAt: string
 }
 export type Usage = {

@@ -68,6 +68,7 @@ export function ModelForm({ project, close, saved }: { project: Project, close: 
 export function ProjectForm({ close, saved }: { close: () => void, saved: (id: string) => void }) {
   const [agent, setAgent] = useState("claude-code")
   const [review, setReview] = useState(false)
+  const [planning, setPlanning] = useState(false)
   const reviewer = agent === "codex" ? "claude-code" : "codex"
   return <Form title="Add project" action="Add project" close={close} save={async data => {
     const field = (name: string) => String(data.get(name) ?? "").trim()
@@ -76,7 +77,8 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
       checks: field("checks").split("\n").map(line => line.trim()).filter(Boolean), agent,
       model: field("model") || null, models: modelTable(data), attemptLimit: Number(field("attempts")),
       agentTimeLimitMinutes: Number(field("minutes")), billing: field("billing"),
-      review: review ? { agent: reviewer, model: field("reviewer") || null } : null
+      brief: planning ? { description: field("description"), statementOfWork: field("work"), stack: field("stack") } : null,
+      review: review || planning ? { agent: reviewer, model: field("reviewer") || null } : null
     })
     saved(result.projectId)
   }}>
@@ -85,6 +87,14 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
       <label>Base branch or commit<input name="base" required defaultValue="main"/></label>
     </div>
     <label>Repository<input name="repository" required placeholder="Absolute path or Git URL"/></label>
+    <label className="tick"><input type="checkbox" checked={planning} onChange={e => setPlanning(e.target.checked)}/>
+      Plan a new project before coding</label>
+    {planning && <>
+      <small>Save a fixed brief now. Start planning later with New task. Each document needs AI review and your approval.</small>
+      <label>Description<input name="description" required placeholder="A keyboard layout converter"/></label>
+      <label>Statement of work<textarea name="work" rows={4} required placeholder="Describe the scope and expected results."/></label>
+      <label>Technology stack<input name="stack" required placeholder="Python 3.12"/></label>
+    </>}
     <label>Setup command (optional)<input name="setup" placeholder="npm ci"/></label>
     <label>Check commands<textarea name="checks" rows={3} placeholder={"npm test\nnpm run lint"}/></label>
     <small>Enter one command per line or leave blank to draft checks in a setup task.</small>
@@ -98,9 +108,9 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
     </div>
     <ModelFields key={agent}/>
     <label>Billing<select name="billing"><option>Subscription</option><option value="Api">API key</option></select></label>
-    <label className="tick"><input type="checkbox" checked={review} onChange={e => setReview(e.target.checked)}/>
-      Share checked code with {agentName(reviewer)} for review</label>
-    {review && <label>Reviewer model<input key={reviewer} name="reviewer" placeholder="Provider default"/></label>}
+    <label className="tick"><input type="checkbox" disabled={planning} checked={review || planning} onChange={e => setReview(e.target.checked)}/>
+      Share {planning ? "plans and checked code" : "checked code"} with {agentName(reviewer)} for review</label>
+    {(review || planning) && <label>Reviewer model<input key={reviewer} name="reviewer" placeholder="Provider default"/></label>}
   </Form>
 }
 
@@ -109,7 +119,15 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
 }) {
   const [id, setId] = useState(initial || list[0].projectId)
   const project = list.find(p => p.projectId === id)!
-  const [kind, setKind] = useState(project.source.checks.length ? "Code" : "Setup")
+  const plans = tasks.filter(t => t.projectId === id && t.state !== "Cancelled")
+  const spec = plans.find(t => t.kind === "Specification")
+  const listTask = plans.find(t => t.kind === "TaskList")
+  const brief = project.source.brief
+  const blocked = brief && listTask?.stage !== "Done"
+  const next = brief && !spec ? "Specification" : brief && spec?.stage === "Done" && !listTask ? "TaskList" : ""
+  const [choice, setKind] = useState("")
+  const kind = choice || next || (project.source.checks.length && !blocked ? "Code" : "Setup")
+  const planning = kind === "Specification" || kind === "TaskList"
   const [suite, setSuite] = useState("")
   const approved = tasks.filter(t => t.projectId === id && t.kind === "Holdout" && t.stage === "Done")
   const draft = useRead<Task>(suite ? "/tasks/" + suite : "")
@@ -123,22 +141,27 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
   }}>
     <label>Project<select value={id} onChange={e => {
       setId(e.target.value); setSuite("")
-      setKind(list.find(p => p.projectId === e.target.value)!.source.checks.length ? "Code" : "Setup")
+      setKind("")
     }}>{list.map(p => <option value={p.projectId} key={p.projectId}>{p.name}</option>)}</select></label>
     <label>Task type<select value={kind} onChange={e => { setKind(e.target.value); setSuite("") }}>
-      <option value="Code" disabled={!project.source.checks.length}>Code</option>
+      {next && <option value={next}>{next === "Specification" ? "Write the specification" : "Restart task list"}</option>}
+      <option value="Code" disabled={!project.source.checks.length || blocked}>Code</option>
       <option value="Setup">Draft setup and checks</option>
       <option value="Holdout">Draft private tests</option>
     </select></label>
-    {!project.source.checks.length && <small>Approve setup commands before starting a coding task.</small>}
+    {blocked && <small>Code unlocks after both planning documents merge and project checks are configured.</small>}
+    {!blocked && !project.source.checks.length && <small>Approve setup commands before starting a coding task.</small>}
     {kind === "Code" && !!approved.length && <label>Private tests<select value={suite} onChange={e => setSuite(e.target.value)}>
       <option value="">Project checks only</option>
       {approved.map(t => <option key={t.taskId} value={t.taskId}>{t.title} · {t.taskId.slice(-6)}</option>)}
     </select></label>}
-    {suite ? <details open><summary>Approved request</summary><p>{draft.data?.text ?? draft.error ?? "Loading…"}</p></details> :
+    {planning && brief ? <div>
+      <strong>Project brief · {brief.stack}</strong><p>{brief.description}</p><p>{brief.statementOfWork}</p>
+      <small>High rating · Approving the specification starts task list drafting. Each document requires a separate approval.</small>
+    </div> : suite ? <details open><summary>Approved request</summary><p>{draft.data?.text ?? draft.error ?? "Loading…"}</p></details> :
       <label>{kind === "Setup" ? "Notes (optional)" : "Public request"}
         <textarea name="text" rows={7} placeholder="What should the agent do?" required={kind !== "Setup"}/></label>}
-    {agent.models && <label>Starting rating<select name="rating" key={id + kind}>
+    {agent.models && !planning && <label>Starting rating<select name="rating" key={id + kind}>
       <option value="">Automatic · {kind !== "Code" ? "Medium" : agent.models.askModel ? "Model suggestion" : "Local rules"}</option>
       {levels.map(level => <option key={level} value={level}>{level} · {agent.models![level].model} · {agent.models![level].effort} effort</option>)}
     </select></label>}
@@ -148,7 +171,7 @@ export function TaskForm({ close, list, tasks, initial, saved }: {
       <small>Risky changes still need approval. Other passing changes merge automatically.</small>
     </>}
     <div className="notice">{agentName(agent.name)} {agent.models ? "· Model by rating" : agent.model}
-      {kind === "Code" && agent.review && " · Review by " + agentName(agent.review.agent)}
+      {(kind === "Code" || planning) && agent.review && " · Review by " + agentName(agent.review.agent)}
       {" · "}{project.billing} billing · {project.attemptLimit} attempts
       <br/>Starting sends the request to the selected providers. Runs may incur charges and execute commands with your permissions.</div>
   </Form>

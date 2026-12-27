@@ -48,18 +48,20 @@ public sealed record ModelChoice(string Model, string Effort);
 public sealed record ReviewSettings(string Agent, string? Model = null, string? FallbackModel = null,
     int RoundLimit = 3);
 
+public sealed record ProjectBrief(string Description, string StatementOfWork, string Stack);
+
 // Where a project lives and how to judge a commit of it. Required by, and only used with, ProjectCommandsV1.
 // Setup and checks run through the system shell, so they can use any technology.
 // A project with no checks is not set up yet: a setup task drafts them and the owner approves.
 public sealed record ProjectSource(string Repository, string Base, string? Setup, IReadOnlyList<string> Checks,
-    int CommandTimeoutMinutes = 30)
+    int CommandTimeoutMinutes = 30, ProjectBrief? Brief = null)
 {
     // A record compares a list by reference. Unchanged settings must not create a new version.
     public bool Equals(ProjectSource? other) => other != null && Repository == other.Repository &&
         Base == other.Base && Setup == other.Setup && CommandTimeoutMinutes == other.CommandTimeoutMinutes &&
-        Checks.SequenceEqual(other.Checks);
+        Brief == other.Brief && Checks.SequenceEqual(other.Checks);
 
-    public override int GetHashCode() => HashCode.Combine(Repository, Base, Setup, CommandTimeoutMinutes, Checks.Count);
+    public override int GetHashCode() => HashCode.Combine(Repository, Base, Setup, CommandTimeoutMinutes, Checks.Count, Brief);
 }
 
 public enum BillingMode { Subscription, Api }

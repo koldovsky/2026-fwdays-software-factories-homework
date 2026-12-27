@@ -196,6 +196,7 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
         {
             TaskKind.Setup => SetupMessages.Brief(task),
             TaskKind.Holdout => TaskMessages.HoldoutBrief(task.Text),
+            TaskKind.Specification or TaskKind.TaskList => Planning.Assignment(task),
             _ => task.Text
         };
         var assignment = TaskMessages.Assignment(brief, attempt, previous, task.Kind == TaskKind.Holdout);
@@ -284,11 +285,19 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
                 locked.LatestAttempt!.ReviewReasons = reasons;
             }, token))
             return;
+        PlanningInputs? plan = task.Kind switch
+        {
+            TaskKind.Specification => new(task.BaseSha!),
+            TaskKind.TaskList => new(task.BaseSha!, await db.FactoryTasks
+                .Where(t => t.ProjectId == task.ProjectId && t.Kind == TaskKind.Specification && t.Stage == TaskStage.Done)
+                .Select(t => t.MergedSha).SingleAsync(token)),
+            _ => null
+        };
         await verifier.VerifyCommitAsync(run.CandidateRepository, task.DataDirectory,
             new VerificationRequest(task.ProjectId, task.Id, attempt.CheckId, attempt.VerificationVersionId.Value,
                 attempt.CommitSha!, new(attempt.RequirementsVersion!, attempt.CheckerVersion!))
             {
-                Commands = Commands(source), HoldoutVersion = task.HoldoutVersion
+                Commands = plan == null ? Commands(source) : null, HoldoutVersion = task.HoldoutVersion, Plan = plan
             }, token);
     }
 
@@ -311,10 +320,13 @@ internal sealed class TaskAdvance(WorkflowDbContext db, IProjectRegistry project
                 case MergeOutcome.Merged:
                     locked.MergedSha = commit;
                     locked.Stage = TaskStage.Done;
+                    // This insert and the specification's Done checkpoint commit together, including on recovery.
+                    if (locked.Kind == TaskKind.Specification)
+                        db.FactoryTasks.Add(Planning.Create(current, TaskKind.TaskList, locked.DataDirectory));
                     break;
                 case MergeOutcome.Combined:
                     locked.JudgeMerge(result.Sha!, result.Onto!, current.VersionId,
-                        CheckVersions.ProjectCommands(locked.HoldoutVersion));
+                        locked.Versions());
                     break;
                 case MergeOutcome.Conflict:
                     locked.BaseSha = result.Onto;

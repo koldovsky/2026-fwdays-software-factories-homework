@@ -40,6 +40,8 @@ internal static class ClassificationRules
 
     public static TaskClassification Rate(TaskKind kind, string text, TaskRating? rating)
     {
+        if (kind is TaskKind.Specification or TaskKind.TaskList)
+            return new(TaskRating.High, "Plan", ["Planning documents require owner approval."]);
         if (kind != TaskKind.Code)
             return new(rating ?? TaskRating.Medium, rating.HasValue ? "Owner" : "Draft", []);
         var reasons = new List<string>();

@@ -40,6 +40,36 @@ internal static class ScriptedAgent
 
         // A recorded response belongs to the test harness, outside both agents' clones and prompts.
         var replay = Path.GetFullPath("../../../replay");
+        if (assignment.StartsWith("Act as the project architect.", StringComparison.Ordinal))
+        {
+            var list = assignment.Contains("Write factory-tasks.json in this format:");
+            var file = list ? "factory-tasks.json" : "factory-spec.json";
+            var scripted = Path.Combine(replay, retry ? "retry-" + file : file);
+            var content = list ? """
+                {"tasks":[
+                  {"id":"T1","title":"Create the skeleton","instructions":"Set up the project and checks.","dependsOn":[],"criteria":[],"complexity":"Low","risk":"Low"},
+                  {"id":"T2","title":"Convert text","instructions":"Convert each word separately.","dependsOn":["T1"],"criteria":["C1"],"complexity":"Medium","risk":"Low"}
+                ]}
+                """ : """
+                {"requirements":[
+                  {"id":"R1","text":"Convert mistyped words.","criteria":[{"id":"C1","text":"Keep correctly typed words unchanged."}]}
+                ]}
+                """;
+            if (File.Exists(scripted))
+                content = await File.ReadAllTextAsync(scripted);
+            else if (retry)
+                content = content.Replace("Convert each word separately.", "Convert each word and test mixed input.")
+                    .Replace("Keep correctly typed words unchanged.", "Keep correctly typed words and spaces unchanged.");
+            await File.WriteAllTextAsync(file, content);
+            if (File.Exists(Path.Combine(replay, "extra-code")) && !retry)
+                await File.WriteAllTextAsync("extra.txt", "out of scope");
+            else if (retry && File.Exists("extra.txt"))
+                File.Delete("extra.txt");
+            Git("add", "--all");
+            Git("commit", "--quiet", "--message", "Draft " + file);
+            Finish("Drafted " + file, 1);
+            return 0;
+        }
         if (assignment.StartsWith("Rate the coding task below.", StringComparison.Ordinal))
         {
             if (assignment.Contains("slow rating"))

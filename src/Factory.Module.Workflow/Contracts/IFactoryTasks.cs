@@ -7,6 +7,7 @@ namespace Factory.Module.Workflow.Contracts;
 public interface IFactoryTasks
 {
     // Code can inherit the public request of an approved Holdout task. Setup accepts optional notes.
+    // Specification and TaskList take their input from the project's registered brief.
     // The data directory holds clones, private drafts, logs and evidence.
     Task<Guid> CreateAsync(Guid projectId, TaskKind kind, string text, string dataDirectory,
         CancellationToken token = default, Guid? holdoutTaskId = null, bool requireApproval = false,
@@ -32,10 +33,9 @@ public interface IFactoryTasks
 }
 
 // Setup drafts project commands. Holdout drafts private checks for one public request.
-public enum TaskKind { Code, Setup, Holdout }
+public enum TaskKind { Code, Setup, Holdout, Specification, TaskList }
 
-// The columns of the board. Merge: a coding task's commit has passed everything and is going onto the integration
-// branch. Done: a coding task's commit is on it.
+// Code and planning documents pass through Merge before Done. Drafts finish directly after approval.
 public enum TaskStage { ToDo, InProgress, Checks, AiReview, HumanReview, Merge, Done, Classify }
 
 public enum TaskRating { Low, Medium, High }

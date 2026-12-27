@@ -30,7 +30,7 @@ internal sealed class FactoryTask
     // The approved draft and the digest of its private file, fixed when the coding task is created.
     public Guid? HoldoutTaskId { get; init; }
     public string? HoldoutVersion { get; init; }
-    // The commit that went onto the integration branch. Null until a coding task is merged.
+    // The commit that went onto the integration branch. Null until the task is merged.
     public string? MergedSha { get; set; }
     public List<TaskAttempt> Attempts { get; } = [];
     public List<TaskQuestion> Questions { get; } = [];
@@ -39,6 +39,13 @@ internal sealed class FactoryTask
     // The last attempt an agent worked on. Later ones may be merges the factory made of its commit.
     public TaskAttempt? AuthorAttempt => Attempts.Where(a => a.MergeOf == null).MaxBy(a => a.Number);
     public TaskQuestion? OpenQuestion => State == TaskState.WaitingForHuman ? Questions.MaxBy(q => q.Sequence) : null;
+
+    public CheckVersions Versions() => Kind switch
+    {
+        TaskKind.Specification => CheckVersions.SpecificationV1,
+        TaskKind.TaskList => CheckVersions.TaskListV1,
+        _ => CheckVersions.ProjectCommands(HoldoutVersion)
+    };
 
     public void ReadyToMerge()
     {
@@ -49,7 +56,13 @@ internal sealed class FactoryTask
             return;
         }
         Stage = TaskStage.HumanReview;
-        Ask(TaskQuestionKind.Approval, $"Merge checked commit {LatestAttempt!.CommitSha} into " +
+        var next = Kind switch
+        {
+            TaskKind.Specification => "Approval starts task list drafting and review using project billing. ",
+            TaskKind.TaskList => "Approval completes planning. No coding tasks will start automatically. ",
+            _ => ""
+        };
+        Ask(TaskQuestionKind.Approval, next + $"Merge checked commit {LatestAttempt!.CommitSha} into " +
             $"{IntegrationRequest.Branch}? Reject with a comment to request changes.\n" +
             string.Join("\n", reasons.Select(reason => "- " + reason)));
     }

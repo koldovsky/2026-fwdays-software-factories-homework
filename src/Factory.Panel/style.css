@@ -89,6 +89,12 @@ aside { border-right:1px solid var(--line); min-width:0 }
 details { padding:10px 0; margin-top:5px }
 summary { color:var(--accent); font-size:14px; font-weight:600 }
 .request p { max-height:320px; overflow:auto }
+.plan { margin:12px 0; padding:16px; background:#f2f6f5; border-radius:7px; max-height:420px; overflow:auto }
+.plan article { margin-top:12px; font-size:14px }
+.plan p { margin:6px 0 }
+.plan small { display:block }
+.plan strong { white-space:pre-wrap }
+.plan,fieldset p { overflow-wrap:anywhere }
 article + article { border-top:1px solid var(--line); margin-top:18px; padding-top:18px }
 .project p { color:var(--muted) }
 .project code { display:block }

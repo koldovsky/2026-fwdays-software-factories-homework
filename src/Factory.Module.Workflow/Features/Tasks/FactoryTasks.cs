@@ -18,7 +18,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         if (rating.HasValue && !Enum.IsDefined(rating.Value))
             throw new ArgumentException("Unknown task rating.", nameof(rating));
         if (requireApproval && kind != TaskKind.Code)
-            throw new ArgumentException("Only coding tasks have a merge to approve.");
+            throw new ArgumentException("Only coding tasks have an optional approval setting.");
         if (!Enum.IsDefined(kind))
             throw new ArgumentException("Unknown task kind.", nameof(kind));
         string? version = null;
@@ -33,12 +33,22 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             if (await HoldoutSuite.LoadAsync(dataDirectory, version, token) == null)
                 throw new ArgumentException("The approved holdout is missing or changed.");
         }
-        if (kind != TaskKind.Setup)
+        if (kind is TaskKind.Code or TaskKind.Holdout)
             ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var current = await projects.GetCurrentAsync(projectId, token)
             ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
         if (current.Settings is not { Source: not null, Verification: VerificationProfile.ProjectCommandsV1 })
             throw new ArgumentException("The project needs a repository.", nameof(projectId));
+        if (kind is TaskKind.Specification or TaskKind.TaskList)
+        {
+            if (current.Settings.Source.Brief == null || !string.IsNullOrWhiteSpace(text) || rating.HasValue)
+                throw new ArgumentException("Planning uses the registered project brief and a fixed High rating.");
+            return await StartPlanningAsync(current, kind, dataDirectory, token);
+        }
+        if (kind == TaskKind.Code && current.Settings.Source.Brief != null &&
+            !await db.FactoryTasks.AnyAsync(t => t.ProjectId == projectId && t.Kind == TaskKind.TaskList &&
+                t.Stage == TaskStage.Done && t.MergedSha != null, token))
+            throw new ArgumentException("Approve and merge the specification and task list before coding.");
         if (kind == TaskKind.Code && current.Settings.Source.Checks.Count == 0)
             throw new ArgumentException("The project has no check commands yet. Create a Setup task first.",
                 nameof(projectId));
@@ -52,6 +62,28 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         };
         db.FactoryTasks.Add(task);
         await db.SaveChangesAsync(token);
+        db.ChangeTracker.Clear();
+        return task.Id;
+    }
+
+    // One plan per new project. A stopped document may be started again. The normal list is queued by MergeAsync.
+    private async Task<Guid> StartPlanningAsync(ProjectConfiguration project, TaskKind kind, string dataDirectory,
+        CancellationToken token)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(token);
+        var key = $"factory.plan.{project.ProjectId:N}";
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", token);
+        var documents = await db.FactoryTasks.AsNoTracking().Where(t => t.ProjectId == project.ProjectId &&
+            (t.Kind == TaskKind.Specification || t.Kind == TaskKind.TaskList) && t.State != TaskState.Cancelled)
+            .Select(t => new { t.Kind, t.MergedSha }).ToListAsync(token);
+        if (documents.Any(t => t.Kind == kind))
+            throw new ArgumentException("This planning task already exists.");
+        if (kind == TaskKind.TaskList && !documents.Any(t => t.Kind == TaskKind.Specification && t.MergedSha != null))
+            throw new ArgumentException("Approve and merge the specification first.");
+        var task = Planning.Create(project, kind, dataDirectory);
+        db.FactoryTasks.Add(task);
+        await db.SaveChangesAsync(token);
+        await transaction.CommitAsync(token);
         db.ChangeTracker.Clear();
         return task.Id;
     }
@@ -145,7 +177,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             task.State = TaskState.Cancelled;
         else if (answer is TaskAnswer.Approve or TaskAnswer.DropFailing)
         {
-            if (task.Kind == TaskKind.Code)
+            if (task.Kind is TaskKind.Code or TaskKind.Specification or TaskKind.TaskList)
             {
                 if (task.LatestAttempt?.Verdict != Verdict.Passed)
                     throw new InvalidOperationException("Only a checked commit can be approved.");
@@ -158,8 +190,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             else
                 question.AnswerVersionId = await SaveSetupAsync(task, current!, token);
             task.State = TaskState.Active;
-            // Only a coding task has a commit to merge.
-            task.Stage = task.Kind == TaskKind.Code ? TaskStage.Merge : TaskStage.Done;
+            task.Stage = task.Kind is TaskKind.Setup or TaskKind.Holdout ? TaskStage.Done : TaskStage.Merge;
         }
         else
             Resume(task, question, answer, comment);
@@ -197,7 +228,7 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             // A person asked for this attempt, so it does not use up the limit.
             task.Draft = null;
             task.GrantedAttempts++;
-            if (task.Kind == TaskKind.Code)
+            if (task.Kind is TaskKind.Code or TaskKind.Specification or TaskKind.TaskList)
                 task.NextAttempt(latest!.CommitSha!, $"The owner requested changes to {latest.CommitSha}: {comment}");
             else if (task.Kind == TaskKind.Holdout)
                 task.NextAttempt(task.BaseSha!, $"The owner rejected the draft. Draft again. Owner feedback: {comment}");
