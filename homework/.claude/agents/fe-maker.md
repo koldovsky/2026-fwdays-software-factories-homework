@@ -63,7 +63,7 @@ The checks are `eslint`, `typecheck`, `unit-tests` and `build`. For part of the 
 
 Then run the static checks and all unit tests, and update `factory/logs/traceability.md`. It must name the change hash that `node factory/scripts/gate.mjs hash` shows, so update it last.
 
-For a UI change, take screenshots as described under "Verification" in `factory/AGENTS.md`, and look at them. For mutants that survived, add a test, or note in `factory/logs/mutation.md` why none is needed.
+For a UI change, take screenshots as described under "Verification" in `factory/AGENTS.md`, and look at them. For mutants that survived, add a test, or note in `factory/logs/mutation.md` why none is needed. Do not break the code by hand for such a test: the Architect-agent's recheck shows that it catches the mutant, and that is its red run. Name the place of the mutant in `factory/logs/tdd.md`. Break the code on purpose only where `factory/AGENTS.md` still asks for it.
 
 The counter records failed checks in `factory/logs/failures.md`. Report any other failure, such as an app that does not start, so that the Architect-agent can record it. When the counter or a hook says that the limit is reached, stop at once and report the task, what you tried and the last error.
 

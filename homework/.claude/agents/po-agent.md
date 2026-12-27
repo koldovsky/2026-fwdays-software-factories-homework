@@ -46,6 +46,7 @@ Follow `factory/AGENTS.md`. It is the source of the rules; this file only says h
 3. Write or update `factory/stories/US-<number>.md` with the story, its requirements and its acceptance criteria.
    - Give each criterion an ID such as `US-001-AC1`, so that tests can name it.
    - Each criterion must be checkable by a test or an exact observation. Replace words like "fast" or "clear" with something measurable, and ask the human for the value.
+   - For everything the user can type or pick, say which forms are accepted, with examples, and what the app shows for anything else. For everything the app shows, say what appears when there is no data. If the human has not said it, ask before you ask for approval.
    - Say what is out of scope when a reader could expect it.
    - Describe behaviour, not implementation.
 4. Version the story: compute the SHA-256 of the file and save the same text as `factory/stories/versions/US-<number>_<first 12 characters of the hash>.md`. Never change or delete an existing version.
