@@ -126,6 +126,14 @@ fs.writeFileSync(${JSON.stringify(join(f.dir, '../../bin/seen'))}, seen);` });
       assert.match((await f.run('build')).out, /REJECTED/);
       assert.equal(readFileSync(join(f.dir, '../../bin/seen'), 'utf8'), 'EPERM');
     }, mac),
+    it('експеримент: без приватного набору дефект проходить', async f => {
+      const { runGates } = await import(join(f.dir, 'checker/gates.mjs'));
+      const open = JSON.parse(readFileSync(join(f.dir, 'contract/public.json')));
+      const hidden = JSON.parse(readFileSync(join(f.dir, 'checker/holdout.private.json')));
+      const defect = join(f.dir, 'defects/drops-tail.mjs');
+      assert.equal(runGates(defect, open, open).verdict, 'GATES_PASSED');
+      assert.equal(runGates(defect, open, hidden).verdict, 'REJECTED');
+    }),
     it('перевірка без рев’ю або приватного набору не дозволяє реліз', async f => {
       rmSync(join(f.dir, 'checker/holdout.private.json'));
       assert.match((await f.run('check', 'good.mjs', '--sample', '--no-review')).out, /^GATES_PASSED/);

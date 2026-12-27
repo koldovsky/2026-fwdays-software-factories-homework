@@ -1,0 +1,16 @@
+{
+  "contract": "02a5b652dc1d5d90b215b5f0bcb4b9fc67ae33d0ec0aa0ca850c499738046486",
+  "by": "macksik",
+  "at": "2026-12-27T14:08:42.456Z",
+  "files": {
+    "contract/task.md": "81ca0bdab9706d17824a1c7f1c0dbc3904cbe8c056e9da45fda7919e7632a04a",
+    "contract/public.json": "8d716e33f771351f3e45632427f3d6e7ae1ffee424a9b5d4c9284a7507ba5573",
+    "checker/holdout.sample.json": "17f24d7e6bc2db52fd148f034c0a51c2cc060f95114e19422c7cf4048072774b",
+    "checker/holdout.private.json": "fe7e34a880a0fef31731e0b3cc94bbcd72fa428982c5002d7387d6cc9d06406f",
+    "checker/gates.mjs": "176cdfc780d0cc81b0f1dc0056cddc26b1f5a83f67c84c6f45e141d5045f5b3f",
+    "checker/runner.mjs": "47c66bdfcff01af4211589e3f2c687d247137ebb6d94afb32988571359100d79",
+    "seed/chunk.mjs": "aec249802006749b7d19ca4a4b6c6413754ff02ee72706f7b35c4ba525437419",
+    "agents.mjs": "d5eb3918e4e2c4e7a5efb70d16a98cc67d579d162180237de683a0e8e245f078",
+    "factory.mjs": "646add0d58b011af549729f5a9d96ae4f9686ef45884433a0902bcf68081f6a5"
+  }
+}
