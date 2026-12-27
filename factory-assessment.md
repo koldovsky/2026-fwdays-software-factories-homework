@@ -1,7 +1,7 @@
 # Самооцінка фабрики · AI Factory (Python + Docker) · feedback-site TASK-1
 
 Клас змін: функція Laravel-застосунку за тікетом з критеріями AC (TASK-1 — форма зворотного зв'язку).
-Фабрика: `ai_factory/`. Самотест (48 контрольних помилок): `ai_factory/evidence/selftest.md`.
+Фабрика: `ai_factory/`. Самотест (63 контрольні помилки): `ai_factory/evidence/selftest.md`.
 Докази TASK-1: `ai_factory/evidence/TASK-1/`. Проєкт і його SHA: окремий репозиторій feedback-site.
 
 - 1.1 | 2 | Змінений після approve тікет: роль не стартує; після freeze — нова ревізія, старі тести недійсні. ai_factory/evidence/selftest.md §1.1; TASK-1 r1→r2 у ai_factory/evidence/TASK-1/events.jsonl
@@ -16,7 +16,7 @@
 - 3.3 | 2 | STOP блокує check, виконавця і реліз; 3 спроби → ESCALATED (TASK-1, 00:23:18); --max-budget-usd і тайм-аути на роль. ai_factory/evidence/selftest.md §3.3; ai_factory/aifactory/core.py
 - 4.1 | 2 | Точні PHPUnit-перевірки до будь-якої оцінки моделлю: eed731d REJECTED 21/22, e62b778 ACCEPTED 22/22 за тими самими правилами. ai_factory/evidence/TASK-1/checks/008-eed731df00ef.json, 009-e62b778a46df.json
 - 4.2 | 2 | Holdout монтується лише в checker (ro); зміна vault → TAMPERED; публічні тести захищені хешами; FEEDBACK і export без імен holdout. ai_factory/evidence/selftest.md §4.2
-- 4.3 | 2 | Без звіту ACCEPTED для цього SHA реліз відхилено (звіт вилучено в самотесті). ai_factory/evidence/selftest.md §4.3; ai_factory/aifactory/release.py
+- 4.3 | 2 | Без звіту ACCEPTED для цього SHA реліз відхилено (звіт вилучено в самотесті). Код 0 без JUnit-доказу, що всі тести виконались, → REJECTED. ai_factory/evidence/selftest.md §4.3; ai_factory/aifactory/release.py
 - 4.4 | 2 | Рев'юеру дано commit з відомим XSS наосліп; дефект відтворено тестом, контролер підтвердив repro. ai_factory/evidence/TASK-1/reviews/003-eed731df00ef.md, 004-eed731df00ef.md
 - 4.5 | 2 | XSS `{!! old('name') !!}`: публічні тести 9/9 зелені, ловить шар holdout 21/22. ai_factory/evidence/TASK-1/checks/008-eed731df00ef.json
 - 4.6 | 1 | Агент запускає публічні тести у своєму контейнері без еталонів і секретів проєкту; людина бачить продукт через `factory.py preview`. Агент у браузері продукт не переглядає

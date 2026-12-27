@@ -12,7 +12,7 @@
 │   ├── factory.py              ← CLI контролера (Python 3.11+, без залежностей)
 │   ├── aifactory/              ← логіка: core, requirement, gates, agents, author, implement,
 │   │                              review, release, policy, evidence
-│   ├── selftest.py             ← самотест фабрики: 48 контрольних помилок, без витрат на модель
+│   ├── selftest.py             ← самотест фабрики: 63 контрольні помилки, без витрат на модель
 │   ├── docker/                 ← образи checker і agent
 │   ├── roles/                  ← інструкції ролей: автор тестів, виконавець, рев'юер
 │   ├── projects/<name>/        ← усе про один проєкт (фабрика веде кілька проєктів):
@@ -117,7 +117,7 @@ git clone https://github.com/Elmir-Khudiiev/feedback-site.git feedback-site   # 
 cd ai_factory
 docker build -t ai-factory-checker -f docker/checker.Dockerfile docker
 docker build -t ai-factory-agent   -f docker/agent.Dockerfile   docker
-python3 selftest.py          # 48 контрольних помилок, без токена і без витрат на модель
+python3 selftest.py          # 63 контрольні помилки, без токена і без витрат на модель
 ```
 
 Самотест не потребує токена: агентів у ньому імітовано, проєкт клонується в тимчасову теку.
@@ -151,11 +151,11 @@ python3 factory.py status TASK-2
 ## Самотест фабрики
 
 ```bash
-python3 selftest.py                              # ~3 хв, без витрат на модель
+python3 selftest.py                              # кілька хвилин, без витрат на модель
 python3 selftest.py --report evidence/selftest.md
 ```
 
-48 сценаріїв, кожен — контрольна помилка, на якій фабрика має відмовити з очікуваної причини.
+63 сценарії, кожен — контрольна помилка, на якій фабрика має відмовити з очікуваної причини.
 Агенти імітовано скриптами, проєкт — тимчасовий клон `feedback-site`; справжні `runs/` і `vault/` не змінюються.
 Останній звіт: [evidence/selftest.md](evidence/selftest.md).
 
@@ -166,6 +166,9 @@ python3 selftest.py --report evidence/selftest.md
 | Виконавець змінив тести, `phpunit.xml`, `composer.*` | `REJECTED`: змінено захищені файли |
 | Зміни поза дозволеними шляхами адаптера | `REJECTED` |
 | Публічні тести зелені, holdout — ні | `REJECTED` (лише кількість, без назв) |
+| Команда тестів завершилась з кодом 0, але JUnit-звіту немає, він пошкоджений, у ньому 0 тестів або пройшли не всі | `REJECTED`: немає доказу, що тести виконались |
+| Кількість тестів у звіті не така, як нарахував контролер під час `freeze` | `REJECTED`: звіт підроблено або набір неповний |
+| Код кандидата втручається в перевірку: `exit`, `eval`, `register_shutdown_function`, `/out`, `/holdout`, `runningUnitTests` (правила `[[forbidden]]` адаптера) | `REJECTED` до запуску Docker |
 | Тікет, адаптер або holdout змінено після погодження | `TAMPERED` |
 | Тест автора проходить без реалізації або падає з помилкою PHP | результат автора тестів відхилено |
 | Критерій без жодного тесту | `freeze` відмовляє |
@@ -177,6 +180,10 @@ python3 selftest.py --report evidence/selftest.md
 | Реліз середнього/високого ризику без рев'ю, високого — без перегляду diff | `RELEASE_REFUSED` |
 | Реліз іншого SHA, без рев'ю, повторний, з `STOP` | `RELEASE_REFUSED` |
 | Збій мережі, Ctrl+C, тайм-аут | `INTERRUPTED`, спроба не зараховується, `--resume` |
+
+**Відоме обмеження.** Код кандидата і тести працюють в одному процесі PHP, тож навмисно замаскований код
+теоретично може обійти заборони і вписати у звіт правильну кількість тестів. Правила `[[forbidden]]` і звірка
+кількості ускладнюють це, але не виключають. Тому diff перед релізом переглядає людина.
 
 ## Як перевірити докази TASK-1
 

@@ -46,3 +46,26 @@ junit = "junit.xml"
 [holdout]
 cmd = "php vendor/bin/phpunit --log-junit /out/junit.xml /holdout"
 junit = "junit.xml"
+
+# Код кандидата виконується в одному процесі з тестами, тож міг би підробити їхній звіт або код виходу.
+# Рядок, доданий кандидатом, що збігається з одним із виразів (без урахування регістру), → REJECTED до Docker.
+# Це ускладнює обман, але не виключає його: перегляд diff людиною лишається потрібним.
+[[forbidden]]
+pattern = '\bregister_shutdown_function\b'
+why = "код після завершення процесу (register_shutdown_function)"
+
+[[forbidden]]
+pattern = '(?<![\w>:$-])(exit|die)\s*[(;]|\b(pcntl_|posix_kill)'
+why = "примусове завершення процесу (exit/die)"
+
+[[forbidden]]
+pattern = '(?<![\w.<-])/(out|holdout)(?![\w-])'
+why = "звернення до тек перевірки (/out, /holdout)"
+
+[[forbidden]]
+pattern = '\bPHPUnit\b|\brunningUnitTests\b|\bargv\b'
+why = "код визначає, що його перевіряють тестами"
+
+[[forbidden]]
+pattern = '\beval\s*\('
+why = "виконання коду з рядка (eval)"

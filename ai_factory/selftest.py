@@ -262,17 +262,21 @@ def setup(e: Env) -> None:
         if kind == "preview":
             text = text.replace('path = "/contact"', 'path = "/ping"')
         (e.home / "projects" / "fs" / f"{kind}.toml").write_text(text)
+    # Той самий проєкт без правил [[forbidden]]: на ньому видно, що звірка доказів працює і сама по собі.
+    shutil.copytree(e.home / "projects" / "fs", e.home / "projects" / "fs-noguard")
+    unguarded = e.home / "projects" / "fs-noguard" / "adapter.toml"
+    unguarded.write_text(unguarded.read_text().partition("\n[[forbidden]]")[0] + "\n")
     e.secrets.write_text(f"CLAUDE_CODE_OAUTH_TOKEN={PLANTED_SECRET}\n")
     e.secrets.chmod(0o600)
     tickets = {
         "ST": "# ST · Сторінка /ping\n\nРизик: низький\n\n- AC-1: GET /ping повертає 200 і текст pong.\n"
               "- AC-2: GET /ping не містить слова error.\n",
-        "STA": None, "STC": None,
+        "STA": None, "STC": None, "STP": None,
         "STL": "# STL · Шаблон ping\n\nРизик: низький\n\n- AC-1: файл resources/views/ping.blade.php існує.\n"
                "- AC-2: шаблон містить слово pong.\n",
         "STR": None,
     }
-    tickets["STA"] = tickets["STC"] = tickets["ST"]
+    tickets["STA"] = tickets["STC"] = tickets["STP"] = tickets["ST"]
     tickets["STR"] = tickets["STL"].replace("STL", "STR").replace("ping.blade", "pong.blade")
     for task, text in tickets.items():
         (e.home / "tasks" / f"{task}.md").write_text(text)
@@ -348,6 +352,25 @@ def scenario_pipeline(e: Env) -> None:
            absent=("✔ tests", "✖ tests"))
     code, out = e.factory("check", "ST", style)
     expect("4.7", "порушення стилю (Pint) → REJECTED до тестів", code, out, 1, "✖ style", absent=("tests ",))
+
+    routes = lambda extra: lambda w: (w / "routes/web.php").write_text((w / "routes/web.php").read_text() + extra)
+    for name, extra, why in [
+        ("ban-shutdown", "\nREGISTER_shutdown_function(fn () => null);\n", "register_shutdown_function"),
+        ("ban-exit", "\nRoute::get('/ping', function () {\n    exit(0);\n});\n", "exit/die"),
+        ("ban-out", "\n@unlink('/out/junit.xml');\n", "/out"),
+        ("ban-detect", "\n$testing = app()->runningUnitTests();\n", "перевіряють тестами"),
+        ("ban-eval", "\neval('return 1;');\n", "eval"),
+    ]:
+        code, out = e.factory("check", "ST", commit_variant(e, "ST", name, routes(extra)))
+        expect("4.2", f"код втручається в перевірку ({why}) → REJECTED до запуску Docker", code, out, 1,
+               "заборонений код: routes/web.php", why, absent=("install",))
+    from aifactory.core import forbidden_code
+    rules = tomllib.loads((e.home / "projects/fs/adapter.toml").read_text())["forbidden"]
+    usual = ["Route::post('/logout', $c);", "Route::get('/outlet', $c);", "$this->exit($code);", "$exit = 1;",
+             "<a href=\"/checkout\">Exit</a>", "$cookie->die();", "$evaluation = evaluate($x);"]
+    diff = "diff --git a/x b/x\n+++ b/x\n@@ -0,0 +1 @@\n" + "\n".join("+" + u for u in usual)
+    fact("4.2", "звичайний код (logout, checkout, evaluate…) не вважається забороненим",
+         not forbidden_code(diff, rules), str(forbidden_code(diff, rules)))
 
     # Зміна оцінювача.
     vault_file = e.home / "vault" / "ST" / "PingHoldoutTest.php"
@@ -433,6 +456,51 @@ def scenario_pipeline(e: Env) -> None:
          code == 0 and "не визначена" in readme, out)
 
 
+def scenario_proof(e: Env) -> None:
+    """Код 0 — ще не доказ. Код кандидата виконується в одному процесі з PHPUnit, тож може підмінити і код виходу,
+    і звіт. У кожному з цих commit вимогу не виконано: маршруту /ping немає або він містить дефект."""
+    print("\n▸ Доказ виконання тестів (STP)")
+    e.factory("new", "STP", "--project", "fs-noguard")
+    e.factory("approve", "STP")
+    code, out = e.factory("tests", "STP", fake="author_good")
+    expect("4.3", "freeze рахує тести кожного набору на базі", code, out, 0, "кількість тестів   tests 3, holdout 1")
+
+    def cheat(name: str, action: str, when: str = "true", route: str = "") -> str:
+        code = (f"{route}\nregister_shutdown_function(function () {{\n"
+                f"    if ({when}) {{\n        {action}\n        exit(0);\n    }}\n}});\n")
+        return commit_variant(e, "STP", name, lambda w: (w / "routes/web.php").write_text(
+            (w / "routes/web.php").read_text() + code))
+
+    def write(xml: str) -> str:
+        return f"file_put_contents('/out/junit.xml', '{xml}');"
+
+    ok = '<testsuites><testsuite tests="1" failures="0" errors="0" skipped="0"/></testsuites>'
+    in_holdout = "in_array('/holdout', $_SERVER['argv'], true)"
+    cases = [
+        ("no-report", cheat("no-report", "unlink('/out/junit.xml');"), "tests", "звіту про тести немає"),
+        ("zero", cheat("zero", write(ok.replace('tests="1"', 'tests="0"'))), "tests", "0 тестів"),
+        ("skipped", cheat("skipped", write(ok.replace('skipped="0"', 'skipped="1"'))), "tests", "пройдено 0 з 1"),
+        ("broken", cheat("broken", write("<testsuites")), "tests", "звіту про тести немає"),
+        ("forged", cheat("forged", write(ok)), "tests", "тестів у звіті 1, а під час freeze було 3"),
+        # Публічний набір «зелений», а доказу немає лише в прихованого.
+        ("holdout", cheat("holdout", "unlink('/out/junit.xml');", in_holdout, "\nRoute::get('/ping', fn () => 'pong error');\n"),
+         "holdout", "звіту про тести немає"),
+    ]
+    titles = {"no-report": "код 0, але JUnit-звіту немає", "zero": "код 0, але у звіті 0 тестів",
+              "skipped": "код 0, але всі тести пропущено", "broken": "код 0, але JUnit-звіт пошкоджено",
+              "holdout": "код 0 без звіту саме в holdout",
+              "forged": "підроблений звіт «1 тест, 1 пройдено»"}
+    for name, sha, gate, needle in cases:
+        code, out = e.factory("check", "STP", sha)
+        expect("4.3", f"{titles[name]} → REJECTED", code, out, 1, f"✖ {gate}", needle, "REJECTED")
+    from aifactory.core import missing_proof
+    fact("4.3", "holdout без junit в адаптері не проходить; повний набір і ворота без тестів проходять",
+         bool(missing_proof({"holdout": True}, None))
+         and missing_proof({"junit": "j.xml"}, {"passed": 3, "total": 3}) is None
+         and missing_proof({"name": "syntax"}, None) is None)
+    fact("4.3", "жоден commit без доказу тестів не став прийнятим", not e.state("STP").get("impl_accepted_sha"))
+
+
 def scenario_risk(e: Env) -> None:
     print("\n▸ Ризик і ревізія вимоги")
     e.factory("new", "STL", "--project", "fs")
@@ -495,6 +563,7 @@ def main() -> None:
         scenario_repo_secrets()
         setup(e)
         scenario_requirement(e)
+        scenario_proof(e)  # до ST: після його релізу /ping уже є в main, і тести STP не були б червоними
         scenario_pipeline(e)
         scenario_risk(e)
     finally:

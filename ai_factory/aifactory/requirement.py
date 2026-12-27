@@ -120,6 +120,32 @@ def cmd_freeze(a) -> None:
     freeze(t, a.ref or previous or "HEAD", reason=a.reason)
 
 
+def count_tests(t: Task, sha: str, cfg: dict) -> dict[str, int]:
+    """Скільки тестів у кожному наборі на замороженому commit, де коду кандидата ще немає.
+    Тести тут мають падати — важлива лише кількість: checker звірятиме з нею звіти кандидатів."""
+    counts = {}
+    work = make_snapshot(t, sha, "count")
+    out = Path(tempfile.mkdtemp(prefix=f"factory-{t.id}-count-out-"))
+    try:
+        for g in [*cfg["gates"], {"name": "holdout", **cfg["holdout"], "holdout": True}]:
+            if not (g.get("junit") or g.get("holdout")):
+                continue
+            if not g.get("junit"):
+                die("в адаптері [holdout] має бути junit: без звіту не довести, що тести виконались")
+            gate_out = out / g["name"]
+            gate_out.mkdir()
+            code, log = docker_run(f"factory-{t.id}-count-{g['name']}", work, gate_out, g["cmd"], network=False,
+                                   env=t.env(), holdout=t.vault if g.get("holdout") else None)
+            tests = junit_counts(gate_out / g["junit"])
+            if not tests or tests["total"] <= 0:
+                die(f"не вдалося порахувати тести «{g['name']}» (код {code}) — заморожувати нічого:\n{log[-1500:]}", 1)
+            counts[g["name"]] = tests["total"]
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(out, ignore_errors=True)
+    return counts
+
+
 def freeze(t: Task, ref: str, reason: str | None = None) -> None:
     """Тести написано. Перевіряємо, що вони покривають кожен AC, і фіксуємо хеші.
     Повторний виклик (з reason) — погоджена людиною зміна оцінювача, вона окремо пишеться в журнал."""
@@ -138,6 +164,7 @@ def freeze(t: Task, ref: str, reason: str | None = None) -> None:
     cfg = tomllib.loads(t.frozen_adapter.read_text())
     protected = {p: object_id(t.project, sha, p) for p in cfg["protected"]}
     holdout = dir_hash(t.vault)
+    counts = count_tests(t, sha, cfg)
     if reason:
         approver = git(ROOT, "config", "user.name", check=False) or os.environ.get("USER", "?")
         t.event(stage="EVALUATOR_CHANGED", role="human", status="approved", by=approver, reason=reason,
@@ -146,12 +173,13 @@ def freeze(t: Task, ref: str, reason: str | None = None) -> None:
         print(f"✔ зміну оцінювача погодив {approver}: {reason}")
         print(f"  holdout {(st.get('holdout_sha') or '?')[:12]} → {holdout[:12]}")
     t.update_state(stage="TESTS_FROZEN", frozen_sha=sha, protected=protected,
-                   holdout_sha=holdout, adapter_sha=adapter,
+                   holdout_sha=holdout, adapter_sha=adapter, test_counts=counts,
                    evaluator_version=st.get("evaluator_version", 1) + (1 if reason else 0))
     t.event(stage="TESTS_FROZEN", role="controller", status="ok", frozen_sha=sha,
-            holdout_sha=holdout, adapter_sha=adapter)
+            holdout_sha=holdout, adapter_sha=adapter, test_counts=counts)
     print(f"✔ {t.id}: тести заморожено на {sha[:12]}; усі критерії покриті ({', '.join(st['criteria'])})")
     for p, oid in protected.items():
         print(f"  {p:<20} {oid[:12] if oid else '(відсутній)'}")
     print(f"  holdout            {holdout[:12]} ({sum(1 for _ in t.vault.rglob('*.php'))} файл(и))")
     print(f"  адаптер            {adapter[:12]}")
+    print(f"  кількість тестів   {', '.join(f'{k} {n}' for k, n in counts.items())}")

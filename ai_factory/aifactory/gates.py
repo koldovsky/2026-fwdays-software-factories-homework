@@ -130,6 +130,13 @@ def _check(t: Task, ref: str, cost: float | None, cost_source: str) -> None:
     if outside:
         gate("integrity", "fail", reason="зміни поза дозволеними шляхами: " + ", ".join(outside[:5]))
         finish("REJECTED", 1)
+    # Код кандидата виконується в одному процесі з тестами, тож міг би підробити їхній результат.
+    diff = git(t.project, "diff", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "-U0",
+               "--src-prefix=a/", "--dst-prefix=b/", st["frozen_sha"], cand)
+    banned = forbidden_code(diff, cfg.get("forbidden", []))
+    if banned:
+        gate("integrity", "fail", reason="заборонений код: " + "; ".join(banned[:5]))
+        finish("REJECTED", 1)
     gate("integrity", "pass")
 
     work = Path(tempfile.mkdtemp(prefix=f"factory-{t.id}-"))
@@ -170,6 +177,10 @@ def _check(t: Task, ref: str, cost: float | None, cost_source: str) -> None:
             if code != 0:
                 gate(g["name"], "fail", tests=tests,
                      reason="тайм-аут" if code == "timeout" else f"код {code}")
+                finish("REJECTED", 1)
+            unproven = missing_proof(g, tests, st.get("test_counts", {}).get(g["name"]))
+            if unproven:
+                gate(g["name"], "fail", tests=tests, reason=unproven)
                 finish("REJECTED", 1)
             gate(g["name"], "pass", tests=tests)
 

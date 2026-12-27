@@ -47,7 +47,7 @@ CHECKER_IMAGE = "ai-factory-checker"
 AGENT_IMAGE = "ai-factory-agent"
 AGENT_MODEL = "claude-sonnet-5-5"   # фіксуємо модель: однакові умови для всіх спроб, записується в журнал
 RANDOM_KEY = "@random-base64-32"
-CHECKER_VERSION = "checker-v2"  # змінюється разом з логікою воріт; пишеться в кожен звіт
+CHECKER_VERSION = "checker-v4"  # змінюється разом з логікою воріт; пишеться в кожен звіт
 
 GATE_TIMEOUT_S = 300
 INSTALL_TIMEOUT_S = 900
@@ -102,14 +102,48 @@ def dir_hash(path: Path) -> str:
 
 
 def junit_counts(xml_path: Path) -> dict | None:
-    """Підсумок PHPUnit з JUnit XML: лише числа, без тексту тестів."""
-    if not xml_path.exists():
+    """Підсумок PHPUnit з JUnit XML: лише числа, без тексту тестів. Немає звіту або його не прочитати → None."""
+    try:
+        root = ET.parse(xml_path).getroot()
+        suites = [root] if root.tag == "testsuite" else list(root)
+        total = sum(int(s.get("tests", 0)) for s in suites)
+        bad = sum(int(s.get(k, 0)) for s in suites for k in ("failures", "errors", "skipped"))
+    except (OSError, ET.ParseError, ValueError):
         return None
-    root = ET.parse(xml_path).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root)
-    total = sum(int(s.get("tests", 0)) for s in suites)
-    bad = sum(int(s.get(k, 0)) for s in suites for k in ("failures", "errors", "skipped"))
     return {"passed": total - bad, "total": total}
+
+
+def missing_proof(gate: dict, tests: dict | None, expected: int | None = None) -> str | None:
+    """Чому коду 0 недостатньо: ворота з тестами мають довести, що ВСІ тести виконались і пройшли.
+    Повертає причину відмови або None. Holdout обов'язковий, навіть якщо адаптер забув указати junit.
+    expected — скільки тестів у наборі нарахував контролер під час freeze (None: задачу заморожено до checker-v4)."""
+    if not (gate.get("junit") or gate.get("holdout")):
+        return None  # ворота без тестів (syntax, style): вирішує код виходу
+    if tests is None:
+        return "код 0, але звіту про тести немає або він пошкоджений"
+    if tests["total"] <= 0:
+        return "код 0, але виконано 0 тестів"
+    if tests["passed"] != tests["total"]:
+        return f"код 0, але пройдено {tests['passed']} з {tests['total']}"
+    if expected is not None and tests["total"] != expected:
+        return f"код 0, але тестів у звіті {tests['total']}, а під час freeze було {expected}"
+    return None
+
+
+def forbidden_code(diff: str, rules: list[dict]) -> list[str]:
+    """Додані кандидатом рядки, що збігаються з правилами [[forbidden]] адаптера: «файл: причина»."""
+    compiled = [(re.compile(r["pattern"], re.I), r["why"]) for r in rules]
+    found, path, in_hunk = [], "?", False
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            in_hunk = False
+        elif line.startswith("@@"):
+            in_hunk = True
+        elif not in_hunk and line.startswith("+++ "):
+            path = line[4:].removeprefix("b/")
+        elif in_hunk and line.startswith("+"):
+            found += [f"{path}: {why}" for rx, why in compiled if rx.search(line[1:])]
+    return list(dict.fromkeys(found))
 
 
 def image_id(image: str) -> str:
