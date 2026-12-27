@@ -8,10 +8,11 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { editable, readCandidate } from '../lib/check.mjs';
 import { REASONS, controlDigest, factoryDigest, treeDigest, walk } from '../lib/control.mjs';
+import { runDrills } from '../lib/drills.mjs';
 import { price } from '../lib/evidence.mjs';
 import { renderPage } from '../lib/page.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
-import { REAL_ROOT, changeJson, json, putJson, read, tempDir } from './helpers.mjs';
+import { REAL_ROOT, changeJson, copyFactory, json, putJson, read, tempDir } from './helpers.mjs';
 
 const REPOSITORY = join(REAL_ROOT, '..');
 const TEXTS = {
@@ -294,6 +295,8 @@ function recorded() {
     attempt: load('proof/executor/attempt-1.json'),
     release: releases.at(-1),
     check: load('proof/released/check-1.json'),
+    // The one the texts call current: the check made under the rules as they are now.
+    current: records('proof/released', 'check').find(check => check.controlDigest === controlDigest(REAL_ROOT)),
     drills: load('proof/drills.json').drills,
     totals: read(here('summary.html')).match(/data-rule="total"/g).length
   };
@@ -325,10 +328,18 @@ function textProblems({ readme, assessment }, found) {
   const [checkOpen, checkHidden] = counts(found.check);
   need(readme, new RegExp(`proof/released/check-1\\.json\`: \`${found.check.verdict}\`, відкриті ${checkOpen}, holdout ${checkHidden}, control \`${
     short(found.check.controlDigest)}\``), 'the sentence on the check of the released code');
+  const now = found.current;
+  const [nowOpen, nowHidden] = now ? counts(now) : [];
+  const where = now?.isolation === 'container' ? ', перевірено в контейнері без мережі' : '';
+  need(readme, new RegExp(`Чинний запис, \`proof/released/check-${now?.check}\\.json\`: \`${now?.verdict}\`, відкриті ${
+    nowOpen}, holdout ${nowHidden}, control \`${short(now?.controlDigest ?? '')}\`${where}\\.`), 'the sentence on the current check of the released code');
 
-  const lines = found.drills.filter(drill => drill.id !== 'BASE');
+  // A base line has no fault: it is not a row of the table and has no drill number.
+  const isBase = drill => drill.id.startsWith('BASE');
+  const lines = found.drills.filter(drill => !isBase(drill));
   const numbers = new Set(lines.map(drill => drill.id.slice(0, 3))).size;
-  need(readme, new RegExp(`${numbers} дрил(?:ів)?, ${found.drills.length} рядк(?:и|ів) разом із BASE`), 'the number of drills');
+  const bases = found.drills.filter(isBase).map(drill => drill.id).join(' і ');
+  need(readme, new RegExp(`${numbers} дрил(?:ів)?, ${found.drills.length} рядк(?:и|ів) разом із ${bases}(?![\\w-]| і )`), 'the number of drills');
   const listed = [];
   for (const [, cell, codes, principles] of readme.matchAll(/^\| (D\d\d[^|]*?) \|[^|]*\| ([^|]*?) \| ([\d., ]+?) \|$/gm)) {
     const ids = idsOf(cell);
@@ -369,6 +380,11 @@ describe('the numbers in the texts are those of their records', () => {
     ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `STOPPED` | 1.1 |'],
     ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `APPROVAL_STALE` | 6.4 |'],
     ['readme', /^\| D52 \|.*\n/m, ''],
+    ['readme', /\d+(?= рядк(?:и|ів) разом)/, more],
+    ['readme', 'разом із BASE і BASE-C', 'разом із BASE'],
+    ['readme', 'check-2.json`: `ACCEPTED`', 'check-1.json`: `ACCEPTED`'],
+    ['readme', 'check-2.json`: `ACCEPTED`', 'check-2.json`: `REJECTED`'],
+    ['readme', ', перевірено в контейнері без мережі', ''],
     ['readme', /\d+(?= підсумк)/, more],
     ['assessment', /\d+(?= підсумк)/, more],
     ['readme', /(?<=Кодів причин )\d+/, more],
@@ -380,6 +396,37 @@ describe('the numbers in the texts are those of their records', () => {
       changed[name] = changed[name].replace(from, to);
       assert.notEqual(changed[name], texts()[name], `${from} is not in the text`);
       assert.ok(textProblems(changed, recorded()).length > 0, `${from} -> ${to}`);
+    }
+  });
+});
+
+// What `drills` gives on a machine without Docker, as the README tells the reader. The test
+// process has no `docker` on its PATH, so this is that machine.
+function noDockerProblems(readme, result) {
+  const absent = result.drills.filter(drill => drill.status === 'not-run-here').map(drill => drill.id);
+  const list = `${absent.slice(0, -1).join(', ')} і ${absent.at(-1)}`;
+  const problems = [];
+  const totals = `З Docker усі ${result.total} рядки \`drills\` проходять; без Docker ${result.passed} проходять і ${
+    absent.length} не запущено: ${absent.join(', ')}.`;
+  if (!readme.includes(totals)) problems.push('the numbers without Docker');
+  const lists = [...readme.matchAll(/Дрили ((?:BASE|D\d)[^.`]*?) (?:потребують Docker|та версії Python пишуть)/g)];
+  if (!lists.length || lists.some(([, shown]) => shown !== list)) problems.push('the list of drills that need Docker');
+  return problems;
+}
+
+describe('what the README says of a machine without Docker', () => {
+  test('the counts and the lines are those the drills give; control: each wrong one is found', async () => {
+    const result = await runDrills(await copyFactory('bare'));
+    assert.equal(result.failed, 0);
+    const readme = read(TEXTS.readme);
+    assert.deepEqual(noDockerProblems(readme, result), []);
+    for (const [from, to] of [
+      [/(?<=без Docker )\d+/, '38'], [/\d+(?= не запущено)/, '4'], [/(?<=не запущено: BASE-C, D43, D44, )D46, /, ''],
+      [/(?<=Дрили BASE-C, D43, D44), D46(?= і D47 потребують)/, '']
+    ]) {
+      const changed = readme.replace(from, to);
+      assert.notEqual(changed, readme, `${from} is not in the text`);
+      assert.ok(noDockerProblems(changed, result).length > 0, `${from} -> ${to}`);
     }
   });
 });

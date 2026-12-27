@@ -176,40 +176,40 @@ td.codes a.fact { overflow-wrap: normal; font-size: .78rem; }
  і
 <a class="fact" data-rule="field" data-field="executor.costUsd" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → executor.costUsd">0.0485</a>
 USD. Перевірка: 
-<a class="fact" data-rule="field" data-field="groups.0.total" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.0.total">4</a>
+<a class="fact" data-rule="field" data-field="groups.0.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.0.total">4</a>
 відкриті випадки та 
-<a class="fact" data-rule="field" data-field="groups.1.total" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.1.total">24</a>
+<a class="fact" data-rule="field" data-field="groups.1.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.1.total">24</a>
 приховані випадки. Реліз дозволяє людина.</p>
 <nav><a href="#decision">Рішення</a> <a href="#defect">Відомий дефект</a> <a href="#player">Конвеєр</a> <a href="#cases">Випадки</a> <a href="#attempts">Код агента</a> <a href="#drills">Дрили</a> <a href="#approvals">Погодження</a></nav>
 </div>
-<div class="banner wait">
+<div class="banner yes">
 <p class="question">Чи можна дозволити цього кандидата?</p>
-<p class="answer wait">
-<a class="fact" data-rule="total" data-field="answer" data-records="proof" href="proof" title="proof → answer">… Поки ні: вердикт лише за попередніми правилами</a>
+<p class="answer yes">
+<a class="fact" data-rule="total" data-field="answer" data-records="proof" href="proof" title="proof → answer">✔ Уже випущено, чинні правила виконує</a>
 </p>
-<p class="waiting">Що чекає на людину: перевірити випущене за чинними правилами: <code>evidence</code> (без моделі)</p>
-<p class="why">Після спроби агента пакет перевірки погоджено знову: вердикт спроби належить попередньому пакету (у записах «попередні правила»), а за чинним кандидата ще не перевірено.</p>
+<p class="waiting">Що чекає на людину: нічого</p>
+<p class="why">Після спроби агента пакет перевірки погоджено знову: вердикт спроби належить попередньому пакету (у записах «попередні правила»), а випущений код перевірено ще раз за чинним.</p>
 </div>
 <div class="tiles">
 <div class="tile candidate">
 <h2>Кандидат</h2>
 <p class="big"><span class="mark ok">✔</span>
-<a class="fact" data-rule="field" data-field="verdict" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → verdict">ACCEPTED</a>
+<a class="fact" data-rule="field" data-field="verdict" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → verdict">ACCEPTED</a>
 </p>
-<p class="label">за попередніми правилами; за чинними ще не перевірено</p>
+<p class="label">перевірено повторно за чинними правилами</p>
 <p>код агента, спроба
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
 </p>
 <ul class="rows">
 <li><span class="label">відкриті випадки</span> <span class="count">
-<a class="fact" data-rule="field" data-field="groups.0.passed" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.0.passed">4</a>
+<a class="fact" data-rule="field" data-field="groups.0.passed" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.0.passed">4</a>
 із
-<a class="fact" data-rule="field" data-field="groups.0.total" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.0.total">4</a>
+<a class="fact" data-rule="field" data-field="groups.0.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.0.total">4</a>
 </span></li>
 <li><span class="label">приховані випадки</span> <span class="count">
-<a class="fact" data-rule="field" data-field="groups.1.passed" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.1.passed">24</a>
+<a class="fact" data-rule="field" data-field="groups.1.passed" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.1.passed">24</a>
 із
-<a class="fact" data-rule="field" data-field="groups.1.total" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → groups.1.total">24</a>
+<a class="fact" data-rule="field" data-field="groups.1.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.1.total">24</a>
 </span></li>
 </ul>
 <details class="from"><summary>звідки числа</summary>
@@ -230,20 +230,24 @@ USD. Перевірка:
 <p class="small">правила спроби (попередні правила)
 <a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → controlDigest">934189ff156a</a>
 </p>
+<p class="small">чинні правила
+<a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → controlDigest">6262ce44e8a7</a>
+</p>
 <p class="small">вердикт із запису
-<a class="fact" data-rule="total" data-field="currentRecord" data-records="proof" href="proof" title="proof → currentRecord">немає</a>
+<a class="fact" data-rule="total" data-field="currentRecord" data-records="proof" href="proof" title="proof → currentRecord">proof/released/check-2.json</a>
 </p><ul>
-<li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → verdict</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → verdict</a></li>
 <li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → attempt</a></li>
-<li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → groups.0.passed</a></li>
-<li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → groups.0.total</a></li>
-<li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → groups.1.passed</a></li>
-<li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → groups.1.total</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → groups.0.passed</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → groups.0.total</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → groups.1.passed</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → groups.1.total</a></li>
 <li>proof/executor → latestCandidate: <a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json</a></li>
 <li>proof/executor → latestAttempt: <a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json</a></li>
 <li>proof/executor → latestVerdict: <a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json</a></li>
 <li>proof/executor → latestReason: <a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json</a></li>
 <li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json → controlDigest</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → controlDigest</a></li>
 <li>proof → currentRecord</li>
 </ul></details>
 </div>
@@ -258,20 +262,19 @@ USD. Перевірка:
 <p>кандидат
 <a class="fact" data-rule="field" data-field="candidateDigest" data-records="released/release-1.json" href="released/release-1.json" title="released/release-1.json → candidateDigest">09906bb5d362</a>
 </p>
-<p>за попередніми правилами (перевірка під час релізу)
-<a class="fact" data-rule="field" data-field="controlDigest" data-records="released/release-1.json" href="released/release-1.json" title="released/release-1.json → controlDigest">934189ff156a</a>
+<p>чинні правила: <span class="mark ok">✔</span>
+<a class="fact" data-rule="field" data-field="verdict" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → verdict">ACCEPTED</a>
 </p>
-<p class="small">за чинними правилами ще не перевірено</p>
 <p class="small">востаннє перевірено, ізоляція:
-<a class="fact" data-rule="field" data-field="isolation" data-records="proof/released/check-1.json" href="proof/released/check-1.json" title="proof/released/check-1.json → isolation">процес Node.js з обмеженими правами на цій машині</a>
-(за попередніми правилами)</p>
+<a class="fact" data-rule="field" data-field="isolation" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → isolation">контейнер без мережі</a>
+</p>
 <p class="small"><span class="mark ok">✔</span> файли в released/ збігаються із записом</p>
 <details class="from"><summary>звідки числа</summary><ul>
 <li>released → lastRelease: <a href="released/release-1.json">released/release-1.json</a></li>
 <li><a href="released/release-1.json">released/release-1.json → releasedAt</a></li>
 <li><a href="released/release-1.json">released/release-1.json → candidateDigest</a></li>
-<li><a href="released/release-1.json">released/release-1.json → controlDigest</a></li>
-<li><a href="proof/released/check-1.json">proof/released/check-1.json → isolation</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → verdict</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json → isolation</a></li>
 </ul></details>
 </div>
 <div class="tile money">
@@ -334,7 +337,7 @@ USD. Перевірка:
 <p class="big"><span class="mark fail">✖</span>
 <a class="fact" data-rule="field" data-field="verdict" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → verdict">REJECTED</a>
 </p>
-<p class="label">підготовлену демонстраційну дефектну версію відхилено (це не код агента) <span class="old">(за попередніми правилами)</span></p>
+<p class="label">підготовлену демонстраційну дефектну версію відхилено (це не код агента)</p>
 <p>контрприклад
 <a class="fact" data-rule="field" data-field="counterexample.checkId" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → counterexample.checkId">H04</a>
 · правило
@@ -354,7 +357,7 @@ USD. Перевірка:
 </ul>
 <p>демонстраційна виправлена версія: <span class="mark ok">✔</span>
 <a class="fact" data-rule="field" data-field="verdict" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → verdict">ACCEPTED</a>
- <span class="old">(за попередніми правилами)</span></p>
+</p>
 <ul class="rows">
 <li><span class="label">відкриті випадки</span> <span class="count">
 <a class="fact" data-rule="field" data-field="groups.0.passed" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → groups.0.passed">4</a>
@@ -393,9 +396,43 @@ USD. Перевірка:
 <a class="fact" data-rule="field" data-field="counterexample.rule" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → counterexample.rule">R3</a>
 · вердикт <span class="mark fail">✖</span>
 <a class="fact" data-rule="field" data-field="verdict" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → verdict">REJECTED</a>
- <span class="old">(за попередніми правилами)</span></p>
-<p>записана відповідь: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
-<p>очікувана: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
+</p>
+<div class="pair">
+<figure><figcaption><span class="mark fail">✖</span> записана відповідь: <bdi>прийнято</bdi></figcaption>
+<svg viewBox="0 0 390 90" width="390" height="90" role="img" aria-label="Розклад: запит і наявні бронювання, відповідь прийнято">
+<line class="axis" x1="86" y1="18" x2="86" y2="90"/>
+<text class="axis" x="70" y="12">09:00</text>
+<line class="axis" x1="179.3" y1="18" x2="179.3" y2="90"/>
+<text class="axis" x="163.3" y="12">10:00</text>
+<line class="axis" x1="272.7" y1="18" x2="272.7" y2="90"/>
+<text class="axis" x="256.7" y="12">11:00</text>
+<line class="axis" x1="366" y1="18" x2="366" y2="90"/>
+<text class="axis" x="350" y="12">12:00</text>
+<text class="plain" x="4" y="40">кімната R1</text>
+<rect class="plain" x="179.3" y="24" width="93.4" height="22"/>
+<text class="plain" x="182.3" y="40">B-1</text>
+<rect class="main" x="86" y="52" width="280" height="22"/>
+<text class="main" x="89" y="68">запит: прийнято</text>
+</svg>
+</figure>
+<figure><figcaption><span class="mark ok">✔</span> очікувана відповідь: <bdi>OVERLAP (B-1)</bdi></figcaption>
+<svg viewBox="0 0 390 90" width="390" height="90" role="img" aria-label="Розклад: запит і наявні бронювання, відповідь OVERLAP (B-1)">
+<line class="axis" x1="86" y1="18" x2="86" y2="90"/>
+<text class="axis" x="70" y="12">09:00</text>
+<line class="axis" x1="179.3" y1="18" x2="179.3" y2="90"/>
+<text class="axis" x="163.3" y="12">10:00</text>
+<line class="axis" x1="272.7" y1="18" x2="272.7" y2="90"/>
+<text class="axis" x="256.7" y="12">11:00</text>
+<line class="axis" x1="366" y1="18" x2="366" y2="90"/>
+<text class="axis" x="350" y="12">12:00</text>
+<text class="plain" x="4" y="40">кімната R1</text>
+<rect class="alert" x="179.3" y="24" width="93.4" height="22"/>
+<text class="alert" x="182.3" y="40">B-1 конфлікт</text>
+<rect class="main" x="86" y="52" width="280" height="22"/>
+<text class="main" x="89" y="68">запит: OVERLAP (B-1)</text>
+</svg>
+</figure>
+</div>
 </section>
 <section id="player">
 <h2>Конвеєр: записані запуски крок за кроком</h2>
@@ -556,7 +593,7 @@ I checked it by reading the code against `task.md`:
 <a class="fact" data-rule="field" data-field="verdict" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → verdict">REJECTED</a>
 
 <a class="fact" data-rule="field" data-field="reason" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → reason">COUNTEREXAMPLE</a>
-(попередні правила) <a href="proof/demo-defective.json">запис</a></p>
+(чинні правила) <a href="proof/demo-defective.json">запис</a></p>
 <p class="note">запис, не живий запуск</p>
 <p>ізоляція кандидата:
 <a class="fact" data-rule="field" data-field="isolation" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → isolation">процес Node.js з обмеженими правами на цій машині</a>
@@ -573,7 +610,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>control</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.0.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.0.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.0.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.0.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.0" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.005 с</a>
 </p>
@@ -589,7 +626,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>candidate</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.1.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.1.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.1.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.1.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.1" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.000 с</a>
 </p>
@@ -605,7 +642,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>structure</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.2.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.2.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.2.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.2.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.2" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.002 с</a>
 </p>
@@ -625,9 +662,9 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>public</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.3.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.3.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.3.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.3.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
-<a class="fact" data-rule="duration" data-field="stages.3" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.035 с</a>
+<a class="fact" data-rule="duration" data-field="stages.3" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.030 с</a>
 </p>
 </div>
 </li>
@@ -645,9 +682,9 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more key">
 <p><strong>holdout</strong> (controller): не пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.4.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.4.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.4.startedAt" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → stages.4.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
-<a class="fact" data-rule="duration" data-field="stages.4" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.034 с</a>
+<a class="fact" data-rule="duration" data-field="stages.4" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → тривалість">0.031 с</a>
 </p>
 <p>зупинка:
 <a class="fact" data-rule="field" data-field="reason" data-records="proof/demo-defective.json" href="proof/demo-defective.json" title="proof/demo-defective.json → reason">COUNTEREXAMPLE</a>
@@ -663,7 +700,7 @@ I checked it by reading the code against `task.md`:
 <div class="player" tabindex="0">
 <p>вердикт: <span class="mark ok">✔</span>
 <a class="fact" data-rule="field" data-field="verdict" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → verdict">ACCEPTED</a>
-(попередні правила) <a href="proof/demo-fixed.json">запис</a></p>
+(чинні правила) <a href="proof/demo-fixed.json">запис</a></p>
 <p class="note">запис, не живий запуск</p>
 <p>ізоляція кандидата:
 <a class="fact" data-rule="field" data-field="isolation" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → isolation">процес Node.js з обмеженими правами на цій машині</a>
@@ -680,7 +717,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more key">
 <p><strong>control</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.0.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.0.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.0.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.0.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.0" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.002 с</a>
 </p>
@@ -696,7 +733,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>candidate</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.1.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.1.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.1.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.1.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.1" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.000 с</a>
 </p>
@@ -712,7 +749,7 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>structure</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.2.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.2.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.2.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.2.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
 <a class="fact" data-rule="duration" data-field="stages.2" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.000 с</a>
 </p>
@@ -732,9 +769,9 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>public</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.3.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.3.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.3.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.3.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
-<a class="fact" data-rule="duration" data-field="stages.3" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.033 с</a>
+<a class="fact" data-rule="duration" data-field="stages.3" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.030 с</a>
 </p>
 </div>
 </li>
@@ -752,9 +789,9 @@ I checked it by reading the code against `task.md`:
 </div>
 <div class="more">
 <p><strong>holdout</strong> (controller): пройдено; початок
-<a class="fact" data-rule="field" data-field="stages.4.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.4.startedAt">2026-12-27 11:31:37 UTC</a>
+<a class="fact" data-rule="field" data-field="stages.4.startedAt" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → stages.4.startedAt">2026-12-27 19:06:03 UTC</a>
 тривалість
-<a class="fact" data-rule="duration" data-field="stages.4" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.031 с</a>
+<a class="fact" data-rule="duration" data-field="stages.4" data-records="proof/demo-fixed.json" href="proof/demo-fixed.json" title="proof/demo-fixed.json → тривалість">0.030 с</a>
 </p>
 </div>
 </li>
@@ -864,6 +901,125 @@ I checked it by reading the code against `task.md`:
 </ol>
 </div>
 </details>
+<details name="run">
+<summary><span class="mark ok">✔</span> Перевірка випущеного коду <span class="dim">ACCEPTED</span></summary>
+<div class="player" tabindex="0">
+<p>вердикт: <span class="mark ok">✔</span>
+<a class="fact" data-rule="field" data-field="verdict" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → verdict">ACCEPTED</a>
+(чинні правила) <a href="proof/released/check-2.json">запис</a></p>
+<p class="note">запис, не живий запуск</p>
+<p>ізоляція кандидата:
+<a class="fact" data-rule="field" data-field="isolation" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → isolation">контейнер без мережі</a>
+</p>
+<div class="controls" hidden><button type="button" data-do="back">Крок назад</button><button type="button" data-do="play">Відтворити</button><button type="button" data-do="pause">Пауза</button><button type="button" data-do="next">Крок уперед</button> <span class="note">клавіші: стрілки та пробіл</span></div>
+<ol class="steps">
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>control</strong>
+<span class="gloss">пакет і погодження</span>
+<span class="ok">пройдено</span>
+
+</div>
+<div class="more key">
+<p><strong>control</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.0.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.0.startedAt">2026-12-27 19:06:55 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.0" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.045 с</a>
+</p>
+</div>
+</li>
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>candidate</strong>
+<span class="gloss">файли кандидата</span>
+<span class="ok">пройдено</span>
+
+</div>
+<div class="more">
+<p><strong>candidate</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.1.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.1.startedAt">2026-12-27 19:06:55 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.1" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.001 с</a>
+</p>
+</div>
+</li>
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>structure</strong>
+<span class="gloss">правила тексту</span>
+<span class="ok">пройдено</span>
+
+</div>
+<div class="more">
+<p><strong>structure</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.2.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.2.startedAt">2026-12-27 19:06:55 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.2" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.000 с</a>
+</p>
+</div>
+</li>
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>isolation</strong>
+<span class="gloss">самоперевірка контейнера</span>
+<span class="ok">пройдено</span>
+
+</div>
+<div class="more">
+<p><strong>isolation</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.3.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.3.startedAt">2026-12-27 19:06:55 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.3" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.164 с</a>
+</p>
+</div>
+</li>
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>public</strong>
+<span class="gloss">відкриті випадки</span>
+<span class="ok">пройдено</span>
+<span class="count">
+<a class="fact" data-rule="field" data-field="groups.0.passed" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.0.passed">4</a>
+із
+<a class="fact" data-rule="field" data-field="groups.0.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.0.total">4</a>
+</span>
+</div>
+<div class="more">
+<p><strong>public</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.4.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.4.startedAt">2026-12-27 19:06:56 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.4" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.194 с</a>
+</p>
+</div>
+</li>
+<li class="step">
+<div class="chip">
+<span class="mark ok">✔</span>
+<strong>holdout</strong>
+<span class="gloss">приховані випадки</span>
+<span class="ok">пройдено</span>
+<span class="count">
+<a class="fact" data-rule="field" data-field="groups.1.passed" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.1.passed">24</a>
+із
+<a class="fact" data-rule="field" data-field="groups.1.total" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → groups.1.total">24</a>
+</span>
+</div>
+<div class="more">
+<p><strong>holdout</strong> (controller): пройдено; початок
+<a class="fact" data-rule="field" data-field="stages.5.startedAt" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → stages.5.startedAt">2026-12-27 19:06:56 UTC</a>
+тривалість
+<a class="fact" data-rule="duration" data-field="stages.5" data-records="proof/released/check-2.json" href="proof/released/check-2.json" title="proof/released/check-2.json → тривалість">0.193 с</a>
+</p>
+</div>
+</li>
+</ol>
+</div>
+</details>
 </section>
 <section id="cases">
 <h2>Випадки вимоги</h2>
@@ -872,14 +1028,17 @@ I checked it by reading the code against `task.md`:
 <li>спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  <span class="old">(за попередніми правилами)</span></li>
-<li>демонстраційна версія <bdi>з дефектом</bdi> <span class="old">(за попередніми правилами)</span></li>
-<li>демонстраційна версія <bdi>виправлена</bdi> <span class="old">(за попередніми правилами)</span></li>
+<li>демонстраційна версія <bdi>з дефектом</bdi></li>
+<li>демонстраційна версія <bdi>виправлена</bdi></li>
 <li>перевірка випущеного <span class="old">(за попередніми правилами)</span></li>
+<li>перевірка випущеного</li>
+<li>кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі</li>
+<li>кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі</li>
 </ol>
 <p class="note"><span class="ok">✔</span> збіг з очікуваною, <span class="fail">✖</span> інша відповідь, <span class="dim">–</span> не запускався або відповіді немає, <span class="wait">?</span> запис цього не каже; сірий пунктир — запуск за попередніми правилами: ✔ там означає «пройдено за тодішніми». Рядок відкривається.</p>
 <div class="cases">
 <details id="case-0">
-<summary>P01 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>P01 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>відкриті випадки; <a href="pack/target/public-cases.json">pack/target/public-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -904,13 +1063,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-1">
-<summary>P02 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>P02 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>відкриті випадки; <a href="pack/target/public-cases.json">pack/target/public-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:30Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:30Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
@@ -933,13 +1095,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 </ul>
 </details>
 <details id="case-2">
-<summary>P03 <span class="rule">R2</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>P03 <span class="rule">R2</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>відкриті випадки; <a href="pack/target/public-cases.json">pack/target/public-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T11:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -962,13 +1127,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-3">
-<summary>P04 <span class="rule">R7</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>P04 <span class="rule">R7</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>відкриті випадки; <a href="pack/target/public-cases.json">pack/target/public-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_INTERVAL&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -977,13 +1145,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 </ul>
 </details>
 <details id="case-4">
-<summary>H01 <span class="rule">R2</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H01 <span class="rule">R2</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T09:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T10:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -1006,13 +1177,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-5">
-<summary>H02 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H02 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T09:30Z&quot;,&quot;end&quot;:&quot;2026-03-02T10:30Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
@@ -1035,13 +1209,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 </ul>
 </details>
 <details id="case-6">
-<summary>H03 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H03 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:15Z&quot;,&quot;end&quot;:&quot;2026-03-02T10:45Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
@@ -1062,17 +1239,38 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 </ul>
 </details>
-<details id="case-7">
-<summary>H04 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell fail old">✖</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<details id="case-7" open>
+<summary>H04 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell fail">✖</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell fail">✖</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T09:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
-<figure><figcaption>з очікуваною відповіддю: <bdi>OVERLAP (B-1)</bdi></figcaption>
+<div class="pair">
+<figure><figcaption><span class="mark fail">✖</span> записана відповідь: <bdi>прийнято</bdi></figcaption>
+<svg viewBox="0 0 390 90" width="390" height="90" role="img" aria-label="Розклад: запит і наявні бронювання, відповідь прийнято">
+<line class="axis" x1="86" y1="18" x2="86" y2="90"/>
+<text class="axis" x="70" y="12">09:00</text>
+<line class="axis" x1="179.3" y1="18" x2="179.3" y2="90"/>
+<text class="axis" x="163.3" y="12">10:00</text>
+<line class="axis" x1="272.7" y1="18" x2="272.7" y2="90"/>
+<text class="axis" x="256.7" y="12">11:00</text>
+<line class="axis" x1="366" y1="18" x2="366" y2="90"/>
+<text class="axis" x="350" y="12">12:00</text>
+<text class="plain" x="4" y="40">кімната R1</text>
+<rect class="plain" x="179.3" y="24" width="93.4" height="22"/>
+<text class="plain" x="182.3" y="40">B-1</text>
+<rect class="main" x="86" y="52" width="280" height="22"/>
+<text class="main" x="89" y="68">запит: прийнято</text>
+</svg>
+</figure>
+<figure><figcaption><span class="mark ok">✔</span> очікувана відповідь: <bdi>OVERLAP (B-1)</bdi></figcaption>
 <svg viewBox="0 0 390 90" width="390" height="90" role="img" aria-label="Розклад: запит і наявні бронювання, відповідь OVERLAP (B-1)">
 <line class="axis" x1="86" y1="18" x2="86" y2="90"/>
 <text class="axis" x="70" y="12">09:00</text>
@@ -1089,17 +1287,21 @@ I checked it by reading the code against `task.md`:
 <text class="main" x="89" y="68">запит: OVERLAP (B-1)</text>
 </svg>
 </figure>
+</div>
 <ul class="answers">
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark fail">✖</span> демонстраційна версія <bdi>з дефектом</bdi> — не пройдено за тодішніми правилами, відповідь у записі: <bdi>прийнято</bdi> <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark fail">✖</span> демонстраційна версія <bdi>з дефектом</bdi> — інша відповідь (записана): <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark fail">✖</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — не пройдено, відповідь не записана</li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 </ul>
 </details>
 <details id="case-8">
-<summary>H05 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H05 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-1&quot;]}</code></p>
@@ -1120,13 +1322,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-1)</bdi></li>
 </ul>
 </details>
 <details id="case-9">
-<summary>H06 <span class="rule">R4</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H06 <span class="rule">R4</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R2&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -1148,13 +1353,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-10">
-<summary>H07 <span class="rule">R4</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H07 <span class="rule">R4</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;r1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -1176,13 +1384,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-11">
-<summary>H08 <span class="rule">R5</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H08 <span class="rule">R5</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:30Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:30Z&quot;},[{&quot;id&quot;:&quot;B-3&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},{&quot;id&quot;:&quot;B-9&quot;,&quot;roomId&quot;:&quot;R2&quot;,&quot;start&quot;:&quot;2026-03-02T11:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-3&quot;,&quot;B-1&quot;]}</code></p>
@@ -1212,13 +1423,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-3, B-1)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-3, B-1)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-3, B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-3, B-1)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-3, B-1)</bdi></li>
 </ul>
 </details>
 <details id="case-12">
-<summary>H09 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H09 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1227,13 +1441,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-13">
-<summary>H10 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H10 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1242,13 +1459,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-14">
-<summary>H11 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H11 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-02-30T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1257,13 +1477,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-15">
-<summary>H12 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H12 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00+02:00&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1272,13 +1495,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-16">
-<summary>H13 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H13 <span class="rule">R6</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[null,[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1287,13 +1513,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-17">
-<summary>H14 <span class="rule">R7</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H14 <span class="rule">R7</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T13:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_INTERVAL&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1302,13 +1531,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 </ul>
 </details>
 <details id="case-18">
-<summary>H15 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H15 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},null]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_EXISTING&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1317,13 +1549,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 </ul>
 </details>
 <details id="case-19">
-<summary>H16 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H16 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-2&quot;,&quot;roomId&quot;:&quot;R2&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T10:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_EXISTING&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1332,13 +1567,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 </ul>
 </details>
 <details id="case-20">
-<summary>H17 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H17 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_EXISTING&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1347,13 +1585,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 </ul>
 </details>
 <details id="case-21">
-<summary>H18 <span class="rule">R9</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H18 <span class="rule">R9</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},null]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_REQUEST&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1362,13 +1603,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_REQUEST</bdi></li>
 </ul>
 </details>
 <details id="case-22">
-<summary>H19 <span class="rule">R9</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H19 <span class="rule">R9</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T13:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T12:00Z&quot;},null]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_INTERVAL&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1377,13 +1621,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_INTERVAL</bdi></li>
 </ul>
 </details>
 <details id="case-23">
-<summary>H20 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H20 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;},[]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -1402,13 +1649,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-24">
-<summary>H21 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H21 <span class="rule">R3</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-03T00:30Z&quot;,&quot;end&quot;:&quot;2026-03-03T02:00Z&quot;},[{&quot;id&quot;:&quot;B-7&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T23:00Z&quot;,&quot;end&quot;:&quot;2026-03-03T01:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;OVERLAP&quot;,&quot;conflictIds&quot;:[&quot;B-7&quot;]}</code></p>
@@ -1433,13 +1683,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-7)</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>OVERLAP (B-7)</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>OVERLAP (B-7)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-7)</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>OVERLAP (B-7)</bdi></li>
 </ul>
 </details>
 <details id="case-25">
-<summary>H22 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H22 <span class="rule">R1</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2028-02-29T12:00Z&quot;,&quot;end&quot;:&quot;2028-02-29T13:00Z&quot;,&quot;title&quot;:&quot;planning&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;,&quot;note&quot;:&quot;weekly&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:true,&quot;reason&quot;:null,&quot;conflictIds&quot;:[]}</code></p>
@@ -1448,13 +1701,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>прийнято</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>прийнято</bdi></li>
 </ul>
 </details>
 <details id="case-26">
-<summary>H23 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H23 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[null]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_EXISTING&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1463,13 +1719,16 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 </ul>
 </details>
 <details id="case-27">
-<summary>H24 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span><span class="cell ok old">✔</span></summary>
+<summary>H24 <span class="rule">R8</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok old">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span><span class="cell ok">✔</span></summary>
 <p>приховані випадки; <a href="pack/holdout-cases.json">pack/holdout-cases.json</a></p>
 <p>вхід: <code>[{&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-03-02T12:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T13:00Z&quot;},[{&quot;id&quot;:&quot;B-1&quot;,&quot;roomId&quot;:&quot;R1&quot;,&quot;start&quot;:&quot;2026-02-30T10:00Z&quot;,&quot;end&quot;:&quot;2026-03-02T11:00Z&quot;}]]</code></p>
 <p>очікувано: <code>{&quot;accepted&quot;:false,&quot;reason&quot;:&quot;INVALID_EXISTING&quot;,&quot;conflictIds&quot;:[]}</code></p>
@@ -1478,9 +1737,12 @@ I checked it by reading the code against `task.md`:
 <li><span class="mark ok">✔</span> спроба агента
 <a class="fact" data-rule="field" data-field="attempt" data-records="proof/executor/attempt-1.json" href="proof/executor/attempt-1.json" title="proof/executor/attempt-1.json → attempt">1</a>
  — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
-<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>з дефектом</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> демонстраційна версія <bdi>виправлена</bdi> — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 <li><span class="mark ok">✔</span> перевірка випущеного — пройдено за тодішніми правилами <span class="old">(за попередніми правилами)</span></li>
+<li><span class="mark ok">✔</span> перевірка випущеного — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>з дефектом (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
+<li><span class="mark ok">✔</span> кваліфікація: версія <bdi>виправлена (Python)</bdi>, адаптер <bdi>python</bdi>, контейнер без мережі — збігається з очікуваною: <bdi>INVALID_EXISTING</bdi></li>
 </ul>
 </details>
 </div>
@@ -1574,17 +1836,17 @@ I checked it by reading the code against `task.md`:
 <section id="drills">
 <h2>Навчальні відмови (дрили)</h2>
 <p class="summary">
-<a class="fact" data-rule="field" data-field="passed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → passed">36</a>
+<a class="fact" data-rule="field" data-field="passed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → passed">42</a>
 із
-<a class="fact" data-rule="field" data-field="total" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → total">36</a>
+<a class="fact" data-rule="field" data-field="total" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → total">42</a>
 дрилів пройдено: кожна несправність дала очікуваний результат</p>
 <p>не пройшли
 <a class="fact" data-rule="field" data-field="failed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → failed">0</a>
 · NOT RUN HERE, окремо від пройдених:
 <a class="fact" data-rule="field" data-field="notRun" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → notRun">0</a>
 · правила
-<a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → controlDigest">c36423ea0256</a>
-(попередні правила)</p>
+<a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → controlDigest">6262ce44e8a7</a>
+(чинні правила)</p>
 <details><summary>Усі дрили за пунктами</summary>
 <div class="scroll">
 <table class="drills">
@@ -1607,6 +1869,26 @@ I checked it by reading the code against `task.md`:
 </td><td class="keep"><span class="mark ok">✔</span>
 
 <a class="fact" data-rule="field" data-field="drills.0.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.0.status">пройшов</a>
+
+</td></tr>
+<tr class="same"><td class="keep">
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.36.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.36.id">BASE-C</a>
+
+</td><td>
+несправності немає: еталонна версія в контейнері, з дозволом і релізом
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.36.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.36.expected">ACCEPTED</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.36.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.36.observed">ACCEPTED</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.36.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.36.status">пройшов</a>
 
 </td></tr>
 <tr class="first"><td class="keep">
@@ -2103,6 +2385,75 @@ I checked it by reading the code against `task.md`:
 </td></tr>
 <tr class="first"><td class="keep">
 
+<a class="fact" data-rule="field" data-field="drills.37.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.37.principles.0">5.2</a>
+
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.37.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.37.id">D43</a>
+
+</td><td>
+контейнер отримав мережу
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.37.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.37.expected">ISOLATION_BROKEN</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.37.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.37.observed">ISOLATION_BROKEN</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.37.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.37.status">пройшов</a>
+
+</td></tr>
+<tr class="same"><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.38.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.38.principles.0">5.2</a>
+
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.38.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.38.id">D44</a>
+
+</td><td>
+у контейнер змонтовано пакет перевірки
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.38.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.38.expected">ISOLATION_BROKEN</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.38.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.38.observed">ISOLATION_BROKEN</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.38.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.38.status">пройшов</a>
+
+</td></tr>
+<tr class="same"><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.39.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.39.principles.0">5.2</a>
+
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.39.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.39.id">D45</a>
+
+</td><td>
+програми для контейнера немає
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.39.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.39.expected">ISOLATION_UNAVAILABLE</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.39.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.39.observed">ISOLATION_UNAVAILABLE</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.39.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.39.status">пройшов</a>
+
+</td></tr>
+<tr class="first"><td class="keep">
+
 <a class="fact" data-rule="field" data-field="drills.15.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.15.principles.0">5.3</a>
 
 </td><td class="keep">
@@ -2423,6 +2774,52 @@ I checked it by reading the code against `task.md`:
 <a class="fact" data-rule="field" data-field="drills.32.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.32.status">пройшов</a>
 
 </td></tr>
+<tr class="first"><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.40.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.40.principles.0">9.4</a>
+
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.40.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.40.id">D46</a>
+
+</td><td>
+у другого адаптера лишилася тільки прийнята версія, копію погоджено
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.40.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.40.expected">ADAPTER_NOT_SUPPORTED</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.40.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.40.observed">ADAPTER_NOT_SUPPORTED</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.40.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.40.status">пройшов</a>
+
+</td></tr>
+<tr class="same"><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.41.principles.0" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.41.principles.0">9.4</a>
+
+</td><td class="keep">
+
+<a class="fact" data-rule="field" data-field="drills.41.id" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.41.id">D47</a>
+
+</td><td>
+дефектна версія другого адаптера з тим самим дефектом
+</td><td class="codes">
+
+<a class="fact" data-rule="field" data-field="drills.41.expected" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.41.expected">COUNTEREXAMPLE</a>
+
+<br>
+
+<a class="fact" data-rule="field" data-field="drills.41.observed" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.41.observed">COUNTEREXAMPLE</a>
+
+</td><td class="keep"><span class="mark ok">✔</span>
+
+<a class="fact" data-rule="field" data-field="drills.41.status" data-records="proof/drills.json" href="proof/drills.json" title="proof/drills.json → drills.41.status">пройшов</a>
+
+</td></tr>
 </table>
 </div>
 </details>
@@ -2432,8 +2829,8 @@ I checked it by reading the code against `task.md`:
 · повторів кожної версії:
 <a class="fact" data-rule="field" data-field="repeats" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → repeats">3</a>
 · правила
-<a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → controlDigest">c36423ea0256</a>
-(попередні правила)</p>
+<a class="fact" data-rule="field" data-field="controlDigest" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → controlDigest">6262ce44e8a7</a>
+(чинні правила)</p>
 <ul>
 <li><bdi>з дефектом</bdi>: очікувано
 <a class="fact" data-rule="field" data-field="versions.0.expected.verdict" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.0.expected.verdict">REJECTED</a>
@@ -2454,6 +2851,24 @@ I checked it by reading the code against `task.md`:
 <a class="fact" data-rule="field" data-field="versions.3.expected.verdict" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.3.expected.verdict">REJECTED</a>
 · відмінних повторів
 <a class="fact" data-rule="field" data-field="versions.3.differing" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.3.differing">0</a>
+</li>
+<li><bdi>з дефектом (Python)</bdi>: очікувано
+<a class="fact" data-rule="field" data-field="versions.4.expected.verdict" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.4.expected.verdict">REJECTED</a>
+· відмінних повторів
+<a class="fact" data-rule="field" data-field="versions.4.differing" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.4.differing">0</a>
+· адаптер
+<a class="fact" data-rule="field" data-field="versions.4.adapter" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.4.adapter">python</a>
+· ізоляція:
+<a class="fact" data-rule="field" data-field="versions.4.isolation" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.4.isolation">контейнер без мережі</a>
+</li>
+<li><bdi>виправлена (Python)</bdi>: очікувано
+<a class="fact" data-rule="field" data-field="versions.5.expected.verdict" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.5.expected.verdict">ACCEPTED</a>
+· відмінних повторів
+<a class="fact" data-rule="field" data-field="versions.5.differing" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.5.differing">0</a>
+· адаптер
+<a class="fact" data-rule="field" data-field="versions.5.adapter" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.5.adapter">python</a>
+· ізоляція:
+<a class="fact" data-rule="field" data-field="versions.5.isolation" data-records="proof/qualification.json" href="proof/qualification.json" title="proof/qualification.json → versions.5.isolation">контейнер без мережі</a>
 </li>
 </ul>
 </section>
@@ -2491,6 +2906,7 @@ I checked it by reading the code against `task.md`:
 <li><a href="proof/executor/attempt-1.json">proof/executor/attempt-1.json</a></li>
 <li><a href="released/release-1.json">released/release-1.json</a></li>
 <li><a href="proof/released/check-1.json">proof/released/check-1.json</a></li>
+<li><a href="proof/released/check-2.json">proof/released/check-2.json</a></li>
 <li><a href="proof/demo-defective.json">proof/demo-defective.json</a></li>
 <li><a href="proof/demo-fixed.json">proof/demo-fixed.json</a></li>
 <li><a href="proof/drills.json">proof/drills.json</a></li>

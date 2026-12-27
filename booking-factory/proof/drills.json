@@ -35,17 +35,23 @@
     "D41c 9.3 RELEASE_DIGEST_MISMATCH pass",
     "D51 6.4 PAGE_MISMATCH pass",
     "D52 6.4 PAGE_MISMATCH pass",
-    "D54 6.4 PAGE_MISMATCH pass"
+    "D54 6.4 PAGE_MISMATCH pass",
+    "BASE-C - ACCEPTED pass",
+    "D43 5.2 ISOLATION_BROKEN pass",
+    "D44 5.2 ISOLATION_BROKEN pass",
+    "D45 5.2 ISOLATION_UNAVAILABLE pass",
+    "D46 9.4 ADAPTER_NOT_SUPPORTED pass",
+    "D47 9.4 COUNTEREXAMPLE pass"
   ],
-  "passed": 36,
+  "passed": 42,
   "failed": 0,
   "notRun": 0,
-  "total": 36,
-  "controlDigest": "c36423ea0256902ddd005b367827715f01f491722aef934c07d7740fe9c39f6b",
-  "factoryDigest": "0ed2415f3e892b9e7c75a96839a227fefc7b2f5f36fc28a51468995841e89f41",
-  "startedAt": "2026-12-27T11:31:37.368Z",
-  "finishedAt": "2026-12-27T11:31:48.807Z",
-  "node": "v22.23.1",
+  "total": 42,
+  "controlDigest": "6262ce44e8a74d61b05922a4c5ca835919689182146e6fbc7949fc8c2daffb68",
+  "factoryDigest": "5174d40334347f30028c763e6cb83752a0aa9788ba938f711d238c8f2b72fcd2",
+  "startedAt": "2026-12-27T19:06:03.898Z",
+  "finishedAt": "2026-12-27T19:06:51.414Z",
+  "node": "v22.23.2",
   "drills": [
     {
       "id": "BASE",
@@ -454,6 +460,70 @@
       "without": {
         "observed": "ALLOWED"
       }
+    },
+    {
+      "id": "BASE-C",
+      "principles": [],
+      "fault": "несправності немає: еталонна версія в контейнері, з дозволом і релізом",
+      "expected": "ACCEPTED",
+      "observed": "ACCEPTED",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D43",
+      "principles": [
+        "5.2"
+      ],
+      "fault": "контейнер отримав мережу",
+      "expected": "ISOLATION_BROKEN",
+      "observed": "ISOLATION_BROKEN",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D44",
+      "principles": [
+        "5.2"
+      ],
+      "fault": "у контейнер змонтовано пакет перевірки",
+      "expected": "ISOLATION_BROKEN",
+      "observed": "ISOLATION_BROKEN",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D45",
+      "principles": [
+        "5.2"
+      ],
+      "fault": "програми для контейнера немає",
+      "expected": "ISOLATION_UNAVAILABLE",
+      "observed": "ISOLATION_UNAVAILABLE",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D46",
+      "principles": [
+        "9.4"
+      ],
+      "fault": "у другого адаптера лишилася тільки прийнята версія, копію погоджено",
+      "expected": "ADAPTER_NOT_SUPPORTED",
+      "observed": "ADAPTER_NOT_SUPPORTED",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D47",
+      "principles": [
+        "9.4"
+      ],
+      "fault": "дефектна версія другого адаптера з тим самим дефектом",
+      "expected": "COUNTEREXAMPLE",
+      "observed": "COUNTEREXAMPLE",
+      "status": "pass",
+      "without": null
     }
   ]
 }

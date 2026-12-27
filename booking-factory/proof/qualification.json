@@ -1,6 +1,6 @@
 {
-  "controlDigest": "c36423ea0256902ddd005b367827715f01f491722aef934c07d7740fe9c39f6b",
-  "factoryDigest": "0ed2415f3e892b9e7c75a96839a227fefc7b2f5f36fc28a51468995841e89f41",
+  "controlDigest": "6262ce44e8a74d61b05922a4c5ca835919689182146e6fbc7949fc8c2daffb68",
+  "factoryDigest": "5174d40334347f30028c763e6cb83752a0aa9788ba938f711d238c8f2b72fcd2",
   "repeats": 3,
   "passed": true,
   "versions": [
@@ -120,6 +120,142 @@
           "verdict": "REJECTED",
           "reason": "STRUCTURE_VIOLATION",
           "failedChecks": []
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "defective-py",
+      "adapter": "python",
+      "isolation": "container",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H04"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 23,
+              "total": 24
+            }
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 23,
+              "total": 24
+            }
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 23,
+              "total": 24
+            }
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "fixed-py",
+      "adapter": "python",
+      "isolation": "container",
+      "expected": {
+        "verdict": "ACCEPTED",
+        "reason": null,
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 24,
+              "total": 24
+            }
+          ]
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 24,
+              "total": 24
+            }
+          ]
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 24,
+              "total": 24
+            }
+          ]
         }
       ],
       "differing": 0
