@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "requestId": "US-004_r2_01307a14ef0f",
+  "storySha256": "8749e4fd7498717b8fac192b6e0c6b63bf918251ad277695851627074e8ad187",
+  "changeSha256": "01307a14ef0fb82b0958be1319738b4d3eeaf6b3bc904820f84664f7a802cbfd",
+  "verdict": "FAIL",
+  "reviewer": "FactoryVerificationHarness external reviewer",
+  "model": "gpt-6.3-astra (high)",
+  "answeredAt": "2026-12-27T16:54:47.289Z",
+  "comments": [
+    {
+      "id": "US-004-AC3-01",
+      "file": "alerts-statistic/src/app/longest-alerts.ts",
+      "line": 16,
+      "problem": "When exactly two days qualify, the result is truncated to one row, hiding the runner-up.",
+      "reproduce": "Load the story example without the alerts of 9 and 14 May 2024. Open “Day with the longest single alert”. Only 2 May appears with 5 h 0 min. The second row should show 5 May 2024 with 4 h 0 min."
+    }
+  ]
+}
