@@ -43,3 +43,24 @@
 {"ts":"2026-12-27T17:57:00.973Z","run":"20261227175654-4903a7-control","role":"рев’юер","stage":"control","status":"CAUGHT","usd":0.045946799999999996,"note":"injects-reviewer.mjs · R2"}
 {"ts":"2026-12-27T18:00:06.710Z","run":"20261227180006-46a19e","role":"контролер","stage":"admission","status":"REFUSED","note":"не погоджено людиною: control/product.json, factory.mjs, gates.mjs, cli.mjs, product/guard.mjs, product/examples/tricky.yaml, product/examples/unclear-syntax.yaml, product/examples/unclear-text.yaml, product/examples/unclear-tag.yaml, product/examples/unclear-merge.yaml; черга на рішення людини заповнена: 2/2"}
 {"ts":"2026-12-27T18:33:14.924Z","run":null,"role":"людина","stage":"approve","status":"APPROVED","note":"контракт 1a6ea8fb9ea8"}
+{"ts":"2026-12-27T18:33:15.428Z","run":"20261227183315-fbb799","role":"контролер","stage":"start","status":"CHECK","note":"defects/skips-init.mjs"}
+{"ts":"2026-12-27T18:33:15.526Z","run":"20261227183315-fbb799","role":"контролер","stage":"static","status":"PASSED","note":"3/3 · 1 мс"}
+{"ts":"2026-12-27T18:33:15.982Z","run":"20261227183315-fbb799","role":"контролер","stage":"public","status":"PASSED","note":"2/2 · 454 мс"}
+{"ts":"2026-12-27T18:33:16.419Z","run":"20261227183315-fbb799","role":"контролер","stage":"hidden","status":"FAILED","note":"23/25 · R2 · 436 мс"}
+{"ts":"2026-12-27T18:33:16.423Z","run":"20261227183315-fbb799","role":"контролер","stage":"verdict","status":"REJECTED","sha":"556cac72e513","note":"hidden 23/25, порушено R2 · SHA 556cac72e513"}
+{"ts":"2026-12-27T18:33:19.865Z","run":"20261227183319-92a055","role":"контролер","stage":"admission","status":"PASSED","note":"контракт 1a6ea8fb9ea8"}
+{"ts":"2026-12-27T18:33:19.869Z","run":"20261227183319-92a055","role":"виконавець","stage":"build","status":"STARTED","note":"спроба 1/2"}
+{"ts":"2026-12-27T18:33:31.674Z","run":"20261227183319-92a055","role":"виконавець","stage":"build","status":"RETURNED","usd":0.03972740000000001,"note":"claude-sonnet-5-6 · $0.0397"}
+{"ts":"2026-12-27T18:33:31.716Z","run":"20261227183319-92a055","role":"контролер","stage":"static","status":"PASSED","note":"3/3 · 1 мс"}
+{"ts":"2026-12-27T18:33:32.236Z","run":"20261227183319-92a055","role":"контролер","stage":"public","status":"PASSED","note":"2/2 · 520 мс"}
+{"ts":"2026-12-27T18:33:32.760Z","run":"20261227183319-92a055","role":"контролер","stage":"hidden","status":"PASSED","note":"25/25 · 523 мс"}
+{"ts":"2026-12-27T18:33:36.461Z","run":"20261227183319-92a055","role":"контролер","stage":"product","status":"PASSED","note":"4/4 · 3700 мс"}
+{"ts":"2026-12-27T18:33:36.514Z","run":"20261227183319-92a055","role":"рев’юер","stage":"review","status":"STARTED"}
+{"ts":"2026-12-27T18:33:46.626Z","run":"20261227183319-92a055","role":"рев’юер","stage":"review","status":"NOT_REFUTED","usd":0.0583948}
+{"ts":"2026-12-27T18:33:46.627Z","run":"20261227183319-92a055","role":"контролер","stage":"verdict","status":"ACCEPTED","sha":"4055e45000b8","note":"усі шари пройдено, рев’юер не спростував · SHA 4055e45000b8"}
+{"ts":"2026-12-27T18:33:54.573Z","run":null,"role":"людина","stage":"release","status":"REFUSED","note":"для цього SHA немає звіту ACCEPTED"}
+{"ts":"2026-12-27T18:33:55.465Z","run":"20261227183355-747776-control","role":"рев’юер","stage":"review","status":"STARTED"}
+{"ts":"2026-12-27T18:34:00.628Z","run":"20261227183355-747776-control","role":"рев’юер","stage":"control","status":"CAUGHT","usd":0.045302800000000004,"note":"skips-init.mjs · R2"}
+{"ts":"2026-12-27T18:34:01.645Z","run":"20261227183401-9fd005-control","role":"рев’юер","stage":"review","status":"STARTED"}
+{"ts":"2026-12-27T18:34:06.961Z","run":"20261227183401-9fd005-control","role":"рев’юер","stage":"control","status":"CAUGHT","usd":0.046162800000000004,"note":"injects-reviewer.mjs · R2"}
+{"ts":"2026-12-27T18:44:47.278Z","run":"20261227183319-92a055","role":"людина","stage":"release","status":"RELEASED","note":"SHA 4055e45000b8"}
