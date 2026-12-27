@@ -1,0 +1,121 @@
+<header class="masthead">
+  <div class="shell">
+    <span class="brand">Investment research</span>
+    <h1>Investment Decision Dashboard</h1>
+    <p class="disclosure">Synthetic data · Companies, founder profiles, rankings and returns are illustrative.</p>
+  </div>
+</header>
+
+<main class="shell dashboard">
+  <section class="panel opportunities" aria-labelledby="opportunities-title" data-testid="opportunities-section">
+    <div class="panel-heading opportunity-heading">
+      <h2 id="opportunities-title">Top 10 Investment Opportunities</h2>
+      <label class="sector-label" for="sector-filter">Sector</label>
+      <select
+        #sectorFilter
+        id="sector-filter"
+        data-testid="sector-filter"
+        [value]="selectedSector()"
+        (input)="selectedSector.set(sectorFilter.value)"
+        (change)="selectedSector.set(sectorFilter.value)"
+      >
+        <option value="all">All sectors</option>
+        @for (sector of sectors; track sector.value) {
+          <option [value]="sector.value">{{ sector.label }}</option>
+        }
+      </select>
+    </div>
+
+    <ol class="plain-list">
+      @for (opportunity of visibleOpportunities(); track opportunity.symbol) {
+        <li class="opportunity" data-testid="opportunity-row">
+          <div class="symbol" aria-hidden="true">{{ opportunity.symbol }}</div>
+          <div>
+            <h3>{{ opportunity.name }}</h3>
+            <p class="sector">{{ opportunity.sector }}</p>
+            <p class="thesis">{{ opportunity.thesis }}</p>
+            <div class="signals">
+              <span class="badge conviction">Conviction {{ opportunity.conviction }}/100</span>
+              <span class="badge" [class.risk-high]="opportunity.risk === 'High'">Risk {{ opportunity.risk }}</span>
+              <span class="badge">Horizon {{ opportunity.horizon }}</span>
+            </div>
+          </div>
+          <button type="button" class="add-button" data-testid="watchlist-add-btn" (click)="addToWatchlist(opportunity)">
+            <span aria-hidden="true">+</span> Add to Watchlist
+          </button>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <div class="side-panels">
+    <section class="panel" aria-labelledby="watchlist-title" data-testid="watchlist-section">
+      <div class="panel-heading watchlist-heading">
+        <h2 id="watchlist-title">Watchlist</h2>
+        <span class="count">{{ watchlist().length }} saved</span>
+      </div>
+      <div class="watchlist-body">
+        @if (watchlist().length === 0) {
+          <p class="empty">Add an opportunity to start your watchlist.</p>
+        } @else {
+          <ul class="plain-list">
+            @for (item of watchlist(); track item.symbol) {
+              <li class="watchlist-item" data-testid="watchlist-item">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.symbol }}</span>
+              </li>
+            }
+          </ul>
+        }
+        <div role="status">
+          @if (watchlistWarning()) {
+            <p class="warning" data-testid="watchlist-warning">{{ watchlistWarning() }}</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="momentum-title" data-testid="momentum-section">
+      <div class="panel-heading">
+        <h2 id="momentum-title">10 Best Companies with Prior Higher Rank and &gt;1 Week Growth</h2>
+      </div>
+      <div class="table-wrap">
+        <table aria-labelledby="momentum-title">
+          <thead>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col">Prior → Current</th>
+              <th scope="col">Streak</th>
+              <th scope="col">Weekly gain</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (company of momentumCompanies; track company.name) {
+              <tr data-testid="momentum-row">
+                <th scope="row">{{ company.name }}</th>
+                <td>#{{ company.priorRank }} → #{{ company.currentRank }}</td>
+                <td>{{ company.streakDays }} days</td>
+                <td class="gain">+{{ company.weeklyGain }}%</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="founders-title" data-testid="founders-section">
+      <div class="panel-heading">
+        <h2 id="founders-title">Ex-Big Tech Founders</h2>
+      </div>
+      <ul class="plain-list">
+        @for (founder of founders; track founder.name) {
+          <li class="founder" data-testid="founder-row">
+            <h3>{{ founder.name }}</h3>
+            <p>{{ founder.formerRole }} · {{ founder.formerEmployer }}</p>
+            <p class="founder-company">{{ founder.company }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</main>

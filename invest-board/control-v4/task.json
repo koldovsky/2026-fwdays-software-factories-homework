@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "investment-decision-dashboard",
+  "profile": "software-change",
+  "title": "Investment Decision Dashboard with Lint Gate and Duplicate Watchlist Guard",
+  "intent": "Replace the placeholder Angular app in src/app/ with an Investment Decision Dashboard using synthetic/illustrative data (explicitly labeled as synthetic). Required UI & data-testid contracts: (1) Top 10 Investment Opportunities section [data-testid='opportunities-section'] with 10 [data-testid='opportunity-row'] items, each showing name, sector, conviction score, thesis, and an 'Add to Watchlist' button [data-testid='watchlist-add-btn']; (2) 10 Best Companies with Prior Higher Rank and >1 Week Growth section [data-testid='momentum-section'] with 10 [data-testid='momentum-row'] items, each showing prior rank vs current rank, growth streak (>7 days), and weekly % gain; (3) Ex-Big Tech Founders section [data-testid='founders-section'] with at least 4 [data-testid='founder-row'] items from Google, Microsoft, Meta, etc. showing founder name, prior big-tech role, and company; (4) Sector filter [data-testid='sector-filter'] (all + specific sectors) that filters [data-testid='opportunity-row'] items, and a Watchlist [data-testid='watchlist-section'] with [data-testid='watchlist-item'] entries where adding the same opportunity twice does NOT duplicate it and displays [data-testid='watchlist-warning'] containing 'duplicate' or 'already'. Also include an extra Conviction / Risk / Horizon signal badge per opportunity. Must pass ESLint (no any, no unused vars, angular-eslint accessibility) and ng build.",
+  "context": [
+    "source/src/app/app.ts",
+    "source/src/app/app.html",
+    "source/src/app/app.css",
+    "source/src/app/app.spec.ts",
+    "source/eslint.config.mjs"
+  ],
+  "preparation": [
+    {
+      "id": "angular-build",
+      "argv": [
+        "node",
+        "{candidate}/node_modules/@angular/cli/bin/ng.js",
+        "build"
+      ],
+      "timeoutMs": 120000
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R0",
+      "description": "Codebase passes ESLint (TypeScript + Angular template & accessibility rules) with zero errors.",
+      "checkIds": [
+        "lint"
+      ]
+    },
+    {
+      "id": "R1",
+      "description": "Displays 10 best current investment opportunities with sector, conviction score, thesis, and risk/horizon badges.",
+      "checkIds": [
+        "acceptance"
+      ]
+    },
+    {
+      "id": "R2",
+      "description": "Displays 10 companies with prior higher rank and current growth streak of more than 1 week (>7 days).",
+      "checkIds": [
+        "acceptance"
+      ]
+    },
+    {
+      "id": "R3",
+      "description": "Displays companies founded by former leaders from big corporates (Google, Microsoft, etc.).",
+      "checkIds": [
+        "acceptance"
+      ]
+    },
+    {
+      "id": "R4",
+      "description": "Supports sector filtering and a duplicate-protected Watchlist that blocks adding the same opportunity twice with a warning.",
+      "checkIds": [
+        "acceptance"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "lint",
+      "kind": "command",
+      "dependsOn": [],
+      "expectedCases": [
+        "eslint"
+      ],
+      "timeoutMs": 60000,
+      "argv": [
+        "node",
+        "{control}/evaluators/lint.mjs"
+      ]
+    },
+    {
+      "id": "acceptance",
+      "kind": "command",
+      "dependsOn": [
+        "lint"
+      ],
+      "expectedCases": [
+        "top-10-opportunities",
+        "momentum-rebound-10",
+        "ex-bigtech-founders",
+        "sector-filter-and-watchlist"
+      ],
+      "timeoutMs": 60000,
+      "argv": [
+        "node",
+        "{control}/evaluators/acceptance.mjs"
+      ]
+    }
+  ],
+  "budget": {
+    "maxAttempts": 2,
+    "agentTimeoutMs": 600000
+  }
+}
