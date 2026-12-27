@@ -1,0 +1,75 @@
+{
+  "run": "2026-12-27-22-23-13-36da07",
+  "attempt": 1,
+  "kind": "build",
+  "task": "INTAKE-01",
+  "started": "2026-12-27T22:23:49.634Z",
+  "maker": "claude:haiku",
+  "sha256": "c1cec662c4733216f18fcf6805b719239d9318b576f7a802ca5c9203897362de",
+  "contract": "024ea18a4612d404dd5bdaad256bf7f5a8c65d2f301c8fb36a2dd9b43a5ed5a3",
+  "oracle": "457149bbab7084dcb89c83a5da3f77e7d81cb142404d70055fffa54fb3159069",
+  "isolation": "sandbox-exec + node --permission",
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "gates": [
+    {
+      "name": "static",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 65
+    },
+    {
+      "name": "public",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 73
+    },
+    {
+      "name": "holdout",
+      "total": 8,
+      "passed": 8,
+      "failed": [],
+      "ms": 75
+    },
+    {
+      "name": "property",
+      "total": 150,
+      "passed": 150,
+      "failed": [],
+      "ms": 259
+    }
+  ],
+  "build": {
+    "model": "haiku",
+    "ms": 35794,
+    "usd": 0.0074639500000000004,
+    "ok": true,
+    "turns": 11,
+    "models": [
+      "claude-haiku-5-5"
+    ],
+    "error": null
+  },
+  "review": {
+    "model": "sonnet",
+    "ms": 7382,
+    "usd": 0.017654,
+    "ok": true,
+    "turns": 1,
+    "models": [
+      "claude-sonnet-5-6"
+    ],
+    "error": null,
+    "findings": [],
+    "risks": [
+      "Код не запускався: перевірка лише статична, результати gates взято з наданих даних.",
+      "Повтор повідомлення, яке не створило заявки (наприклад, /status), обробляється заново, тому відповідь може відрізнятися від першої. R2 цього не забороняє.",
+      "Пошук дубліката та заявки є лінійним. Поведінку на великому стані не перевірено, а вимог щодо швидкодії немає.",
+      "Паралельні виклики з тим самим станом не перевірено: контракт описує лише послідовну обробку."
+    ],
+    "sha256": "c1cec662c4733216f18fcf6805b719239d9318b576f7a802ca5c9203897362de"
+  },
+  "release": "WAIT_FOR_HUMAN"
+}

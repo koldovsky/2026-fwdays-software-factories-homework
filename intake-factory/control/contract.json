@@ -1,0 +1,19 @@
+{
+  "id": "INTAKE-01",
+  "version": 1,
+  "outcome": "Мешканець надсилає заявку в чат. Повторна доставка того самого повідомлення не створює другої заявки.",
+  "requirements": ["R1", "R2", "R3", "R4", "R5", "R6", "R7"],
+  "builder": { "model": "haiku", "tools": ["Read", "Edit", "Write"], "timeoutSec": 240 },
+  "reviewer": { "model": "sonnet", "tools": [], "timeoutSec": 240 },
+  "limits": { "attempts": 2, "budgetUsd": 0.3, "reviewReserveUsd": 0.12, "gateTimeoutMs": 15000, "maxLines": 120, "waitingReleases": 2 },
+  "escalation": { "owner": "власник проєкту", "answerWithinHours": 24, "default": "Не випускати. Лишається попередня версія" },
+  "autonomy": {
+    "intake.mjs": "dim",
+    "*": "owner"
+  },
+  "autonomyLevels": {
+    "dim": "Перевірки автоматичні, випуск конкретного SHA дозволяє людина",
+    "owner": "Фабрика не приймає. Зміну робить і погоджує власник"
+  },
+  "unitOfAcceptedChange": "Унікальний SHA-256 файлу intake.mjs з вердиктом ACCEPTED"
+}

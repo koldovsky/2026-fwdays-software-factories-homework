@@ -1,0 +1,49 @@
+{
+  "run": "2026-12-27-22-24-41-6bce04",
+  "attempt": 1,
+  "kind": "defect",
+  "task": "INTAKE-01",
+  "started": "2026-12-27T22:24:41.985Z",
+  "maker": "defect:last-only",
+  "sha256": "1343175c8988bf8439e6f25b7b6a8f832041e2736f5feb7c672e9549c3638ba3",
+  "contract": "024ea18a4612d404dd5bdaad256bf7f5a8c65d2f301c8fb36a2dd9b43a5ed5a3",
+  "oracle": "457149bbab7084dcb89c83a5da3f77e7d81cb142404d70055fffa54fb3159069",
+  "isolation": "sandbox-exec + node --permission",
+  "verdict": "REJECTED",
+  "reason": "property:PROPERTY",
+  "gates": [
+    {
+      "name": "static",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 39
+    },
+    {
+      "name": "public",
+      "total": 3,
+      "passed": 3,
+      "failed": [],
+      "ms": 62
+    },
+    {
+      "name": "holdout",
+      "total": 8,
+      "passed": 8,
+      "failed": [],
+      "ms": 69
+    },
+    {
+      "name": "property",
+      "total": 150,
+      "passed": 119,
+      "failed": [
+        "PROPERTY"
+      ],
+      "ms": 236
+    }
+  ],
+  "build": null,
+  "review": null,
+  "release": "WAIT_FOR_HUMAN"
+}
