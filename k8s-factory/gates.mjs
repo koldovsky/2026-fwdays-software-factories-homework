@@ -18,8 +18,9 @@ export function exec(command, args, { input = '', cwd, env, timeout = 60000, sto
     const timer = setTimeout(kill, timeout, 'TIMEOUT');
     const watch = setInterval(() => stopped() && kill('STOP'), 300);
     const finish = status => { clearTimeout(timer); clearInterval(watch); resolve({ status, stdout, stderr, killed }); };
-    child.stdout.on('data', chunk => stdout += chunk);
-    child.stderr.on('data', chunk => stderr += chunk);
+    const room = () => stdout.length + stderr.length < 4e6 || kill('забагато виводу');
+    child.stdout.on('data', chunk => { if (room()) stdout += chunk; });
+    child.stderr.on('data', chunk => { if (room()) stderr += chunk; });
     child.stdin.on('error', () => {});
     child.on('error', error => { stderr += error; finish(null); });
     child.on('close', finish);
@@ -42,12 +43,13 @@ async function sandbox(mounts, argv, input, seconds = 30) {
   return result;
 }
 
-const forbidden = /\b(import|require|process|globalThis|eval|Function|constructor|fetch|console)\b/g;
+// Це швидкий фільтр, а не межа безпеки: межею є контейнер, а перед релізом diff читає людина.
+const forbidden = /\b(import|require|process|globalThis|eval|Function|constructor|fetch|console)\b|\\[ux]|[\0-\x08\x0e-\x1f]/g;
 export function staticGate(source) {
   const words = [...new Set(source.match(forbidden) ?? [])];
   const lines = source.trimEnd().split('\n').length;
   const checks = [
-    [!words.length, `заборонені слова: ${words.join(', ')}`],
+    [!words.length, `заборонені слова: ${words.map(word => JSON.stringify(word).slice(1, -1)).join(', ')}`],
     [lines <= 60, `рядків ${lines}, дозволено 60`],
     [/^export function check\(/m.test(source), 'немає export function check'],
   ];

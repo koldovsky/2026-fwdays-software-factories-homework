@@ -7,7 +7,7 @@ import { basename, join } from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createFactory, digest, LIMITS } from './factory.mjs';
-import { EnvironmentFailure, runCases } from './gates.mjs';
+import { EnvironmentFailure, runCases, staticGate } from './gates.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -66,6 +66,21 @@ describe('фабрика', { concurrency: Math.min(8, Math.ceil(availableParalle
     assert.deepEqual(report.gates.map(gate => gate.name), ['static']);
     assert.equal(report.verdict, 'REJECTED');
     assert.equal(calls.reviewer.length, 0);
+  });
+
+  test('3.2 екранування не обходить заборону слів', () => {
+    const failed = staticGate("export function check() { return \\u0070rocess.env; }").filter(row => !row.ok);
+    assert.equal(failed.length, 1);
+  });
+
+  test('2.4 без diff рев’ю не починається', async t => {
+    const { home } = setup(t);
+    const script = `import { createFactory } from './factory.mjs';
+      const reviewer = () => { console.log('РЕВ’Ю'); };
+      const report = await createFactory({ home: ${JSON.stringify(home)}, reviewer }).check('defects/skips-init.mjs');
+      console.log(report.verdict, report.reason);`;
+    const { stdout } = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: root, encoding: 'utf8', env: { SystemRoot: process.env.SystemRoot, PATH: home } });
+    assert.equal(stdout.trim(), 'NOT_EARNED diff не отримано');
   });
 
   test('3.3 STOP під час роботи агента: жоден наступний етап не починається', async t => {

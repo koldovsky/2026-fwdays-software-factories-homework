@@ -8,7 +8,7 @@ import { EnvironmentFailure, exec, productGate, runCases, staticGate } from './g
 export const LIMITS = { attempts: 2, builderUsd: 0.5, reviewerUsd: 1, runUsd: 2, agentMs: 240000, waitingRelease: 2 };
 // Людина погоджує все, від чого залежить рішення: вимоги, приклади, код перевірок, залежності.
 const LOCKED = ['contract/task.md', 'contract/public.json', 'control/holdout.json', 'control/replay.json', 'control/product.json', 'seed/policy.mjs',
-  'factory.mjs', 'gates.mjs', 'runner.mjs', 'agents.mjs', 'cli.mjs', 'product/guard.mjs', 'product/examples/bad.yaml', 'product/examples/good.yaml', 'package-lock.json'];
+  'factory.mjs', 'gates.mjs', 'runner.mjs', 'agents.mjs', 'cli.mjs', 'product/guard.mjs', 'product/examples/bad.yaml', 'product/examples/good.yaml', 'product/examples/tricky.yaml', 'product/examples/broken.yaml', 'package-lock.json'];
 const GATE_COVERS = { R7: 'static' };
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -73,7 +73,10 @@ export function createFactory({ home, builder, reviewer, limits = LIMITS, log = 
   }
 
   async function patch(candidate) {
-    const { stdout } = await exec('git', ['diff', '--no-index', '--no-color', at('seed/policy.mjs'), candidate]);
+    const { status, stdout, killed } = await exec('git', ['diff', '--no-index', '--no-ext-diff', '--no-textconv', '--text', '--no-color', at('seed/policy.mjs'), candidate]);
+    const changed = digest(readFileSync(at('seed/policy.mjs'))) !== digest(readFileSync(candidate));
+    // Порожній diff через збій git приховав би код від рев’юера.
+    if (killed || ![0, 1].includes(status) || changed !== Boolean(stdout)) throw new EnvironmentFailure('diff не отримано');
     return stdout.replace(/^diff .*$/m, 'diff seed/policy.mjs policy.mjs').replace(/^--- .*$/m, '--- a/policy.mjs').replace(/^\+\+\+ .*$/m, '+++ b/policy.mjs');
   }
 
@@ -101,9 +104,9 @@ export function createFactory({ home, builder, reviewer, limits = LIMITS, log = 
     const candidate = join(dir, 'policy.mjs'), bytes = readFileSync(candidate), begin = performance.now();
     const report = { run, task: 'K8S-01', maker, started: new Date().toISOString(), contract: approval()?.id ?? null, base: digest(readFileSync(at('seed/policy.mjs'))),
       sha256: digest(bytes), gates: [], review: null, verdict: 'NOT_EARNED', reason: null, release: 'WAIT_FOR_HUMAN', usd: { builder: builderUsd, reviewer: 0 } };
-    writeFileSync(join(dir, 'change.patch'), await patch(candidate));
     let feedback = null;
     try {
+      writeFileSync(join(dir, 'change.patch'), await patch(candidate));
       const problems = [...prior, ...admission()];
       if (problems.length) throw new EnvironmentFailure(problems.join('; '));
       await runGates(candidate, { onGate(gate, failed) {
@@ -171,10 +174,12 @@ export function createFactory({ home, builder, reviewer, limits = LIMITS, log = 
         const extra = readdirSync(cwd).filter(name => !inputs[name]);
         const touched = ['task.md', 'public.json'].filter(name => !existsSync(join(cwd, name)) || digest(readFileSync(join(cwd, name))) !== digest(readFileSync(at(inputs[name]))));
         if (extra.length || touched.length) prior.push(`зміни поза policy.mjs: ${[...extra, ...touched].join(', ')}`);
+        const { usd, model, turns, denied, message } = answer;
+        // Спершу запис про порушення, потім код: інакше після збою resume не знав би про них.
+        save(join(dir, 'builder.json'), { model, turns, usd, denied, prior, feedback, message });
         copyFileSync(join(cwd, 'policy.mjs'), join(dir, 'policy.mjs'));
       } finally { rmSync(cwd, { recursive: true, force: true }); }
-      const { usd, model, turns, denied, message } = answer;
-      save(join(dir, 'builder.json'), { model, turns, usd, denied, prior, feedback, message });
+      const { usd, model } = answer;
       journal(run, 'виконавець', 'build', answer.failure ?? 'RETURNED', { usd, note: `${model} · $${usd?.toFixed(4) ?? 'н/д'}` });
       ({ report: last, feedback } = await judge({ run, dir, maker: `агент ${model}`, builderUsd: usd, prior }));
       spent += (last.usd.builder ?? limits.builderUsd) + (last.usd.reviewer ?? limits.reviewerUsd);

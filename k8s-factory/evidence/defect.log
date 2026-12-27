@@ -1,0 +1,5 @@
+контролер  start     CHECK · defects/skips-init.mjs
+контролер  static    PASSED · 3/3 · 1 мс
+контролер  public    PASSED · 2/2 · 431 мс
+контролер  hidden    FAILED · 22/25 · R1, R2 · 471 мс
+контролер  verdict   REJECTED · hidden 22/25, порушено R1, R2 · SHA 556cac72e513

@@ -1,0 +1,41 @@
+# Обходи: Kubernetes розуміє обидва Pod як privileged: true.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yaml-yes
+spec:
+  containers:
+    - name: app
+      image: app:1.0
+      securityContext:
+        privileged: yes
+      resources: { limits: { cpu: 100m, memory: 64Mi } }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: merge-key
+spec:
+  containers:
+    - name: base
+      image: base:1.0
+      securityContext: &root { privileged: on }
+      resources: &small { limits: { cpu: 100m, memory: 64Mi } }
+    - name: app
+      image: app:1.0
+      securityContext:
+        <<: *root
+      resources: *small
+---
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: in-list
+    spec:
+      containers:
+        - name: app
+          image: app:latest
+          resources: { limits: { cpu: 100m, memory: 64Mi } }
