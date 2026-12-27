@@ -1,0 +1,25 @@
+{
+  "id": "8535557a-b1bf-43a7-8d29-39edb963b378",
+  "started": "2026-12-27T22:12:20.947Z",
+  "maker": "broken-no-validation",
+  "task": "K4-01",
+  "contract": "90f45e2380f71de0e26cb54c0e021e8a2668c728590fdb67ddfc184a7d871024",
+  "oracle": "00c299dcf79655103d7fcfb8383e6bd655a3da44661bfe208347c6880b15260c",
+  "sha256": "f3e1c86dde0af1eb86ebd88a06e7f3ac48a8b5518dc3afd38d7e3042e67746d7",
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 1,
+      "total": 1,
+      "ms": 30
+    },
+    {
+      "name": "holdout",
+      "passed": 5,
+      "total": 9,
+      "ms": 31
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

@@ -1,0 +1,4 @@
+broken-first-price       REJECTED   public 0/1 2aae664a47d8 WAIT_FOR_HUMAN
+broken-simple-average    REJECTED   public 1/1 · holdout 7/9 6729cf08615c WAIT_FOR_HUMAN
+broken-no-validation     REJECTED   public 1/1 · holdout 5/9 f3e1c86dde0a WAIT_FOR_HUMAN
+fixed                    ACCEPTED   public 1/1 · holdout 9/9 bb3cd531a8ca WAIT_FOR_HUMAN

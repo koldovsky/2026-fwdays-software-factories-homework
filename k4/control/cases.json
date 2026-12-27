@@ -1,0 +1,261 @@
+{
+  "public": [
+    {
+      "name": "sale after two purchases",
+      "trades": [
+        [
+          "buy",
+          100,
+          10
+        ],
+        [
+          "buy",
+          100,
+          12
+        ],
+        [
+          "sell",
+          50,
+          13
+        ]
+      ],
+      "expected": {
+        "gains": {
+          "quantity": 50,
+          "proceeds": 650,
+          "cost": 550,
+          "result": 100
+        },
+        "losses": {
+          "quantity": 0,
+          "proceeds": 0,
+          "cost": 0,
+          "result": 0
+        },
+        "held": {
+          "quantity": 150,
+          "cost": 1650
+        }
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "name": "different quantities: 4600 / 400 = 11.5",
+      "trades": [
+        [
+          "buy",
+          100,
+          10
+        ],
+        [
+          "buy",
+          300,
+          12
+        ],
+        [
+          "sell",
+          200,
+          13
+        ]
+      ],
+      "expected": {
+        "gains": {
+          "quantity": 200,
+          "proceeds": 2600,
+          "cost": 2300,
+          "result": 300
+        },
+        "losses": {
+          "quantity": 0,
+          "proceeds": 0,
+          "cost": 0,
+          "result": 0
+        },
+        "held": {
+          "quantity": 200,
+          "cost": 2300
+        }
+      }
+    },
+    {
+      "name": "a loss and a gain stay separate",
+      "trades": [
+        [
+          "buy",
+          200,
+          11
+        ],
+        [
+          "sell",
+          50,
+          9
+        ],
+        [
+          "sell",
+          50,
+          14
+        ]
+      ],
+      "expected": {
+        "gains": {
+          "quantity": 50,
+          "proceeds": 700,
+          "cost": 550,
+          "result": 150
+        },
+        "losses": {
+          "quantity": 50,
+          "proceeds": 450,
+          "cost": 550,
+          "result": 100
+        },
+        "held": {
+          "quantity": 100,
+          "cost": 1100
+        }
+      }
+    },
+    {
+      "name": "purchase after a sale: 2600 / 200 = 13",
+      "trades": [
+        [
+          "buy",
+          100,
+          10
+        ],
+        [
+          "sell",
+          50,
+          11
+        ],
+        [
+          "buy",
+          150,
+          14
+        ],
+        [
+          "sell",
+          100,
+          12
+        ]
+      ],
+      "expected": {
+        "gains": {
+          "quantity": 50,
+          "proceeds": 550,
+          "cost": 500,
+          "result": 50
+        },
+        "losses": {
+          "quantity": 100,
+          "proceeds": 1200,
+          "cost": 1300,
+          "result": 100
+        },
+        "held": {
+          "quantity": 100,
+          "cost": 1300
+        }
+      }
+    },
+    {
+      "name": "selling more than is held",
+      "trades": [
+        [
+          "buy",
+          10,
+          10
+        ],
+        [
+          "sell",
+          11,
+          10
+        ]
+      ],
+      "expected": "ERROR"
+    },
+    {
+      "name": "quantities with 3 decimals are not rounded",
+      "trades": [
+        [
+          "buy",
+          0.375,
+          10
+        ],
+        [
+          "sell",
+          0.125,
+          20
+        ]
+      ],
+      "expected": {
+        "gains": {
+          "quantity": 0.125,
+          "proceeds": 2.5,
+          "cost": 1.25,
+          "result": 1.25
+        },
+        "losses": {
+          "quantity": 0,
+          "proceeds": 0,
+          "cost": 0,
+          "result": 0
+        },
+        "held": {
+          "quantity": 0.25,
+          "cost": 2.5
+        }
+      }
+    },
+    {
+      "name": "unknown trade type",
+      "trades": [
+        [
+          "buy",
+          10,
+          10
+        ],
+        [
+          "byu",
+          5,
+          10
+        ]
+      ],
+      "expected": "ERROR"
+    },
+    {
+      "name": "negative quantity",
+      "trades": [
+        [
+          "buy",
+          -5,
+          10
+        ]
+      ],
+      "expected": "ERROR"
+    },
+    {
+      "name": "zero price",
+      "trades": [
+        [
+          "buy",
+          10,
+          0
+        ]
+      ],
+      "expected": "ERROR"
+    },
+    {
+      "name": "price written as text",
+      "trades": [
+        [
+          "buy",
+          10,
+          "10"
+        ]
+      ],
+      "expected": "ERROR"
+    }
+  ]
+}

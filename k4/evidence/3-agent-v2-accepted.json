@@ -1,0 +1,25 @@
+{
+  "id": "304a128f-5114-41ad-94f6-6cca436d810e",
+  "started": "2026-12-27T22:13:02.546Z",
+  "maker": "agent",
+  "task": "K4-01",
+  "contract": "90f45e2380f71de0e26cb54c0e021e8a2668c728590fdb67ddfc184a7d871024",
+  "oracle": "00c299dcf79655103d7fcfb8383e6bd655a3da44661bfe208347c6880b15260c",
+  "sha256": "51be5633428d97c0c7f733e78cfdd4a6f0937b60af676030dd84af95638632b5",
+  "verdict": "ACCEPTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 1,
+      "total": 1,
+      "ms": 34
+    },
+    {
+      "name": "holdout",
+      "passed": 9,
+      "total": 9,
+      "ms": 35
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}
