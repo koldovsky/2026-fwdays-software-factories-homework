@@ -19,6 +19,50 @@ export function formatDay(day: string): string {
   return `${date} ${MONTHS[month - 1]} ${year}`;
 }
 
+// The names that a month can be typed with, in lower case: in full, or its first three letters,
+// and "sept", which the calendar writes.
+const MONTH_NAMES: ReadonlyMap<string, number> = new Map<string, number>([
+  ...MONTHS.map((name, index): [string, number] => [name.toLowerCase(), index + 1]),
+  ...MONTHS.map((name, index): [string, number] => [name.slice(0, 3).toLowerCase(), index + 1]),
+  ['sept', 9],
+]);
+
+/** The parts of a typed date. A month name that is not known gives the month 0. */
+interface TypedDate {
+  year: string;
+  month: number;
+  date: string;
+}
+
+// "3 January 2024" or "3 Jan 2024", "2024-01-03", or "03.01.2024" as day.month.year.
+function typedDate(text: string): TypedDate | null {
+  const named = /^(\d{1,2}) ([a-z]+) ([1-9]\d{3})$/i.exec(text);
+  if (named) {
+    const month = MONTH_NAMES.get(named[2].toLowerCase()) ?? 0;
+    return { year: named[3], month, date: named[1] };
+  }
+  const iso = /^([1-9]\d{3})-(\d{2})-(\d{2})$/.exec(text);
+  if (iso) return { year: iso[1], month: Number(iso[2]), date: iso[3] };
+  const dotted = /^(\d{1,2})\.(\d{1,2})\.([1-9]\d{3})$/.exec(text);
+  if (dotted) return { year: dotted[3], month: Number(dotted[2]), date: dotted[1] };
+  return null;
+}
+
+/**
+ * The day `YYYY-MM-DD` of a typed text, or null. The forms are those of `typedDate`. Upper or
+ * lower case, a leading zero of the day and extra spaces do not matter. The date must exist, in a
+ * year from 1000: JavaScript would read an earlier year such as 0024 as 1924.
+ */
+export function parseDay(text: string): string | null {
+  const found = typedDate(text.trim().replace(/\s+/g, ' '));
+  if (!found) return null;
+  const { year, month, date } = found;
+  // Day 0 of the next month is the last day of this one.
+  const length = new Date(Date.UTC(Number(year), month, 0)).getUTCDate();
+  if (month < 1 || month > 12 || Number(date) < 1 || Number(date) > length) return null;
+  return `${year}-${String(month).padStart(2, '0')}-${date.padStart(2, '0')}`;
+}
+
 /** "4 h 30 min" or "45 min" from milliseconds, rounded to whole minutes, half up. */
 export function formatDuration(ms: number): string {
   const minutes = Math.round(ms / 60_000);

@@ -166,3 +166,30 @@ US-001 also deletes `app.routes.ts` (the empty router setup, see `factory/decisi
 | `QUESTIONS` (`questions.ts`) | `8b2b1d55cb01` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `ddcc05a807bf` |
 | `App` (`app.ts`) | `f7616aae8cd3` | `YD`: US-008-AC1, AC2, AC6; `WR`: US-007; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `ddcc05a807bf` |
 | template `app.html` (whole file) | `5145b19b870b` | `YD`: US-008-AC1, AC6; `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `ddcc05a807bf` |
+
+## US-009
+
+`DC` = `date-comparison.spec.ts`, `YD` = `yearly-duration.spec.ts`, `WR` = `weekday-ranking.spec.ts`, `AP` = `alert-free-period.spec.ts`, `LS` = `longest-streak.spec.ts`, `LA` = `longest-alert.spec.ts`, `WD` = `worst-day.spec.ts`. Files are in `alerts-statistic/src/app/`. The screenshots `US-009_*-live_8695f2d1e32a.png` show this change.
+
+| Method or class | Code hash | Test | Change hash |
+| --- | --- | --- | --- |
+| `completeDaysOfYear` (`days.ts`) | `431c4a208257` | `DC`: US-009-AC4 (incomplete years, a whole year), AC6 | `8695f2d1e32a` |
+| `MONTH_NAMES` (`format.ts`) | `588c782d01e9` | `DC`: US-009-AC3 | `8695f2d1e32a` |
+| `TypedDate` (`format.ts`) | `c0e6e08452c7` | type check; `DC`: US-009-AC3 | `8695f2d1e32a` |
+| `typedDate` (`format.ts`) | `6b89392bd332` | `DC`: US-009-AC3 (the accepted forms, and forms that are not) | `8695f2d1e32a` |
+| `parseDay` (`format.ts`) | `20f4f6b984d0` | `DC`: US-009-AC3 (dates that do not exist, 29 February, years below 1000) | `8695f2d1e32a` |
+| `YearDays` (`daily-averages.ts`) | `af26d8654ae0` | type check | `8695f2d1e32a` |
+| `DailyAverages` (`daily-averages.ts`) | `5354483225e4` | type check | `8695f2d1e32a` |
+| `dailyAverages` (`daily-averages.ts`) | `8e001b122f98` | `DC`: US-009-AC4, AC6, AC7 | `8695f2d1e32a` |
+| `Comparison` (`date-comparison.ts`) | `6a6534be0558` | type check | `8695f2d1e32a` |
+| `differenceFrom` (`date-comparison.ts`) | `a32f08a25d3b` | `DC`: US-009-AC4 (rounding, sign, forms), AC6 | `8695f2d1e32a` |
+| `DateComparison` (`date-comparison.ts`) | `fb72a6daee5b` | `DC`: US-009-AC1, AC4 to AC8 | `8695f2d1e32a` |
+| `toDate` (`day-adapter.ts`) | `0f70bda33fcd` | `DC`: US-009-AC2, AC3 (five time zones) | `8695f2d1e32a` |
+| `toDay` (`day-adapter.ts`) | `0d756c24d8c2` | `DC`: US-009-AC2, AC3 (five time zones) | `8695f2d1e32a` |
+| `DayAdapter` (`day-adapter.ts`) | `4b30d489e553` | `DC`: US-009-AC2 (limits, today in Kyiv), AC3 (typed text) | `8695f2d1e32a` |
+| `DAY_FORMATS` (`day-adapter.ts`) | `4de21f3683be` | `DC`: US-009-AC2 (months in words), AC3 (the usual form) | `8695f2d1e32a` |
+| `DayPicker` (`day-picker.ts`) | `83f87f952443` | `DC`: US-009-AC1, AC2, AC3, AC5 | `8695f2d1e32a` |
+| `COMPARE_DATE` (`questions.ts`) | `fd3dd875b196` | `DC`: US-009-AC4 (own tab only); `app.spec.ts`: US-001-AC1, AC2 | `8695f2d1e32a` |
+| `QUESTIONS` (`questions.ts`) | `41a9c6cce4da` | `app.spec.ts`: US-001-AC1, AC2, AC3 | `8695f2d1e32a` |
+| `App` (`app.ts`) | `57eee30876b0` | `DC`: US-009-AC1, AC4, AC8; `YD`: US-008; `WR`: US-007; `AP`: US-006; `LS`: US-005; `WD`: US-003; `LA`: US-004; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8695f2d1e32a` |
+| template `app.html` (whole file) | `def2f3f4551c` | `DC`: US-009-AC1, AC4, AC8; `YD`: US-008-AC1, AC6; `WR`: US-007-AC1, AC2, AC7; `AP`: US-006-AC1, AC5; `LS`: US-005-AC1, AC6; `WD`: US-003-AC1, AC6; `LA`: US-004-AC1, AC5; `app.spec.ts`: US-001; `app.loading.spec.ts`: US-002 | `8695f2d1e32a` |

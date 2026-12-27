@@ -376,3 +376,93 @@ The notes are those of FE-maker for change `db4f7c8abb1b`: these six mutants are
 | alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
 | alerts-statistic/src/app/format.ts:79 | EqualityOperator: `part >= 0` | Survived | none needed: line 77 has already returned for a `part` of 0, so `>=` and `>` are the same here |
 | alerts-statistic/src/app/yearly-durations.ts:25 | ObjectLiteral: `{}` | Survived | none needed: the mutant makes `sum` and `count` `undefined` for a year without alerts. `count` is only tested for truth (`found.count ?` and `!count`, `!before?.count` in `yearly-duration.ts`), and `sum` is not read when it is false |
+
+## US-009, change 04b207cd2b77
+
+- **Date:** 2026-12-26T22:26:45.784Z
+- **Story hash:** 5c734852b56631b9a207c052c0db31b6f33bc63a490a6b2bf1bafdd8e1b1dbc9
+- **Change hash:** 04b207cd2b776ca7b2e2b8ea58db9f65a8fff578fa11b76235870c056c128222
+- **Files:** src/app/app.ts, src/app/daily-averages.ts, src/app/date-comparison.ts, src/app/day-adapter.ts, src/app/day-picker.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts
+- **Result:** Stryker could not run (exit code 1). 00:27:01 (12328) ERROR Stryker Unexpected error occurred while running Stryker ExecaError: Command failed with exit code 1: npx --no -- ng test --dump-virtual-files "--watch=false" X [ERROR] TS2322: Type 'Row[] | undefined' is not assignable to type 'readonly Row[]'.\r at getFinalError (file:///D:/Education/External/AI/SoftwareFactories/2026-fwdays-software-factories-homework/homework/alerts-statistic/node_modules/execa/lib/return/final-error.js:6:9)
+
+## US-009, change e3d6820c6145
+
+- **Date:** 2026-12-26T22:29:04.521Z
+- **Story hash:** 5c734852b56631b9a207c052c0db31b6f33bc63a490a6b2bf1bafdd8e1b1dbc9
+- **Change hash:** e3d6820c6145b3ce225ea53c43708cd651a4733ebfc4bb6ae45615e1c908c926
+- **Files:** src/app/app.ts, src/app/daily-averages.ts, src/app/date-comparison.ts, src/app/day-adapter.ts, src/app/day-picker.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts
+- **Score:** 94.1% (304 of 323 mutants caught)
+- **Not usable:** 0
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/day-adapter.ts:24 | StringLiteral: `"Stryker was here!"` | NoCoverage | removed: `parse` now takes the text as a `string`, which is what Material gives, so the `typeof` branch is gone |
+| alerts-statistic/src/app/day-adapter.ts:24 | ConditionalExpression: `true` | Survived | removed: `parse` now takes the text as a `string`, which is what Material gives, so the `typeof` branch is gone |
+| alerts-statistic/src/app/day-adapter.ts:42 | ObjectLiteral: `{}` | Survived | none needed: `parse: {}` leaves `dateInput` `undefined` instead of `null`, and `parse` does not read it. `MatDateFormats` requires the key |
+| alerts-statistic/src/app/day-adapter.ts:45 | ObjectLiteral: `{}` | Survived | guard test `US-009-AC2: names the months in the calendar in words` |
+| alerts-statistic/src/app/day-adapter.ts:47 | ObjectLiteral: `{}` | Survived | the same guard test |
+| alerts-statistic/src/app/day-adapter.ts:47 | StringLiteral: `""` | Survived | the same guard test |
+| alerts-statistic/src/app/day-adapter.ts:47 | StringLiteral: `""` | Survived | the same guard test |
+| alerts-statistic/src/app/day-picker.ts:68 | OptionalChaining: `control.invalid` | Survived | removed: the matcher reads `this.date.invalid`, so there is no parameter and no `?.` |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | none needed: `<=` differs only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
+| alerts-statistic/src/app/days.ts:101 | EqualityOperator: `first >= `${year}-01-01`` | Survived | none needed: `>=` differs from `>` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:102 | EqualityOperator: `last <= `${year}-12-31`` | Survived | none needed: `<=` differs from `<` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/format.ts:28 | Regex: `/(\\d{1,2}) ([a-z]+) ([1-9]\\d{3})$/i` | Survived | guard test: "on 3 January 2024" in `does not select a day for "%s"` |
+| alerts-statistic/src/app/format.ts:34 | ConditionalExpression: `false` | Survived | guard tests: "0 January 2024" and "3 Januar 2024" in `does not select a day for "%s"` |
+| alerts-statistic/src/app/format.ts:34 | LogicalOperator: `!month && Number(date) < 1` | Survived | the same guard tests |
+| alerts-statistic/src/app/format.ts:34 | ConditionalExpression: `false` | Survived | the same guard tests |
+| alerts-statistic/src/app/format.ts:35 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` gives "2024-1-3", and its only caller, `toDate`, reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
+| alerts-statistic/src/app/format.ts:35 | StringLiteral: `""` | Survived | none needed: the same |
+| alerts-statistic/src/app/format.ts:95 | EqualityOperator: `part >= 0` | Survived | none needed: the line before has already returned for a `part` of 0, so `>=` and `>` are the same here |
+
+## US-009, change ca574e13d08b
+
+- **Date:** 2026-12-26T23:17:01.437Z
+- **Story hash:** 5c734852b56631b9a207c052c0db31b6f33bc63a490a6b2bf1bafdd8e1b1dbc9
+- **Change hash:** ca574e13d08bd8add4080e0a7d6309c26d15024e12dd5f7ae5fdc11578a86c1f
+- **Files:** src/app/app.ts, src/app/daily-averages.ts, src/app/date-comparison.ts, src/app/day-adapter.ts, src/app/day-picker.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts
+- **Score:** 96.9% (345 of 356 mutants caught)
+- **Not usable:** 2
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/day-adapter.ts:42 | ObjectLiteral: `{}` | Survived | none needed: `parse: {}` leaves `dateInput` `undefined` instead of `null`, and `DayAdapter.parse` does not read it. `MatDateFormats` requires the key |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | none needed: `<=` differs only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
+| alerts-statistic/src/app/days.ts:101 | EqualityOperator: `first >= `${year}-01-01`` | Survived | none needed: `>=` differs from `>` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:102 | EqualityOperator: `last <= `${year}-12-31`` | Survived | none needed: `<=` differs from `<` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/format.ts:44 | Regex: `/([1-9]\\d{3})-(\\d{2})-(\\d{2})$/` | Survived | guard test: "on 2024-01-03" in `does not select a day for "%s"` |
+| alerts-statistic/src/app/format.ts:46 | Regex: `/(\\d{1,2})\\.(\\d{1,2})\\.([1-9]\\d{3})$/` | Survived | guard test: "on 03.01.2024" in the same test |
+| alerts-statistic/src/app/format.ts:46 | Regex: `/^(\\d{1,2})\\.(\\d{1,2})\\.([1-9]\\d{3})/` | Survived | guard test: "03.01.2024 10:00" in the same test |
+| alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
+| alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
+| alerts-statistic/src/app/format.ts:123 | EqualityOperator: `part >= 0` | Survived | none needed: the line before has already returned for a `part` of 0, so `>=` and `>` are the same here |
+
+## US-009, change 8695f2d1e32a
+
+- **Date:** 2026-12-26T23:39:42.635Z
+- **Story hash:** 5c734852b56631b9a207c052c0db31b6f33bc63a490a6b2bf1bafdd8e1b1dbc9
+- **Change hash:** 8695f2d1e32a88c4af269d8c5ce4db684f67f295854c67ed844e37130c3946dd
+- **Files:** src/app/app.ts, src/app/daily-averages.ts, src/app/date-comparison.ts, src/app/day-adapter.ts, src/app/day-picker.ts, src/app/days.ts, src/app/format.ts, src/app/questions.ts
+- **Score:** 97.8% (348 of 356 mutants caught)
+- **Not usable:** 2
+
+Surviving mutants. For each, FE-maker adds a test or notes why none is needed:
+
+The notes are those of FE-maker for change `ca574e13d08b`: these eight mutants are the same, and the application code did not change.
+
+| Place | Change | Status | What was done |
+| --- | --- | --- | --- |
+| alerts-statistic/src/app/day-adapter.ts:42 | ObjectLiteral: `{}` | Survived | none needed: `parse: {}` leaves `dateInput` `undefined` instead of `null`, and `DayAdapter.parse` does not read it. `MatDateFormats` requires the key |
+| alerts-statistic/src/app/days.ts:22 | EqualityOperator: `at.kyiv <= found` | Survived | none needed: `<=` differs only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:61 | ArrayDeclaration: `["Stryker was here"]` | Survived | none needed: `partsByDay` is called only by `alertTimeByDay`. The extra text gives `ms` as `undefined` there, `undefined > 0` is false, so it is skipped |
+| alerts-statistic/src/app/days.ts:101 | EqualityOperator: `first >= `${year}-01-01`` | Survived | none needed: `>=` differs from `>` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/days.ts:102 | EqualityOperator: `last <= `${year}-12-31`` | Survived | none needed: `<=` differs from `<` only for two equal texts, and then both branches give the same text |
+| alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
+| alerts-statistic/src/app/format.ts:63 | StringLiteral: `""` | Survived | none needed: without the padding, `parseDay` can give "2024-1-3", and its only caller, `DayAdapter.parse`, passes it to `toDate`, which reads the three numbers, so the app shows the same. The padding stays because a day is `YYYY-MM-DD` everywhere in the app |
+| alerts-statistic/src/app/format.ts:123 | EqualityOperator: `part >= 0` | Survived | none needed: the line before has already returned for a `part` of 0, so `>=` and `>` are the same here |

@@ -35,6 +35,10 @@ The human chose, with the words "A for both":
 1. **US-002:** the exception for these two tests is accepted, and the deliberate break of the March test (US-002-AC7) is repeated so that it fails on its own assertion. Before, it had failed with a `TypeError`.
 2. **From now on:** a deliberate break also counts as the red run of a test that guards behaviour which already exists, if the criterion already has a test with a normal red run. The rule is in `AGENTS.md` under "TDD".
 
+## Change on 2026-12-27: mutants as red runs
+
+A guard test that catches a mutant which survived before needs no deliberate break: the recheck is its red run. See [decision 0022](0022-faster-stories.md).
+
 ## Extension on 2026-12-26: criteria that describe existing behaviour
 
 After the external review of US-002 the human's decision 0014 was written into the story as US-002-AC10. The app already behaved that way, so its test passes at its first run, and the criterion has no other test with a normal red run.

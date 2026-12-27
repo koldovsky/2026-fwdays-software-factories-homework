@@ -96,6 +96,13 @@ export interface CompleteYear {
   whole: boolean;
 }
 
+/** The number of complete days of a year that has one. */
+export function completeDaysOfYear(year: string, { first, last }: CompleteDays): number {
+  const from = first > `${year}-01-01` ? first : `${year}-01-01`;
+  const to = last < `${year}-12-31` ? last : `${year}-12-31`;
+  return (Date.parse(to) - Date.parse(from)) / DAY + 1;
+}
+
 /** The calendar years that have a complete day, oldest first. */
 export function completeYears({ first, last }: CompleteDays): CompleteYear[] {
   // Without a complete day, the first and the last day can still be in one year.

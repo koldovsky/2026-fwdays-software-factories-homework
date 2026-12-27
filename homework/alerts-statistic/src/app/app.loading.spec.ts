@@ -274,7 +274,9 @@ describe('App loading the alert history', () => {
 
       expect(app.heading()).toBe(label);
       expect(app.message()).toBeNull();
-      expect(app.buttons()).toEqual([]);
+      // The button that opens the calendar of a date field (US-009) is not about loading.
+      const others = app.buttons().filter((button) => !button.closest('mat-datepicker-toggle'));
+      expect(others).toEqual([]);
       expect(app.page.querySelector('mat-progress-spinner')).toBeNull();
     }
   });

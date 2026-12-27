@@ -120,7 +120,7 @@ Every acceptance criterion has at least one test that names its ID. Save each re
 
 A test that checks that something does *not* happen can pass at its first run, because nothing does it yet. Then break the code on purpose for one run, so that the test fails on its own assertion, and undo the change at once. Record that failure in `logs/tdd.md`, marked as a deliberate break with what was broken. It counts as the red run. It does not replace the red run of a test that can fail before the code exists. See [decision 0013](decisions/0013-red-runs-for-absence-tests-and-tab-screenshots.md).
 
-The same applies to a test added later to guard behaviour that already exists, for example for a surviving mutant, an edge case or a review comment. It is allowed only if the criterion already has a test with a normal red run. Mark it in `logs/tdd.md` as a guard test. The only exception is a new criterion that just writes down what the app already does: its first test may be a guard test too, and the entry says so.
+The same applies to a test added later to guard behaviour that already exists, for example for a surviving mutant, an edge case or a review comment. It is allowed only if the criterion already has a test with a normal red run. Mark it in `logs/tdd.md` as a guard test. If the test catches a mutant that survived before, the recheck in `logs/mutation.md` is its red run: name the place of the mutant in `logs/tdd.md` and do not break the code by hand as well. The only exception is a new criterion that just writes down what the app already does: its first test may be a guard test too, and the entry says so.
 
 Because the same agent writes the tests and the code, FE-checker must confirm that:
 
@@ -134,7 +134,8 @@ An expected red run is not a failed attempt. It does not go in `logs/failures.md
 
 Stryker makes small changes (mutants) to the code and checks whether the unit tests notice. A mutant that survives points to behaviour the tests may not check.
 
-- Run `node factory/scripts/mutation.mjs US-<number>` once the pre-review gate is green and before FE-checker starts. It mutates the files changed for the story and records the result in `logs/mutation.md`. If FE-maker then changes tests or code, run the pre-review gate again.
+- Run `node factory/scripts/mutation.mjs US-<number>` once the pre-review gate is green and before FE-checker starts. It mutates new files completely, and in existing files only the changed statements, because the rest was tested with its own story. It records the result in `logs/mutation.md`.
+- If FE-maker then changes tests or code, run the pre-review gate again, then the same mutation command. If only tests changed, it checks just the surviving mutants again. If code changed, it does a full run. Do one such round for survivors; for those that still survive, note why.
 - **It is not a gate.** A low score, a surviving mutant or a failed Stryker run does not block a change or count as a failed attempt. Keep Stryker's `thresholds.break` at `null`.
 - FE-checker gets the result as extra evidence of test quality. For each surviving mutant, FE-maker either adds a test or notes in `logs/mutation.md` why none is needed.
 - If Stryker could not run, the record says so instead of giving a score. The handoff gate does not require this record.
@@ -198,7 +199,7 @@ If a hook blocks a call, report it. Do not look for another way to do the same t
 | Every gate run | `gates/` | Written by the gate script |
 | Every story approval | `stories/approvals.md` | Date, story, full hash, the human's words |
 | Every red run | `logs/tdd.md` | Criterion ID, test, test file hash, failure message |
-| Every mutation run | `logs/mutation.md` | Date, story and change hash, files, score, surviving mutants and what was done about them |
+| Every mutation run | `logs/mutation.md` | Date, story and change hash, what was mutated, score, surviving mutants and what was done about them |
 | Every tool call by a Claude role | `logs/actions/` | Written by a hook, never by hand; see [rules/hooks.md](rules/hooks.md). Kept on this computer, not in git |
 | Tested code | `logs/traceability.md` | Method or class, its hash, test, hash of the change it implements |
 

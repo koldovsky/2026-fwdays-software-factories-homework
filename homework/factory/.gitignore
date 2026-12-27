@@ -1,3 +1,4 @@
 # Written by hooks on every tool call or check, so they would always show as changed.
 logs/actions/
 logs/attempts/
+logs/mutation-state/

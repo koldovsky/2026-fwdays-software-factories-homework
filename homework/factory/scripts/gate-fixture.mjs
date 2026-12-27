@@ -39,7 +39,7 @@ Object.assign(process.env, { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.
 
 const command = (name) => `node ../fake.mjs ${name}`;
 put('factory/checks.json', { eslint: { command: command('eslint') }, typecheck: { command: command('types') }, 'unit-tests': { command: command('unit'), report: 'report.json' }, build: { command: command('build') } });
-put('.gitignore', 'plan.json\nprompt.txt\nreport.json\nbin/\nfake.mjs\nfactory/logs/attempts/\n');
+put('.gitignore', 'node_modules/\nreports/\nstryker.json\nnpx-args.txt\nfactory/logs/mutation-state/\nplan.json\nprompt.txt\nreport.json\nbin/\nfake.mjs\nfactory/logs/attempts/\n');
 put('alerts-statistic/src/old.ts', 'old\n');
 git('init', '-q', '-b', 'homework');
 git('config', 'core.autocrlf', 'false');

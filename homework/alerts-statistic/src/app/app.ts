@@ -4,11 +4,13 @@ import { MatListModule, MatSelectionListChange } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AlertFreePeriod } from './alert-free-period';
 import { AlertHistory } from './alert-history';
+import { DateComparison } from './date-comparison';
 import { LongestAlert } from './longest-alert';
 import { LongestStreak } from './longest-streak';
 import {
   ALERT_FREE_PERIOD,
   ALERT_FREE_STREAK,
+  COMPARE_DATE,
   LONGEST_ALERT,
   QUESTIONS,
   STREAK_WITH_ALERTS,
@@ -32,6 +34,7 @@ import { YearlyDuration } from './yearly-duration';
     AlertFreePeriod,
     WeekdayRanking,
     YearlyDuration,
+    DateComparison,
   ],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -48,6 +51,7 @@ export class App {
   protected readonly weekdayProbability = WEEKDAY_PROBABILITY;
   protected readonly weekdayAverage = WEEKDAY_AVERAGE;
   protected readonly yearlyDuration = YEARLY_DURATION;
+  protected readonly compareDate = COMPARE_DATE;
   protected readonly selected = signal<string>(QUESTIONS[0]);
 
   constructor() {

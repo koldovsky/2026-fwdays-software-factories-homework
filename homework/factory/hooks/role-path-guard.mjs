@@ -16,12 +16,12 @@ const RULES = {
     allow: ['factory/', 'alerts-statistic/', 'openspec/'],
     deny: [
       'factory/stories/', 'factory/handoff/', 'factory/hooks/', 'factory/scripts/', 'factory/gates/',
-      'factory/reviews/fe-checker/', 'factory/logs/actions/', 'factory/logs/attempts/',
+      'factory/reviews/fe-checker/', 'factory/logs/actions/', 'factory/logs/attempts/', 'factory/logs/mutation-state/',
     ],
   },
   'fe-maker': {
     allow: ['alerts-statistic/', 'factory/logs/'],
-    deny: ['factory/logs/actions/', 'factory/logs/attempts/', 'factory/logs/failures.md'],
+    deny: ['factory/logs/actions/', 'factory/logs/attempts/', 'factory/logs/mutation-state/', 'factory/logs/failures.md'],
   },
 };
 

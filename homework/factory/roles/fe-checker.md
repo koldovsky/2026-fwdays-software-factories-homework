@@ -37,7 +37,7 @@ Read the story, then every changed file in full. Files that are new may not appe
 3. **TDD evidence.** Each red run was recorded before the implementation and failed because the behaviour was missing. Tests changed after their red run were not weakened, skipped, renamed or deleted.
 4. **Correctness.** Look for wrong results, unhandled cases and errors, especially with empty data, time zones and daylight saving, and records that do not alternate.
 5. **Quality.** Report type safety, accessibility, security or maintainability problems when they have a concrete effect. Leave out matters of taste.
-6. **Mutation results**, if available. Surviving mutants show where to look; they are not objections by themselves.
+6. **Mutation results**, if available. A full run covers new files and the changed statements of existing files. A recheck covers only the mutants that survived it, so make sure that the test files changed in between were not weakened. A survivor listed as "Caught now" is a valid red run for the guard test that caught it. Surviving mutants show where to look; they are not objections by themselves.
 
 Every objection needs a file, a line and a way to reproduce it. If you cannot show the problem, list it under "Not verified" instead. Do not invent objections to seem thorough: zero is a valid result.
 

@@ -16,6 +16,7 @@ test('role-path-guard limits each role to its folders', () => {
     ['fe-maker', 'factory/logs/actions/2026-12-25.jsonl', 2],
     ['fe-maker', 'factory/logs/attempts/state.json', 2],
     ['fe-maker', 'factory/logs/failures.md', 2],
+    ['fe-maker', 'factory/logs/mutation-state/US-001.json', 2],
     ['fe-maker', 'factory/checks.json', 2],
     ['fe-maker', 'factory/stories/US-001.md', 2],
     ['fe-maker', 'alerts-statistic/../factory/reviews/x.md', 2],
