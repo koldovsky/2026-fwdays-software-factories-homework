@@ -8,7 +8,7 @@ import { DEFECTIVE, FIXED, approve, candidate, check, cli, copyFactory, json, pu
 
 const DRILL_IDS = ['BASE', 'D01', 'D02', 'D03', 'D04', 'D05a', 'D05b', 'D06', 'D07a', 'D07b', 'D08', 'D09', 'D10', 'D11',
   'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D22', 'D23', 'D30', 'D34', 'D35', 'D37', 'D38', 'D39',
-  'D41a', 'D41b', 'D41c'];
+  'D41a', 'D41b', 'D41c', 'D51', 'D52', 'D54'];
 
 describe('usage', () => {
   const wrong = [
@@ -100,14 +100,16 @@ describe('drills and evidence', () => {
     const root = await copyFactory();
     const { code, out, err } = cli(root, ['evidence']);
     assert.equal(code, 0, out + err);
-    assert.match(out, /passed 33 of 33, not run here 0/);
+    assert.match(out, /passed 36 of 36, not run here 0/);
     assert.deepEqual(readdirSync(join(root, 'proof')).sort(),
       ['demo-defective.json', 'demo-fixed.json', 'drills.json', 'qualification.json']);
     const drills = json(join(root, 'proof', 'drills.json'));
     assert.equal(Object.keys(drills)[0], 'summary');
     assert.deepEqual(drills.drills.map(drill => drill.id), DRILL_IDS);
     assert.deepEqual(drills.drills.filter(drill => drill.status !== 'pass'), []);
-    assert.equal(new Set(drills.drills.map(drill => drill.id.replace(/[a-z]$/, '')).filter(id => id !== 'BASE')).size, 28);
+    assert.equal(new Set(drills.drills.map(drill => drill.id.replace(/[a-z]$/, '')).filter(id => id !== 'BASE')).size, 31);
+    // D54's control: with the recount call removed, the same page is allowed.
+    assert.deepEqual(drills.drills.find(drill => drill.id === 'D54').without, { observed: 'ALLOWED' });
     assert.ok(JSON.stringify(drills.summary).length < 2000);
     assert.equal(drills.controlDigest, controlDigest(root));
     assert.equal(drills.factoryDigest, factoryDigest(root));

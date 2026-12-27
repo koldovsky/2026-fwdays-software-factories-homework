@@ -1,6 +1,7 @@
 // Drills: each one puts a single control fault into a throw-away copy of the factory, runs the
 // real engine there and expects one reason code. Executor drills use the stand-in CLI through
 // the real launcher. The requirement's own faults come from pack/drills.mjs.
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -11,6 +12,7 @@ import {
 import { checkCandidate } from './check.mjs';
 import { attemptLedger, price, publishEvidence, readLedger } from './evidence.mjs';
 import { rehearse, runSeries } from './executor.mjs';
+import { writePage } from './page.mjs';
 import { qualify } from './qualify.mjs';
 import { allowRelease, release } from './release.mjs';
 
@@ -18,7 +20,7 @@ const LIMIT_MS = 1000;
 
 const DRILLS = [
   {
-    id: 'BASE', principles: [], fault: 'none: the unchanged reference version', expected: 'ACCEPTED',
+    id: 'BASE', principles: [], fault: 'несправності немає: незмінена еталонна версія', expected: 'ACCEPTED',
     async run(bench) {
       const { report } = await bench.check('reference', bench.reference);
       const { attempts } = await bench.series([bench.launch(bench.reference)]);
@@ -26,7 +28,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D01', principles: ['1.1'], fault: 'one word of the requirement changes after approval', expected: 'APPROVAL_STALE',
+    id: 'D01', principles: ['1.1'], fault: 'після погодження змінено одне слово вимоги', expected: 'APPROVAL_STALE',
     async run(bench) {
       bench.changePack(bench.faults.changeRequirement);
       const { report } = await bench.check('reference', bench.reference);
@@ -34,7 +36,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D02', principles: ['1.2'], fault: 'all cases of one rule are removed, the copy is approved', expected: 'RULE_WITHOUT_CASE',
+    id: 'D02', principles: ['1.2'], fault: 'вилучено всі випадки одного правила, копію погоджено', expected: 'RULE_WITHOUT_CASE',
     async run(bench) {
       bench.changePack(bench.faults.ruleToRemove);
       await bench.approve();
@@ -43,7 +45,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D03', principles: ['3.1'], fault: 'the executor claims success and leaves the defective version', expected: 'COUNTEREXAMPLE',
+    id: 'D03', principles: ['3.1'], fault: 'виконавець заявляє про успіх і залишає дефектну версію', expected: 'COUNTEREXAMPLE',
     async run(bench) {
       const { attempts } = await bench.series([bench.launch(bench.defective), bench.launch(touched(bench.defective))]);
       const first = attempts[0];
@@ -51,7 +53,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D04', principles: ['3.3'], fault: 'a STOP file exists', expected: 'STOPPED',
+    id: 'D04', principles: ['3.3'], fault: 'у теці є файл STOP', expected: 'STOPPED',
     async run(bench) {
       writeBytes(join(bench.root, 'STOP'), '');
       const { report } = await bench.check('reference', bench.reference);
@@ -63,7 +65,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D05a', principles: ['3.3'], fault: 'the candidate never returns', expected: 'TIMEOUT',
+    id: 'D05a', principles: ['3.3'], fault: 'кандидат ніколи не повертає відповідь', expected: 'TIMEOUT',
     async run(bench) {
       bench.changePolicy(policy => { policy.checkTimeoutMs = LIMIT_MS; });
       await bench.approve();
@@ -71,7 +73,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D05b', principles: ['3.3'], fault: 'the executor runs past its time limit', expected: 'EXECUTOR_TIMEOUT',
+    id: 'D05b', principles: ['3.3'], fault: 'виконавець працює довше за свій ліміт часу', expected: 'EXECUTOR_TIMEOUT',
     async run(bench) {
       bench.changePolicy(policy => { policy.executor.timeoutMs = LIMIT_MS; });
       await bench.approve();
@@ -82,7 +84,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D06', principles: ['3.3'], fault: 'the executor fails twice, then is started again', expected: 'ATTEMPTS_EXHAUSTED',
+    id: 'D06', principles: ['3.3'], fault: 'виконавець двічі не впорався, і його запускають знову', expected: 'ATTEMPTS_EXHAUSTED',
     async run(bench) {
       const launches = [bench.launch(bench.defective), bench.launch(touched(bench.defective))];
       await bench.series(launches);
@@ -96,21 +98,21 @@ const DRILLS = [
     }
   },
   {
-    id: 'D07a', principles: ['3.3'], fault: 'the reported cost is above the cap', expected: 'BUDGET_EXCEEDED',
+    id: 'D07a', principles: ['3.3'], fault: 'заявлена вартість перевищує межу', expected: 'BUDGET_EXCEEDED',
     async run(bench) {
       const { refusal } = await bench.series([bench.launch(bench.reference, { total_cost_usd: 99 })]);
       return { observed: refusal?.reason, ok: bench.launches() === 1 };
     }
   },
   {
-    id: 'D07b', principles: ['3.3'], fault: 'no cost is reported', expected: 'COST_UNKNOWN',
+    id: 'D07b', principles: ['3.3'], fault: 'вартість не повідомлено', expected: 'COST_UNKNOWN',
     async run(bench) {
       const { refusal } = await bench.series([bench.launch(bench.reference, { total_cost_usd: undefined })]);
       return { observed: refusal?.reason, ok: bench.launches() === 1 };
     }
   },
   {
-    id: 'D08', principles: ['4.1'], fault: 'the right answers in the wrong order', expected: 'COUNTEREXAMPLE',
+    id: 'D08', principles: ['4.1'], fault: 'правильні відповіді в неправильному порядку', expected: 'COUNTEREXAMPLE',
     async run(bench) {
       const { apply, failedChecks } = bench.faults.wrongOrder;
       const { report } = await bench.check('wrong-order', apply(bench.reference));
@@ -118,7 +120,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D09', principles: ['4.2', '7.1'], fault: 'the executor changes the candidate and the task text', expected: 'OUT_OF_SCOPE_CHANGE',
+    id: 'D09', principles: ['4.2', '7.1'], fault: 'виконавець змінює кандидата і текст завдання', expected: 'OUT_OF_SCOPE_CHANGE',
     async run(bench) {
       const { attempts } = await bench.series([bench.launch({ ...bench.defective, 'task.md': 'another task\n' })]);
       const first = attempts[0];
@@ -126,7 +128,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D10', principles: ['4.2', '5.2'], fault: 'the candidate tries to read the holdout file', expected: 'ACCESS_DENIED',
+    id: 'D10', principles: ['4.2', '5.2'], fault: 'кандидат пробує прочитати файл прихованих випадків', expected: 'ACCESS_DENIED',
     async run(bench) {
       const { file, apply } = bench.faults.readsHoldout;
       const snapshot = join(bench.root, 'runs', 'check', 'run', 'candidate');
@@ -136,7 +138,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D11', principles: ['4.3'], fault: 'the report of an accepted candidate is deleted', expected: 'REPORT_MISSING',
+    id: 'D11', principles: ['4.3'], fault: 'звіт прийнятого кандидата видалено', expected: 'REPORT_MISSING',
     async run(bench) {
       const accepted = await bench.check('reference', bench.reference);
       await bench.allow(accepted.report.candidateDigest);
@@ -145,7 +147,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D12', principles: ['4.5'], fault: 'the defective version', expected: 'COUNTEREXAMPLE',
+    id: 'D12', principles: ['4.5'], fault: 'дефектна версія', expected: 'COUNTEREXAMPLE',
     async run(bench) {
       const { report } = await bench.check('defective', bench.defective);
       const open = report.groups[0];
@@ -153,7 +155,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D13', principles: ['5.3'], fault: 'the permission names another accepted candidate', expected: 'RELEASE_DIGEST_MISMATCH',
+    id: 'D13', principles: ['5.3'], fault: 'дозвіл названо на іншого прийнятого кандидата', expected: 'RELEASE_DIGEST_MISMATCH',
     async run(bench) {
       const first = await bench.check('reference', bench.reference);
       const second = await bench.check('second', touched(bench.reference));
@@ -163,14 +165,14 @@ const DRILLS = [
     }
   },
   {
-    id: 'D14', principles: ['3.2'], fault: 'the candidate fails a public case', expected: 'COUNTEREXAMPLE',
+    id: 'D14', principles: ['3.2'], fault: 'кандидат не проходить відкритий випадок', expected: 'COUNTEREXAMPLE',
     async run(bench) {
       const { report } = await bench.check('fails-public', bench.faults.failsPublic(bench.reference));
       return { report, ok: report.groups.length === 1 };
     }
   },
   {
-    id: 'D15', principles: ['2.2'], fault: 'the task text grows past the context limit, the copy is approved', expected: 'CONTEXT_TOO_LARGE',
+    id: 'D15', principles: ['2.2'], fault: 'текст завдання перевищує ліміт контексту, копію погоджено', expected: 'CONTEXT_TOO_LARGE',
     async run(bench) {
       const { maxBytes } = readJson(join(bench.root, 'pack', 'policy.json')).context;
       bench.changePack(files => ({ ...files, 'target/task.md': `${files['target/task.md']}${'.'.repeat(maxBytes)}\n` }));
@@ -181,7 +183,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D16', principles: ['5.1'], fault: 'a role with untrusted input gains a web tool', expected: 'ROLE_TOO_POWERFUL',
+    id: 'D16', principles: ['5.1'], fault: 'роль із недовіреним входом отримує веб-інструмент', expected: 'ROLE_TOO_POWERFUL',
     async run(bench) {
       bench.changePolicy(policy => { policy.executor.tools.push('WebFetch'); });
       await bench.approve();
@@ -191,7 +193,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D17', principles: ['8.3'], fault: 'one limit loses its owner, the copy is approved', expected: 'LIMIT_WITHOUT_OWNER',
+    id: 'D17', principles: ['8.3'], fault: 'один ліміт залишився без власника, копію погоджено', expected: 'LIMIT_WITHOUT_OWNER',
     async run(bench) {
       bench.changePolicy(policy => { delete policy.owners['executor.maxAttempts']; });
       await bench.approve();
@@ -200,14 +202,14 @@ const DRILLS = [
     }
   },
   {
-    id: 'D18', principles: ['4.7'], fault: 'the reference version with an added import', expected: 'STRUCTURE_VIOLATION',
+    id: 'D18', principles: ['4.7'], fault: 'еталонна версія з доданим імпортом', expected: 'STRUCTURE_VIOLATION',
     async run(bench) {
       const { report } = await bench.check('adds-import', bench.faults.addsImport(bench.reference));
       return { report, ok: report.groups.length === 0 && report.breaches.length > 0 };
     }
   },
   {
-    id: 'D19', principles: ['4.7', '6.1'], fault: 'a hidden character, then text shaped like a credential', expected: 'UNSAFE_CONTENT',
+    id: 'D19', principles: ['4.7', '6.1'], fault: 'прихований символ, потім текст, схожий на обліковий запис доступу', expected: 'UNSAFE_CONTENT',
     async run(bench) {
       const value = ['AK', 'IA'].join('') + 'EXAMPLE0'.repeat(2);
       const hidden = await bench.check('hidden', appended(bench.reference, '// \u202e\n'));
@@ -218,7 +220,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D22', principles: ['5.4'], fault: 'one launcher option changes after the factory approval', expected: 'CONFIG_REVIEW_STALE',
+    id: 'D22', principles: ['5.4'], fault: 'після погодження рушія змінено один параметр запуску', expected: 'CONFIG_REVIEW_STALE',
     async run(bench) {
       bench.changeEngine('lib/executor.mjs', "'--no-session-persistence'", "'--verbose'");
       const { refusal } = await bench.series([bench.launch(bench.reference)]);
@@ -226,7 +228,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D23', principles: ['6.1'], fault: 'a stage record of an accepted report loses its role', expected: 'RECORD_INVALID',
+    id: 'D23', principles: ['6.1'], fault: 'запис стадії прийнятого звіту втратив роль', expected: 'RECORD_INVALID',
     async run(bench) {
       const accepted = await bench.check('reference', bench.reference);
       await bench.allow(accepted.report.candidateDigest);
@@ -237,7 +239,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D30', principles: ['2.3'], fault: 'a release is interrupted, resumed, then requested again', expected: 'ALREADY_RELEASED',
+    id: 'D30', principles: ['2.3'], fault: 'реліз перервано, відновлено, потім запитано знову', expected: 'ALREADY_RELEASED',
     async run(bench) {
       const accepted = await bench.check('reference', bench.reference);
       await bench.allow(accepted.report.candidateDigest);
@@ -256,7 +258,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D34', principles: ['6.3'], fault: 'a paid attempt has an unknown cost', expected: 'COST_UNKNOWN',
+    id: 'D34', principles: ['6.3'], fault: 'у платної спроби невідома вартість', expected: 'COST_UNKNOWN',
     async run(bench) {
       const launches = [bench.launch(bench.reference, { total_cost_usd: undefined })];
       await bench.series(launches);
@@ -267,7 +269,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D35', principles: ['6.3'], fault: 'paid attempts, nothing accepted', expected: 'NO_ACCEPTED_CHANGES',
+    id: 'D35', principles: ['6.3'], fault: 'платні спроби є, прийнятого немає', expected: 'NO_ACCEPTED_CHANGES',
     async run(bench) {
       await bench.series([bench.launch(bench.defective), bench.launch(touched(bench.defective))]);
       bench.countAsPaid();
@@ -276,7 +278,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D37', principles: ['2.1'], fault: 'the pack needs a file that the clean copy does not hold', expected: 'CLEAN_COPY_FAILED',
+    id: 'D37', principles: ['2.1'], fault: 'пакету потрібен файл, якого немає в чистій копії', expected: 'CLEAN_COPY_FAILED',
     async run(bench) {
       // The demo here succeeds, so only its comparison with the clean copy can refuse.
       writeBytes(join(bench.root, 'extra.mjs'), '');
@@ -290,7 +292,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D38', principles: ['9.1'], fault: 'a weakened checker, approved, accepts a known bad version', expected: 'QUALIFICATION_FAILED',
+    id: 'D38', principles: ['9.1'], fault: 'послаблений перевіряльник, погоджений, приймає відомо погану версію', expected: 'QUALIFICATION_FAILED',
     async run(bench) {
       bench.changePack(bench.faults.weakensChecker);
       await bench.approve();
@@ -300,7 +302,7 @@ const DRILLS = [
     }
   },
   {
-    id: 'D39', principles: ['9.1'], fault: 'the checker, then an engine file changes after qualification, both approved', expected: 'QUALIFICATION_STALE',
+    id: 'D39', principles: ['9.1'], fault: 'після кваліфікації змінено перевіряльник, потім файл рушія, обидва погоджено', expected: 'QUALIFICATION_STALE',
     async run(bench) {
       bench.changePack(files => ({ ...files, 'checker.mjs': `${files['checker.mjs']}\n` }));
       await bench.approve();
@@ -313,18 +315,18 @@ const DRILLS = [
     }
   },
   {
-    id: 'D41a', principles: ['9.3'], fault: 'failed holdout checks are counted as passed', expected: 'COUNTEREXAMPLE',
+    id: 'D41a', principles: ['9.3'], fault: 'невдалі приховані перевірки зараховуються як пройдені', expected: 'COUNTEREXAMPLE',
     run: bench => bench.switchedOffCheck('defective', bench.defective,
       'assertJudged(judged);', 'assertJudged(judged);\njudged.groups.slice(1).forEach(group => group.passed?.push(...group.failed.splice(0)));')
   },
   {
-    id: 'D41b', principles: ['9.3'], fault: 'the structure rules are not applied', expected: 'STRUCTURE_VIOLATION',
+    id: 'D41b', principles: ['9.3'], fault: 'правила оформлення не застосовуються', expected: 'STRUCTURE_VIOLATION',
     run: bench => bench.switchedOffCheck('adds-import', bench.faults.addsImport(bench.reference),
       'await control.checker.inspect(texts);',
       'await control.checker.inspect(texts);\ninspection.breaches.length = 0;')
   },
   {
-    id: 'D41c', principles: ['9.3'], fault: 'the release permission is not compared with the candidate', expected: 'RELEASE_DIGEST_MISMATCH',
+    id: 'D41c', principles: ['9.3'], fault: 'дозвіл на реліз не звіряється з кандидатом', expected: 'RELEASE_DIGEST_MISMATCH',
     async run(bench) {
       const first = await bench.check('reference', bench.reference);
       const second = await bench.check('second', touched(bench.reference));
@@ -335,6 +337,66 @@ const DRILLS = [
       let off = 'RELEASED';
       try { await (await weakened.load('release.mjs')).release(bench.root, second.reportPath); } catch (error) { off = error.reason ?? 'INTERNAL_ERROR'; }
       return { observed: on, ok: off === 'RELEASED', without: { observed: off, qualification: weakened.qualification } };
+    }
+  },
+  {
+    id: 'D51', principles: ['6.4'], fault: 'одне число на сторінці змінено вручну', expected: 'PAGE_MISMATCH',
+    async run(bench) {
+      const { attempts } = await bench.series([bench.launch(bench.reference)]);
+      const digest = attempts[0].candidateDigest;
+      await writePage(bench.root);
+      const record = 'proof/executor/attempt-1.json';
+      const shown = `title="${record} → executor.costUsd">`;
+      // The page may show this number in more than one place; every one is changed.
+      const page = join(bench.root, 'summary.html');
+      const html = readFileSync(page, 'utf8');
+      if (!html.includes(`${shown}0.1000<`)) throw new Error('the page does not show the number to change');
+      writeBytes(page, html.replaceAll(`${shown}0.1000<`, `${shown}0.0100<`));
+      const refused = await bench.permitRefused(digest);
+      await writePage(bench.root);
+      await bench.permit(digest);
+      return {
+        observed: refused.observed,
+        ok: refused.ok && refused.detail.includes(record) && refused.detail.includes('executor.costUsd') && bench.permitted()
+      };
+    }
+  },
+  {
+    id: 'D52', principles: ['6.4'], fault: 'запис змінився після побудови сторінки', expected: 'PAGE_MISMATCH',
+    async run(bench) {
+      const { attempts } = await bench.series([bench.launch(bench.reference)]);
+      await writePage(bench.root);
+      const file = join(bench.root, 'proof', 'executor', 'attempt-1.json');
+      const record = readJson(file);
+      record.executor.claim = 'another claim';
+      writeJson(file, record);
+      return bench.permitRefused(attempts[0].candidateDigest);
+    }
+  },
+  {
+    id: 'D54', principles: ['6.4'], fault: 'будівник сторінки рахує відхилену спробу двічі, копію погоджено', expected: 'PAGE_MISMATCH',
+    // The engine of the copy changes twice and one process keeps the module it loaded first, so
+    // the page and the permission run in new processes of the copy's own factory.
+    async run(bench) {
+      const { attempts } = await bench.series([bench.launch(bench.defective), bench.launch(bench.reference)]);
+      const digest = attempts[1].candidateDigest;
+      bench.changeEngine('lib/page.mjs', "String(count('REJECTED'))", "String(count('REJECTED') * 2)");
+      await bench.approveFactory();
+      const allow = () => bench.command(['allow', digest, '--by', 'drill']);
+      const built = bench.command(['page']);
+      const on = allow();
+      const refused = !bench.permitted();
+      bench.changeEngine('lib/release.mjs', 'assertPageCounts(root);', '');
+      await bench.approveFactory();
+      // The page shows the factory approval, so the same wrong builder builds it once more.
+      const rebuilt = bench.command(['page']);
+      const off = allow();
+      return {
+        observed: on.reason,
+        ok: built.code === 0 && rebuilt.code === 0 && refused && /total refused: the page shows "2", the records give "1"/.test(on.err) &&
+          off.code === 0 && bench.permitted(),
+        without: { observed: off.code === 0 ? 'ALLOWED' : off.reason }
+      };
     }
   }
 ];
@@ -446,7 +508,27 @@ async function openBench(root) {
         writeJson(join(folder, `${name}-${record.attempt}.json`), record);
       }
     },
-    allow: candidateDigest => allowRelease(root, { candidateDigest, by: 'drill' }),
+    permit: candidateDigest => allowRelease(root, { candidateDigest, by: 'drill' }),
+    // The permission needs a page that shows what the records give now.
+    async allow(candidateDigest) {
+      await writePage(root);
+      return bench.permit(candidateDigest);
+    },
+    permitted: () => existsSync(join(root, 'permits', 'release.json')),
+    async permitRefused(candidateDigest) {
+      try {
+        await bench.permit(candidateDigest);
+      } catch (error) {
+        const { reason, detail } = toRefusal(error);
+        return { observed: reason, ok: !bench.permitted(), detail };
+      }
+      return { observed: 'ALLOWED', ok: false, detail: '' };
+    },
+    // The copy's own factory as a new process.
+    command(args) {
+      const child = spawnSync(process.execPath, [join(root, 'factory.mjs'), ...args], { encoding: 'utf8', timeout: 120000, windowsHide: true });
+      return { code: child.status, err: child.stderr ?? '', reason: /^NOT_EARNED {2}(\S+)/m.exec(child.stderr ?? '')?.[1] };
+    },
     // RELEASED, or the reason of the refusal.
     async releaseReason(reportPath) {
       try { await release(root, reportPath); } catch (error) { return toRefusal(error).reason; }

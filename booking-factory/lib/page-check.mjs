@@ -1,0 +1,232 @@
+// The recount of the page: are its numbers and its answer right? It shares no code with the page
+// builder or with the price. It lists the ledgers itself, so that a record the builder forgot is
+// missed here, computes a fixed set of totals and the answer of the first screen with its own
+// arithmetic, and reads every number of the page on disk back against the record it names.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Refusal, controlDigest, factoryDigest, isRelativePath, oneLine, readJson, treeDigest, walk } from './control.mjs';
+
+const mismatch = what => new Refusal('PAGE_MISMATCH', oneLine(what));
+const differs = (where, page, records) => mismatch(`${where}: the page shows "${page}", the records give "${records}"`);
+const invalid = what => new Refusal('RECORD_INVALID', what);
+
+function load(root, file) {
+  try { return readJson(join(root, file)); } catch { throw invalid(`${file}: not readable`); }
+}
+
+// <name>-1.json, <name>-2.json, ... of one folder, without gaps.
+function list(root, folder, name) {
+  if (!existsSync(join(root, folder))) return [];
+  const numbers = readdirSync(join(root, folder))
+    .filter(file => file.startsWith(`${name}-`) && file.endsWith('.json'))
+    .map(file => Number(file.slice(name.length + 1, -5)))
+    .sort((left, right) => left - right);
+  return numbers.map((number, index) => {
+    if (number !== index + 1) throw invalid(`${folder}: ${name} records are not numbered without gaps`);
+    const file = `${folder}/${name}-${number}.json`;
+    const data = load(root, file);
+    if (data === null || typeof data !== 'object') throw invalid(`${file}: not a record`);
+    return { number, file, data };
+  });
+}
+
+const elapsed = data => Date.parse(data.finishedAt) - Date.parse(data.startedAt);
+const inSeconds = ms => {
+  if (!Number.isFinite(ms)) throw invalid('a time of a record is missing');
+  return `${(ms / 1000).toFixed(3)} с`;
+};
+
+const ANSWERS = {
+  blocked: '✖ Ні: пакет або рушій не погоджено',
+  altered: '✖ Ні: файли в released/ не збігаються із записом релізу',
+  none: '… Кандидата ще немає',
+  outdated: '… Поки ні: вердикт лише за попередніми правилами',
+  refused: '✖ Ні: кандидата не прийнято за чинними правилами',
+  released: '✔ Уже випущено, чинні правила виконує',
+  permitted: '✔ Дозволено, чекає release',
+  free: '✔ Перешкод немає, рішення за людиною'
+};
+
+const optional = (root, file) => existsSync(join(root, file)) ? load(root, file) : null;
+
+// Whether released/ holds other bytes than those of the last finished release.
+function altered(root, digest) {
+  const paths = load(root, 'pack/policy.json')?.editablePaths ?? [];
+  const inside = path => paths.some(entry => entry.endsWith('/') ? path.startsWith(entry) : path === entry);
+  const folder = join(root, 'released');
+  const all = walk(folder);
+  const entries = all.filter(entry => inside(entry.path));
+  return all.some(entry => !inside(entry.path) && !/^release-\d+\.json$/.test(entry.path)) || !entries.every(entry => entry.regular) ||
+    treeDigest(new Map(entries.map(({ path }) => [path, readFileSync(join(folder, path))]))) !== digest;
+}
+
+// The answer of the first screen, and the file of the record its verdict is taken from.
+function decision(root, candidate, releases) {
+  const control = controlDigest(root);
+  const approved = optional(root, 'permits/approval.json')?.controlDigest === control &&
+    optional(root, 'permits/factory-approval.json')?.factoryDigest === factoryDigest(root);
+  const digest = candidate?.data.candidateDigest;
+  const checks = list(root, 'proof/released', 'check');
+  let current = null;
+  for (const item of candidate ? [candidate, ...checks] : []) {
+    if (item.data.candidateDigest !== digest || item.data.controlDigest !== control) continue;
+    if (current === null || item.data.finishedAt > current.data.finishedAt) current = item;
+  }
+  const last = releases.at(-1);
+  const permission = optional(root, 'permits/release.json');
+  const state = () => {
+    if (!approved) return 'blocked';
+    if (last && altered(root, last.data.candidateDigest)) return 'altered';
+    if (!candidate) return 'none';
+    if (!current) return 'outdated';
+    if (current.data.verdict !== 'ACCEPTED') return 'refused';
+    if (last?.data.candidateDigest === digest) return 'released';
+    return permission?.controlDigest === control && permission.candidateDigest === digest ? 'permitted' : 'free';
+  };
+  const name = state();
+  return { answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', free: name === 'free', verdictFrom: (current ?? candidate)?.file ?? null };
+}
+
+function totals(root) {
+  const attempts = list(root, 'proof/executor', 'attempt');
+  const releases = list(root, 'released', 'release').filter(item => item.data.state === 'FINISHED');
+  const finished = attempts.filter(item => item.data.state === 'FINISHED');
+  let [accepted, refused, notEarned, durationMs] = [0, 0, 0, 0];
+  let candidate = null;
+  for (const item of finished) {
+    const { verdict, candidateDigest } = item.data;
+    if (verdict === 'ACCEPTED') accepted += 1;
+    else if (verdict === 'REJECTED') refused += 1;
+    else if (verdict === 'NOT_EARNED') notEarned += 1;
+    else throw invalid(`${item.file}: unknown verdict`);
+    durationMs += elapsed(item.data);
+    if (candidateDigest) candidate = item;
+  }
+  // Money: every attempt of the real CLI, and every unfinished one, whose cost nobody knows.
+  let spent = 0;
+  const changes = new Set();
+  for (const { data } of attempts) {
+    const open = data.state !== 'FINISHED';
+    if (!open && data.executor?.kind !== 'claude-code') continue;
+    const cost = open ? null : data.executor.costUsd;
+    spent = spent === null || !(Number.isFinite(cost) && cost > 0) ? null : spent + cost;
+    if (!open && data.verdict === 'ACCEPTED') changes.add(data.requirement);
+  }
+  const price = spent === null ? 'не визначено COST_UNKNOWN'
+    : changes.size === 0 ? 'не визначено NO_ACCEPTED_CHANGES' : (spent / changes.size).toFixed(4);
+  const last = releases.at(-1);
+  const { answer, currentRecord, free, verdictFrom } = decision(root, candidate, releases);
+  const values = {
+    attempts: String(attempts.length),
+    accepted: String(accepted),
+    refused: String(refused),
+    notEarned: String(notEarned),
+    unfinished: String(attempts.length - finished.length),
+    durationMs: inSeconds(durationMs),
+    spentUsd: spent === null ? 'не визначено COST_UNKNOWN' : spent.toFixed(4),
+    acceptedChanges: String(changes.size),
+    priceUsd: price,
+    latestAttempt: candidate ? String(candidate.number) : 'немає',
+    latestCandidate: candidate ? candidate.data.candidateDigest.slice(0, 12) : 'немає',
+    latestVerdict: candidate ? candidate.data.verdict : 'немає',
+    latestReason: candidate?.data.reason ?? 'немає',
+    lastRelease: last ? String(last.number) : 'немає',
+    answer,
+    currentRecord
+  };
+  return { values, attempts, candidate, free, verdictFrom };
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const decoded = value => value.replace(/&(amp|lt|gt|quot|#39);/g, (_, name) => ENTITIES[name]);
+
+const FACT = /^<a class="fact" data-rule="(field|duration|total)" data-field="([A-Za-z0-9._]+)" data-records="([A-Za-z0-9._/-]+)"(?: href="\3")? title="[^"<>]*">([^<>]*)<\/a>$/;
+
+// Every fact of the page, in order. A line that claims to be one and cannot be read is refused.
+function factsOf(lines) {
+  return lines.flatMap((line, index) => {
+    if (!line.includes('class="fact"')) return [];
+    const found = FACT.exec(line);
+    if (!found) throw mismatch(`line ${index + 1} of the page: a number that cannot be read`);
+    const [, rule, field, records, value] = found;
+    return [{ rule, field, records, value: decoded(value), line: index }];
+  });
+}
+
+const DRILL_STATES = { pass: 'пройшов', fail: 'не пройшов', 'not-run-here': 'тут не запускався' };
+
+// The ways a value of a record may be written on the page.
+function forms(field, value) {
+  if (typeof value === 'boolean') return [value ? 'так' : 'ні'];
+  if (typeof value === 'number') return [field.endsWith('Usd') ? value.toFixed(4) : String(value)];
+  if (typeof value !== 'string') return [];
+  if (field.endsWith('.status') && Object.hasOwn(DRILL_STATES, value)) return [DRILL_STATES[value]];
+  if (/^[0-9a-f]{64}$/.test(value)) return [value, value.slice(0, 12)];
+  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return [`${value.slice(0, 10)} ${value.slice(11, 19)} UTC`];
+  return [value];
+}
+
+const at = (data, field) => field === '.' ? data
+  : field.split('.').reduce((found, name) => found === null || typeof found !== 'object' ? undefined : found[name], data);
+
+function checkFact(root, { rule, field, records, value }) {
+  const where = `${records} ${field}`;
+  if (!isRelativePath(records) || !records.endsWith('.json')) throw mismatch(`${where}: not a record`);
+  if (!existsSync(join(root, records))) throw mismatch(`${where}: the record does not exist`);
+  const found = at(load(root, records), field);
+  const expected = rule === 'duration' ? [inSeconds(elapsed(found ?? {}))] : forms(field, found);
+  if (!expected.includes(value)) throw differs(where, value, expected[0] ?? 'nothing');
+}
+
+// Each attempt is in the list of runs exactly once, with its run id, verdict and start time.
+function checkRuns(lines, facts, attempts) {
+  const entries = lines.flatMap((line, index) => {
+    const found = /^<li class="run" data-record="([^"]*)">$/.exec(line);
+    return found ? [{ file: found[1], from: index, to: lines.indexOf('</li>', index) }] : [];
+  });
+  if (entries.length !== attempts.length) throw differs('the list of runs', entries.length, attempts.length);
+  for (const { file, data } of attempts) {
+    const own = entries.filter(entry => entry.file === file);
+    if (own.length !== 1) throw differs(`${file} in the list of runs`, own.length, 1);
+    const [{ from, to }] = own;
+    const shown = new Set(facts.filter(item => item.line > from && item.line < to && item.records === file && item.rule === 'field')
+      .map(item => item.field));
+    const needed = data.state === 'FINISHED' ? ['runId', 'verdict', 'startedAt'] : ['state', 'startedAt'];
+    const missing = needed.filter(field => !shown.has(field));
+    if (missing.length) throw mismatch(`${file} in the list of runs: no ${missing.join(', ')}`);
+  }
+}
+
+// The digest the human is told to copy and the large verdict belong to the computed candidate.
+function checkDecision(facts, { candidate, free, verdictFrom }) {
+  const full = facts.filter(item => item.rule === 'field' && item.field === 'candidateDigest' && item.value.length === 64);
+  if (full.length !== (free ? 1 : 0)) throw differs('full candidate digests', full.length, free ? 1 : 0);
+  for (const { records, value } of full) {
+    if (records !== candidate.file || value !== candidate.data.candidateDigest) {
+      throw differs('the digest of the allow command', value, candidate.data.candidateDigest);
+    }
+  }
+  const verdict = facts.find(item => item.rule === 'field' && item.field === 'verdict');
+  if (verdictFrom !== null && verdict?.records !== verdictFrom) {
+    throw differs('the first verdict', verdict?.records ?? 'nothing', verdictFrom);
+  }
+}
+
+export function assertPageCounts(root) {
+  const file = join(root, 'summary.html');
+  if (!existsSync(file)) throw new Refusal('PAGE_MISSING', 'summary.html');
+  const lines = readFileSync(file, 'utf8').split('\n');
+  const facts = factsOf(lines);
+  const found = totals(root);
+  const { values, attempts } = found;
+  for (const [name, value] of Object.entries(values)) {
+    const shown = facts.filter(item => item.rule === 'total' && item.field === name);
+    if (shown.length !== 1) throw differs(`total ${name}`, `${shown.length} values`, value);
+    if (shown[0].value !== value) throw differs(`total ${name}`, shown[0].value, value);
+  }
+  const unknown = facts.filter(item => item.rule === 'total' && !Object.hasOwn(values, item.field));
+  if (unknown.length) throw mismatch(`total ${unknown[0].field}: not one of the recounted totals`);
+  checkDecision(facts, found);
+  checkRuns(lines, facts, attempts);
+  for (const item of facts) if (item.rule !== 'total') checkFact(root, item);
+}

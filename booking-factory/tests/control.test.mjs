@@ -31,9 +31,10 @@ async function notEarned(root, reason, files = FIXED) {
 }
 
 describe('reason codes', () => {
-  test('there are 46, without repeats, and an unknown one cannot be thrown', () => {
-    assert.equal(REASONS.length, 46);
-    assert.equal(new Set(REASONS).size, 46);
+  test('there are 48, without repeats, and an unknown one cannot be thrown', () => {
+    assert.equal(REASONS.length, 48);
+    assert.equal(new Set(REASONS).size, 48);
+    assert.ok(REASONS.includes('PAGE_MISSING') && REASONS.includes('PAGE_MISMATCH'));
     assert.throws(() => new Refusal('MADE_UP'), /unknown reason code/);
     assert.equal(toRefusal(new Error('boom')).reason, 'INTERNAL_ERROR');
   });

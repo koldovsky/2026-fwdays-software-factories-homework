@@ -42,6 +42,10 @@ export function loadCases(folder, caseProblem = () => null) {
 
 // An adapter only builds a command line. The program reads the inputs as JSON from standard
 // input and prints {"loadError": code} or {"results": [{value} | {threw: code}]}.
+// The permission model does not cover node:sqlite, which could create files, so it is switched off.
+// It does not cover V8 flags set at run time, several of which name an output file, so V8 is told
+// to stop on any such change; nor tracing and the heap snapshot near the heap limit, which write
+// into the working folder, so the program removes the functions that switch them on.
 // Signals are not restricted by the permission model, so the program removes the functions that
 // send them before it imports the candidate: those of `process`, and the kill of a child process
 // handle, which exists even for a process that was never started.
@@ -49,11 +53,18 @@ function nodeAdapter(candidatePath, entry) {
   const script = `
     import { ChildProcess } from 'node:child_process';
     import { readFileSync } from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    import traceEvents from 'node:trace_events';
+    import v8 from 'node:v8';
     const inputs = JSON.parse(readFileSync(0, 'utf8'));
     const code = error => String(error?.code ?? '');
     let output;
     for (const name of ['kill', '_kill', '_debugProcess', '_debugEnd']) delete process[name];
     delete Object.getPrototypeOf(new ChildProcess()._handle).kill;
+    delete v8.setFlagsFromString;
+    delete v8.setHeapSnapshotNearHeapLimit;
+    delete traceEvents.createTracing;
+    syncBuiltinESMExports();
     try {
       const loaded = await import(${JSON.stringify(pathToFileURL(candidatePath).href)});
       const entry = loaded[${JSON.stringify(entry)}];
@@ -64,7 +75,7 @@ function nodeAdapter(candidatePath, entry) {
       };
     } catch (error) { output = { loadError: code(error) }; }
     process.stdout.write(JSON.stringify(output));`;
-  return [process.execPath, '--permission', `--allow-fs-read=${candidatePath}`, '--input-type=module', '-e', script];
+  return [process.execPath, '--permission', '--no-experimental-sqlite', '--freeze-flags-after-init', `--allow-fs-read=${candidatePath}`, '--input-type=module', '-e', script];
 }
 
 const failure = (reason, detail) => ({ failure: { reason, detail } });

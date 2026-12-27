@@ -9,7 +9,7 @@ import { rehearse } from '../lib/executor.mjs';
 import { qualify } from '../lib/qualify.mjs';
 import { allowRelease, release } from '../lib/release.mjs';
 import {
-  DEFECTIVE, FIXED, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn
+  DEFECTIVE, FIXED, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged
 } from './helpers.mjs';
 
 const permit = root => join(root, 'permits', 'release.json');
@@ -22,7 +22,7 @@ async function allowed(code = FIXED) {
   const root = await copyFactory('ready');
   const checked = await check(root, code);
   assert.equal(checked.report.verdict, 'ACCEPTED', checked.report.detail);
-  await allowRelease(root, { candidateDigest: checked.report.candidateDigest, by: 'Owner' });
+  await allowPaged(root, { candidateDigest: checked.report.candidateDigest, by: 'Owner' });
   return { root, ...checked };
 }
 
@@ -132,14 +132,14 @@ describe('a release', () => {
   test('a rejected report: NOT_ACCEPTED', async () => {
     const root = await copyFactory('ready');
     const { report, reportPath } = await check(root, DEFECTIVE);
-    await allowRelease(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
     await refused(root, reportPath, 'NOT_ACCEPTED');
   });
 
   test('a rejected report edited to ACCEPTED cannot release the defective candidate', async () => {
     const root = await copyFactory('ready');
     const { report, reportPath } = await check(root, DEFECTIVE);
-    await allowRelease(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
     changeJson(reportPath, r => {
       r.verdict = 'ACCEPTED';
       r.reason = null;
@@ -247,7 +247,7 @@ describe('a release', () => {
     changeJson(join(root, 'pack', 'policy.json'), p => { p.checkTimeoutMs = 1000; });
     await renew(root);
     const checked = await check(root, atRecheck('for (;;) {}'));
-    await allowRelease(root, { candidateDigest: checked.report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: checked.report.candidateDigest, by: 'Owner' });
     await refused(root, checked.reportPath, 'TIMEOUT');
   });
 });
@@ -277,7 +277,7 @@ describe('resume', () => {
   test('another candidate while one is unfinished: RELEASE_INCOMPLETE', async () => {
     const { root } = await interrupted();
     const second = await check(root, SECOND);
-    await allowRelease(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
     await refused(root, second.reportPath, 'RELEASE_INCOMPLETE');
   });
 
@@ -292,7 +292,7 @@ describe('resume', () => {
     const { root, reportPath } = await allowed();
     await release(root, reportPath);
     const second = await check(root, SECOND);
-    await allowRelease(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
     assert.equal((await release(root, second.reportPath)).number, 2);
     assert.equal(read(released(root)), SECOND);
   });
@@ -370,7 +370,7 @@ function judged_(options) {
     assert.deepEqual(saved.versions.map(v => [v.name, v.differing]),
       [['defective', 0], ['fixed', 1], ['wrong-order', 0], ['added-import', 0]]);
     const fresh = await check(root, FIXED);
-    await allowRelease(root, { candidateDigest: fresh.report.candidateDigest, by: 'Owner' });
+    await allowPaged(root, { candidateDigest: fresh.report.candidateDigest, by: 'Owner' });
     await refused(root, fresh.reportPath, 'QUALIFICATION_FAILED');
   });
 

@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { checkCandidate } from '../lib/check.mjs';
 import { controlDigest, coveredFiles, sha256, writeApproval } from '../lib/control.mjs';
 import { runSeries } from '../lib/executor.mjs';
+import { writePage } from '../lib/page.mjs';
 import { qualify } from '../lib/qualify.mjs';
+import { allowRelease } from '../lib/release.mjs';
 
 export const REAL_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 
@@ -92,6 +94,12 @@ export async function copyFactory(level = 'approved') {
   const root = tempDir();
   cpSync(source, root, { recursive: true });
   return root;
+}
+
+// `allow` needs a page that shows what the records give, so the human's two steps: `page`, `allow`.
+export async function allowPaged(root, permission) {
+  await writePage(root);
+  return allowRelease(root, permission);
 }
 
 // After a deliberate change of the copy: approve it anew and qualify it.

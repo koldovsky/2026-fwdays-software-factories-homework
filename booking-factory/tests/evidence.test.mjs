@@ -8,6 +8,8 @@ import { describe, test } from 'node:test';
 import { editable, readCandidate } from '../lib/check.mjs';
 import { REASONS, controlDigest, factoryDigest, treeDigest, walk } from '../lib/control.mjs';
 import { price } from '../lib/evidence.mjs';
+import { renderPage } from '../lib/page.mjs';
+import { assertPageCounts } from '../lib/page-check.mjs';
 import { REAL_ROOT, json, read } from './helpers.mjs';
 
 const REPOSITORY = join(REAL_ROOT, '..');
@@ -98,6 +100,15 @@ describe('scores', () => {
     else assert.equal(rows().filter(row => row.principle === '6.3').length, 1);
   });
 });
+
+// permits/release.json is the permission of the last release, unless the human has given another
+// one since: that one is for what comes next.
+function assertPermit(last, permit) {
+  assert.equal(permit.requirement, last.requirement);
+  if (permit.allowedAt > last.releasedAt) return;
+  assert.deepEqual([permit.candidateDigest, permit.controlDigest, permit.allowedBy],
+    [last.candidateDigest, last.controlDigest, last.allowedBy]);
+}
 
 describe('digests and reports', () => {
   const committed = () => ['proof', 'permits', 'released'].flatMap(folder => existsSync(here(folder))
@@ -205,11 +216,18 @@ describe('digests and reports', () => {
       assert.ok(release.recheck.groups.length > 0 && release.recheck.groups.every(group => group.passed === group.total));
     }
     const last = finished.at(-1);
-    if (!last) return;
-    const permit = load('permits/release.json');
-    assert.deepEqual([permit.candidateDigest, permit.controlDigest, permit.requirement, permit.allowedBy],
-      [last.candidateDigest, last.controlDigest, last.requirement, last.allowedBy]);
-    assert.ok(permit.allowedAt <= last.startedAt, 'the release started before it was allowed');
+    if (last) assertPermit(last, load('permits/release.json'));
+  });
+
+  test('control: the permission of the last release is checked, a later one is not', () => {
+    const last = { candidateDigest: 'a', controlDigest: 'c', requirement: 'R', allowedBy: 'n', releasedAt: '2026-01-02T00:00:00.000Z' };
+    const own = { ...last, allowedAt: '2026-01-01T00:00:00.000Z' };
+    assertPermit(last, own);
+    for (const change of [{ candidateDigest: 'b' }, { controlDigest: 'd' }, { allowedBy: 'm' }, { requirement: 'S' }]) {
+      assert.throws(() => assertPermit(last, { ...own, ...change }), assert.AssertionError, JSON.stringify(change));
+    }
+    assertPermit(last, { ...own, candidateDigest: 'b', allowedAt: '2026-01-03T00:00:00.000Z' });
+    assert.throws(() => assertPermit(last, { ...own, requirement: 'S', allowedAt: '2026-01-03T00:00:00.000Z' }), assert.AssertionError);
   });
 
   // Amounts with three or more decimals are measured ones; the limits have two.
@@ -232,5 +250,14 @@ describe('digests and reports', () => {
       assert.equal(usd, totalUsd / accepted);
       assert.ok(read(TEXTS.readme).includes(`${usd.toFixed(4)} USD`), `README.md lacks the price ${usd.toFixed(4)} USD`);
     }
+  });
+});
+
+// The committed page is a view of the committed records: `page` would change nothing.
+describe('the committed page', () => {
+  test('summary.html is the page of the committed records and passes the recount', async () => {
+    assert.ok(existsSync(here('summary.html')), 'summary.html does not exist: run approve, evidence and page first');
+    assertPageCounts(REAL_ROOT);
+    assert.equal(read(here('summary.html')), await renderPage(REAL_ROOT), 'summary.html differs from the records: run page');
   });
 });

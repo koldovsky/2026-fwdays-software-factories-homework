@@ -14,6 +14,7 @@
 //   check <candidate folder>                          anyone
 //   demo | drills | qualify | evidence                anyone, no model, no network
 //   price                                             anyone: cost per accepted change
+//   page                                              anyone: build summary.html from the records
 //   execute --rehearsal                               the real CLI without a login, free
 //   execute --paid                                    human, costs money
 //   allow <candidate digest> --by "<name>"            human
@@ -28,6 +29,7 @@ import { runDrills } from './lib/drills.mjs';
 import { price, publishEvidence } from './lib/evidence.mjs';
 import { rehearse, runSeries } from './lib/executor.mjs';
 import { qualify } from './lib/qualify.mjs';
+import { writePage } from './lib/page.mjs';
 import { allowRelease, release } from './lib/release.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +68,9 @@ function printQualification({ repeats, passed, versions }) {
 }
 
 // Each command takes the arguments after its name and returns an exit code; null means wrong usage.
+// Set by the paid series when it recorded at least one attempt.
+let wrote = false;
+
 const COMMANDS = {
   async approve(args) {
     const kind = args[0] === '--factory' ? 'factory' : 'control';
@@ -105,12 +110,18 @@ const COMMANDS = {
   },
   async evidence(rest) {
     if (rest.length) return null;
-    const { ok, demo, drills, qualification, written } = await publishEvidence(root);
+    const { ok, demo, drills, qualification, released, written } = await publishEvidence(root);
     for (const result of demo.results) console.log(line(result.report));
     printDrills(drills);
     printQualification(qualification);
+    if (released) console.log(`# released code under the current rules\n${line(released)}`);
     console.log(ok ? `written: ${written.join(', ')}` : 'NOT PUBLISHED: the demo, a drill or the qualification is not as expected');
-    return ok ? 0 : 1;
+    return ok && released?.verdict !== 'NOT_EARNED' ? 0 : 1;
+  },
+  async page(rest) {
+    if (rest.length) return null;
+    console.log(`PAGE  ${shown(await writePage(root))}`);
+    return 0;
   },
   async price(rest) {
     if (rest.length) return null;
@@ -136,6 +147,7 @@ const COMMANDS = {
       console.log(line(record));
       console.log(`  report     ${shown(join(root, 'proof', 'executor', `attempt-${record.attempt}.json`))}`);
     }
+    wrote = attempts.length > 0;
     if (stderr) console.log(stderr);
     if (refusal) console.log(`STOPPED BY THE CONTROLLER  ${refusal.reason}  ${refusal.detail}`);
     const last = attempts.at(-1);
@@ -145,6 +157,9 @@ const COMMANDS = {
     if (!isHex(candidateDigest) || flag !== '--by' || by === undefined || rest.length) return null;
     const permission = await allowRelease(root, { candidateDigest, by });
     console.log(`ALLOWED  candidate ${permission.candidateDigest}\n  written  permits/release.json`);
+    if (permission.unshown) console.log('  note     the page shows no verdict of this candidate under the current rules');
+    if (permission.unearned) console.log(`  note     the newest record of this candidate says NOT_EARNED ${cleanText(permission.unearned)}`);
+    if (permission.altered) console.log('  note     the files in released/ differ from the last release');
     return 0;
   },
   async release([report, ...rest]) {
@@ -163,17 +178,39 @@ const USAGE = `usage: node factory.mjs <command>
   qualify
   evidence
   price
+  page
   execute --rehearsal | --paid
   allow <candidate digest> --by "<name>"
   release <report.json>`;
 
+// These write a committed record, so the page is built again after them. Never after a refusal
+// of any command: the permission rests on what the page showed, so a command repeated must not
+// meet a page the human has not read.
+const WRITES = ['approve', 'qualify', 'evidence', 'allow', 'release'];
+// These two refusals of `allow` are about the page itself and say what to do.
+const PAGE_REFUSALS = ['PAGE_MISSING', 'PAGE_MISMATCH'];
+
 const [name, ...rest] = process.argv.slice(2);
+let usage = false;
+let refused = false;
 try {
   const code = Object.hasOwn(COMMANDS, name ?? '') ? await COMMANDS[name](rest) : null;
-  if (code === null) console.error(USAGE);
+  usage = code === null;
+  if (usage) console.error(USAGE);
   process.exitCode = code ?? 2;
 } catch (error) {
   const refusal = toRefusal(error);
   console.error(`NOT_EARNED  ${refusal.reason}  ${cleanText(refusal.detail)}`);
+  refused = true;
+  if (name === 'allow' && PAGE_REFUSALS.includes(refusal.reason)) {
+    console.error('  this call permitted nothing; run: page, read the page, then repeat allow');
+  }
   process.exitCode = 3;
+}
+if (!usage && !refused && (WRITES.includes(name) || wrote)) {
+  try {
+    await writePage(root);
+  } catch (error) {
+    console.error(`PAGE NOT REBUILT  ${toRefusal(error).reason}  records already written are not affected; run: page`);
+  }
 }

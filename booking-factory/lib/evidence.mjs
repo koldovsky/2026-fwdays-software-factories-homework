@@ -115,6 +115,7 @@ export async function publishEvidence(root) {
   const qualification = await qualify(root);
   const ok = demo.ok && drills.failed === 0 && drills.notRun === 0 && qualification.passed;
   const written = ['proof/qualification.json'];
+  let released = null;
   if (ok) {
     const publish = (name, value) => {
       writeJson(join(root, 'proof', name), value);
@@ -122,6 +123,11 @@ export async function publishEvidence(root) {
     };
     for (const result of demo.results) publish(`demo-${result.version}.json`, result.report);
     publish('drills.json', drills);
+    // Last, and only after a run that is as expected. A refusal of the released code is a
+    // recorded fact, not a failure here.
+    const { checkReleased } = await import('./release.mjs');
+    released = await checkReleased(root);
+    if (released?.written) written.push(`proof/released/check-${released.check}.json`);
   }
-  return { ok, demo, drills, qualification, written };
+  return { ok, demo, drills, qualification, released, written };
 }

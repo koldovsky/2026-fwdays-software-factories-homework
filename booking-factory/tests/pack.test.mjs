@@ -1,11 +1,14 @@
 // The BOOK-01 pack through the real engine, and the seam that lets another requirement in.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
 import { describe, test } from 'node:test';
 import { runDemo } from '../lib/check.mjs';
 import { cleanText, controlDigest, findUnsafe, loadControl, treeDigest, walk } from '../lib/control.mjs';
-import { allowRelease, release } from '../lib/release.mjs';
+import { writePage } from '../lib/page.mjs';
+import { assertPageCounts } from '../lib/page-check.mjs';
+import { release } from '../lib/release.mjs';
 import { coverage, inspect } from '../pack/checker.mjs';
 import {
   DEFECTIVE, FIXED, REAL_ROOT, STUB, approve, candidate, check, cli, copyFactory, forgeApproval, holdoutCases, json,
@@ -264,11 +267,16 @@ describe('content rule S5', () => {
 
 describe('reuse: the engine knows no requirement', () => {
   const engine = () => ['factory.mjs', ...walk(join(REAL_ROOT, 'lib')).map(({ path }) => `lib/${path}`)];
-  const TERMS = /BOOK-01|BOOK_01|decideBooking|roomId|conflictIds|OVERLAP|INVALID_(REQUEST|INTERVAL|EXISTING)|booking\.mjs|\b(R[1-9]|S[1-5]|P0[1-4]|H0[1-9]|H1[0-9]|H2[0-4])\b/;
+  const TERMS = /BOOK-01|BOOK_01|decideBooking|roomId|conflictIds|OVERLAP|INVALID_(REQUEST|INTERVAL|EXISTING)|booking\.mjs|\b(R[1-9]|S[1-5]|P0[1-4]|H0[1-9]|H1[0-9]|H2[0-4])\b|booking|кімнат|бронюван/i;
 
   test('no engine file names anything of BOOK-01', () => {
-    assert.ok(engine().length >= 11);
+    assert.ok(engine().length >= 14);
+    for (const path of ['lib/page.mjs', 'lib/page-assets.mjs', 'lib/page-check.mjs']) assert.ok(engine().includes(path), path);
     for (const path of engine()) assert.doesNotMatch(read(join(REAL_ROOT, path)), TERMS, path);
+  });
+
+  test('control: the search finds the folder name that the engine once printed', () => {
+    assert.match('node booking-factory/factory.mjs allow', TERMS);
   });
 
   // A second, very small requirement written as pack files only.
@@ -342,9 +350,24 @@ export const judge = () => {
 
     const { attempts } = await series(root, [{ files: { 'add.mjs': 'export const add = (a, b) => b + a;\n' }, stdout: launchOf(null).stdout }]);
     assert.equal(attempts[0].verdict, 'ACCEPTED');
-    await allowRelease(root, { candidateDigest: attempts[0].candidateDigest, by: 'test' });
+    // The command the page names works as it stands, from the folder of the factory, whose name is
+    // another one here.
+    await writePage(root);
+    const hint = /<code>(node factory\.mjs allow)<\/code>\s*<a [^>]*>([0-9a-f]{64})<\/a>\s*<code>--by/.exec(read(join(root, 'summary.html')));
+    assert.ok(hint, 'no command on the page');
+    assert.equal(hint[2], attempts[0].candidateDigest);
+    assert.ok(!read(join(root, 'summary.html')).includes(basename(root)));
+    const allowed = spawnSync(process.execPath, [...hint[1].split(' ').slice(1), hint[2], '--by', 'test'], { cwd: root, encoding: 'utf8' });
+    assert.equal(allowed.status, 0, allowed.stderr);
     await release(root, join(root, 'proof', 'executor', 'attempt-1.json'));
     assert.equal(read(join(root, 'released', 'add.mjs')), 'export const add = (a, b) => b + a;\n');
+
+    // Its page is built from its own records, with its cases by rule, and nothing of the first pack.
+    await writePage(root);
+    const html = read(join(root, 'summary.html'));
+    for (const text of ['>SUM-01</a>', 'open-1', 'hidden-1', 'Код, який написав агент', 'Уже випущено']) assert.ok(html.includes(text), text);
+    assert.doesNotMatch(html, TERMS);
+    assertPageCounts(root);
 
     const digest = folder => treeDigest(new Map(engine().map(path => [path, read(join(folder, path))])));
     assert.equal(digest(root), digest(REAL_ROOT));

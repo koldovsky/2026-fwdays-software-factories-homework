@@ -47,7 +47,7 @@
 - 6.1 | 2 | booking-factory/proof/drills.json: D23 RECORD_INVALID, D19 UNSAFE_CONTENT
 - 6.2 | 1 | booking-factory/proof/demo-defective.json: вимога, дайджест, вердикт; без рев'ю
 - 6.3 | 2 | booking-factory/proof/drills.json: D34, D35; proof/executor/attempt-1.json
-- 6.4 | 0 | booking-factory/README.md: зведення й сирого логу для звірки немає
+- 6.4 | 0 | booking-factory/README.md: сторінку `summary.html` будує `page`, `allow` перераховує її й звіряє байти; доказу дрилів D51, D52, D54 ще немає в `booking-factory/proof/drills.json`, тож оцінка 0 до `evidence`
 
 ## 7. Автономія
 

@@ -2,15 +2,19 @@
 // report, and the same check once more. A stored report can only refuse a release.
 // Each release has one numbered record, STARTED before the first byte is written. After an
 // interruption every check runs again and the same record is finished.
-import { existsSync, lstatSync, readFileSync, rmSync } from 'node:fs';
+// A permission is written only while the page on disk shows what the records give.
+import { randomUUID } from 'node:crypto';
+import { existsSync, lstatSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import {
   Refusal, assertNotStopped, isHex, isName, isObject, isRelativePath, isText, isTime, loadControl,
   matches, readJson, treeDigest, walk, writeBytes, writeJson
 } from './control.mjs';
 import { checkCandidate, editable, insideRoot, readCandidate, stageProblem, stageRecord } from './check.mjs';
-import { finishRecord, readLedger, startRecord } from './evidence.mjs';
+import { finishRecord, readAttempts, readLedger, startRecord } from './evidence.mjs';
 import { runGates } from './gates.mjs';
+import { assertPageCurrent, releasedDiffers } from './page.mjs';
+import { assertPageCounts } from './page-check.mjs';
 
 const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -30,12 +34,38 @@ export async function allowRelease(root, { candidateDigest, by }) {
   }
   assertNotStopped(root);
   const control = await loadControl(root);
+  runGates('allow', { root, control });
+  // Both before the write: the page on disk and the rendered one show the previous permission.
+  assertPageCounts(root);
+  await assertPageCurrent(root);
+  const known = newestVerdict(root, control.controlDigest, candidateDigest);
+  if (known?.verdict === 'REJECTED') throw new Refusal('NOT_ACCEPTED', `the record of this candidate under the current rules says ${known.reason}`);
   const permission = {
     schema: 1, requirement: control.policy.requirement, controlDigest: control.controlDigest,
     candidateDigest, allowedBy: by, allowedAt: new Date().toISOString()
   };
+  const last = readLedger(join(root, 'released'), 'release').filter(record => record.state === 'FINISHED').at(-1);
+  const altered = last !== undefined && releasedDiffers(root, last.candidateDigest, control.policy.editablePaths);
   writeJson(permissionFile(root), permission);
-  return permission;
+  // Remarks for the human, not part of the permission. `unshown`: the page holds no verdict of
+  // this candidate under the current rules; `unearned`: its newest one is NOT_EARNED.
+  return {
+    ...permission,
+    ...(known ? {} : { unshown: true }),
+    ...(known?.verdict === 'NOT_EARNED' ? { unearned: known.reason } : {}),
+    ...(altered ? { altered: true } : {})
+  };
+}
+
+// The newest finished record of this candidate under these rules that the page is built from.
+function newestVerdict(root, controlDigest, candidateDigest) {
+  // A demo report is written only when its run has ended, so it carries no state field.
+  const proof = join(root, 'proof');
+  const demos = (existsSync(proof) ? readdirSync(proof) : []).filter(name => /^demo-[a-z0-9-]+\.json$/.test(name)).sort()
+    .map(name => ({ ...readJson(join(proof, name)), state: 'FINISHED' }));
+  return [...demos, ...readAttempts(root), ...readLedger(join(root, 'proof', 'released'), 'check')]
+    .filter(record => record.state === 'FINISHED' && record.candidateDigest === candidateDigest && record.controlDigest === controlDigest)
+    .reduce((found, record) => found === null || record.finishedAt > found.finishedAt ? record : found, null);
 }
 
 function readReport(path, control) {
@@ -106,6 +136,44 @@ function interruptedRelease(records, controlDigest, candidateDigest) {
     throw new Refusal('ALREADY_RELEASED', 'this candidate is the released one');
   }
   return null;
+}
+
+// The released code under the current rules, kept in proof/released/check-<n>.json. The same
+// code under the same rules is checked once. Null before the first release; a check that earns
+// no verdict is returned and leaves no record. `written` marks a record this call made.
+export async function checkReleased(root) {
+  const folder = join(root, 'released');
+  assertPlainFolder(folder);
+  const last = readLedger(folder, 'release').filter(record => record.state === 'FINISHED').at(-1);
+  if (!last) return null;
+  const control = await loadControl(root);
+  const { editablePaths } = control.policy;
+  const files = new Map(walk(folder).filter(entry => editable(editablePaths, entry.path))
+    .map(({ path }) => [path, readFileSync(join(folder, path))]));
+  if (treeDigest(files) !== last.candidateDigest) {
+    throw new Refusal('RECORD_INVALID', 'released/ differs from the last finished release record');
+  }
+  const ledger = join(root, 'proof', 'released');
+  // A link here would make the record land outside the factory.
+  for (const folder of [join(root, 'proof'), ledger]) {
+    const found = lstatSync(folder, { throwIfNoEntry: false });
+    if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');
+  }
+  const records = readLedger(ledger, 'check');
+  const newest = records.at(-1);
+  if (newest?.candidateDigest === last.candidateDigest && newest.controlDigest === control.controlDigest) return newest;
+
+  // A copy, because released/ also holds the release records and changes with the next release.
+  const source = join(root, 'runs', 'released', randomUUID(), 'source');
+  for (const [path, bytes] of files) writeBytes(join(source, path), bytes, { flag: 'wx' });
+  const { report, feedback } = await checkCandidate({ root, source, role: 'released', dir: 'released' });
+  if (report.verdict === 'NOT_EARNED') return report;
+  const attempt = readAttempts(root).find(record => record.candidateDigest === report.candidateDigest && record.candidateDir);
+  const record = {
+    ...report, candidateDir: attempt?.candidateDir ?? null, check: records.length + 1, state: 'FINISHED', feedback
+  };
+  writeJson(join(ledger, `check-${record.check}.json`), record, { flag: 'wx' });
+  return { ...record, written: true };
 }
 
 export async function release(root, reportPath) {

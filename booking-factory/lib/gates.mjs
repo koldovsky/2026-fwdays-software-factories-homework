@@ -1,4 +1,4 @@
-// What must hold before the engine starts an agent or releases anything. Each gate returns or
+// What must hold before the engine starts an agent, permits or releases anything. Each gate returns or
 // throws a Refusal. The callers ask once per action, so a later mechanism adds a line here.
 import { Refusal, assertFactoryApproved } from './control.mjs';
 import { assertQualified } from './qualify.mjs';
@@ -56,7 +56,9 @@ function roles({ control, role, args }) {
 const GATES = {
   rehearsal: [factoryApproved, roles],
   execute: [factoryApproved, roles, qualified],
-  release: [factoryApproved, qualified]
+  release: [factoryApproved, qualified],
+  // The permission rests on the page, so the engine that builds and compares it must be approved.
+  allow: [factoryApproved]
 };
 
 export function runGates(action, context) {
