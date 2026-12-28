@@ -39,3 +39,15 @@ test('cheap failure short-circuits holdouts', () => {
   assert.equal(result.gates.length, 1);
   assert.equal(result.verdict, 'REJECTED');
 });
+const defect = name => fileURLToPath(new URL(`evidence/defects/${name}.mjs`, import.meta.url));
+test('constant position passes the public suite and fails the holdout', () => {
+  const result = evaluate(defect('constant-position'), cases);
+  assert.equal(result.verdict, 'REJECTED');
+  assert.equal(result.gates[0].passed, PUBLIC);
+  assert.equal(result.gates[1].passed, result.gates[1].total - 1);
+});
+test('silent unclosed quote is rejected before the holdout', () => {
+  const result = evaluate(defect('silent-unclosed'), cases);
+  assert.equal(result.verdict, 'REJECTED');
+  assert.equal(result.gates.length, 1);
+});

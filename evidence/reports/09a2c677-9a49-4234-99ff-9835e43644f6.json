@@ -1,0 +1,27 @@
+{
+  "id": "09a2c677-9a49-4234-99ff-9835e43644f6",
+  "started": "2026-12-28T20:03:55.873Z",
+  "maker": "external",
+  "task": "CSV-02",
+  "privateCases": 6,
+  "contract": "1166f1ff5dacaf2b466ee65d26b3bc650c036f917c677de8bb8ae173215465f3",
+  "oracle": "df18caa4530dddd2019ac42b811bc0de5786c01b1b9f7b0649c03b598804b8d2",
+  "sha256": "003c5b8e6809116b7ee3066b5245de9819e97c0f1c87bceebe921ce01acbaea4",
+  "usd": 0.1820472,
+  "verdict": "ACCEPTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 3,
+      "total": 3,
+      "ms": 76
+    },
+    {
+      "name": "holdout",
+      "passed": 10,
+      "total": 10,
+      "ms": 82
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}
