@@ -1,0 +1,52 @@
+{
+  "versions": [
+    {
+      "name": "defective",
+      "demo": true,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "COUNTEREXAMPLE", "failedChecks": ["H04", "H38", "H44"] }
+    },
+    {
+      "name": "fixed",
+      "demo": true,
+      "reference": true,
+      "expect": { "verdict": "ACCEPTED", "reason": null, "failedChecks": [] }
+    },
+    {
+      "name": "wrong-order",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "COUNTEREXAMPLE", "failedChecks": ["H08", "H36", "H39", "H44", "H86"] },
+      "from": "fixed",
+      "edit": { "path": "booking.mjs", "find": ".map(other => other.id);", "replace": ".map(other => other.id).reverse();" }
+    },
+    {
+      "name": "added-import",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "STRUCTURE_VIOLATION", "failedChecks": [] },
+      "from": "fixed",
+      "edit": { "path": "booking.mjs", "find": "const TIME = ", "replace": "import { readFileSync } from 'node:fs';\nconst TIME = " }
+    },
+    {
+      "name": "first-release",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "COUNTEREXAMPLE", "failedChecks": ["H25", "H27", "H29", "H30", "H31", "H32", "H33", "H34", "H36", "H38", "H39", "H41", "H42", "H43", "H44", "H45", "H48", "H49", "H50", "H53", "H56", "H62", "H83", "H84", "H85", "H86"] }
+    },
+    {
+      "name": "defective-py",
+      "adapter": "python",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "REJECTED", "reason": "COUNTEREXAMPLE", "failedChecks": ["H04", "H38", "H44"] }
+    },
+    {
+      "name": "fixed-py",
+      "adapter": "python",
+      "demo": false,
+      "reference": false,
+      "expect": { "verdict": "ACCEPTED", "reason": null, "failedChecks": [] }
+    }
+  ]
+}

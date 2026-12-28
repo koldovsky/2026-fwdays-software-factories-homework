@@ -1,0 +1,430 @@
+{
+  "controlDigest": "5d36b739e4164f7330d01e86e7180ed70955278a7f3821e8cf3f9eafd32bfec9",
+  "factoryDigest": "40c010cd435c02fc8a7be0989c599605ae0b53aecd12f156571dc618067c4401",
+  "repeats": 3,
+  "passed": true,
+  "versions": [
+    {
+      "name": "defective",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H04",
+          "H38",
+          "H44"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "fixed",
+      "expected": {
+        "verdict": "ACCEPTED",
+        "reason": null,
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": []
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "wrong-order",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H08",
+          "H36",
+          "H39",
+          "H44",
+          "H86"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08",
+            "H36",
+            "H39",
+            "H44",
+            "H86"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08",
+            "H36",
+            "H39",
+            "H44",
+            "H86"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H08",
+            "H36",
+            "H39",
+            "H44",
+            "H86"
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "added-import",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "STRUCTURE_VIOLATION",
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "STRUCTURE_VIOLATION",
+          "failedChecks": []
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "first-release",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H25",
+          "H27",
+          "H29",
+          "H30",
+          "H31",
+          "H32",
+          "H33",
+          "H34",
+          "H36",
+          "H38",
+          "H39",
+          "H41",
+          "H42",
+          "H43",
+          "H44",
+          "H45",
+          "H48",
+          "H49",
+          "H50",
+          "H53",
+          "H56",
+          "H62",
+          "H83",
+          "H84",
+          "H85",
+          "H86"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H25",
+            "H27",
+            "H29",
+            "H30",
+            "H31",
+            "H32",
+            "H33",
+            "H34",
+            "H36",
+            "H38",
+            "H39",
+            "H41",
+            "H42",
+            "H43",
+            "H44",
+            "H45",
+            "H48",
+            "H49",
+            "H50",
+            "H53",
+            "H56",
+            "H62",
+            "H83",
+            "H84",
+            "H85",
+            "H86"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H25",
+            "H27",
+            "H29",
+            "H30",
+            "H31",
+            "H32",
+            "H33",
+            "H34",
+            "H36",
+            "H38",
+            "H39",
+            "H41",
+            "H42",
+            "H43",
+            "H44",
+            "H45",
+            "H48",
+            "H49",
+            "H50",
+            "H53",
+            "H56",
+            "H62",
+            "H83",
+            "H84",
+            "H85",
+            "H86"
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H25",
+            "H27",
+            "H29",
+            "H30",
+            "H31",
+            "H32",
+            "H33",
+            "H34",
+            "H36",
+            "H38",
+            "H39",
+            "H41",
+            "H42",
+            "H43",
+            "H44",
+            "H45",
+            "H48",
+            "H49",
+            "H50",
+            "H53",
+            "H56",
+            "H62",
+            "H83",
+            "H84",
+            "H85",
+            "H86"
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "defective-py",
+      "adapter": "python",
+      "isolation": "container",
+      "expected": {
+        "verdict": "REJECTED",
+        "reason": "COUNTEREXAMPLE",
+        "failedChecks": [
+          "H04",
+          "H38",
+          "H44"
+        ]
+      },
+      "observed": [
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 83,
+              "total": 86
+            }
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 83,
+              "total": 86
+            }
+          ]
+        },
+        {
+          "verdict": "REJECTED",
+          "reason": "COUNTEREXAMPLE",
+          "failedChecks": [
+            "H04",
+            "H38",
+            "H44"
+          ],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 83,
+              "total": 86
+            }
+          ]
+        }
+      ],
+      "differing": 0
+    },
+    {
+      "name": "fixed-py",
+      "adapter": "python",
+      "isolation": "container",
+      "expected": {
+        "verdict": "ACCEPTED",
+        "reason": null,
+        "failedChecks": []
+      },
+      "observed": [
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 86,
+              "total": 86
+            }
+          ]
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 86,
+              "total": 86
+            }
+          ]
+        },
+        {
+          "verdict": "ACCEPTED",
+          "reason": null,
+          "failedChecks": [],
+          "groups": [
+            {
+              "name": "public",
+              "passed": 4,
+              "total": 4
+            },
+            {
+              "name": "holdout",
+              "passed": 86,
+              "total": 86
+            }
+          ]
+        }
+      ],
+      "differing": 0
+    }
+  ]
+}

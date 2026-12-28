@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "requirement": "BOOK-01",
+  "requirementVersion": 2,
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "candidateDigest": "35cd1e37f2a205219566ce17c1ece9a7ab37a90661fc59cfe3d5c8e524fced67",
+  "report": "3b96bace-751e-4011-91af-3e0b52f8a453",
+  "review": {
+    "call": 2
+  },
+  "recheck": {
+    "verdict": "ACCEPTED",
+    "groups": [
+      {
+        "name": "public",
+        "passed": 4,
+        "total": 4,
+        "ms": 183
+      },
+      {
+        "name": "holdout",
+        "passed": 86,
+        "total": 86,
+        "ms": 178
+      }
+    ],
+    "finishedAt": "2026-12-28T06:07:37.947Z",
+    "isolation": "container"
+  },
+  "allowedBy": "visor",
+  "startedAt": "2026-12-28T06:07:37.947Z",
+  "releasedAt": "2026-12-28T06:07:37.948Z",
+  "stages": [
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.386Z",
+      "finishedAt": "2026-12-28T06:07:37.424Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.424Z",
+      "finishedAt": "2026-12-28T06:07:37.424Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.424Z",
+      "finishedAt": "2026-12-28T06:07:37.425Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "isolation",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.425Z",
+      "finishedAt": "2026-12-28T06:07:37.584Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.584Z",
+      "finishedAt": "2026-12-28T06:07:37.767Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.767Z",
+      "finishedAt": "2026-12-28T06:07:37.945Z",
+      "status": "passed"
+    },
+    {
+      "runId": "872da81e-7866-4c71-8959-8b91be2eff72",
+      "stage": "release",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:07:37.947Z",
+      "finishedAt": "2026-12-28T06:07:37.948Z",
+      "status": "passed"
+    }
+  ],
+  "state": "FINISHED"
+}

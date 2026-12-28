@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "call": 2,
+  "kind": "candidate",
+  "requirement": "BOOK-01",
+  "requirementVersion": 2,
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "targetDigest": "c3efa0317287725fe1e89f85cedc0dbd92db38254c0ae13a272c5ce58c63078d",
+  "candidateDigest": "35cd1e37f2a205219566ce17c1ece9a7ab37a90661fc59cfe3d5c8e524fced67",
+  "candidateDir": "proof/executor/attempt-2",
+  "reviewerDigest": "bbd96a1bf0415b7dfe0df959b10554836367768ec5cc01441ed2e2ebff9aeda4",
+  "packetDigest": "fdd9538076d936cbcf50a54a58aa7a32626823e78597ad52a5b3eb9bf4f0bd6c",
+  "startedAt": "2026-12-28T06:06:03.716Z",
+  "finishedAt": "2026-12-28T06:06:10.414Z",
+  "reviewer": {
+    "kind": "claude-code",
+    "version": "2.1.358",
+    "model": "opus",
+    "modelsUsed": [
+      "claude-opus-5-6"
+    ],
+    "effort": "medium",
+    "costUsd": 0.047964,
+    "exit": "success"
+  },
+  "findings": [],
+  "risks": [
+    "A gapMinutes literal too large for a double (e.g. 1e400) is parsed as Infinity and rejected as INVALID_REQUEST, although R10 sets no upper limit; this is a limit of JSON number parsing, not a demonstrable defect."
+  ],
+  "dropped": 0,
+  "result": "NO_CONFIRMED_DEFECT",
+  "reason": null,
+  "stages": [
+    {
+      "runId": "b696fc75-5d55-489f-93ca-b587ce16b074",
+      "stage": "review",
+      "role": "reviewer",
+      "startedAt": "2026-12-28T06:06:03.716Z",
+      "finishedAt": "2026-12-28T06:06:10.414Z",
+      "status": "passed"
+    },
+    {
+      "runId": "b696fc75-5d55-489f-93ca-b587ce16b074",
+      "stage": "reproduction",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:06:10.414Z",
+      "finishedAt": "2026-12-28T06:06:10.414Z",
+      "status": "passed"
+    }
+  ],
+  "state": "FINISHED"
+}

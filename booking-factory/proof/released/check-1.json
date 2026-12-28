@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "runId": "37570591-6975-49a8-932f-37feb858dc59",
+  "requirement": "BOOK-01",
+  "node": "v22.23.1",
+  "role": "released",
+  "startedAt": "2026-12-27T11:31:49.495Z",
+  "finishedAt": "2026-12-27T11:31:49.601Z",
+  "controlDigest": "c36423ea0256902ddd005b367827715f01f491722aef934c07d7740fe9c39f6b",
+  "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268",
+  "candidateDir": "proof/executor/attempt-1",
+  "isolation": "node-permission",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 56
+    },
+    {
+      "name": "holdout",
+      "passed": 24,
+      "total": 24,
+      "ms": 48
+    }
+  ],
+  "failedChecks": [],
+  "counterexample": null,
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "37570591-6975-49a8-932f-37feb858dc59",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-27T11:31:49.495Z",
+      "finishedAt": "2026-12-27T11:31:49.496Z",
+      "status": "passed"
+    },
+    {
+      "runId": "37570591-6975-49a8-932f-37feb858dc59",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-27T11:31:49.496Z",
+      "finishedAt": "2026-12-27T11:31:49.496Z",
+      "status": "passed"
+    },
+    {
+      "runId": "37570591-6975-49a8-932f-37feb858dc59",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-27T11:31:49.496Z",
+      "finishedAt": "2026-12-27T11:31:49.496Z",
+      "status": "passed"
+    },
+    {
+      "runId": "37570591-6975-49a8-932f-37feb858dc59",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-27T11:31:49.496Z",
+      "finishedAt": "2026-12-27T11:31:49.552Z",
+      "status": "passed"
+    },
+    {
+      "runId": "37570591-6975-49a8-932f-37feb858dc59",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-27T11:31:49.552Z",
+      "finishedAt": "2026-12-27T11:31:49.600Z",
+      "status": "passed"
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "detail": "",
+  "release": "WAIT_FOR_HUMAN",
+  "check": 1,
+  "state": "FINISHED",
+  "feedback": "input [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T13:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T10:30Z\",\"end\":\"2026-03-02T11:30Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"OVERLAP\",\"conflictIds\":[\"B-1\"]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T11:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"INVALID_INTERVAL\",\"conflictIds\":[]}"
+}

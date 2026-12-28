@@ -1,0 +1,4 @@
+# The records keep digests of exact bytes: no line-end conversion for what a digest covers.
+pack/** -text
+proof/** -text
+released/** -text
