@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Змійка</title>
+<style>body{font:18px system-ui;text-align:center}canvas{background:#111;max-width:95vw}</style>
+<p>Рахунок: <b id="score">0</b> <span id="result"></span></p>
+<canvas id="field" width="300" height="300"></canvas>
+<script type="module">
+import { step } from './snake.mjs';
+
+// SNAKE-01/R8: поле, рахунок, керування стрілками, результат і нова гра за Enter
+const arrows = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+const cell = 20;
+const canvas = document.getElementById('field');
+const paint = canvas.getContext('2d');
+const start = () => ({ width: 15, height: 15, snake: [[4, 7], [3, 7], [2, 7]], dir: 'right', food: [10, 7], score: 0, status: 'playing' });
+let state = start();
+let keys = [];
+
+function draw() {
+  paint.clearRect(0, 0, canvas.width, canvas.height);
+  const fill = (color, [x, y]) => { paint.fillStyle = color; paint.fillRect(x * cell, y * cell, cell - 1, cell - 1); };
+  if (state.food) fill('#f55', state.food);
+  state.snake.forEach((place, index) => fill(index ? '#3b7' : '#6fa', place));
+  document.getElementById('score').textContent = state.score;
+  document.getElementById('result').textContent = { playing: '', over: 'Гру завершено. Enter — нова гра', won: 'Перемога! Enter — нова гра' }[state.status];
+}
+addEventListener('keydown', event => {
+  if (arrows[event.key]) {
+    event.preventDefault();
+    keys.push(arrows[event.key]);
+  } else if (event.key === 'Enter' && state.status !== 'playing') {
+    state = start();
+    keys = [];
+    draw();
+  }
+});
+setInterval(() => {
+  state = step(state, keys, Math.random());
+  keys = [];
+  draw();
+}, 150);
+draw();
+</script>
+</html>

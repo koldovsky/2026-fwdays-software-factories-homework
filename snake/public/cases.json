@@ -1,0 +1,776 @@
+[
+  {
+    "id": "r1-moves-right-no-keys",
+    "requirement": "SNAKE-01/R1",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        4,
+        4
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        4,
+        4
+      ],
+      "score": 0,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r1-moves-left-into-corner",
+    "requirement": "SNAKE-01/R1",
+    "state": {
+      "width": 3,
+      "height": 2,
+      "snake": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "left",
+      "food": [
+        0,
+        1
+      ],
+      "score": 1,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0.999,
+    "expected": {
+      "width": 3,
+      "height": 2,
+      "snake": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "dir": "left",
+      "food": [
+        0,
+        1
+      ],
+      "score": 1,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r2-single-turn-up",
+    "requirement": "SNAKE-01/R2",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        4,
+        4
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [
+      "up"
+    ],
+    "rand": 0,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "dir": "up",
+      "food": [
+        4,
+        4
+      ],
+      "score": 0,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r2-single-same-direction",
+    "requirement": "SNAKE-01/R2",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "down",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [
+      "down"
+    ],
+    "rand": 0.7,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "dir": "down",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r3-eat-straight-grows",
+    "requirement": "SNAKE-01/R3",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        2,
+        1
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        0,
+        0
+      ],
+      "score": 1,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r3-eat-in-corner",
+    "requirement": "SNAKE-01/R3",
+    "state": {
+      "width": 3,
+      "height": 3,
+      "snake": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "dir": "up",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [
+      "left"
+    ],
+    "rand": 0.5,
+    "expected": {
+      "width": 3,
+      "height": 3,
+      "snake": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "dir": "left",
+      "food": [
+        0,
+        2
+      ],
+      "score": 1,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r4-rand-zero-first-free",
+    "requirement": "SNAKE-01/R4",
+    "state": {
+      "width": 4,
+      "height": 3,
+      "snake": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        2,
+        0
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0,
+    "expected": {
+      "width": 4,
+      "height": 3,
+      "snake": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        3,
+        0
+      ],
+      "score": 1,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r4-tall-field-row-order",
+    "requirement": "SNAKE-01/R4",
+    "state": {
+      "width": 2,
+      "height": 5,
+      "snake": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "down",
+      "food": [
+        0,
+        2
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0.5,
+    "expected": {
+      "width": 2,
+      "height": 5,
+      "snake": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "down",
+      "food": [
+        0,
+        3
+      ],
+      "score": 1,
+      "status": "playing"
+    }
+  },
+  {
+    "id": "r5-win-square-2x2",
+    "requirement": "SNAKE-01/R5",
+    "state": {
+      "width": 2,
+      "height": 2,
+      "snake": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        1,
+        1
+      ],
+      "score": 1,
+      "status": "playing"
+    },
+    "keys": [
+      "down"
+    ],
+    "rand": 0,
+    "expected": {
+      "width": 2,
+      "height": 2,
+      "snake": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "dir": "down",
+      "food": null,
+      "score": 2,
+      "status": "won"
+    }
+  },
+  {
+    "id": "r5-win-long-snake-3x2",
+    "requirement": "SNAKE-01/R5",
+    "state": {
+      "width": 3,
+      "height": 2,
+      "snake": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "left",
+      "food": [
+        0,
+        1
+      ],
+      "score": 3,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0.999,
+    "expected": {
+      "width": 3,
+      "height": 2,
+      "snake": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "dir": "left",
+      "food": null,
+      "score": 4,
+      "status": "won"
+    }
+  },
+  {
+    "id": "r6-wall-right",
+    "requirement": "SNAKE-01/R6",
+    "state": {
+      "width": 4,
+      "height": 4,
+      "snake": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "playing"
+    },
+    "keys": [],
+    "rand": 0,
+    "expected": {
+      "width": 4,
+      "height": 4,
+      "snake": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "over"
+    }
+  },
+  {
+    "id": "r6-hits-own-body",
+    "requirement": "SNAKE-01/R6",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        4,
+        4
+      ],
+      "score": 3,
+      "status": "playing"
+    },
+    "keys": [
+      "up"
+    ],
+    "rand": 0,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "dir": "up",
+      "food": [
+        4,
+        4
+      ],
+      "score": 3,
+      "status": "over"
+    }
+  },
+  {
+    "id": "r7-over-ignores-key",
+    "requirement": "SNAKE-01/R7",
+    "state": {
+      "width": 4,
+      "height": 4,
+      "snake": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "over"
+    },
+    "keys": [
+      "up"
+    ],
+    "rand": 0.5,
+    "expected": {
+      "width": 4,
+      "height": 4,
+      "snake": [
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        0,
+        0
+      ],
+      "score": 0,
+      "status": "over"
+    }
+  },
+  {
+    "id": "r7-over-does-not-move-or-eat",
+    "requirement": "SNAKE-01/R7",
+    "state": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        3,
+        2
+      ],
+      "score": 1,
+      "status": "over"
+    },
+    "keys": [],
+    "rand": 0.999,
+    "expected": {
+      "width": 5,
+      "height": 5,
+      "snake": [
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "dir": "right",
+      "food": [
+        3,
+        2
+      ],
+      "score": 1,
+      "status": "over"
+    }
+  }
+]
