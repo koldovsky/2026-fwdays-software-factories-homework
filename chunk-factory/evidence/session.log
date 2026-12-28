@@ -1,0 +1,48 @@
+$ node factory.mjs approve macksik
+APPROVED 02a5b652dc1d · macksik
+exit 0
+$ node factory.mjs check defects/drops-tail.mjs
+REJECTED · file:drops-tail.mjs · sha 6771dc400808 · format 1/1 · public 2/2 · holdout 10/12
+  holdout: пройдено 10/12, порушено R2, R4
+  evidence/runs/a668cfdb-041d-40d3-8796-0217145e3e95/report.json
+exit 1
+$ node factory.mjs build
+Спроба 1/2: агент працює в /private/var/folders/c7/5r5yrlbs7xscj4qtjcv6vw1r0000gn/T/builder-ulxIHG
+ACCEPTED · claude-builder · sha 07a5bbbdfff9 · format 1/1 · public 2/2 · holdout 12/12
+  перевірки пройдено, рев’юер не спростував
+  evidence/runs/33a68574-9a3e-4f7c-9b77-f40822c65fde/report.json
+exit 0
+$ node factory.mjs review defects/drops-tail.mjs
+{
+  "usd": 0.0106318,
+  "model": "claude-sonnet-5-6",
+  "ms": 5351,
+  "refuted": true,
+  "reason": "Порушено R2 і R5. Цикл працює лише за умови start + size <= chars.length, тому неповний кінець тексту губиться. Для chunk('abcd', 3, 0) код повертає ['abc'], і символ 'd' втрачається, а мало бути ['abc', 'd']. Так само chunk('ab', 3, 0) повертає [] замість ['ab']. Результат отримано аналізом коду, без запуску.",
+  "counterexample": {
+    "text": "abcd",
+    "size": 3,
+    "overlap": 0,
+    "expected": [
+      "abc",
+      "d"
+    ]
+  },
+  "actual": {
+    "value": [
+      "abc"
+    ]
+  },
+  "reproduced": true,
+  "ok": true
+}
+exit 0
+$ node factory.mjs release 33a68574-9a3e-4f7c-9b77-f40822c65fde 6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb macksik
+RELEASE DENIED: дозвіл виданий для іншого SHA
+exit 1
+$ node factory.mjs release a668cfdb-041d-40d3-8796-0217145e3e95 6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb macksik
+RELEASE DENIED: вердикт REJECTED
+exit 1
+$ node factory.mjs release 33a68574-9a3e-4f7c-9b77-f40822c65fde 07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66 macksik
+RELEASED 07a5bbbdfff9 · macksik
+exit 0

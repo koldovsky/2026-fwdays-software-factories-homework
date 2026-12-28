@@ -1,0 +1,8 @@
+[
+  {"req": "R2", "args": ["abcdefg", 3, 0], "expect": ["abc", "def", "g"]},
+  {"req": "R3", "args": ["abcdef", 4, 2], "expect": ["abcd", "cdef"]},
+  {"req": "R4", "args": ["a😀bc", 2, 0], "expect": ["a😀", "bc"]},
+  {"req": "R5", "args": ["", 4, 1], "expect": []},
+  {"req": "R5", "args": ["hi", 10, 3], "expect": ["hi"]},
+  {"req": "R6", "args": ["abc", 2, 2], "throws": "RangeError"}
+]

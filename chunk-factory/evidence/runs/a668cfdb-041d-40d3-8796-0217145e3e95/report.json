@@ -1,0 +1,35 @@
+{
+  "id": "a668cfdb-041d-40d3-8796-0217145e3e95",
+  "group": null,
+  "at": "2026-12-27T14:08:43.140Z",
+  "task": "RAG-01",
+  "maker": "file:drops-tail.mjs",
+  "contract": "02a5b652dc1d5d90b215b5f0bcb4b9fc67ae33d0ec0aa0ca850c499738046486",
+  "suite": "private",
+  "sha256": "6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb",
+  "verdict": "REJECTED",
+  "reason": "holdout: пройдено 10/12, порушено R2, R4",
+  "gates": [
+    {
+      "name": "format",
+      "passed": 1,
+      "total": 1
+    },
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 355
+    },
+    {
+      "name": "holdout",
+      "passed": 10,
+      "total": 12,
+      "ms": 223
+    }
+  ],
+  "review": null,
+  "agent": null,
+  "usd": 0,
+  "release": "WAIT_FOR_HUMAN"
+}

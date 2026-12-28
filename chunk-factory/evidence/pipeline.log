@@ -1,0 +1,16 @@
+$ node checker/pipeline.mjs defects/index-trims.mjs
+REJECTED · chunk 07a5bbbdfff9 · індексатор 1dbc87309824
+  unit: PASS · format 1/1 · public 2/2 · holdout 6/6
+  end-to-end: FAIL · текст з індексу не збігається з файлом: 57 символів замість 67
+exit 1
+$ node checker/pipeline.mjs app/index.mjs
+PASSED · chunk 07a5bbbdfff9 · індексатор 13bb2478a65e
+  unit: PASS · format 1/1 · public 2/2 · holdout 6/6
+  end-to-end: PASS · 10 записів, текст відновлено повністю
+exit 0
+$ node --test pipeline.test.mjs
+✔ індексатор, що обрізає пробіли: модульний рівень зелений, наскрізний червоний (954.29125ms)
+✔ справний індексатор проходить обидва рівні з тим самим chunk() (1909.308084ms)
+✔ індексатор, що не створив файл, не отримує PASSED (858.581125ms)
+ℹ pass 3
+ℹ fail 0

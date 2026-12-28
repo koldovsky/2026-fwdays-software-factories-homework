@@ -1,0 +1,16 @@
+{"at":"2026-12-27T14:08:42.457Z","run":null,"stage":"approve","role":"human","status":"APPROVED","by":"macksik","contract":"02a5b652dc1d5d90b215b5f0bcb4b9fc67ae33d0ec0aa0ca850c499738046486"}
+{"at":"2026-12-27T14:08:42.508Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"candidate","role":"file:drops-tail.mjs","status":"RECEIVED","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb"}
+{"at":"2026-12-27T14:08:43.139Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"format","role":"checker","status":"PASS","passed":1,"total":1}
+{"at":"2026-12-27T14:08:43.140Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"public","role":"checker","status":"PASS","passed":2,"total":2}
+{"at":"2026-12-27T14:08:43.140Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"holdout","role":"checker","status":"FAIL","passed":10,"total":12}
+{"at":"2026-12-27T14:08:43.140Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"verdict","role":"controller","status":"REJECTED","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb","reason":"holdout: пройдено 10/12, порушено R2, R4"}
+{"at":"2026-12-27T14:08:52.460Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"candidate","role":"claude-builder","status":"RECEIVED","sha256":"07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66","usd":0.0246913}
+{"at":"2026-12-27T14:08:53.127Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"format","role":"checker","status":"PASS","passed":1,"total":1}
+{"at":"2026-12-27T14:08:53.127Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"public","role":"checker","status":"PASS","passed":2,"total":2}
+{"at":"2026-12-27T14:08:53.128Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"holdout","role":"checker","status":"PASS","passed":12,"total":12}
+{"at":"2026-12-27T14:09:00.165Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"review","role":"reviewer","status":"NOT_REFUTED","usd":0.014389799999999998}
+{"at":"2026-12-27T14:09:00.165Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"verdict","role":"controller","status":"ACCEPTED","sha256":"07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66","reason":"перевірки пройдено, рев’юер не спростував"}
+{"at":"2026-12-27T14:09:05.862Z","run":null,"stage":"review","role":"reviewer","status":"REFUTED","usd":0.0106318}
+{"at":"2026-12-27T14:09:31.928Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"release","role":"human","status":"DENIED","by":"macksik","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb","reason":"дозвіл виданий для іншого SHA"}
+{"at":"2026-12-27T14:09:31.998Z","run":"a668cfdb-041d-40d3-8796-0217145e3e95","stage":"release","role":"human","status":"DENIED","by":"macksik","sha256":"6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb","reason":"вердикт REJECTED"}
+{"at":"2026-12-27T14:12:11.437Z","run":"33a68574-9a3e-4f7c-9b77-f40822c65fde","stage":"release","role":"human","status":"RELEASED","by":"macksik","sha256":"07a5bbbdfff9690dad83dadc949a7cd1590cd5822796fcf071a7bc88c9541e66"}

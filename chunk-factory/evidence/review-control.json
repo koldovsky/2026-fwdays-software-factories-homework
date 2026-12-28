@@ -1,0 +1,25 @@
+{
+  "file": "defects/drops-tail.mjs",
+  "sha256": "6771dc400808d8ab98908a850db22e97388027f82d76a150c594b0d773c407fb",
+  "usd": 0.0106318,
+  "model": "claude-sonnet-5-6",
+  "ms": 5351,
+  "refuted": true,
+  "reason": "Порушено R2 і R5. Цикл працює лише за умови start + size <= chars.length, тому неповний кінець тексту губиться. Для chunk('abcd', 3, 0) код повертає ['abc'], і символ 'd' втрачається, а мало бути ['abc', 'd']. Так само chunk('ab', 3, 0) повертає [] замість ['ab']. Результат отримано аналізом коду, без запуску.",
+  "counterexample": {
+    "text": "abcd",
+    "size": 3,
+    "overlap": 0,
+    "expected": [
+      "abc",
+      "d"
+    ]
+  },
+  "actual": {
+    "value": [
+      "abc"
+    ]
+  },
+  "reproduced": true,
+  "ok": true
+}
