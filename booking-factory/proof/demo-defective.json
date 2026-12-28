@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+  "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
   "requirement": "BOOK-01",
-  "node": "v22.23.1",
+  "node": "v22.23.2",
   "role": "demo",
-  "startedAt": "2026-12-28T14:13:59.019Z",
-  "finishedAt": "2026-12-28T14:13:59.132Z",
+  "startedAt": "2026-12-28T18:03:38.446Z",
+  "finishedAt": "2026-12-28T18:03:38.548Z",
   "controlDigest": "5d36b739e4164f7330d01e86e7180ed70955278a7f3821e8cf3f9eafd32bfec9",
   "candidateDigest": "838872cf93169eabee31bead29a740547d5ce30796693c9f380532bcc720bcbd",
   "candidateDir": "pack/versions/defective",
@@ -15,7 +15,7 @@
       "name": "public",
       "passed": 4,
       "total": 4,
-      "ms": 38
+      "ms": 33
     },
     {
       "name": "holdout",
@@ -48,43 +48,43 @@
   "breaches": [],
   "stages": [
     {
-      "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+      "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
       "stage": "control",
       "role": "controller",
-      "startedAt": "2026-12-28T14:13:59.019Z",
-      "finishedAt": "2026-12-28T14:13:59.026Z",
+      "startedAt": "2026-12-28T18:03:38.446Z",
+      "finishedAt": "2026-12-28T18:03:38.451Z",
       "status": "passed"
     },
     {
-      "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+      "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
       "stage": "candidate",
       "role": "controller",
-      "startedAt": "2026-12-28T14:13:59.026Z",
-      "finishedAt": "2026-12-28T14:13:59.026Z",
+      "startedAt": "2026-12-28T18:03:38.451Z",
+      "finishedAt": "2026-12-28T18:03:38.451Z",
       "status": "passed"
     },
     {
-      "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+      "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
       "stage": "structure",
       "role": "controller",
-      "startedAt": "2026-12-28T14:13:59.026Z",
-      "finishedAt": "2026-12-28T14:13:59.055Z",
+      "startedAt": "2026-12-28T18:03:38.451Z",
+      "finishedAt": "2026-12-28T18:03:38.476Z",
       "status": "passed"
     },
     {
-      "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+      "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
       "stage": "public",
       "role": "controller",
-      "startedAt": "2026-12-28T14:13:59.055Z",
-      "finishedAt": "2026-12-28T14:13:59.093Z",
+      "startedAt": "2026-12-28T18:03:38.476Z",
+      "finishedAt": "2026-12-28T18:03:38.509Z",
       "status": "passed"
     },
     {
-      "runId": "c4fc8c40-50c7-43ee-baac-656a4321a83b",
+      "runId": "a80b0527-36f4-4c24-9530-641c0643ee5a",
       "stage": "holdout",
       "role": "controller",
-      "startedAt": "2026-12-28T14:13:59.093Z",
-      "finishedAt": "2026-12-28T14:13:59.127Z",
+      "startedAt": "2026-12-28T18:03:38.509Z",
+      "finishedAt": "2026-12-28T18:03:38.543Z",
       "status": "failed"
     }
   ],

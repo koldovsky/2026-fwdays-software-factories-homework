@@ -1,25 +1,25 @@
 {
   "schema": 1,
   "requirement": "BOOK-01",
-  "factoryDigest": "937f46434242e74d43935522d0d7b9644cd8462cbd5b9376ac462d4e586acc29",
+  "factoryDigest": "40c010cd435c02fc8a7be0989c599605ae0b53aecd12f156571dc618067c4401",
   "files": {
     "factory.mjs": "714effa921fbae49a5bb26956aa91f4f53883fb0ec5d707aade212e896033639",
     "lib/check.mjs": "3e26867fa36626b078487caaa214362b07a6f91a5e417f31184e3ef935c9f879",
     "lib/control.mjs": "a78c1bec61d1e38aa9e2a1db6175f3dbec138caec265ca98dce4a2e2f58934cf",
     "lib/drills.mjs": "eb3a552c2dc54999b221f0eb69251fcf24b07f9953f020edd9b1f2794fd3f14f",
-    "lib/evidence.mjs": "b53155e0ca788a31ca7ce1af65f7c9a363bc5dab479da2923570271d5835c087",
+    "lib/evidence.mjs": "236187175ea06b4b8f0e089d98cac90aa586e9b7cffbed363524c0f5cf06e988",
     "lib/executor.mjs": "e5732690e0fa24bea9d95977f8196973ce776d3f7483ec7b2f926b407e6adb0c",
     "lib/gates.mjs": "f359473507b7695379967ad14bd6d291e1f091cb60271d9405c09649b1f46963",
     "lib/isolation.mjs": "97cab60d6d2b82ae50ea233790d7b35bbec1c95f3dcf5c425653b3550502a9cb",
     "lib/json-cases.mjs": "f7ee982cdab00a7867188b520545b8b81d0b702185921208d083b3da60f043b2",
-    "lib/page-assets.mjs": "c2936d1af96f9f9ae4908a4853dde31a0542f7020fa60f814d84b02aeb9a86e6",
-    "lib/page-check.mjs": "80012f544b7293565c5e266411076f1dd49049e68ea56c60d04c9654e722be24",
-    "lib/page.mjs": "2fc18173ecfb1208a43e55f9417582a0f90cc4066291e11a7642f1414243bbc8",
+    "lib/page-assets.mjs": "3b39536c225b70ae11979dcc0b3b34fc4594d20568830703f4797a6ecafca31d",
+    "lib/page-check.mjs": "57f55c829454ddb48bd393a01e44303c063f192f806aca17e24c345574baf8e6",
+    "lib/page.mjs": "b1e551ef28e0fef5ea2579de09b06a63cf080b8ffcd0d063b90d16b8f23879f1",
     "lib/qualify.mjs": "6c7ba649cf2f98c4fdb4267853470365ed880f44b1ae6efa927c0dd723c85967",
-    "lib/release.mjs": "6fa578b279cc117aa127a31039b9b7c98250748f3157bf4462a1071850ef9721",
-    "lib/review.mjs": "a92cdc5b0d19906e8066b309845d82e38c0d9fbf9229b4e82048306abdf9cf2c",
+    "lib/release.mjs": "b61fafec8f80b3ea42e4e09de6bfc901e01ab3a2b10035ae8b7b174201efccfb",
+    "lib/review.mjs": "f2ef0df7c63019be2a6af46ee468422d5f519f9609c064b97d998e4d77ca43a0",
     "lib/stand-in-cli.mjs": "fc90c77a9bea087a9aa0a86bcc432ffaec034c1cf09f3089593be21586a50524"
   },
   "approvedBy": "visor",
-  "approvedAt": "2026-12-28T14:13:16.552Z"
+  "approvedAt": "2026-12-28T18:03:08.040Z"
 }
