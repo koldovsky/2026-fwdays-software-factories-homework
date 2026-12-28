@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "requirement": "BOOK-01",
-  "factoryDigest": "2bc41c245a9dd8094ac3b09dfe79365c3fabfabad712de8e4b8dabd3a09146f2",
+  "factoryDigest": "eeb89c52a8a649f0bacf1ee1dc0157b139a86da4e32f1e0cc1be386b71177f26",
   "files": {
     "factory.mjs": "714effa921fbae49a5bb26956aa91f4f53883fb0ec5d707aade212e896033639",
     "lib/check.mjs": "3e26867fa36626b078487caaa214362b07a6f91a5e417f31184e3ef935c9f879",
@@ -13,13 +13,13 @@
     "lib/isolation.mjs": "97cab60d6d2b82ae50ea233790d7b35bbec1c95f3dcf5c425653b3550502a9cb",
     "lib/json-cases.mjs": "a8327a68c969441ddbddabc0e9e0dd7f5269cd9a29deb4f821bd4fe3a7a75e70",
     "lib/page-assets.mjs": "c2936d1af96f9f9ae4908a4853dde31a0542f7020fa60f814d84b02aeb9a86e6",
-    "lib/page-check.mjs": "b84c9def4afa2a849f90e928a4fde732370feaa4f0c3a7480802c7e8720a9827",
-    "lib/page.mjs": "4b34082620ea317b6a6b417a40ebaa0f5db0b948affafb2f71ec4a151ee440d3",
+    "lib/page-check.mjs": "7f5fe6264ba13f312c90afcd87e43c91142127137cf41f178ddc5b4216fb98c5",
+    "lib/page.mjs": "279540d4785ccf47aa4d2390391b25417764d60b71a397e393fbf6247cd5af6c",
     "lib/qualify.mjs": "6c7ba649cf2f98c4fdb4267853470365ed880f44b1ae6efa927c0dd723c85967",
     "lib/release.mjs": "d3a7503f2e6c3d872f8754f585c36a6632edeca4cc7145fc9aab0f008fd46048",
     "lib/review.mjs": "e87df7eb295421a85dbd3dafc668b039627b8440a5409ae0d5f8f229636f3801",
     "lib/stand-in-cli.mjs": "fc90c77a9bea087a9aa0a86bcc432ffaec034c1cf09f3089593be21586a50524"
   },
   "approvedBy": "visor",
-  "approvedAt": "2026-12-27T23:32:55.431Z"
+  "approvedAt": "2026-12-28T05:53:27.089Z"
 }

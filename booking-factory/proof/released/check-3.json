@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+  "requirement": "BOOK-01",
+  "role": "released",
+  "startedAt": "2026-12-27T23:34:35.165Z",
+  "finishedAt": "2026-12-27T23:34:35.748Z",
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268",
+  "candidateDir": "proof/executor/attempt-1",
+  "isolation": "container",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 197
+    },
+    {
+      "name": "holdout",
+      "passed": 60,
+      "total": 86,
+      "ms": 195
+    }
+  ],
+  "failedChecks": [
+    "H25",
+    "H27",
+    "H29",
+    "H30",
+    "H31",
+    "H32",
+    "H33",
+    "H34",
+    "H36",
+    "H38",
+    "H39",
+    "H41",
+    "H42",
+    "H43",
+    "H44",
+    "H45",
+    "H48",
+    "H49",
+    "H50",
+    "H53",
+    "H56",
+    "H62",
+    "H83",
+    "H84",
+    "H85",
+    "H86"
+  ],
+  "counterexample": {
+    "checkId": "H25",
+    "rule": "R10",
+    "expected": {
+      "accepted": false,
+      "reason": "OVERLAP",
+      "conflictIds": [
+        "B-1"
+      ]
+    },
+    "actual": {
+      "accepted": true,
+      "reason": null,
+      "conflictIds": []
+    }
+  },
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.165Z",
+      "finishedAt": "2026-12-27T23:34:35.202Z",
+      "status": "passed"
+    },
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.202Z",
+      "finishedAt": "2026-12-27T23:34:35.202Z",
+      "status": "passed"
+    },
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.202Z",
+      "finishedAt": "2026-12-27T23:34:35.203Z",
+      "status": "passed"
+    },
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "isolation",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.203Z",
+      "finishedAt": "2026-12-27T23:34:35.355Z",
+      "status": "passed"
+    },
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.355Z",
+      "finishedAt": "2026-12-27T23:34:35.552Z",
+      "status": "passed"
+    },
+    {
+      "runId": "ff98b767-f78f-44a6-b0bc-44c425c7f01a",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-27T23:34:35.552Z",
+      "finishedAt": "2026-12-27T23:34:35.747Z",
+      "status": "failed"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": "COUNTEREXAMPLE",
+  "detail": "",
+  "release": "NOT_ALLOWED",
+  "requirementVersion": 2,
+  "image": "node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+  "controllerNode": "v22.23.2",
+  "check": 3,
+  "state": "FINISHED",
+  "feedback": "input [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T13:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T10:30Z\",\"end\":\"2026-03-02T11:30Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"OVERLAP\",\"conflictIds\":[\"B-1\"]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T11:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"INVALID_INTERVAL\",\"conflictIds\":[]}"
+}

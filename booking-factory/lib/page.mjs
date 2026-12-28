@@ -327,11 +327,12 @@ const ANSWERS = {
 
 // What the recorded reviews say of one candidate. Recorded outcomes are read here; `allow` and
 // `release` repeat every finding and compare the whole setup of the reviewer. `pending`: findings
-// that were written and not repeated yet. `elsewhere`: a confirmed defect of other code under
-// this version of the requirement, which those commands try on this candidate.
+// that were written and not repeated yet. `elsewhere`: a confirmed defect of another reviewed
+// candidate under this version of the requirement, which those commands try on this one. The
+// prepared version of a known-defect review is not such a candidate: its defect qualifies the reviewer.
 function reviewsOf({ reviews, setup, policy, control }, digest) {
   const finished = reviews.filter(record => record.data.state === 'FINISHED');
-  if (setup === null) return { confirmed: false, valid: null, qualified: false, pending: false, elsewhere: false, earlier: false, dropped: [] };
+  if (setup === null) return { confirmed: false, valid: null, valids: [], qualified: false, pending: false, elsewhere: false, earlier: false, dropped: [] };
   const { model, effort } = policy.data.review ?? {};
   const current = record => record.data.targetDigest === setup.target && record.data.requirement === policy.data.requirement &&
     record.data.reviewer.model === model && record.data.reviewer.effort === effort;
@@ -339,6 +340,9 @@ function reviewsOf({ reviews, setup, policy, control }, digest) {
     record.data.candidateDigest === setup.defect && current(record));
   const mine = reviews.filter(record => record.data.candidateDigest === digest);
   const pending = mine.some(record => record.data.findings?.some(finding => finding.outcome === 'NOT_REPEATED'));
+  const valids = pending ? [] : mine.filter(record => record.data.state === 'FINISHED' && record.data.kind === 'candidate' &&
+    record.data.result === 'NO_CONFIRMED_DEFECT' && current(record) &&
+    qualified.some(one => one.data.reviewerDigest === record.data.reviewerDigest));
   return {
     // A confirmation of an earlier control package is repeated by `allow`, whose result stands.
     confirmed: mine.some(record => confirmedUnder(record.data, control)),
@@ -346,14 +350,28 @@ function reviewsOf({ reviews, setup, policy, control }, digest) {
     // A dropped finding of any candidate: it cannot be tried on these bytes, so it bars a waiver.
     dropped: reviews.filter(record => record.data.dropped > 0 && record.data.requirement === policy.data.requirement &&
       versionOf(record.data) === policy.data.requirementVersion),
-    valid: pending ? null : mine.filter(record => record.data.state === 'FINISHED' && record.data.kind === 'candidate' &&
-      record.data.result === 'NO_CONFIRMED_DEFECT' && current(record) &&
-      qualified.some(one => one.data.reviewerDigest === record.data.reviewerDigest)).at(-1) ?? null,
+    valid: valids.at(-1) ?? null,
+    valids,
     qualified: qualified.length > 0,
     pending,
-    elsewhere: digest !== null && reviews.some(record => record.data.candidateDigest !== digest && confirmedIn(record.data) &&
+    elsewhere: digest !== null && reviews.some(record => record.data.kind === 'candidate' &&
+      record.data.candidateDigest !== digest && confirmedIn(record.data) &&
       versionOf(record.data) === policy.data.requirementVersion)
   };
+}
+
+// Why no review call can start, as `review` decides it from the calls so far, or null. The count
+// comes first: only the other two are lifted by a new approval.
+function noReviewCall({ reviews, approval, policy }) {
+  const { maxCalls, maxUsdPerCall } = policy.data.review ?? {};
+  if (reviews.length >= maxCalls) return 'усі виклики рев’ю використано (ATTEMPTS_EXHAUSTED)';
+  const since = reviews.filter(record => !(record.data.startedAt < approval?.data.approvedAt)).map(record => record.data);
+  const lifted = 'виклики заблоковано до нового погодження пакета';
+  if (since.some(data => data.state === 'STARTED' || !(Number.isFinite(data.reviewer?.costUsd) && data.reviewer.costUsd > 0))) {
+    return `вартість виклику рев’ю невідома (COST_UNKNOWN), ${lifted}`;
+  }
+  return since.some(data => data.reason === 'BUDGET_EXCEEDED' || data.reviewer?.costUsd > maxUsdPerCall)
+    ? `виклик рев’ю перевищив свою межу (BUDGET_EXCEEDED), ${lifted}` : null;
 }
 
 function decide(records) {
@@ -383,7 +401,7 @@ function decide(records) {
   else state = 'free';
   const latest = attempts.at(-1) ?? null;
   const attemptsLeft = attempts.length < records.policy.data.executor.maxAttempts;
-  return { candidate, digest, approved, factoryApproved, current, released, releasedCheck, permitted, isReleased, state, latest, attemptsLeft, review };
+  return { candidate, digest, approved, factoryApproved, current, released, releasedCheck, permitted, isReleased, state, latest, attemptsLeft, review, noCall: noReviewCall(records) };
 }
 
 // An attempt that did not finish, or stopped for a reason the controller does not retry.
@@ -398,19 +416,27 @@ function handedOver(latest) {
 const KNOWN_DEFECT = 'рев’ю відомого дефекту: <code>review --paid --known-defect</code> (платно)';
 // What a release needs, said wherever `allow` is still ahead. A waiver that `allow` would refuse
 // is not offered.
-const beforeAllow = ({ dropped }) => 'рев’ю прийнятого кандидата (<code>review --paid</code>, платно)' + (dropped.length
-  ? '; рішення без нього не приймається, бо рев’ю відкинуло знахідку'
-  : ' або записане рішення без нього (<code>allow … --waive-review</code>)');
+const beforeAllow = ({ dropped }, noCall) => {
+  if (noCall) {
+    return dropped.length ? `чинне рев’ю, але ${noCall}, а рішення без нього не приймається, бо рев’ю відкинуло знахідку`
+      : `записане рішення без рев’ю (<code>allow … --waive-review</code>), бо ${noCall}`;
+  }
+  return 'рев’ю прийнятого кандидата (<code>review --paid</code>, платно)' + (dropped.length
+    ? '; рішення без нього не приймається, бо рев’ю відкинуло знахідку'
+    : ' або записане рішення без нього (<code>allow … --waive-review</code>)');
+};
 
-function waiting({ candidate, approved, factoryApproved, current, isReleased, state, latest, attemptsLeft, review }) {
+function waiting({ candidate, approved, factoryApproved, current, isReleased, state, latest, attemptsLeft, review, noCall }) {
   const list = [];
   if (!approved) list.push('погодити пакет: <code>approve --by</code>');
   if (!factoryApproved) list.push('погодити рушій: <code>approve --factory --by</code>');
   if (approved && factoryApproved && candidate && !current) {
+    const needs = review.valid === null ? `для дозволу потрібне ${beforeAllow(review, noCall)}`
+      : 'записане рев’ю цього коду рахується, нове не потрібне';
     list.push(isReleased ? 'перевірити випущене за чинними правилами: <code>evidence</code> (без моделі)'
-      : 'перевірити кандидата за чинними правилами: <code>check</code> (без моделі), потім дозволити: <code>allow</code>; '
-        + `для дозволу потрібне ${beforeAllow(review)}; `
-        + 'без цього дозволу <code>release</code> звіт не прийме, а сторінка таку перевірку не записує');
+      : review.confirmed ? 'рішення людини: цього кандидата випускати не можна, рев’ю підтвердило дефект'
+        : `перевірити кандидата за чинними правилами: <code>check</code> (без моделі), потім дозволити: <code>allow</code>; ${needs}; `
+          + 'без цього дозволу <code>release</code> звіт не прийме, а сторінка таку перевірку не записує');
   }
   if (state === 'altered') {
     list.push('з\'ясувати, чому файли в released/ інші; якщо реліз перервано, повторити <code>release</code>');
@@ -419,17 +445,26 @@ function waiting({ candidate, approved, factoryApproved, current, isReleased, st
   if (handed) list.push(handed);
   // With no candidate, or a refused one, there is always a next step.
   else if (state === 'none' || state === 'refused') {
-    if (attemptsLeft && !review.qualified && approved && factoryApproved) list.push(`спершу ${KNOWN_DEFECT}`);
+    if (attemptsLeft && !review.qualified && !noCall && approved && factoryApproved) list.push(`спершу ${KNOWN_DEFECT}`);
     list.push(attemptsLeft
-      ? `запустити агента: <code>execute --paid</code> (платно); реліз прийнятого кандидата — лише після дозволу <code>allow</code>, а для нього потрібне ${beforeAllow(review)}`
-      : `спроби вичерпано: рішення за людиною; реліз — лише після дозволу <code>allow</code>, а для нього потрібне ${beforeAllow(review)}`);
+      ? `запустити агента: <code>execute --paid</code> (платно); реліз прийнятого кандидата — лише після дозволу <code>allow</code>, а для нього потрібне ${beforeAllow(review, noCall)}`
+      : 'спроби вичерпано: рішення за людиною');
   }
-  if (state === 'defect') list.push('рішення людини: цього кандидата випускати не можна, рішення без рев’ю тут не діє');
+  if (state === 'defect') {
+    list.push(isReleased ? 'рішення людини: цей кандидат уже випущений, а рев’ю підтвердило в ньому дефект'
+      : 'рішення людини: цього кандидата випускати не можна, рішення без рев’ю тут не діє');
+  }
   if (state === 'review' && review.pending) {
     list.push('повторити записані знахідки без моделі: <code>review --replay</code>; після цього видно, чи потрібне ще рев’ю');
+  } else if (state === 'review' && noCall) {
+    list.push(`нового виклику рев’ю зараз не буде: ${noCall}; ${review.dropped.length
+      ? 'рішення без рев’ю тут не приймається, далі вирішує людина'
+      : 'лишається рішення людини без нього: <code>allow … --waive-review</code>'}`);
   } else if (state === 'review') {
     if (!review.qualified) list.push(KNOWN_DEFECT);
-    list.push('рев’ю кандидата: <code>review --paid</code> зі звітом спроби (платно)' + (review.dropped.length
+    // The report of an attempt under an earlier package is refused: a new check gives its own.
+    const report = current === candidate ? 'спроби' : 'нової перевірки (<code>check</code>)';
+    list.push(`рев’ю кандидата: <code>review --paid</code> зі звітом ${report} (платно)` + (review.dropped.length
       ? '; рішення без рев’ю тут не приймається' : ', або рішення людини без нього: <code>allow … --waive-review</code>'));
   }
   if (state === 'free') list.push('рішення людини: <code>allow</code>');
@@ -472,14 +507,22 @@ function newRule(view, { approved, released, releasedCheck }) {
 }
 
 // What the recorded reviews leave open for the two commands of the release.
-function openFindings({ review }) {
+function openFindings(records, { review, state, permitted }) {
   const list = [];
   if (review.pending) list.push('Є записані знахідки, які ще не повторені: <code>review --replay</code> без моделі (або <code>allow</code>) повторить їх і запише результат.');
   if (review.earlier) list.push('Є дефект, підтверджений за попереднім пакетом перевірки: <code>allow</code> повторить знахідку проти чинної еталонної версії, і рахується цей результат.');
   if (review.valid === null) {
     for (const record of review.dropped) list.push(`Виклик${fact(record, 'call')}відкинув частину знахідок, кількість:${fact(record, 'dropped')}. Без чинного рев’ю дозволу без рев’ю не буде.`);
   }
-  if (review.elsewhere) list.push('Є підтверджений дефект іншого коду: <code>allow</code> і <code>release</code> спершу перевірять, чи не має його цей кандидат.');
+  if (review.elsewhere && ['review', 'free', 'permitted'].includes(state)) {
+    list.push('Є підтверджений дефект іншого кандидата агента: <code>allow</code> і <code>release</code> спершу перевірять, чи не має його цей кандидат.');
+  }
+  if (review.qualified && !records.reviews.some(record => record.data.kind === 'candidate')) {
+    list.push('Рецензента перевірено: на підготовленій версії з навмисним дефектом він знайшов відомий дефект. Це пройдена кваліфікація, а не дефект кандидата.');
+  }
+  if (state === 'permitted' && permitted && records.permission.data.review?.waived !== undefined) {
+    list.push(waivedWords(records.permission));
+  }
   return list.map(line => `<p class="why">${line}</p>`).join('\n');
 }
 
@@ -506,6 +549,10 @@ function candidateTile(root, view, records, found, ledgers) {
       `<p>код агента, спроба${fact(candidate, 'attempt')}</p>`);
     if (shownRun.data.reason) out.push(`<p>причина:${fact(shownRun, 'reason')}</p>`);
     out.push('<ul class="rows">', counts(view, shownRun), '</ul>');
+    if (found.review.confirmed) {
+      out.push(`<p class="fail">рев’ю підтвердило дефект цього коду${found.isReleased
+        ? `, а його вже випущено${fact(found.released, 'releasedAt')}` : ': він не випускається'}</p>`);
+    }
   }
   const row = (label, value) => `<li><span class="label">${label}</span> <span>${value}</span></li>`;
   const more = [];
@@ -544,10 +591,12 @@ function releaseTile(root, records, { released, releasedCheck }, ledgers) {
     if (releasedCheck) {
       out.push(`<p>чинні правила: ${verdictFact(releasedCheck)}</p>`);
       if (releasedCheck.data.verdict !== 'ACCEPTED') {
-        const repaired = records.attempts.some(record => record.data.verdict === 'ACCEPTED' && record.data.controlDigest === control);
+        const accepted = records.attempts.filter(record => record.data.verdict === 'ACCEPTED' && record.data.controlDigest === control);
+        const repaired = accepted.some(record => !reviewsOf(records, record.data.candidateDigest).confirmed);
         const good = demoOf(records, 'ACCEPTED')?.data.controlDigest === control;
         out.push('<p class="fail">випущена функція не виконує чинні правила</p>');
         if (repaired) out.push('<p class="small">ремонт агента прийнято, але ще не випущено</p>');
+        else if (accepted.length) out.push('<p class="fail">ремонт агента пройшов випадки, але рев’ю підтвердило в ньому дефект: його не випускають</p>');
         else if (good) out.push('<p class="small">окрема підготовлена версія виконує чинні правила, але її не випущено: її написали ми, а не агент</p>');
       }
     } else {
@@ -556,6 +605,10 @@ function releaseTile(root, records, { released, releasedCheck }, ledgers) {
       if (released.data.controlDigest !== control) out.push('<p class="small">за чинними правилами ще не перевірено</p>');
     }
     if (released.data.review === undefined) out.push('<p class="small">за правилами того дня рев’ю не вимагалося</p>');
+    if (reviewsOf(records, released.data.candidateDigest).confirmed) out.push('<p class="fail">рев’ю підтвердило дефект випущеного коду пізніше, після релізу</p>');
+    const { review } = released.data;
+    if (review?.waived !== undefined) out.push(`<p class="why">${waivedWords(released)}</p>`);
+    else if (review?.call !== undefined) out.push(`<p class="small">випущено після рев’ю, виклик${fact(released, 'review.call')}</p>`);
     out.push(lastChecked(records, released));
     out.push(altered ? '<p class="fail"><span class="mark fail">✖</span> файли в released/ не збігаються із записом</p>'
       : '<p class="small"><span class="mark ok">✔</span> файли в released/ збігаються із записом</p>');
@@ -594,7 +647,7 @@ function moneyTile(root, records, ledgers) {
     row('з них на рев’ю, USD', total(root, 'reviewUsd', reviewUsd, 'proof/review')),
     row('витрачено, USD', sum('spentUsd', totalUsd === null ? `${UNKNOWN} COST_UNKNOWN` : totalUsd.toFixed(4))),
     row(`прийнятих змін${versionsOf('ACCEPTED')}`, sum('acceptedChanges', String(accepted))),
-    row(`ціна прийнятої зміни${versionsOf('ACCEPTED')}, USD`, sum('priceUsd', reason ? `${UNKNOWN} ${reason}` : usd.toFixed(4))),
+    row(`ціна прийнятої зміни, USD${versionsOf('ACCEPTED')}`, sum('priceUsd', reason ? `${UNKNOWN} ${reason}` : usd.toFixed(4))),
     row('час завершених спроб разом із перевірками', sum('durationMs', seconds(durationMs)))];
   if (attempts.length) {
     const last = finished.at(-1);
@@ -639,9 +692,9 @@ function decision(root, view, records, found) {
     `<nav>${NAV.map(([id, label]) => `<a href="#${id}">${label}</a>`).join(' ')}</nav>`, '</div>',
     `<div class="banner ${answer}">`, '<p class="question">Чи можна дозволити цього кандидата?</p>',
     `<p class="answer ${answer}">${total(root, 'answer', `${sign} ${words}`, 'proof')}</p>`,
-    newRule(view, found), `<p class="waiting">Що чекає на людину: ${waiting(found)}</p>`, openFindings(found), rulesChanged(records, found)];
-  if (found.state === 'free' || found.state === 'review') {
-    const waive = found.state === 'review' && !found.review.dropped.length ? ' --waive-review "причина"' : '';
+    newRule(view, found), `<p class="waiting">Що чекає на людину: ${waiting(found)}</p>`, openFindings(records, found), rulesChanged(records, found)];
+  if (found.state === 'free' || (found.state === 'review' && !found.review.dropped.length && !found.review.pending)) {
+    const waive = found.state === 'review' ? ' --waive-review "причина"' : '';
     out.push(`<p class="command">Команда людини, з теки фабрики: <code>node factory.mjs allow</code>${
       fact(found.candidate, 'candidateDigest', { short: false })}<code>--by "ваше ім'я"${waive}</code></p>`);
   }
@@ -758,9 +811,9 @@ function playerOf(view, records, run, expected, caseIndex, open) {
   // In the summary the numbers are not links, so that a tap anywhere in the row opens the run; the
   // record has a small link of its own.
   const out = [`<details name="run"${open ? ' open' : ''}>`, `<summary>${mark(data.verdict)} ${title} <span class="dim">${
-    text(data.verdict)}</span> <span class="rec">${link(record.file, 'запис')}</span></summary>`,
+    text(data.verdict)}</span>${releaseFlag(records, record)} <span class="rec">${link(record.file, 'запис')}</span></summary>`,
     '<div class="player" tabindex="0">',
-    `<p>вердикт: ${verdictFact(record)}${data.reason ? fact(record, 'reason') : ''}(${rulesNote(data.controlDigest, records.control)}) ${link(record.file, 'запис')}</p>`,
+    `<p>вердикт: ${verdictFact(record)}${data.reason ? fact(record, 'reason') : ''}(${rulesNote(data.controlDigest, records.control)}) ${link(record.file, 'запис')}${releaseFlag(records, record)}</p>`,
     '<p class="note">запис, не живий запуск</p>',
     isolationLine(record),
     '<div class="controls" hidden><button type="button" data-do="back">Крок назад</button>'
@@ -1132,19 +1185,79 @@ function difference(before, after) {
   return ['<ol class="code diff">', ...found.map(([kind, line]) => `<li class="${kind}">${CHANGE[kind](escaped(line))}</li>`), '</ol>'].join('\n');
 }
 
+const waivedWords = record => `Рев’ю пропущено за рішенням людини: <bdi>${text(record.data.review.waived, 200)}</bdi>`;
+
+// What one recorded call says of the candidate it reviewed.
+function callOutcome(records, record, valids) {
+  const { data } = record;
+  const why = data.reason ? fact(record, 'reason') : ' не записана';
+  if (confirmedIn(data)) {
+    if (!confirmedUnder(data, records.control)) {
+      return 'дефект підтверджено за попереднім пакетом перевірки; повторення за чинним пакетом у записі немає';
+    }
+    const released = records.releases.find(one => one.data.candidateDigest === data.candidateDigest);
+    return `<span class="mark fail">✖</span> підтверджено дефект (REVIEW_FOUND_DEFECT): ${released
+      ? `це вже після релізу, код випущено${fact(released, 'releasedAt')}` : 'цей код не випускають'}`;
+  }
+  if (data.state !== 'FINISHED') return 'виклик не завершений, вартість невідома';
+  if (data.findings?.some(finding => finding.outcome === 'NOT_REPEATED')) {
+    return `не чинне, причина:${why}; є знахідки, які контролер ще не повторив`;
+  }
+  const dropped = data.dropped > 0 ? `; відкинуто знахідок:${fact(record, 'dropped')}` : '';
+  if (valids.includes(record)) return `<span class="mark ok">✔</span> чинне, підтверджених дефектів немає${dropped}`;
+  return data.result === 'NO_CONFIRMED_DEFECT'
+    ? `підтверджених дефектів немає, але за чинним налаштуванням рев’ю не чинне${dropped}`
+    : `не чинне, причина:${why}${dropped}`;
+}
+
+// What the reviews and the human's decision say of the code of one run.
+function reviewLines(records, digest) {
+  if (!digest) return [];
+  const { valids } = reviewsOf(records, digest);
+  const lines = records.reviews.filter(record => record.data.kind === 'candidate' && record.data.candidateDigest === digest)
+    .map(record => `<p class="why">Рев’ю, виклик${fact(record, 'call')}: ${callOutcome(records, record, valids)}</p>`);
+  // The decision stands in the release of this code, or in a permission that is still in force.
+  const released = records.releases.filter(record => record.data.candidateDigest === digest);
+  const { permission } = records;
+  const open = permission?.data.candidateDigest === digest && permission.data.controlDigest === records.control ? [permission] : [];
+  const waived = (released.length ? released : open).filter(record => record.data.review?.waived !== undefined).at(-1);
+  if (waived) lines.push(`<p class="why">${waivedWords(waived)}</p>`);
+  return lines;
+}
+
+// What a release of an accepted run lacks or has against it, said beside its verdict and with the
+// same weight. Code that was released under rules without a review lacks nothing.
+function releaseFlag(records, record) {
+  const { verdict, candidateDigest } = record.data;
+  // A prepared version is no candidate for a release.
+  if (record.name !== undefined || verdict !== 'ACCEPTED' || !candidateDigest) return '';
+  const { confirmed, earlier, valid } = reviewsOf(records, candidateDigest);
+  const against = words => ` <span class="mark fail">✖</span><span class="fail">${words}</span>`;
+  const lacks = words => ` <span class="mark wait">…</span><span class="wait">${words}</span>`;
+  if (confirmed) return against('рев’ю: дефект');
+  if (earlier) return against('рев’ю: дефект за попереднім пакетом');
+  const released = records.releases.filter(one => one.data.candidateDigest === candidateDigest).at(-1);
+  if (released && released.data.review?.waived === undefined) return '';
+  const { permission } = records;
+  const waived = released !== undefined || (permission?.data.candidateDigest === candidateDigest &&
+    permission.data.controlDigest === records.control && permission.data.review?.waived !== undefined);
+  if (valid !== null) return '';
+  return lacks(waived ? 'без рев’ю: рішення людини' : 'без чинного рев’ю');
+}
+
 // One run as a card: which rules, which code, what came out.
-function card(view, records, title, record) {
+function card(view, records, title, record, reviews = []) {
   const { data } = record;
   const out = ['<div class="card">', `<h3>${title}</h3>`];
   if (data.state !== 'FINISHED') {
     out.push(`<p>стан${fact(record, 'state')}— вартість невідома</p>`, '</div>');
     return out.join('\n');
   }
-  out.push(`<p class="big">${verdictFact(record)}${data.reason ? fact(record, 'reason') : ''}</p>`,
+  out.push(`<p class="big">${verdictFact(record)}${data.reason ? fact(record, 'reason') : ''}${releaseFlag(records, record)}</p>`,
     `<p>${versionText(record)}, пакет${fact(record, 'controlDigest')}(${rulesNote(data.controlDigest, records.control)})</p>`,
     data.candidateDigest ? `<p>код${fact(record, 'candidateDigest')}</p>` : '<p>коду немає</p>',
     data.groups.length ? isolationLine(record) : '<p>кандидат не запускався</p>',
-    '<ul class="rows">', counts(view, record), '</ul>', `<p>${link(record.file, 'запис')}</p>`, '</div>');
+    '<ul class="rows">', counts(view, record), '</ul>', ...reviews, `<p>${link(record.file, 'запис')}</p>`, '</div>');
   return out.join('\n');
 }
 
@@ -1154,29 +1267,45 @@ function repairOf(view, records, refused) {
   const earlier = records.attempts.filter(record => record.data.state === 'FINISHED' && record.data.verdict === 'ACCEPTED' &&
     record.data.candidateDigest === refused.data.candidateDigest && record.data.controlDigest !== refused.data.controlDigest).at(-1);
   if (!earlier) return [];
-  const later = records.attempts.filter(record => record.data.controlDigest === refused.data.controlDigest);
+  // Every attempt after it under this version of the requirement: a new approval of the control
+  // package starts no second story.
+  const later = records.attempts.slice(records.attempts.indexOf(earlier) + 1)
+    .filter(record => versionOf(record.data) === versionOf(refused.data));
   // Only a later version of the requirement makes the old code one that was right before.
   const newer = versionOf(refused.data) > versionOf(earlier.data);
   const absent = (title, words) => `<div class="card absent">\n<h3>${title}</h3>\n<p>${words}</p>\n</div>`;
-  const reviewed = records.reviews.some(review => review.data.kind === 'candidate' &&
-    later.some(record => record.data.candidateDigest === review.data.candidateDigest));
+  // The refused run is the same code as the earlier one, whose card says what was decided about it.
+  const lines = new Map([earlier, ...later].map(record => [record,
+    record.data.state === 'FINISHED' ? reviewLines(records, record.data.candidateDigest) : []]));
+  const accepted = later.filter(record => record.data.verdict === 'ACCEPTED');
+  const run = (title, record) => card(view, records, title, record, [...lines.get(record) ?? [],
+    ...(accepted.includes(record) && !lines.get(record).length ? ['<p class="note">Рев’ю цього коду: ще не запускалося.</p>'] : [])]);
+  const left = records.attempts.length < records.policy.data.executor.maxAttempts;
   const out = [`<p class="note">${newer ? 'Код був правильним за тодішніми правилами і відхилений за правилом, погодженим пізніше.'
     : 'Той самий код відхилений чинним пакетом перевірки.'}</p>`, '<div class="cards">',
-    card(view, records, `спроба агента${fact(earlier, 'attempt')}: за тодішніми правилами`, earlier),
-    card(view, records, 'той самий код: за новими правилами', refused),
-    ...later.map(record => card(view, records, `ремонт, спроба агента${fact(record, 'attempt')}: ті самі правила, що й відмова`, record)),
+    run(`спроба агента${fact(earlier, 'attempt')}: за тодішніми правилами`, earlier),
+    run(refused.data.controlDigest === records.control ? 'той самий код: за новими правилами'
+      : 'той самий код: перевірка, що його відхилила', refused),
+    ...later.map(record => run(`ремонт, спроба агента${fact(record, 'attempt')}: ${record.data.controlDigest === refused.data.controlDigest
+      ? 'ті самі правила, що й відмова' : 'та сама версія вимоги, інший пакет перевірки'}`, record)),
     ...(later.length ? [] : [absent('ремонт: ще не запускався',
       'Агент за цими правилами ще не запускався. Тут з’явиться вердикт його спроби, лічильники випадків і код.')]),
     '</div>',
-    ...(reviewed ? [] : ['<p class="note"><strong>Рев’ю ремонту</strong> (перевірка коду, не запуск): ще не запускалося. '
-      + 'Тут з’явиться, що знайшла інша модель і чи відтворив це контролер, або записане рішення людини без рев’ю.</p>'])];
+    ...(accepted.length || later.some(record => lines.get(record).length) ? [] : [
+      `<p class="note"><strong>Рев’ю ремонту</strong> (перевірка коду, не запуск): ${left
+        ? 'ще не запускалося. Тут з’явиться, що знайшла інша модель і чи відтворив це контролер, або записане рішення людини без рев’ю.'
+        : 'прийнятого ремонту немає і спроби вичерпано, тому рев’ювати нічого.'}</p>`])];
   if (!later.some(record => record.code?.length)) out.push('<p class="note">Порівняння коду (змінені рядки) з’явиться разом із ремонтом.</p>');
   const found = refused.data.counterexample;
   const item = found ? view.cases.find(one => one.id === found.checkId) : undefined;
   if (found) {
     out.push(`<h3>Випадок, на якому той самий код відхилено:${fact(refused, 'counterexample.checkId')}· правило${
       fact(refused, 'counterexample.rule')}</h3>`);
-    if (item && refused.data.controlDigest === records.control) {
+    // The record holds no input: under an earlier package the case is drawn only while its expected
+    // answer is the recorded one, and the page says where the drawing is from.
+    const older = refused.data.controlDigest !== records.control;
+    if (item && (!older || JSON.stringify(item.expected) === JSON.stringify(found.expected))) {
+      if (older) out.push('<p class="note">Вхід випадку намальовано з чинного пакета; відповідь у записі зроблена за попереднім.</p>');
       out.push(pair(view, item, found.actual));
       for (const record of later.filter(one => one.data.state === 'FINISHED')) {
         const [kind, words] = outcome(view, records, { record }, item);
@@ -1202,7 +1331,12 @@ function repairOf(view, records, refused) {
 
 function repairSection(view, records) {
   const out = ['<section id="repair">', '<h2>Нове правило: той самий код і його ремонт</h2>'];
-  const runs = records.checks.filter(record => record.data.verdict === 'REJECTED').flatMap(refused => repairOf(view, records, refused));
+  const refusals = new Map();
+  for (const record of records.checks.filter(one => one.data.verdict === 'REJECTED')) {
+    const found = refusals.get(record.data.candidateDigest);
+    refusals.set(record.data.candidateDigest, newest(found ? [found, record] : [record]));
+  }
+  const runs = [...refusals.values()].flatMap(refused => repairOf(view, records, refused));
   out.push(...(runs.length ? runs : [`<p>${NONE} запису про випущений код, відхилений новими правилами</p>`]), '</section>');
   return out.join('\n');
 }
@@ -1226,6 +1360,10 @@ function reviewSection(view, records) {
     const { data } = record;
     out.push('<div class="run">', `<h3>виклик${fact(record, 'call')}: ${text(own(REVIEW_KINDS, data.kind) ?? data.kind, 60)} ${
       link(record.file, 'запис')}</h3>`, `<p>підсумок:${reviewVerdict(record)}· код${fact(record, 'candidateDigest')}</p>`);
+    if (data.kind === 'known-defect' && data.state === 'FINISHED') {
+      out.push(`<p class="note">Це перевірка самого рецензента на підготовленій версії з навмисним дефектом, а не на коді агента: ${
+        data.result === 'QUALIFIED' ? 'відомий дефект знайдено, кваліфікацію пройдено' : 'кваліфікацію не пройдено'}.</p>`);
+    }
     if (data.state === 'FINISHED' || data.findings?.length) {
       const { modelsUsed, costUsd, costReadable } = data.reviewer;
       out.push(`<p>модель, яку просили:${fact(record, 'reviewer.model')}(${fact(record, 'reviewer.kind')})${

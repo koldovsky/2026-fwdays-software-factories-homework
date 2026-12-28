@@ -2532,7 +2532,8 @@ describe('what waits for the human with no candidate or a refused one', () => {
     await writePage(root);
     assert.equal(answerOf(bytes(root))[0], 'no');
     assert.match(waitingHtml(bytes(root)), /спроби вичерпано/);
-    assert.deepEqual(commandsOf(waitingHtml(bytes(root))), BEFORE_RELEASE);
+    // Nothing can be permitted: no command of a release is explained either.
+    assert.deepEqual(commandsOf(waitingHtml(bytes(root))), []);
   });
 
   test('a handed-over attempt keeps its own line instead', async () => {

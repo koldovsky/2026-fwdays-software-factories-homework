@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+  "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
   "requirement": "BOOK-01",
   "node": "v22.23.2",
   "role": "demo",
-  "startedAt": "2026-12-27T19:06:03.762Z",
-  "finishedAt": "2026-12-27T19:06:03.834Z",
-  "controlDigest": "6262ce44e8a74d61b05922a4c5ca835919689182146e6fbc7949fc8c2daffb68",
-  "candidateDigest": "3876def0ed9dd6a232ed291327f0577fd7ab4c12874dc695b8b17f3dc1b3ff0b",
+  "startedAt": "2026-12-28T05:54:03.471Z",
+  "finishedAt": "2026-12-28T05:54:03.545Z",
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "candidateDigest": "838872cf93169eabee31bead29a740547d5ce30796693c9f380532bcc720bcbd",
   "candidateDir": "pack/versions/defective",
   "isolation": "node-permission",
   "groups": [
@@ -19,13 +19,15 @@
     },
     {
       "name": "holdout",
-      "passed": 23,
-      "total": 24,
-      "ms": 31
+      "passed": 83,
+      "total": 86,
+      "ms": 33
     }
   ],
   "failedChecks": [
-    "H04"
+    "H04",
+    "H38",
+    "H44"
   ],
   "counterexample": {
     "checkId": "H04",
@@ -46,48 +48,49 @@
   "breaches": [],
   "stages": [
     {
-      "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+      "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
       "stage": "control",
       "role": "controller",
-      "startedAt": "2026-12-27T19:06:03.762Z",
-      "finishedAt": "2026-12-27T19:06:03.767Z",
+      "startedAt": "2026-12-28T05:54:03.471Z",
+      "finishedAt": "2026-12-28T05:54:03.476Z",
       "status": "passed"
     },
     {
-      "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+      "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
       "stage": "candidate",
       "role": "controller",
-      "startedAt": "2026-12-27T19:06:03.767Z",
-      "finishedAt": "2026-12-27T19:06:03.767Z",
+      "startedAt": "2026-12-28T05:54:03.476Z",
+      "finishedAt": "2026-12-28T05:54:03.476Z",
       "status": "passed"
     },
     {
-      "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+      "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
       "stage": "structure",
       "role": "controller",
-      "startedAt": "2026-12-27T19:06:03.767Z",
-      "finishedAt": "2026-12-27T19:06:03.769Z",
+      "startedAt": "2026-12-28T05:54:03.476Z",
+      "finishedAt": "2026-12-28T05:54:03.478Z",
       "status": "passed"
     },
     {
-      "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+      "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
       "stage": "public",
       "role": "controller",
-      "startedAt": "2026-12-27T19:06:03.769Z",
-      "finishedAt": "2026-12-27T19:06:03.799Z",
+      "startedAt": "2026-12-28T05:54:03.478Z",
+      "finishedAt": "2026-12-28T05:54:03.508Z",
       "status": "passed"
     },
     {
-      "runId": "0de2f9e2-3039-4e3d-b791-4779de165f10",
+      "runId": "8526afc5-31be-4a86-8a80-b3b1eaf3c735",
       "stage": "holdout",
       "role": "controller",
-      "startedAt": "2026-12-27T19:06:03.799Z",
-      "finishedAt": "2026-12-27T19:06:03.830Z",
+      "startedAt": "2026-12-28T05:54:03.508Z",
+      "finishedAt": "2026-12-28T05:54:03.541Z",
       "status": "failed"
     }
   ],
   "verdict": "REJECTED",
   "reason": "COUNTEREXAMPLE",
   "detail": "",
-  "release": "NOT_ALLOWED"
+  "release": "NOT_ALLOWED",
+  "requirementVersion": 2
 }

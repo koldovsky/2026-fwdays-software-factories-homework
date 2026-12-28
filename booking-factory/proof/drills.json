@@ -24,6 +24,11 @@
     "D19 4.7,6.1 UNSAFE_CONTENT pass",
     "D22 5.4 CONFIG_REVIEW_STALE pass",
     "D23 6.1 RECORD_INVALID pass",
+    "D24 4.4 REVIEWER_NOT_QUALIFIED pass",
+    "D25 4.4 FINDING_NOT_REPRODUCED pass",
+    "D26 4.4 REVIEW_FOUND_DEFECT pass",
+    "D27 2.4 REVIEW_CONTEXT_LEAK pass",
+    "D29 6.2 TRACE_BROKEN pass",
     "D30 2.3 ALREADY_RELEASED pass",
     "D34 6.3 COST_UNKNOWN pass",
     "D35 6.3 NO_ACCEPTED_CHANGES pass",
@@ -33,9 +38,11 @@
     "D41a 9.3 COUNTEREXAMPLE pass",
     "D41b 9.3 STRUCTURE_VIOLATION pass",
     "D41c 9.3 RELEASE_DIGEST_MISMATCH pass",
+    "D50 4.4 REVIEW_MISSING pass",
     "D51 6.4 PAGE_MISMATCH pass",
     "D52 6.4 PAGE_MISMATCH pass",
     "D54 6.4 PAGE_MISMATCH pass",
+    "D53 3.2 NOTHING_TO_REPAIR pass",
     "BASE-C - ACCEPTED pass",
     "D43 5.2 ISOLATION_BROKEN pass",
     "D44 5.2 ISOLATION_BROKEN pass",
@@ -43,14 +50,14 @@
     "D46 9.4 ADAPTER_NOT_SUPPORTED pass",
     "D47 9.4 COUNTEREXAMPLE pass"
   ],
-  "passed": 42,
+  "passed": 49,
   "failed": 0,
   "notRun": 0,
-  "total": 42,
-  "controlDigest": "6262ce44e8a74d61b05922a4c5ca835919689182146e6fbc7949fc8c2daffb68",
-  "factoryDigest": "5174d40334347f30028c763e6cb83752a0aa9788ba938f711d238c8f2b72fcd2",
-  "startedAt": "2026-12-27T19:06:03.898Z",
-  "finishedAt": "2026-12-27T19:06:51.414Z",
+  "total": 49,
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "factoryDigest": "eeb89c52a8a649f0bacf1ee1dc0157b139a86da4e32f1e0cc1be386b71177f26",
+  "startedAt": "2026-12-28T05:54:03.620Z",
+  "finishedAt": "2026-12-28T05:54:58.765Z",
   "node": "v22.23.2",
   "drills": [
     {
@@ -133,7 +140,7 @@
       "principles": [
         "3.3"
       ],
-      "fault": "виконавець двічі не впорався, і його запускають знову",
+      "fault": "виконавець витратив усі спроби без прийнятого коду, і його запускають знову",
       "expected": "ATTEMPTS_EXHAUSTED",
       "observed": "ATTEMPTS_EXHAUSTED",
       "status": "pass",
@@ -319,6 +326,61 @@
       "without": null
     },
     {
+      "id": "D24",
+      "principles": [
+        "4.4"
+      ],
+      "fault": "рецензент не знаходить відомого дефекту",
+      "expected": "REVIEWER_NOT_QUALIFIED",
+      "observed": "REVIEWER_NOT_QUALIFIED",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D25",
+      "principles": [
+        "4.4"
+      ],
+      "fault": "знахідка рецензента не відтворюється: такої відповіді вимога не дає",
+      "expected": "FINDING_NOT_REPRODUCED",
+      "observed": "FINDING_NOT_REPRODUCED",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D26",
+      "principles": [
+        "4.4"
+      ],
+      "fault": "код проходить усі випадки, а рецензент показує його дефект; людина хоче обійтися без рев'ю",
+      "expected": "REVIEW_FOUND_DEFECT",
+      "observed": "REVIEW_FOUND_DEFECT",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D27",
+      "principles": [
+        "2.4"
+      ],
+      "fault": "рядок заяви виконавця потрапив у код, який читатиме рецензент",
+      "expected": "REVIEW_CONTEXT_LEAK",
+      "observed": "REVIEW_CONTEXT_LEAK",
+      "status": "pass",
+      "without": null
+    },
+    {
+      "id": "D29",
+      "principles": [
+        "6.2"
+      ],
+      "fault": "дозвіл називає рев'ю іншого кандидата",
+      "expected": "TRACE_BROKEN",
+      "observed": "TRACE_BROKEN",
+      "status": "pass",
+      "without": null
+    },
+    {
       "id": "D30",
       "principles": [
         "2.3"
@@ -427,6 +489,17 @@
       }
     },
     {
+      "id": "D50",
+      "principles": [
+        "4.4"
+      ],
+      "fault": "рев'ю кандидата немає і рішення обійтися без нього не записано",
+      "expected": "REVIEW_MISSING",
+      "observed": "REVIEW_MISSING",
+      "status": "pass",
+      "without": null
+    },
+    {
       "id": "D51",
       "principles": [
         "6.4"
@@ -460,6 +533,17 @@
       "without": {
         "observed": "ALLOWED"
       }
+    },
+    {
+      "id": "D53",
+      "principles": [
+        "3.2"
+      ],
+      "fault": "випущена версія вже виконує чинні правила, а агента запускають",
+      "expected": "NOTHING_TO_REPAIR",
+      "observed": "NOTHING_TO_REPAIR",
+      "status": "pass",
+      "without": null
     },
     {
       "id": "BASE-C",

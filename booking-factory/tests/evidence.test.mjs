@@ -75,6 +75,34 @@ describe('scores', () => {
     }
   });
 
+  // The two scores raised by drills with a stand-in reviewer: below 2, and still bound to them.
+  const assertStandIn = (found, drills) => {
+    for (const principle of ['2.4', '4.4']) {
+      const row = found.find(one => one.principle === principle);
+      if (row.score !== '1') continue;
+      const named = row.note.match(/\bD\d\d[a-z]?/g) ?? [];
+      assert.ok(named.length > 0, `${principle} names no drill`);
+      for (const name of named) {
+        const line = drills.find(drill => drill.id === name);
+        assert.ok(line?.status === 'pass' && line.principles.includes(principle), `${principle}: ${name} is not a passed drill of it`);
+      }
+    }
+  };
+
+  test('2.4 and 4.4 at 1 name drills that passed; control: a failed one, a foreign one and none are refused', () => {
+    const { drills } = load('proof/drills.json');
+    const found = rows();
+    assertStandIn(found, drills);
+    const noted = (principle, note) => found.map(row => row.principle === principle ? { ...row, score: '1', note } : row);
+    for (const name of ['D27', 'D24', 'D25', 'D26']) {
+      const failed = drills.map(drill => drill.id === name ? { ...drill, status: 'fail' } : drill);
+      assert.throws(() => assertStandIn(found, failed), assert.AssertionError, name);
+    }
+    for (const [principle, note] of [['2.4', 'D24'], ['4.4', 'D99'], ['4.4', 'README.md']]) {
+      assert.throws(() => assertStandIn(noted(principle, note), drills), assert.AssertionError, note);
+    }
+  });
+
   test('every reason code in a note is the expected one of a drill the note names', () => {
     const { drills } = load('proof/drills.json');
     for (const { principle, note } of scored('1', '2')) {
@@ -298,7 +326,10 @@ function recorded() {
     // The one the texts call current: the check made under the rules as they are now.
     current: records('proof/released', 'check').find(check => check.controlDigest === controlDigest(REAL_ROOT)),
     drills: load('proof/drills.json').drills,
-    totals: read(here('summary.html')).match(/data-rule="total"/g).length
+    totals: read(here('summary.html')).match(/data-rule="total"/g).length,
+    checks: records('proof/released', 'check'),
+    open: json(here('pack/target/public-cases.json')).cases.length,
+    hidden: json(here('pack/holdout-cases.json')).cases.length
   };
 }
 
@@ -333,6 +364,34 @@ function textProblems({ readme, assessment }, found) {
   const where = now?.isolation === 'container' ? ', перевірено в контейнері без мережі' : '';
   need(readme, new RegExp(`Чинний запис, \`proof/released/check-${now?.check}\\.json\`: \`${now?.verdict}\`, відкриті ${
     nowOpen}, holdout ${nowHidden}, control \`${short(now?.controlDigest ?? '')}\`${where}\\.`), 'the sentence on the current check of the released code');
+
+  // Every record of a check has its own sentence, the earlier ones too.
+  for (const check of found.checks) {
+    const [open, hidden] = counts(check);
+    need(readme, new RegExp(`proof/released/check-${check.check}\\.json\`: \`${check.verdict}\`, відкриті ${open}, holdout ${
+      hidden}, control \`${short(check.controlDigest)}\``), `the sentence on check ${check.check}`);
+  }
+  for (const [, number, verdict] of readme.matchAll(/\[check-(\d+)\]\(proof\/released\/check-\d+\.json\), `([A-Z_]+)`/g)) {
+    if (found.checks.find(check => check.check === Number(number))?.verdict !== verdict) problems.push(`the link to check ${number}`);
+  }
+  // The second run of the table and every mention of its first refused case and of the counts.
+  if (now) {
+    const first = now.failedChecks[0] ?? '-';
+    need(readme, new RegExp(`^\\| 2 \\|.*\\| ${nowOpen} \\| ${nowHidden} \\| \`${now.verdict}\`, \`${now.reason}\`, перший ${first} \\|.*check-${
+      now.check}\\.json`, 'm'), 'the row of the second run');
+    const named = [...readme.matchAll(/(?:перший|випадок —|випадок (?=H)) ?(H\d\d)/g)];
+    if (!named.length || named.some(([, id]) => id !== first)) problems.push('the first refused case');
+    const passed = now.groups.map(group => `«${group.passed} із ${group.total}»`);
+    for (const shown of passed) if (!readme.includes(shown)) problems.push(`the page tile ${shown}`);
+  }
+  need(readme, new RegExp(`${found.open} відкриті приклади та приховані \\(holdout: \\d+ за версією 1, ${found.hidden} за версією 2\\)`), 'the counts of cases');
+  need(readme, new RegExp(`${found.open} відкриті й ${found.hidden} прихованих`), 'the counts of cases in the table of the page');
+  // What `trace` answers until a release under the current version has its review or waiver.
+  need(readme, /вивід закінчується `TRACE INCOMPLETE`/, 'what trace answers');
+  const scores = Object.fromEntries(['2', '1', '0', 'н/з'].map(score => [score, rows(assessment).filter(row => row.score === score).length]));
+  need(assessment, new RegExp(`Підсумок оцінок:\\*\\* ${Object.entries({ 2: scores[2], 1: scores[1], 0: scores[0], 'н/з': scores['н/з'] })
+    .sort(([left], [right]) => ['2', '1', '0', 'н/з'].indexOf(left) - ['2', '1', '0', 'н/з'].indexOf(right))
+    .map(([score, count]) => `${score} — ${count}`).join(', ')}\\.`), 'the totals of the scores');
 
   // A base line has no fault: it is not a row of the table and has no drill number.
   const isBase = drill => drill.id.startsWith('BASE');
@@ -370,28 +429,49 @@ describe('the numbers in the texts are those of their records', () => {
 
   // One more than the text says, so that the control holds when a count of the factory changes.
   const more = number => String(Number(number) + 1);
-  const wrong = [
-    ['readme', 'holdout 23/24  H04', 'holdout 24/24  H04'],
-    ['readme', 'чинний control `', 'чинний control `0'],
-    ['readme', 'holdout 24/24, кандидат', 'holdout 23/24, кандидат'],
-    ['readme', 'Справжній агент: `ACCEPTED`, кандидат `', 'Справжній агент: `ACCEPTED`, кандидат `0'],
-    ['readme', 'check-1.json`: `ACCEPTED`', 'check-1.json`: `REJECTED`'],
-    ['readme', /\d+(?= дрил(?:ів)?,)/, more],
-    ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `STOPPED` | 1.1 |'],
-    ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `APPROVAL_STALE` | 6.4 |'],
-    ['readme', /^\| D52 \|.*\n/m, ''],
-    ['readme', /\d+(?= рядк(?:и|ів) разом)/, more],
-    ['readme', 'разом із BASE і BASE-C', 'разом із BASE'],
-    ['readme', 'check-2.json`: `ACCEPTED`', 'check-1.json`: `ACCEPTED`'],
-    ['readme', 'check-2.json`: `ACCEPTED`', 'check-2.json`: `REJECTED`'],
-    ['readme', ', перевірено в контейнері без мережі', ''],
-    ['readme', /\d+(?= підсумк)/, more],
-    ['assessment', /\d+(?= підсумк)/, more],
-    ['readme', /(?<=Кодів причин )\d+/, more],
-    ['assessment', 'перерахунок вимкнено: ALLOWED', 'перерахунок вимкнено: PAGE_MISMATCH']
-  ];
+  // A fault per sentence. What is not a fixed wrong value is read from the record it speaks of.
+  const wrongSentences = found => {
+    const [defective] = found.demos;
+    const [, hidden] = counts(defective);
+    const [open, passed] = counts(found.current);
+    const first = found.current.failedChecks[0];
+    const check = record => `check-${record.check}.json\`: \`${record.verdict}\``;
+    const other = verdict => verdict === 'ACCEPTED' ? 'REJECTED' : 'ACCEPTED';
+    const turned = record => `check-${record.check}.json\`: \`${other(record.verdict)}\``;
+    const shownTile = group => `«${group.passed} із ${group.total}»`;
+    return [
+      ['readme', `holdout ${hidden}  ${defective.failedChecks[0]}`, `holdout ${found.hidden}/${found.hidden}  ${defective.failedChecks[0]}`],
+      ['readme', 'чинний control `', 'чинний control `0'],
+      ['readme', `holdout ${counts(found.attempt)[1]}, кандидат`, `holdout 0/${found.hidden}, кандидат`],
+      ['readme', 'Справжній агент: `ACCEPTED`, кандидат `', 'Справжній агент: `ACCEPTED`, кандидат `0'],
+      ...found.checks.map(record => ['readme', check(record), turned(record)]),
+      ['readme', check(found.current), `check-${found.check.check}.json\`: \`${found.current.verdict}\``],
+      ['readme', `holdout ${passed}, control`, `holdout ${found.hidden}/${found.hidden}, control`],
+      ['readme', ', перевірено в контейнері без мережі.\u0020Перший', '.\u0020Перший'],
+      ['readme', `[check-3](proof/released/check-3.json), \`${found.current.verdict}\``,
+        `[check-3](proof/released/check-3.json), \`${other(found.current.verdict)}\``],
+      ['readme', `| ${open} | ${passed} | \`${found.current.verdict}\``, `| ${open} | ${found.hidden}/${found.hidden} | \`${found.current.verdict}\``],
+      ['readme', `перший ${first} |`, 'перший H01 |'],
+      ['readme', `випадок — ${first}`, 'випадок — H01'],
+      ...found.current.groups.map(group => ['readme', shownTile(group), shownTile({ ...group, passed: group.passed + 1 })]),
+      ['readme', `${found.hidden} за версією 2`, `${found.hidden + 1} за версією 2`],
+      ['readme', `відкриті й ${found.hidden} прихованих`, `відкриті й ${found.hidden + 1} прихованих`],
+      ['readme', 'вивід закінчується `TRACE INCOMPLETE`', 'вивід закінчується `TRACE COMPLETE`'],
+      ['assessment', /(?<=Підсумок оцінок:\*\* 2 — )\d+/, more],
+      ['readme', /\d+(?= дрил(?:ів)?,)/, more],
+      ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `STOPPED` | 1.1 |'],
+      ['readme', '| `APPROVAL_STALE` | 1.1 |', '| `APPROVAL_STALE` | 6.4 |'],
+      ['readme', /^\| D52 \|.*\n/m, ''],
+      ['readme', /\d+(?= рядк(?:и|ів) разом)/, more],
+      ['readme', 'разом із BASE і BASE-C', 'разом із BASE'],
+      ['readme', /\d+(?= підсумк)/, more],
+      ['assessment', /\d+(?= підсумк)/, more],
+      ['readme', /(?<=Кодів причин )\d+/, more],
+      ['assessment', 'перерахунок вимкнено: ALLOWED', 'перерахунок вимкнено: PAGE_MISMATCH']
+    ];
+  };
   test('control: each wrong sentence is found', () => {
-    for (const [name, from, to] of wrong) {
+    for (const [name, from, to] of wrongSentences(recorded())) {
       const changed = texts();
       changed[name] = changed[name].replace(from, to);
       assert.notEqual(changed[name], texts()[name], `${from} is not in the text`);

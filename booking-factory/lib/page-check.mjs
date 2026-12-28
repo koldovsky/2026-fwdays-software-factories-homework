@@ -79,12 +79,13 @@ function altered(root, digest) {
     treeDigest(new Map(entries.map(({ path }) => [path, readFileSync(join(folder, path))]))) !== digest;
 }
 
-// Whether a recorded review confirmed a defect of the candidate, and whether one of them is a
-// review by the current setup of a reviewer that has found the known defect.
+// Whether a recorded review confirmed a defect of the candidate, whether one of them is a review
+// by the current setup of a reviewer that has found the known defect, and whether, without one,
+// something bars the command of the human.
 function reviewed(root, digest) {
-  const records = reviewRecords(root).map(item => item.data)
-    .filter(data => data.state === 'FINISHED' || data.findings?.length);
-  if (records.length === 0) return { confirmed: false, valid: false };
+  const all = reviewRecords(root).map(item => item.data);
+  if (all.length === 0) return { confirmed: false, valid: false, barred: false };
+  const records = all.filter(data => data.state === 'FINISHED' || data.findings?.length);
   const policy = load(root, 'pack/policy.json');
   const files = coveredFiles(root);
   const inside = path => policy.editablePaths.some(entry => entry.endsWith('/') ? path.startsWith(entry) : path === entry);
@@ -99,11 +100,16 @@ function reviewed(root, digest) {
   const mine = records.filter(data => data.candidateDigest === digest);
   // A confirmation of an earlier control package is repeated by `allow`, whose result stands.
   const control = controlDigest(root);
+  const pending = mine.some(data => data.findings?.some(finding => finding?.outcome === 'NOT_REPEATED'));
   return {
+    // No command is printed while findings wait to be repeated, or while a finding of this version
+    // of the requirement was not kept and no review is valid.
+    barred: pending || all.some(data => data.dropped > 0 && data.requirement === policy.requirement &&
+      (data.requirementVersion ?? 1) === policy.requirementVersion),
     confirmed: mine.some(data => (data.settledUnder ?? data.controlDigest) === control && Array.isArray(data.findings) &&
       data.findings.some(finding => finding?.outcome === 'CONFIRMED')),
     // Findings that were written and not repeated yet leave the review open.
-    valid: !mine.some(data => data.findings?.some(finding => finding?.outcome === 'NOT_REPEATED')) &&
+    valid: !pending &&
       mine.some(data => data.state === 'FINISHED' && data.kind === 'candidate' && data.result === 'NO_CONFIRMED_DEFECT' &&
         current(data) && found.has(data.reviewerDigest))
   };
@@ -136,9 +142,10 @@ function decision(root, candidate, releases) {
     return review.valid ? 'free' : 'review';
   };
   const name = state();
+  const barred = name === 'review' && reviewed(root, digest).barred;
   // These two states show the command of the human, with the whole digest.
   return {
-    answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', command: name === 'free' || name === 'review',
+    answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', command: name === 'free' || (name === 'review' && !barred),
     verdictFrom: (current ?? candidate)?.file ?? null
   };
 }
