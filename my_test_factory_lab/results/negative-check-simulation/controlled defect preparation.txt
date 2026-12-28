@@ -1,0 +1,27 @@
+ GOOD="candidate-$RUN_ID"
+BAD="$GOOD-defective"
+EVIDENCE="evidence/defect-check-$RUN_ID"
+
+mkdir "$BAD"
+mkdir -p "$EVIDENCE"
+
+sed 's/start <= last\[1\]/start < last[1]/' \
+  "$GOOD/merge-intervals.js" > "$BAD/merge-intervals.js"
+
+diff -u "$GOOD/merge-intervals.js" "$BAD/merge-intervals.js"
+
+sha256sum "$GOOD/merge-intervals.js" \
+  "$BAD/merge-intervals.js" | tee "$EVIDENCE/sha256.txt"
+--- candidate-haiku-20261228-224323/merge-intervals.js  2026-12-28 22:57:28.717271400 +0200
++++ candidate-haiku-20261228-224323-defective/merge-intervals.js        2026-12-28 22:57:44.245259300 +0200
+@@ -29,7 +29,7 @@
+   const merged = [];
+   for (const [start, end] of normalized) {
+     const last = merged[merged.length - 1];
+-    if (last && start <= last[1]) {
++    if (last && start < last[1]) {
+       if (end > last[1]) {
+         last[1] = end;
+       }
+2f702b0d9e09597da984055e1bb4ff5671abb58e99aeb754ff6b746fe8fc0fd8  candidate-haiku-20261228-224323/merge-intervals.js
+3c04109d0d93718684a1d9548467bfc55c476dfd6bf9d36f6b73fe0c1d4f8f44  candidate-haiku-20261228-224323-defective/merge-intervals.js

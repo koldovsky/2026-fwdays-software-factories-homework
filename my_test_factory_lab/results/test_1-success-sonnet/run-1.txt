@@ -1,0 +1,120 @@
+ node factory/bin/factory.js run \
+  --control control \
+  --candidate candidate \
+  --store runs \
+  --run-id agent-01 \
+  --policy-digest "$POLICY_DIGEST" \
+  --agent claude \
+  --model sonnet
+{
+  "schemaVersion": 1,
+  "id": "agent-01",
+  "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+  "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate",
+  "agent": "claude",
+  "executionSpec": {
+    "agent": "claude",
+    "command": "claude",
+    "args": [
+      "--print",
+      "--output-format",
+      "json",
+      "--input-format",
+      "text",
+      "--restricted",
+      "--strict-mcp-config",
+      "--tools",
+      "Read,Edit,Write,Glob,Grep",
+      "--permission-mode",
+      "default",
+      "--permission-prompts",
+      "none",
+      "--allowedTools",
+      "Edit(/merge-intervals.js)",
+      "--disable-slash-commands",
+      "--no-chrome",
+      "--no-session-persistence",
+      "--model",
+      "sonnet"
+    ],
+    "model": "sonnet",
+    "executable": null,
+    "timeoutMs": 180000,
+    "maxOutputBytes": 1048576,
+    "node": "v18.20.1",
+    "platform": "linux",
+    "runtimeDigest": "996acabe46acecc24f533305fd46d23ba0cf23350557eb98842f40c84447fea1",
+    "allowedFile": "merge-intervals.js"
+  },
+  "executionDigest": "1511e2a2019f21f2c05321776b52b6c9ce92f8aba2419b082f1114b3c2b9ea1a",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-28T15:39:02.659Z",
+      "state": "created",
+      "details": {
+        "taskId": "merge-intervals",
+        "profile": "software-change",
+        "id": "agent-01",
+        "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+        "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate",
+        "agent": "claude",
+        "executionDigest": "1511e2a2019f21f2c05321776b52b6c9ce92f8aba2419b082f1114b3c2b9ea1a"
+      },
+      "attempt": 0,
+      "previous": null,
+      "digest": "84f9ca2b995a0d358fe67cd98282f93529c48a50ecbe0d83f0ea1153c046689d"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-28T15:39:02.687Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "claude"
+      },
+      "attempt": 1,
+      "previous": "84f9ca2b995a0d358fe67cd98282f93529c48a50ecbe0d83f0ea1153c046689d",
+      "digest": "b93ffb2b9484d28ca452f1e112b6916dbe2b1245fa8571ffbd4c273f8d1f3d4b"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-28T15:39:13.518Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "be25226c70ac08429dc7156b8d5cc4281375a88fe3888300653bba75967ea8c2"
+      },
+      "attempt": 1,
+      "previous": "b93ffb2b9484d28ca452f1e112b6916dbe2b1245fa8571ffbd4c273f8d1f3d4b",
+      "digest": "6b41ac3d75d3d16784be00089edfedcf550ddfff8e4d38dba5fb658bdf5ff2e9"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-28T15:39:13.625Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1,
+        "evidencePath": "attempt-1/evidence.json",
+        "evidenceDigest": "a7509cb4cd5bcfc5e22f1299ca23085a729de26d058a9881652afc918d68abd0",
+        "attemptManifest": {
+          "files": {
+            "builder.json": "75c340ae995d947131676f280d891d03a806501a597d17817eaf1fa0ceb866f0",
+            "evaluator.json": "6fc00112b2d50a3b64283f4421b9c1eec884e065956713219b005ebfb6f66702",
+            "evidence.json": "a7509cb4cd5bcfc5e22f1299ca23085a729de26d058a9881652afc918d68abd0",
+            "prompt.json": "38c58b46afa2f77bd376b73e0c865c66997cfddc78884fea8ffffc638a3d5c12",
+            "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout.log": "664eac20708e6d4f0773def9c8bf4ddc4157ea65953ad63daf90c27a1db8899c"
+          },
+          "digest": "5e4f9a9f68e4f1ddbefb6be110fb3864d582182ab07eef51ad9d6a23282a54b6"
+        }
+      },
+      "attempt": 1,
+      "previous": "6b41ac3d75d3d16784be00089edfedcf550ddfff8e4d38dba5fb658bdf5ff2e9",
+      "digest": "69f512d1e6cef969960830b7d74f01d923a51bd9711adad1d22e230a99667409"
+    }
+  ],
+  "releaseAuthorized": false
+}

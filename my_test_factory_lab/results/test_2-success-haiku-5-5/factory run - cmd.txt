@@ -1,0 +1,10 @@
+ RUN_ID="haiku-$(date +%Y%m%d-%H%M%S)"
+
+node factory/bin/factory.js run \
+  --control control \
+  --candidate "candidate-$RUN_ID" \
+  --store runs \
+  --run-id "$RUN_ID" \
+  --policy-digest "$POLICY_DIGEST" \
+  --agent claude \
+  --model claude-haiku-5-5

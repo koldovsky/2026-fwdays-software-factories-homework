@@ -1,0 +1,67 @@
+{
+  "runId": "haiku-20261228-224323",
+  "model": "claude-haiku-5-5",
+  "state": "passed",
+  "attempt": 1,
+  "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+  "inspection": {
+    "historyVerified": true,
+    "evidenceComplete": true,
+    "verifiedAttempts": 1,
+    "missingAttempts": [],
+    "attempts": [
+      {
+        "attempt": 1,
+        "status": "passed",
+        "candidateDigest": "bb94dec8694866ce0f4b0f464922e0a5664ea355ca4b116f3d2e4498b9ca1ac5",
+        "evidenceDigest": "cc19e5300d9e51c9ec4e50c860f1ea271e96408b5bf6454bf7bacf8040f290bb",
+        "manifestDigest": "3f8bbc52199ce1e9f060258085f0cb99b4d5a12efde18008405398db28d44e49",
+        "checks": [
+          {
+            "id": "merge-intervals",
+            "status": "passed",
+            "cases": [
+              {
+                "id": "overlap",
+                "status": "passed"
+              },
+              {
+                "id": "touching",
+                "status": "passed"
+              },
+              {
+                "id": "disjoint",
+                "status": "passed"
+              },
+              {
+                "id": "nested-duplicates",
+                "status": "passed"
+              },
+              {
+                "id": "unsorted",
+                "status": "passed"
+              },
+              {
+                "id": "empty",
+                "status": "passed"
+              },
+              {
+                "id": "invalid-input",
+                "status": "passed"
+              },
+              {
+                "id": "no-mutation",
+                "status": "passed"
+              },
+              {
+                "id": "no-alias",
+                "status": "passed"
+              }
+            ],
+            "exitCode": 0
+          }
+        ]
+      }
+    ]
+  }
+}
