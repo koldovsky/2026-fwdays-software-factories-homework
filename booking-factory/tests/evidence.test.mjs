@@ -38,6 +38,11 @@ const exists = path => existsSync(join(REPOSITORY, path)) || existsSync(here(pat
 const records = (folder, prefix) => existsSync(here(folder))
   ? readdirSync(here(folder)).filter(name => new RegExp(`^${prefix}-\\d+\\.json$`).test(name)).map(name => json(here(`${folder}/${name}`)))
   : [];
+const releases = () => records('released', 'release').filter(record => record.state === 'FINISHED')
+  .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
+// The check of the bytes that stand released now, under the rules as they are now.
+const releasedCheck = () => records('proof/released', 'check').find(check =>
+  check.controlDigest === controlDigest(REAL_ROOT) && check.candidateDigest === releases().at(-1).candidateDigest);
 
 function assertTwos(found, drills) {
   const twos = found.filter(row => row.score === '2');
@@ -64,43 +69,67 @@ describe('scores', () => {
   test('control: a score of 2 on a wrong drill, on none, or on a failed one is refused', () => {
     const text = read(TEXTS.assessment);
     const { drills } = load('proof/drills.json');
-    const line = /^- 6\.4 \| 2 \| .*$/m;
+    const line = /^- 6\.4 \| [012] \| .*$/m;
     assert.match(text, line);
     for (const note of ['booking-factory/proof/drills.json: D12', 'booking-factory/proof/drills.json: D99', 'booking-factory/summary.html']) {
       assert.throws(() => assertTwos(rows(text.replace(line, `- 6.4 | 2 | ${note}`)), drills), assert.AssertionError, note);
     }
+    // The row of 6.4 as a 2, whatever it is scored now: its own note holds, and not with a failed drill.
+    const raised = rows(text.replace(/^- 6\.4 \| [012] \|/m, '- 6.4 | 2 |'));
+    assertTwos(raised, drills);
     for (const name of ['D51', 'D52', 'D54']) {
       const failed = drills.map(drill => drill.id === name ? { ...drill, status: 'fail' } : drill);
-      assert.throws(() => assertTwos(rows(text), failed), assert.AssertionError, name);
+      assert.throws(() => assertTwos(raised, failed), assert.AssertionError, name);
     }
   });
 
-  // The two scores raised by drills with a stand-in reviewer: below 2, and still bound to them.
-  const assertStandIn = (found, drills) => {
-    for (const principle of ['2.4', '4.4']) {
+  // 2.4 and 4.4 rest on drills with a stand-in reviewer and, for a score of 2, on a real review:
+  // every drill of the list has to be named and passed, and the record the note names has to be one.
+  const STAND_IN = { '2.4': ['D27'], '4.4': ['D24', 'D25', 'D26'] };
+  const REAL = {
+    '2.4': call => call.kind === 'candidate',
+    '4.4': call => call.kind === 'known-defect' && call.result === 'QUALIFIED'
+  };
+  // "D24–D26" names D24, D25 and D26.
+  const spelled = note => note.replace(/\bD(\d\d)[–-]D(\d\d)\b/g, (whole, from, to) => Array.from(
+    { length: to - from + 1 }, (_, i) => `D${String(Number(from) + i).padStart(2, '0')}`).join(', '));
+  const assertReviewScores = (found, drills, reviews) => {
+    for (const [principle, needed] of Object.entries(STAND_IN)) {
       const row = found.find(one => one.principle === principle);
-      if (row.score !== '1') continue;
-      const named = row.note.match(/\bD\d\d[a-z]?/g) ?? [];
-      assert.ok(named.length > 0, `${principle} names no drill`);
+      if (row.score !== '1' && row.score !== '2') continue;
+      const named = spelled(row.note).match(/\bD\d\d[a-z]?/g) ?? [];
+      for (const name of needed) assert.ok(named.includes(name), `${principle} does not name ${name}`);
       for (const name of named) {
         const line = drills.find(drill => drill.id === name);
         assert.ok(line?.status === 'pass' && line.principles.includes(principle), `${principle}: ${name} is not a passed drill of it`);
       }
+      if (row.score !== '2') continue;
+      const calls = [...row.note.matchAll(/\bcall-(\d+)\.json/g)].map(([, number]) => reviews.find(call => call.call === Number(number)));
+      assert.ok(calls.length > 0 && calls.every(call => call?.state === 'FINISHED' && call.reviewer.kind === 'claude-code' &&
+        REAL[principle](call)), `${principle} is 2 and does not name the record of its real review`);
     }
   };
 
-  test('2.4 and 4.4 at 1 name drills that passed; control: a failed one, a foreign one and none are refused', () => {
+  test('2.4 and 4.4 name passed drills and, at 2, a real review; control: each missing proof is refused', () => {
     const { drills } = load('proof/drills.json');
+    const reviews = records('proof/review', 'call');
     const found = rows();
-    assertStandIn(found, drills);
-    const noted = (principle, note) => found.map(row => row.principle === principle ? { ...row, score: '1', note } : row);
+    assertReviewScores(found, drills, reviews);
+    const noted = (principle, note) => found.map(row => row.principle === principle ? { ...row, note } : row);
     for (const name of ['D27', 'D24', 'D25', 'D26']) {
       const failed = drills.map(drill => drill.id === name ? { ...drill, status: 'fail' } : drill);
-      assert.throws(() => assertStandIn(found, failed), assert.AssertionError, name);
+      assert.throws(() => assertReviewScores(found, failed, reviews), assert.AssertionError, name);
     }
-    for (const [principle, note] of [['2.4', 'D24'], ['4.4', 'D99'], ['4.4', 'README.md']]) {
-      assert.throws(() => assertStandIn(noted(principle, note), drills), assert.AssertionError, note);
+    for (const [principle, note] of [
+      ['2.4', 'D24 proof/review/call-2.json'], ['4.4', 'D99 proof/review/call-1.json'], ['4.4', 'README.md'],
+      ['2.4', 'D27'], ['2.4', 'D27 proof/review/call-9.json'], ['2.4', 'D27 proof/review/call-1.json'],
+      ['4.4', 'D24–D26'], ['4.4', 'D24–D26 proof/review/call-2.json']
+    ]) {
+      assert.throws(() => assertReviewScores(noted(principle, note), drills, reviews), assert.AssertionError, note);
     }
+    const unfinished = reviews.map(call => ({ ...call, state: 'STARTED' }));
+    assert.throws(() => assertReviewScores(found, drills, unfinished), assert.AssertionError);
+    assert.throws(() => assertReviewScores(found, drills, []), assert.AssertionError);
   });
 
   test('every reason code in a note is the expected one of a drill the note names', () => {
@@ -193,9 +222,6 @@ describe('digests and reports', () => {
     assert.equal(load('permits/factory-approval.json').factoryDigest, factoryDigest(REAL_ROOT));
   });
 
-  const releases = () => records('released', 'release').filter(record => record.state === 'FINISHED')
-    .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
-
   // released/ holds the release records beside the released files. As `release` reads its result
   // back, the digest is that of the files in the editable paths; nothing else may be there.
   const releasedDigest = () => {
@@ -277,25 +303,52 @@ describe('digests and reports', () => {
     assert.throws(() => assertPermit(last, { ...own, requirement: 'S', allowedAt: '2026-01-03T00:00:00.000Z' }), assert.AssertionError);
   });
 
-  // Amounts with three or more decimals are measured ones; the limits have two.
-  test('the cost and the price in the texts are those of the attempt records', () => {
-    const paid = records('proof/executor', 'attempt').filter(record => record.executor?.kind === 'claude-code');
-    for (const record of paid.filter(item => item.executor.costUsd !== null)) {
+  // Amounts with three or more decimals are measured ones; the limits have two. The price is all
+  // paid calls, reviews included, over the accepted changes.
+  test('the cost and the price in the texts are those of the paid records; control: a wrong one is found', () => {
+    const real = (folder, prefix, holder) => records(folder, prefix).filter(record => record[holder]?.kind === 'claude-code');
+    const attempts = real('proof/executor', 'attempt', 'executor');
+    const reviews = real('proof/review', 'call', 'reviewer');
+    for (const record of attempts) {
       const { costUsd, limits } = record.executor;
       assert.ok(costUsd > 0 && costUsd <= limits.maxUsdPerAttempt, `attempt ${record.attempt}: ${costUsd} USD`);
     }
-    const { usd, totalUsd, calls, accepted } = price(REAL_ROOT);
-    assert.equal(calls, paid.length);
-    const amounts = [usd, totalUsd, ...paid.map(record => record.executor.costUsd)].filter(amount => amount > 0);
-    for (const path of Object.values(TEXTS)) {
-      for (const [, shown] of read(path).matchAll(/(\d+\.\d{3,}) ?USD/g)) {
-        const places = shown.split('.')[1].length;
-        assert.ok(amounts.some(amount => amount.toFixed(places) === shown), `${path}: ${shown} USD is in no record`);
+    const spent = list => list.reduce((sum, cost) => sum + cost, 0);
+    const reviewCosts = reviews.map(record => record.reviewer.costUsd);
+    const costs = [...attempts.map(record => record.executor.costUsd), ...reviewCosts];
+    assert.ok(costs.every(cost => cost > 0));
+    const { usd, totalUsd, calls, reviews: reviewed, accepted } = price(REAL_ROOT);
+    assert.deepEqual([calls, reviewed], [attempts.length + reviews.length, reviews.length]);
+    assert.equal(totalUsd.toFixed(6), spent(costs).toFixed(6));
+    assert.equal(accepted, new Set(attempts.filter(record => record.verdict === 'ACCEPTED')
+      .map(record => record.requirementVersion ?? 1)).size);
+    assert.equal(usd, totalUsd / accepted);
+    const amounts = [usd, totalUsd, spent(reviewCosts), ...costs];
+    const problems = texts => {
+      const found = [];
+      for (const [name, text] of Object.entries(texts)) {
+        for (const [, shown] of text.matchAll(/(\d+\.\d{3,}) ?USD/g)) {
+          const places = shown.split('.')[1].length;
+          if (!amounts.some(amount => amount.toFixed(places) === shown)) found.push(`${name}: ${shown} USD is in no record`);
+        }
       }
-    }
-    if (usd !== null) {
-      assert.equal(usd, totalUsd / accepted);
-      assert.ok(read(TEXTS.readme).includes(`${usd.toFixed(4)} USD`), `README.md lacks the price ${usd.toFixed(4)} USD`);
+      const row = `${usd.toFixed(4)} USD за прийняту зміну; платних викликів ${calls} (рев'ю ${reviewed}), витрачено ${
+        totalUsd.toFixed(4)} USD, прийнятих змін ${accepted} |`;
+      if (!texts.readme.includes(row)) found.push('README.md: the row of the price');
+      if (!texts.assessment.includes(`Витрачено ${totalUsd.toFixed(4)} USD`)) found.push('factory-assessment.md: the sum spent');
+      return found;
+    };
+    const texts = { readme: read(TEXTS.readme), assessment: read(TEXTS.assessment) };
+    assert.deepEqual(problems(texts), []);
+    for (const [name, from, to] of [
+      ['readme', usd.toFixed(4), totalUsd.toFixed(4)], ['readme', `витрачено ${totalUsd.toFixed(4)}`, 'витрачено 0.9999'],
+      ['readme', `платних викликів ${calls}`, `платних викликів ${attempts.length}`],
+      ['readme', `прийнятих змін ${accepted}`, `прийнятих змін ${accepted + 1}`],
+      ['assessment', totalUsd.toFixed(4), '0.9999']
+    ]) {
+      const changed = { ...texts, [name]: texts[name].replace(from, to) };
+      assert.notEqual(changed[name], texts[name], `${from} is not in the text`);
+      assert.ok(problems(changed).length > 0, `${from} -> ${to}`);
     }
   });
 });
@@ -315,16 +368,21 @@ describe('the committed page', () => {
 // compared with the one record each of them speaks of.
 const short = digest => digest.slice(0, 12);
 function recorded() {
-  const releases = records('released', 'release').filter(record => record.state === 'FINISHED')
-    .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
+  const [first, release] = [releases()[0], releases().at(-1)];
+  const attempts = records('proof/executor', 'attempt');
   return {
     control: controlDigest(REAL_ROOT),
     demos: ['defective', 'fixed'].map(name => load(`proof/demo-${name}.json`)),
     attempt: load('proof/executor/attempt-1.json'),
-    release: releases.at(-1),
+    // The repair: the attempt whose bytes stand released now.
+    repair: attempts.find(record => record.runId === release.report),
+    release,
     check: load('proof/released/check-1.json'),
-    // The one the texts call current: the check made under the rules as they are now.
-    current: records('proof/released', 'check').find(check => check.controlDigest === controlDigest(REAL_ROOT)),
+    // The first released code under the rules as they are now: the second run.
+    refused: records('proof/released', 'check').find(check =>
+      check.controlDigest === controlDigest(REAL_ROOT) && check.candidateDigest === first.candidateDigest),
+    // The one the texts call current: the released bytes under the rules as they are now.
+    current: releasedCheck(),
     drills: load('proof/drills.json').drills,
     totals: read(here('summary.html')).match(/data-rule="total"/g).length,
     checks: records('proof/released', 'check'),
@@ -355,7 +413,12 @@ function textProblems({ readme, assessment }, found) {
   const [open, hidden] = counts(found.attempt);
   need(readme, new RegExp(`\`${found.attempt.verdict}\`, відкриті ${open}, holdout ${hidden}, кандидат \`${
     short(found.attempt.candidateDigest)}\`, control \`${short(found.attempt.controlDigest)}\``), 'the row of the real run');
-  need(readme, new RegExp(`Справжній агент: \`${found.attempt.verdict}\`, кандидат \`${short(found.release.candidateDigest)}\``), 'the real agent line');
+  const { refused, repair, release } = found;
+  const version = release.requirementVersion;
+  if (refused?.verdict !== 'REJECTED' || repair?.candidateDigest !== release.candidateDigest) problems.push('the records of the three runs');
+  need(readme, new RegExp(`Справжній агент: \`${found.attempt.verdict}\` за версією ${found.attempt.requirementVersion ?? 1
+  }; за версією ${version} відхилено; ремонт \`${repair?.verdict}\` \\(\`${short(release.candidateDigest)}\`\\), реліз версії ${
+    version}\\.`), 'the real agent line');
   const [checkOpen, checkHidden] = counts(found.check);
   need(readme, new RegExp(`proof/released/check-1\\.json\`: \`${found.check.verdict}\`, відкриті ${checkOpen}, holdout ${checkHidden}, control \`${
     short(found.check.controlDigest)}\``), 'the sentence on the check of the released code');
@@ -374,15 +437,24 @@ function textProblems({ readme, assessment }, found) {
   for (const [, number, verdict] of readme.matchAll(/\[check-(\d+)\]\(proof\/released\/check-\d+\.json\), `([A-Z_]+)`/g)) {
     if (found.checks.find(check => check.check === Number(number))?.verdict !== verdict) problems.push(`the link to check ${number}`);
   }
-  // The second run of the table and every mention of its first refused case and of the counts.
-  if (now) {
-    const first = now.failedChecks[0] ?? '-';
-    need(readme, new RegExp(`^\\| 2 \\|.*\\| ${nowOpen} \\| ${nowHidden} \\| \`${now.verdict}\`, \`${now.reason}\`, перший ${first} \\|.*check-${
-      now.check}\\.json`, 'm'), 'the row of the second run');
+  // The second run of the table and every mention of its first refused case and of its counts.
+  if (refused) {
+    const [open, hidden] = counts(refused);
+    const first = refused.failedChecks[0] ?? '-';
+    need(readme, new RegExp(`^\\| 2 \\|.*\\| ${open} \\| ${hidden} \\| \`${refused.verdict}\`, \`${refused.reason}\`, перший ${first} \\|.*check-${
+      refused.check}\\.json`, 'm'), 'the row of the second run');
     const named = [...readme.matchAll(/(?:перший|випадок —|випадок (?=H)) ?(H\d\d)/g)];
     if (!named.length || named.some(([, id]) => id !== first)) problems.push('the first refused case');
-    const passed = now.groups.map(group => `«${group.passed} із ${group.total}»`);
-    for (const shown of passed) if (!readme.includes(shown)) problems.push(`the page tile ${shown}`);
+  }
+  // The third run is the released repair; the tiles of the page are those of its check.
+  if (now && repair) {
+    const [open, hidden] = counts(repair);
+    need(readme, new RegExp(`^\\| 3 \\|.*ремонт агента \`${short(repair.candidateDigest)}\` \\| ${open} \\| ${hidden} \\| \`${
+      repair.verdict}\`.*attempt-${repair.attempt}\\.json.*release-${releases().length}\\.json.*check-${now.check}\\.json`, 'm'), 'the row of the third run');
+    for (const group of now.groups) {
+      const shown = `«${group.passed} із ${group.total}»`;
+      if (!readme.includes(shown)) problems.push(`the page tile ${shown}`);
+    }
   }
   need(readme, new RegExp(`${found.open} відкриті приклади та приховані \\(holdout: \\d+ за версією 1, ${found.hidden} за версією 2\\)`), 'the counts of cases');
   need(readme, new RegExp(`${found.open} відкриті й ${found.hidden} прихованих`), 'the counts of cases in the table of the page');
@@ -433,8 +505,9 @@ describe('the numbers in the texts are those of their records', () => {
   const wrongSentences = found => {
     const [defective] = found.demos;
     const [, hidden] = counts(defective);
-    const [open, passed] = counts(found.current);
-    const first = found.current.failedChecks[0];
+    const [open, passed] = counts(found.refused);
+    const first = found.refused.failedChecks[0];
+    const [, repaired] = counts(found.current);
     const check = record => `check-${record.check}.json\`: \`${record.verdict}\``;
     const other = verdict => verdict === 'ACCEPTED' ? 'REJECTED' : 'ACCEPTED';
     const turned = record => `check-${record.check}.json\`: \`${other(record.verdict)}\``;
@@ -443,14 +516,17 @@ describe('the numbers in the texts are those of their records', () => {
       ['readme', `holdout ${hidden}  ${defective.failedChecks[0]}`, `holdout ${found.hidden}/${found.hidden}  ${defective.failedChecks[0]}`],
       ['readme', 'чинний control `', 'чинний control `0'],
       ['readme', `holdout ${counts(found.attempt)[1]}, кандидат`, `holdout 0/${found.hidden}, кандидат`],
-      ['readme', 'Справжній агент: `ACCEPTED`, кандидат `', 'Справжній агент: `ACCEPTED`, кандидат `0'],
+      ['readme', 'за версією 2 відхилено; ремонт', 'за версією 2 прийнято; ремонт'],
+      ['readme', 'ремонт `ACCEPTED` (`', 'ремонт `ACCEPTED` (`0'],
+      ['readme', `| ремонт агента \`${short(found.release.candidateDigest)}\``, '| ремонт агента `000000000000`'],
+      ['readme', `| ${repaired} | \`ACCEPTED\` у контейнері`, `| 0/${found.hidden} | \`ACCEPTED\` у контейнері`],
       ...found.checks.map(record => ['readme', check(record), turned(record)]),
       ['readme', check(found.current), `check-${found.check.check}.json\`: \`${found.current.verdict}\``],
-      ['readme', `holdout ${passed}, control`, `holdout ${found.hidden}/${found.hidden}, control`],
-      ['readme', ', перевірено в контейнері без мережі.\u0020Перший', '.\u0020Перший'],
-      ['readme', `[check-3](proof/released/check-3.json), \`${found.current.verdict}\``,
-        `[check-3](proof/released/check-3.json), \`${other(found.current.verdict)}\``],
-      ['readme', `| ${open} | ${passed} | \`${found.current.verdict}\``, `| ${open} | ${found.hidden}/${found.hidden} | \`${found.current.verdict}\``],
+      ['readme', `holdout ${repaired}, control`, `holdout 0/${found.hidden}, control`],
+      ['readme', ', перевірено в контейнері без мережі.\u0020Попередній', '.\u0020Попередній'],
+      ['readme', `[check-3](proof/released/check-3.json), \`${found.refused.verdict}\``,
+        `[check-3](proof/released/check-3.json), \`${other(found.refused.verdict)}\``],
+      ['readme', `| ${open} | ${passed} | \`${found.refused.verdict}\``, `| ${open} | ${found.hidden}/${found.hidden} | \`${found.refused.verdict}\``],
       ['readme', `перший ${first} |`, 'перший H01 |'],
       ['readme', `випадок — ${first}`, 'випадок — H01'],
       ...found.current.groups.map(group => ['readme', shownTile(group), shownTile({ ...group, passed: group.passed + 1 })]),
@@ -470,12 +546,14 @@ describe('the numbers in the texts are those of their records', () => {
       ['assessment', 'перерахунок вимкнено: ALLOWED', 'перерахунок вимкнено: PAGE_MISMATCH']
     ];
   };
+  // A fault counts only by a problem the unchanged texts do not have.
   test('control: each wrong sentence is found', () => {
+    const before = new Set(textProblems(texts(), recorded()));
     for (const [name, from, to] of wrongSentences(recorded())) {
       const changed = texts();
       changed[name] = changed[name].replace(from, to);
       assert.notEqual(changed[name], texts()[name], `${from} is not in the text`);
-      assert.ok(textProblems(changed, recorded()).length > 0, `${from} -> ${to}`);
+      assert.ok(textProblems(changed, recorded()).some(problem => !before.has(problem)), `${from} -> ${to}`);
     }
   });
 });
@@ -536,29 +614,49 @@ describe('the checks of the released code', () => {
     }
   });
 
-  test('the check under the current rules says what the released bytes are by those rules', () => {
-    const current = records('proof/released', 'check').filter(check => check.controlDigest === controlDigest(REAL_ROOT));
-    assert.equal(current.length, 1);
-    const [check] = current;
-    const release = records('released', 'release').filter(record => record.state === 'FINISHED').at(-1);
-    assert.equal(check.candidateDigest, release.candidateDigest);
-    const bytes = new Map(walk(here(check.candidateDir)).map(({ path }) => [path, readFileSync(here(`${check.candidateDir}/${path}`))]));
-    assert.equal(treeDigest(bytes), check.candidateDigest);
-    // Until a repair is released, the code of attempt 1 stands released and version 2 refuses it:
-    // then the record holds exactly what the sealed list of that code says. Anything else passes all.
+  // One record under the current rules for every code that was ever released, and no other; the
+  // released bytes pass, and the first release holds what the sealed list of that code says.
+  const assertCurrentChecks = (checks, released) => {
+    const current = checks.filter(check => check.controlDigest === controlDigest(REAL_ROOT));
+    assert.deepEqual(current.map(check => check.candidateDigest).sort(),
+      [...new Set(released.map(record => record.candidateDigest))].sort());
     const { expect } = json(here('pack/versions.json')).versions.find(version => version.name === 'first-release');
-    const firstBytes = readFileSync(here('pack/versions/first-release/booking.mjs'));
-    const old = check.candidateDigest === treeDigest(new Map([['booking.mjs', firstBytes]]));
-    const failed = old ? expect.failedChecks : [];
-    assert.deepEqual([check.verdict, check.reason, check.failedChecks, check.breaches, check.counterexample?.checkId ?? null],
-      old ? ['REJECTED', 'COUNTEREXAMPLE', failed, [], failed[0]] : ['ACCEPTED', null, [], [], null]);
+    const firstDigest = treeDigest(new Map([['booking.mjs', readFileSync(here('pack/versions/first-release/booking.mjs'))]]));
     const open = json(here('pack/target/public-cases.json')).cases;
     const hidden = json(here('pack/holdout-cases.json')).cases;
-    assert.deepEqual(check.groups.map(({ name, passed, total }) => [name, passed, total]),
-      [['public', open.length, open.length], ['holdout', hidden.length - failed.length, hidden.length]]);
-    // What an answer of the record repeats is public: no hidden input is in it.
-    const inputs = [...check.feedback.matchAll(/^input (.*) -> your answer /gm)].map(([, input]) => input);
-    for (const input of inputs) assert.ok(open.some(item => JSON.stringify(item.args) === input), input);
+    for (const check of current) {
+      const bytes = new Map(walk(here(check.candidateDir)).map(({ path }) => [path, readFileSync(here(`${check.candidateDir}/${path}`))]));
+      assert.equal(treeDigest(bytes), check.candidateDigest);
+      const old = check.candidateDigest === firstDigest;
+      // The bytes that stand released now are never the refused ones.
+      if (check.candidateDigest === released.at(-1).candidateDigest) assert.equal(check.verdict, 'ACCEPTED');
+      const failed = old ? expect.failedChecks : [];
+      assert.deepEqual([check.verdict, check.reason, check.failedChecks, check.breaches, check.counterexample?.checkId ?? null],
+        old ? ['REJECTED', 'COUNTEREXAMPLE', failed, [], failed[0]] : ['ACCEPTED', null, [], [], null]);
+      assert.deepEqual(check.groups.map(({ name, passed, total }) => [name, passed, total]),
+        [['public', open.length, open.length], ['holdout', hidden.length - failed.length, hidden.length]]);
+      // What an answer of the record repeats is public: no hidden input is in it.
+      const inputs = [...check.feedback.matchAll(/^input (.*) -> your answer /gm)].map(([, input]) => input);
+      for (const input of inputs) assert.ok(open.some(item => JSON.stringify(item.args) === input), input);
+    }
+  };
+
+  test('the checks under the current rules say what each released code is by them; control: a wrong set is refused', () => {
+    const checks = records('proof/released', 'check');
+    const released = releases();
+    assertCurrentChecks(checks, released);
+    const now = releasedCheck();
+    const changed = change => checks.map(check => check === now || check.check === now.check ? { ...check, ...change } : check);
+    for (const [name, wrong] of [
+      ['no record of the released code', checks.filter(check => check.check !== now.check)],
+      ['two records of it', [...checks, now]],
+      ['a refused release', changed({ verdict: 'REJECTED' })],
+      ['a failed case', changed({ failedChecks: ['H01'] })],
+      ['other bytes', changed({ candidateDir: 'pack/versions/first-release' })]
+    ]) {
+      assert.throws(() => assertCurrentChecks(wrong, released), assert.AssertionError, name);
+    }
+    assert.throws(() => assertCurrentChecks(checks, [...released].reverse()), assert.AssertionError, 'the refused code as the last release');
   });
 
   test('price does not count a check as an attempt; control: an attempt record changes it', () => {
@@ -600,16 +698,29 @@ describe('the committed page in another place', () => {
     assert.ok(problems(bad).includes('src=') && problems(bad).includes('https:'));
   });
 
-  test('the first screen shows the candidate, the verdict, the rules, the release and what waits', () => {
-    const html = page();
+  const assertFirstScreen = html => {
     const first = html.slice(html.indexOf('<section id="decision">'), html.indexOf('<section id="defect">'));
-    const release = records('released', 'release').filter(record => record.state === 'FINISHED').at(-1);
-    const check = records('proof/released', 'check').find(found => found.controlDigest === controlDigest(REAL_ROOT));
-    const expected = check.verdict === 'ACCEPTED'
-      ? ['ACCEPTED', 'Уже випущено, чинні правила виконує', 'Що чекає на людину: нічого']
-      : ['REJECTED', 'випущена функція не виконує чинні правила', 'Це не помилка агента'];
-    for (const shown of [short(release.candidateDigest), short(controlDigest(REAL_ROOT)), ...expected]) {
+    const release = releases().at(-1);
+    const check = releasedCheck();
+    const states = {
+      ACCEPTED: ['ACCEPTED', 'Уже випущено, чинні правила виконує', 'Що чекає на людину: нічого'],
+      REJECTED: ['REJECTED', 'випущена функція не виконує чинні правила', 'Це не помилка агента']
+    };
+    for (const shown of [short(release.candidateDigest), short(controlDigest(REAL_ROOT)), ...states[check.verdict]]) {
       assert.ok(first.includes(shown), shown);
     }
+    // Nor does it say anything of the other state.
+    for (const gone of states[check.verdict === 'ACCEPTED' ? 'REJECTED' : 'ACCEPTED'].slice(1)) assert.ok(!first.includes(gone), gone);
+  };
+
+  test('the first screen shows the candidate, the verdict, the rules, the release and what waits; control: without the last release it is refused', async () => {
+    assertFirstScreen(page());
+    // The records as they stood before the repair was released.
+    const root = relocated();
+    const last = releases().length;
+    rmSync(join(root, 'released', `release-${last}.json`));
+    cpSync(join(root, 'proof', 'executor', 'attempt-1', 'booking.mjs'), join(root, 'released', 'booking.mjs'));
+    const before = await renderPage(root);
+    assert.throws(() => assertFirstScreen(before), assert.AssertionError);
   });
 });

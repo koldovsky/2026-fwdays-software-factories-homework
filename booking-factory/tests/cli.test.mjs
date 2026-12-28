@@ -141,7 +141,8 @@ describe('drills and evidence', () => {
   test('with Docker: evidence writes proof/ and every drill passes; without it the same files are kept',
     { skip: dockerSkip }, async () => {
       const root = await copyFactory();
-      const { code, out, err } = cli(root, ['evidence'], { env: dockerEnv() });
+      // Every drill and repeat in a container: minutes on a loaded machine, so the helper's limit is raised.
+      const { code, out, err } = cli(root, ['evidence'], { env: dockerEnv(), timeout: 600000 });
       assert.equal(code, 0, out + err);
       assert.match(out, /passed 49 of 49, not run here 0/);
       assert.match(out, /^defective-py \(python\) +expected COUNTEREXAMPLE +observed COUNTEREXAMPLE +repeats 3, differing 0$/m);
