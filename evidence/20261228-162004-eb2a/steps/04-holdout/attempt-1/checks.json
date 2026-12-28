@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "stack": "dotnet",
+  "baseCommit": "910e7ffb2ece54129160fff83bc52e53d3c6a33b",
+  "headCommit": "0e621cae68d3a986350d9f7acfc55c538c8c27bc",
+  "state": "passed",
+  "outcome": "all checks passed (1 of 1 affected projects checked to the end)",
+  "changedFiles": [
+    "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHoldoutTests.cs"
+  ],
+  "affectedProjects": [
+    "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj"
+  ],
+  "baselineUsed": false,
+  "warnings": [],
+  "audit": {
+    "state": "not_measured",
+    "reason": "the audit check did not run",
+    "found": [],
+    "new": [],
+    "fixed": [],
+    "summary": "vulnerabilities not measured: the audit check did not run"
+  },
+  "coverage": {
+    "state": "not_measured",
+    "reason": "the test check did not run",
+    "lines": 0,
+    "covered": 0,
+    "files": [],
+    "noData": [],
+    "evidence": [],
+    "unmeasured": [],
+    "summary": "changed-line coverage not measured: the test check did not run"
+  },
+  "proof": {
+    "state": "not_measured",
+    "reason": "the proof check did not run",
+    "tests": [],
+    "needTheChange": [],
+    "compared": 0,
+    "summary": "proof not measured: the proof check did not run"
+  },
+  "criteria": [],
+  "red": {
+    "state": "red",
+    "commit": "0e621cae68d3a986350d9f7acfc55c538c8c27bc",
+    "files": [
+      {
+        "path": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHoldoutTests.cs",
+        "blob": "aeb4a276aebbf137c5d3a84738ca8daf8a6d5090"
+      }
+    ],
+    "tests": [
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_concurrent_checks_complete_when_shared_token_is_canceled [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_is_reported_as_cancellation_when_an_earlier_host_failed [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_check_completes_when_linked_token_is_canceled_late_in_handshake [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Healthy) [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Unhealthy) [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC3_report_with_several_checks_is_returned_after_registration_timeouts [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC4_none_of_the_remaining_servers_gets_a_connection_after_cancellation [net8.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC3_report_with_several_checks_is_returned_after_registration_timeouts [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC4_none_of_the_remaining_servers_gets_a_connection_after_cancellation [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Healthy) [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_check_completes_when_linked_token_is_canceled_late_in_handshake [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Unhealthy) [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_is_reported_as_cancellation_when_an_earlier_host_failed [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_concurrent_checks_complete_when_shared_token_is_canceled [net9.0]",
+        "message": "Shouldly.ShouldAssertException : first"
+      }
+    ],
+    "needTheChange": [],
+    "criteria": [
+      {
+        "id": "AC-1",
+        "tests": [
+          "AC1_concurrent_checks_complete_when_shared_token_is_canceled",
+          "AC1_check_completes_when_linked_token_is_canceled_late_in_handshake"
+        ]
+      },
+      {
+        "id": "AC-2",
+        "tests": [
+          "AC2_canceled_handshake_uses_failure_status_of_registration",
+          "AC2_canceled_handshake_is_reported_as_cancellation_when_an_earlier_host_failed"
+        ]
+      },
+      {
+        "id": "AC-3",
+        "tests": [
+          "AC3_report_with_several_checks_is_returned_after_registration_timeouts"
+        ]
+      },
+      {
+        "id": "AC-4",
+        "tests": [
+          "AC4_none_of_the_remaining_servers_gets_a_connection_after_cancellation"
+        ]
+      },
+      {
+        "id": "AC-5",
+        "tests": [
+          "AC5_closed_connection_is_reported_without_exception_when_token_can_be_canceled",
+          "AC5_closed_connection_is_reported_without_exception_when_registration_timeout_does_not_expire"
+        ]
+      },
+      {
+        "id": "AC-6",
+        "tests": [
+          "AC6_self_signed_certificate_is_reported_as_not_valid"
+        ]
+      }
+    ],
+    "summary": "red: 14 tests fail without the change"
+  },
+  "checks": [
+    {
+      "name": "conformance",
+      "state": "passed",
+      "summary": "66 test projects follow the test policy",
+      "durationMs": 472,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "guard",
+      "state": "passed",
+      "summary": "no change weakens the checks (1 files read)",
+      "durationMs": 116,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "scope",
+      "state": "passed",
+      "summary": "all 1 changed files are in test projects",
+      "durationMs": 48,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "restore",
+      "state": "passed",
+      "summary": "1 passed",
+      "durationMs": 11062,
+      "projects": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/04-restore/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "format",
+      "state": "passed",
+      "summary": "0 problems on changed lines in 1 files",
+      "durationMs": 13954,
+      "projects": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "secrets",
+      "state": "passed",
+      "summary": "0 possible secrets in 910e7ff..0e621ca",
+      "durationMs": 1192,
+      "projects": [],
+      "findings": [],
+      "log": "checks/06-secrets/gitleaks.log"
+    },
+    {
+      "name": "red",
+      "state": "passed",
+      "summary": "red: 14 tests fail without the change",
+      "durationMs": 57761,
+      "projects": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "76 of 167 tests fail",
+          "log": "checks/07-red/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    }
+  ]
+}

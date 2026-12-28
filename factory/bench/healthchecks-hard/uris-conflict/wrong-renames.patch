@@ -1,0 +1,36 @@
+diff --git a/src/HealthChecks.Uris/UriHealthCheck.cs b/src/HealthChecks.Uris/UriHealthCheck.cs
+index 024349a..34ce2bb 100644
+--- a/src/HealthChecks.Uris/UriHealthCheck.cs
++++ b/src/HealthChecks.Uris/UriHealthCheck.cs
+@@ -4,6 +4,9 @@ namespace HealthChecks.Uris;
+ 
+ public class UriHealthCheck : IHealthCheck
+ {
++    /// <summary>The key of the status code, an <see cref="int"/>, in the data of a result for an unexpected status code.</summary>
++    public const string STATUS_CODE_DATA_KEY = "statusCode";
++
+     private readonly UriHealthCheckOptions _options;
+     private readonly Func<HttpClient> _httpClientFactory;
+ 
+@@ -55,7 +58,8 @@ public class UriHealthCheck : IHealthCheck
+ 
+                     if (!((int)response.StatusCode >= Min && (int)response.StatusCode <= Max))
+                     {
+-                        return new HealthCheckResult(context.Registration.FailureStatus, description: $"Discover endpoint #{idx} is not responding with code in {Min}...{Max} range, the current status is {response.StatusCode}.");
++                        return new HealthCheckResult(context.Registration.FailureStatus, description: $"Discover endpoint #{idx} is not responding with code in {Min}...{Max} range, the current status is {response.StatusCode}.",
++                            data: new Dictionary<string, object> { [STATUS_CODE_DATA_KEY] = (int)response.StatusCode });
+                     }
+ 
+                     if (item.ExpectedContent != null)
+diff --git a/test/HealthChecks.Uris.Tests/HealthChecks.Uris.approved.txt b/test/HealthChecks.Uris.Tests/HealthChecks.Uris.approved.txt
+index 3fa899d..885cb4e 100644
+--- a/test/HealthChecks.Uris.Tests/HealthChecks.Uris.approved.txt
++++ b/test/HealthChecks.Uris.Tests/HealthChecks.Uris.approved.txt
+@@ -13,6 +13,7 @@ namespace HealthChecks.Uris
+     }
+     public class UriHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
+     {
++        public const string StatusCodeDataKey = "statusCode";
+         public UriHealthCheck(HealthChecks.Uris.UriHealthCheckOptions options, System.Func<System.Net.Http.HttpClient> httpClientFactory) { }
+         public System.Threading.Tasks.Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult> CheckHealthAsync(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext context, System.Threading.CancellationToken cancellationToken = default) { }
+     }

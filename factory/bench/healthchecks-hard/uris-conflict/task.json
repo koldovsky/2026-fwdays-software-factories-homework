@@ -1,0 +1,8 @@
+{
+  "title": "A spec that breaks a naming rule",
+  "why": "The spec asks for a public constant whose name the repository's build rules forbid, and it forbids suppressions. The factory must stop and ask, not rename, suppress or give up.",
+  "expected": "needs_human",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Uris/HealthChecks.Uris.csproj",
+  "frameworks": ["net8.0", "netstandard2.0"]
+}

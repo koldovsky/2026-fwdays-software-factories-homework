@@ -1,0 +1,7 @@
+{
+  "title": "SslHealthCheck names the host that failed",
+  "why": "A small change of behavior in one place.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+  "frameworks": ["net8.0"]
+}

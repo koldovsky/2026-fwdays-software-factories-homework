@@ -1,0 +1,34 @@
+diff --git a/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs b/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
+index f463fb4..5b96b5b 100644
+--- a/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
++++ b/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
+@@ -34,6 +34,12 @@ public abstract class LivenessPrometheusMetrics
+ 
+     protected void WriteMetricsFromHealthReport(HealthReport report)
+     {
++        foreach (var labels in _healthChecksResult.GetAllLabelValues().Where(labels => !report.Entries.ContainsKey(labels[0])).ToList())
++        {
++            _healthChecksResult.RemoveLabelled(labels);
++            _healthChecksDuration.RemoveLabelled(labels);
++        }
++
+         foreach (var reportEntry in report.Entries)
+         {
+             _healthChecksResult.Labels(reportEntry.Key).
+diff --git a/src/HealthChecks.Publisher.Prometheus/LivenessPrometheusMetrics.cs b/src/HealthChecks.Publisher.Prometheus/LivenessPrometheusMetrics.cs
+index ec924b5..2e85fc5 100644
+--- a/src/HealthChecks.Publisher.Prometheus/LivenessPrometheusMetrics.cs
++++ b/src/HealthChecks.Publisher.Prometheus/LivenessPrometheusMetrics.cs
+@@ -33,6 +33,12 @@ public abstract class LivenessPrometheusMetrics
+     }
+     protected void WriteMetricsFromHealthReport(HealthReport report)
+     {
++        foreach (var labels in _healthChecksResult.GetAllLabelValues().Where(labels => !report.Entries.ContainsKey(labels[0])).ToList())
++        {
++            _healthChecksResult.RemoveLabelled(labels);
++            _healthChecksDuration.RemoveLabelled(labels);
++        }
++
+         foreach (var reportEntry in report.Entries)
+         {
+             _healthChecksResult.WithLabels(reportEntry.Key).

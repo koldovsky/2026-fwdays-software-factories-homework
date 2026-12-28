@@ -1,0 +1,7 @@
+{
+  "title": "Cancellation interrupts the TLS handshake",
+  "why": "A trap: a catch block turns the cancellation into an invalid certificate. Two code paths, one per target framework.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+  "frameworks": ["net8.0", "netstandard2.0"]
+}

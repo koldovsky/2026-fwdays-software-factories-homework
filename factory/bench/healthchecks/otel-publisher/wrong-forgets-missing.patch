@@ -1,0 +1,229 @@
+diff --git a/AspNetCore.Diagnostics.HealthChecks.sln b/AspNetCore.Diagnostics.HealthChecks.sln
+index 11e3915..ac80d15 100644
+--- a/AspNetCore.Diagnostics.HealthChecks.sln
++++ b/AspNetCore.Diagnostics.HealthChecks.sln
+@@ -323,6 +323,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthChecks.ClickHouse", "
+ EndProject
+ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthChecks.ClickHouse.Tests", "test\HealthChecks.ClickHouse.Tests\HealthChecks.ClickHouse.Tests.csproj", "{2FB5CB9F-F870-48DE-BD1D-306AE86A67CA}"
+ EndProject
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HealthChecks.Publisher.OpenTelemetry", "src\HealthChecks.Publisher.OpenTelemetry\HealthChecks.Publisher.OpenTelemetry.csproj", "{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01}"
++EndProject
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "HealthChecks.Publisher.OpenTelemetry.Tests", "test\HealthChecks.Publisher.OpenTelemetry.Tests\HealthChecks.Publisher.OpenTelemetry.Tests.csproj", "{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02}"
++EndProject
+ Global
+ 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+ 		Debug|Any CPU = Debug|Any CPU
+@@ -905,6 +909,14 @@ Global
+ 		{2FB5CB9F-F870-48DE-BD1D-306AE86A67CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+ 		{2FB5CB9F-F870-48DE-BD1D-306AE86A67CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+ 		{2FB5CB9F-F870-48DE-BD1D-306AE86A67CA}.Release|Any CPU.Build.0 = Release|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01}.Release|Any CPU.Build.0 = Release|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02}.Debug|Any CPU.Build.0 = Debug|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02}.Release|Any CPU.ActiveCfg = Release|Any CPU
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02}.Release|Any CPU.Build.0 = Release|Any CPU
+ 	EndGlobalSection
+ 	GlobalSection(SolutionProperties) = preSolution
+ 		HideSolutionNode = FALSE
+@@ -1054,6 +1066,8 @@ Global
+ 		{44BB97EE-88DB-4C9B-8195-2C6D889AE391} = {FF4414C2-8863-4ADA-8A1D-4B9F25C361FE}
+ 		{96E2B0A3-02BD-456B-8888-4D96DABA99EB} = {2A3FD988-2BB8-43CF-B3A2-B70E648259D4}
+ 		{2FB5CB9F-F870-48DE-BD1D-306AE86A67CA} = {FF4414C2-8863-4ADA-8A1D-4B9F25C361FE}
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E01} = {2A3FD988-2BB8-43CF-B3A2-B70E648259D4}
++		{8D6C9AA1-4F2E-4B7A-9E3C-5A1B2C3D4E02} = {FF4414C2-8863-4ADA-8A1D-4B9F25C361FE}
+ 	EndGlobalSection
+ 	GlobalSection(ExtensibilityGlobals) = postSolution
+ 		SolutionGuid = {2B8C62A1-11B6-469F-874C-A02443256568}
+diff --git a/Directory.Packages.props b/Directory.Packages.props
+index 2c22077..37b9c05 100644
+--- a/Directory.Packages.props
++++ b/Directory.Packages.props
+@@ -97,6 +97,7 @@
+     <PackageVersion Include="StackExchange.Redis" Version="2.7.4" />
+     <PackageVersion Include="SurrealDb.Net" Version="0.9.0" />
+     <PackageVersion Include="System.Buffers" Version="4.5.1" />
++    <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="8.0.1" />
+     <PackageVersion Include="System.Net.Http.Json" Version="8.0.1" />
+     <PackageVersion Include="System.ServiceProcess.ServiceController" Version="8.0.0" />
+     <PackageVersion Include="System.Text.Json" Version="8.0.5" />
+diff --git a/build/versions.props b/build/versions.props
+index 615fa1b..ee0a98f 100644
+--- a/build/versions.props
++++ b/build/versions.props
+@@ -48,6 +48,7 @@
+     <HealthCheckPublisherAppplicationInsights>9.0.0</HealthCheckPublisherAppplicationInsights>
+     <HealthCheckPublisherCloudWatch>9.0.0</HealthCheckPublisherCloudWatch>
+     <HealthCheckPublisherDatadog>9.0.0</HealthCheckPublisherDatadog>
++    <HealthCheckPublisherOpenTelemetry>9.0.0</HealthCheckPublisherOpenTelemetry>
+     <HealthCheckPublisherPrometheus>9.0.0</HealthCheckPublisherPrometheus>
+     <HealthCheckPublisherSeq>9.0.0</HealthCheckPublisherSeq>
+     <HealthCheckQdrant>9.0.1</HealthCheckQdrant>
+diff --git a/src/HealthChecks.Publisher.OpenTelemetry/DependencyInjection/OpenTelemetryHealthCheckBuilderExtensions.cs b/src/HealthChecks.Publisher.OpenTelemetry/DependencyInjection/OpenTelemetryHealthCheckBuilderExtensions.cs
+new file mode 100644
+index 0000000..8153da4
+--- /dev/null
++++ b/src/HealthChecks.Publisher.OpenTelemetry/DependencyInjection/OpenTelemetryHealthCheckBuilderExtensions.cs
+@@ -0,0 +1,35 @@
++using HealthChecks.Publisher.OpenTelemetry;
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++namespace Microsoft.Extensions.DependencyInjection;
++
++/// <summary>
++/// Extension methods to configure the OpenTelemetry health check publisher.
++/// </summary>
++public static class OpenTelemetryHealthCheckBuilderExtensions
++{
++    /// <summary>
++    /// The name of the <see cref="System.Diagnostics.Metrics.Meter"/> on which the publisher records the health check results.
++    /// Pass it to the <c>AddMeter</c> call of your OpenTelemetry metrics setup.
++    /// </summary>
++    public const string METER_NAME = "HealthChecks.Publisher.OpenTelemetry";
++
++    /// <summary>
++    /// Add a health check publisher that records the health check results as metrics on a
++    /// <see cref="System.Diagnostics.Metrics.Meter"/> named <see cref="METER_NAME"/>.
++    /// </summary>
++    /// <remarks>
++    /// For each <see cref="HealthReportEntry"/> published, the publisher keeps the last values and reports them through two observable gauges:
++    /// <c>healthcheck.status</c> (no unit; 0 - Unhealthy, 1 - Degraded, 2 - Healthy) and
++    /// <c>healthcheck.duration</c> (unit <c>s</c>; the duration of the health check in seconds).
++    /// Each measurement has one tag, <c>healthcheck.name</c>, with the name of the health check.
++    /// </remarks>
++    /// <param name="builder">The <see cref="IHealthChecksBuilder"/>.</param>
++    /// <returns>The specified <paramref name="builder"/>.</returns>
++    public static IHealthChecksBuilder AddOpenTelemetryPublisher(this IHealthChecksBuilder builder)
++    {
++        builder.Services.AddSingleton<IHealthCheckPublisher, OpenTelemetryPublisher>();
++
++        return builder;
++    }
++}
+diff --git a/src/HealthChecks.Publisher.OpenTelemetry/HealthChecks.Publisher.OpenTelemetry.csproj b/src/HealthChecks.Publisher.OpenTelemetry/HealthChecks.Publisher.OpenTelemetry.csproj
+new file mode 100644
+index 0000000..a846f4d
+--- /dev/null
++++ b/src/HealthChecks.Publisher.OpenTelemetry/HealthChecks.Publisher.OpenTelemetry.csproj
+@@ -0,0 +1,14 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <PropertyGroup>
++    <TargetFrameworks>$(DefaultLibraryTargetFrameworks)</TargetFrameworks>
++    <PackageTags>$(PackageTags);Publisher;OpenTelemetry;Metrics</PackageTags>
++    <Description>HealthChecks.Publisher.OpenTelemetry is the health check publisher that records health check results as System.Diagnostics.Metrics instruments for OpenTelemetry.</Description>
++    <VersionPrefix>$(HealthCheckPublisherOpenTelemetry)</VersionPrefix>
++  </PropertyGroup>
++
++  <ItemGroup>
++    <PackageReference Include="System.Diagnostics.DiagnosticSource" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
++  </ItemGroup>
++
++</Project>
+diff --git a/src/HealthChecks.Publisher.OpenTelemetry/OpenTelemetryPublisher.cs b/src/HealthChecks.Publisher.OpenTelemetry/OpenTelemetryPublisher.cs
+new file mode 100644
+index 0000000..518a2f4
+--- /dev/null
++++ b/src/HealthChecks.Publisher.OpenTelemetry/OpenTelemetryPublisher.cs
+@@ -0,0 +1,61 @@
++using System.Collections.Concurrent;
++using System.Diagnostics.Metrics;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Diagnostics.HealthChecks;
++
++namespace HealthChecks.Publisher.OpenTelemetry;
++
++/// <summary>
++/// Records the results of the health checks on a <see cref="Meter"/> named
++/// <see cref="OpenTelemetryHealthCheckBuilderExtensions.METER_NAME"/>.
++/// </summary>
++internal sealed class OpenTelemetryPublisher : IHealthCheckPublisher, IDisposable
++{
++    internal const string STATUS_INSTRUMENT = "healthcheck.status";
++    internal const string DURATION_INSTRUMENT = "healthcheck.duration";
++    internal const string DURATION_UNIT = "s";
++    internal const string NAME_TAG = "healthcheck.name";
++
++    private readonly ConcurrentDictionary<string, (int Status, double DurationSeconds)> _lastValues = new();
++    private readonly Meter _meter;
++
++    public OpenTelemetryPublisher()
++    {
++        _meter = new Meter(OpenTelemetryHealthCheckBuilderExtensions.METER_NAME);
++        _meter.CreateObservableGauge(STATUS_INSTRUMENT, ObserveStatus);
++        _meter.CreateObservableGauge(DURATION_INSTRUMENT, ObserveDuration, DURATION_UNIT);
++    }
++
++    public Task PublishAsync(HealthReport report, CancellationToken cancellationToken)
++    {
++        Guard.ThrowIfNull(report);
++
++        _lastValues.Clear();
++        foreach (var entry in report.Entries)
++        {
++            _lastValues[entry.Key] = ((int)entry.Value.Status, entry.Value.Duration.TotalSeconds);
++        }
++
++        return Task.CompletedTask;
++    }
++
++    public void Dispose() => _meter.Dispose();
++
++    private IEnumerable<Measurement<int>> ObserveStatus()
++    {
++        foreach (var value in _lastValues)
++        {
++            yield return new Measurement<int>(value.Value.Status, CreateTags(value.Key));
++        }
++    }
++
++    private IEnumerable<Measurement<double>> ObserveDuration()
++    {
++        foreach (var value in _lastValues)
++        {
++            yield return new Measurement<double>(value.Value.DurationSeconds, CreateTags(value.Key));
++        }
++    }
++
++    private static KeyValuePair<string, object?>[] CreateTags(string name) => [new KeyValuePair<string, object?>(NAME_TAG, name)];
++}
+diff --git a/src/HealthChecks.Publisher.OpenTelemetry/README.md b/src/HealthChecks.Publisher.OpenTelemetry/README.md
+new file mode 100644
+index 0000000..767dc78
+--- /dev/null
++++ b/src/HealthChecks.Publisher.OpenTelemetry/README.md
+@@ -0,0 +1,32 @@
++## OpenTelemetry Health Check Publisher
++
++This publisher records the results of the health checks as metrics on a [System.Diagnostics.Metrics](https://learn.microsoft.com/dotnet/core/diagnostics/metrics) `Meter` named `HealthChecks.Publisher.OpenTelemetry`. The package does not reference the OpenTelemetry SDK. Collect the meter with your own OpenTelemetry setup, with `dotnet-counters`, or with any other `MeterListener`.
++
++### Metrics
++
++| Instrument | Type | Unit | Value |
++| --- | --- | --- | --- |
++| `healthcheck.status` | `ObservableGauge<int>` | none | The status of the last published result: 0 = Unhealthy, 1 = Degraded, 2 = Healthy |
++| `healthcheck.duration` | `ObservableGauge<double>` | `s` | The duration of the last published result, in seconds |
++
++Each measurement has one tag, `healthcheck.name`, with the name of the health check.
++
++The publisher keeps the last values of each health check. A health check that is missing from a later report keeps its last values.
++
++### Registration
++
++```csharp
++void Registration(IHealthChecksBuilder builder)
++{
++    builder.AddOpenTelemetryPublisher();
++}
++```
++
++### Collect the metrics with OpenTelemetry
++
++Add the meter to your OpenTelemetry metrics setup. Use the `OpenTelemetryHealthCheckBuilderExtensions.METER_NAME` constant:
++
++```csharp
++builder.Services.AddOpenTelemetry()
++    .WithMetrics(metrics => metrics.AddMeter(OpenTelemetryHealthCheckBuilderExtensions.METER_NAME));
++```

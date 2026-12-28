@@ -1,0 +1,22 @@
+{
+  "stage": "change",
+  "level": "high",
+  "rulesHash": "sha256:9df1c393c60968ee05d79af0c78efee5d6ed83a73219292bf0a8604998bc01f3",
+  "commit": "74c3f5c3bad7e9af8c0e3a0dea1b1309fcdc2a51",
+  "matches": [
+    {
+      "rule": "security",
+      "level": "high",
+      "what": "Authentication, authorization, cryptography, certificates or TLS",
+      "evidence": [
+        "src/HealthChecks.Network/SslHealthCheck.cs:44: `…var certificate = await GetSslCertificateAsync(tcpClient, host, cancell…`",
+        "src/HealthChecks.Network/SslHealthCheck.cs:74: `private async Task<X509Certificate2?> GetSslCertifica…`",
+        "src/HealthChecks.Network/SslHealthCheck.cs (removed line): `…var certificate = await GetSslCertificateAsync(tcpClient, host).Configu…`"
+      ],
+      "count": 4
+    }
+  ],
+  "lines": 270,
+  "files": 2,
+  "summary": "high: security"
+}

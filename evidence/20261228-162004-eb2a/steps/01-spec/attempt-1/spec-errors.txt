@@ -1,0 +1,1 @@
+Acceptance criteria: this line is not part of a criterion: 'In these criteria, a "silent server" is a TCP listener on `127.0.0.1` that accep…'. Start each criterion with '- **AC-<n>**:', and indent its other lines.

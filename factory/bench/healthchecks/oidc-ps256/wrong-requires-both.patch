@@ -1,0 +1,11 @@
+diff --git a/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs b/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
+index 07041c3..308777d 100644
+--- a/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
++++ b/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
+@@ -20,5 +20,5 @@ internal class OidcConstants
+ 
+     internal static string[] REQUIRED_SUBJECT_TYPES => ["pairwise", "public"];
+ 
+-    internal static string[] REQUIRED_ALGORITHMS => ["RS256"];
++    internal static string[] REQUIRED_ALGORITHMS => ["RS256", "PS256"];
+ }

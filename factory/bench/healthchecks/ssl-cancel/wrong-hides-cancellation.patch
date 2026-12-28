@@ -1,0 +1,39 @@
+diff --git a/src/HealthChecks.Network/SslHealthCheck.cs b/src/HealthChecks.Network/SslHealthCheck.cs
+index 3cd80e3..4932165 100644
+--- a/src/HealthChecks.Network/SslHealthCheck.cs
++++ b/src/HealthChecks.Network/SslHealthCheck.cs
+@@ -41,7 +41,7 @@ public class SslHealthCheck : IHealthCheck
+                     continue;
+                 }
+ 
+-                using var certificate = await GetSslCertificateAsync(tcpClient, host).ConfigureAwait(false);
++                using var certificate = await GetSslCertificateAsync(tcpClient, host, cancellationToken).ConfigureAwait(false);
+ 
+                 if (certificate is null || !certificate.Verify())
+                 {
+@@ -71,7 +71,7 @@ public class SslHealthCheck : IHealthCheck
+         }
+     }
+ 
+-    private async Task<X509Certificate2?> GetSslCertificateAsync(TcpClient client, string host)
++    private async Task<X509Certificate2?> GetSslCertificateAsync(TcpClient client, string host, CancellationToken cancellationToken)
+     {
+         // https://github.com/DotNetAnalyzers/IDisposableAnalyzers/issues/513
+ #pragma warning disable IDISP004 // Don't ignore created IDisposable
+@@ -80,7 +80,15 @@ public class SslHealthCheck : IHealthCheck
+ 
+         try
+         {
+-            await ssl.AuthenticateAsClientAsync(host).ConfigureAwait(false);
++#if NET5_0_OR_GREATER
++            var clientAuthenticationOptions = new SslClientAuthenticationOptions
++            {
++                TargetHost = host
++            };
++            await ssl.AuthenticateAsClientAsync(clientAuthenticationOptions, cancellationToken).ConfigureAwait(false);
++#else
++            await ssl.AuthenticateAsClientAsync(host).WithCancellationTokenAsync(cancellationToken).ConfigureAwait(false);
++#endif
+             var cert = ssl.RemoteCertificate;
+             return cert == null ? null : new X509Certificate2(cert);
+         }

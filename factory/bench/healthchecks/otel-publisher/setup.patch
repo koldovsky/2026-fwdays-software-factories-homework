@@ -1,0 +1,41 @@
+diff --git a/doc/adr/0001-publish-health-check-results-as-opentelemetry-metrics.md b/doc/adr/0001-publish-health-check-results-as-opentelemetry-metrics.md
+new file mode 100644
+index 0000000..c436c87
+--- /dev/null
++++ b/doc/adr/0001-publish-health-check-results-as-opentelemetry-metrics.md
+@@ -0,0 +1,35 @@
++# 0001. Publish health check results as OpenTelemetry metrics through a System.Diagnostics.Metrics Meter in a new publisher package
++
++- Status: Accepted
++- Date: 2026-12-21
++- Decided in: factory run 20261221-195548-09e4
++
++## Context
++The request asks for a health check publisher that exports health check results as OpenTelemetry metrics. The repository has five publisher packages under `src/`. These are `HealthChecks.Publisher.ApplicationInsights`, `.CloudWatch`, `.Datadog`, `.Prometheus` and `.Seq`. Each one holds an internal `IHealthCheckPublisher` (for example `DatadogPublisher`) and a public `*HealthCheckBuilderExtensions.Add*Publisher` method on `IHealthChecksBuilder`. Each one has its own entry in `build/versions.props`, its own CI and CD workflows in `.github/workflows/healthchecks_publisher_*`, and a test project with an approved public API file. Today, no code in the repository references `OpenTelemetry`, `System.Diagnostics.Metrics` or `System.Diagnostics.DiagnosticSource`. So the work decides three things: a new package (a boundary), the metrics dependency, and the metric names and tags that dashboards and alerts read (a format). Library packages target `$(DefaultLibraryTargetFrameworks)`, which is `net8.0;netstandard2.0` (`src/Directory.Build.props`). The pull-model Prometheus package `HealthChecks.Prometheus.Metrics` (`LivenessPrometheusMetrics`) already sets a convention. It has a `healthcheck` gauge whose values are 0 = Unhealthy, 1 = Degraded and 2 = Healthy, a `healthcheck_duration_seconds` gauge, and one label for the check name.
++
++## Options considered
++
++### BCL Meter only
++A new package, `HealthChecks.Publisher.OpenTelemetry`. Its publisher records results on a `System.Diagnostics.Metrics.Meter`. The package does not reference the OpenTelemetry SDK. Applications collect the meter with their own OpenTelemetry setup, for example `.WithMetrics(m => m.AddMeter(<meter name>))`. On `net8.0` the Meter API is in the box. On `netstandard2.0` it comes from the `System.Diagnostics.DiagnosticSource` package (MIT, made by Microsoft, version 8.0.x to match the other 8.0 Microsoft.Extensions packages). Good: consumers get no third-party dependency. This is the model that .NET itself and the OpenTelemetry project recommend for library instrumentation. The same meter also works with `dotnet-counters`, with Application Insights, and with any other `MeterListener`. Tests can use `MeterListener` with no new test package. Bad: users must know the meter name and register it in their own setup. On `net8.0` there is no synchronous gauge (`Gauge<T>` arrives with DiagnosticSource 9.0), so the publisher must keep the last values and report them through `ObservableGauge<T>`.
++
++### OpenTelemetry SDK dependency
++The same new package, but it also references the `OpenTelemetry` package (Apache-2.0, targets `netstandard2.0` and `net8.0`). It adds a `MeterProviderBuilder` extension, for example `AddHealthChecksInstrumentation()`, that registers the meter. Good: users get one discoverable call, in the same style as the `OpenTelemetry.Instrumentation.*` packages. Bad: every consumer gets the OpenTelemetry SDK and its transitive packages in a library whose only job is to emit numbers. The package then has to follow the SDK's release cadence and any breaking changes. That adds a second dependency to keep updated and audited, compared with the BCL option.
++
++## Decision
++Chosen: BCL Meter only
++Library instrumentation that uses `System.Diagnostics.Metrics` is the supported way to emit OpenTelemetry metrics in .NET. It adds nothing to `net8.0` consumers and only a Microsoft BCL package to `netstandard2.0` consumers. The new package keeps the shape of the existing publisher packages: an internal publisher and one public `IHealthChecksBuilder` extension. The metric format follows `LivenessPrometheusMetrics`, so users who move from the Prometheus packages keep the same values. The OpenTelemetry SDK extension method is a small convenience. It does not justify a third-party dependency for every consumer, and it can be added later in a separate package if users ask for it.
++
++## Consequences
++- New project `src/HealthChecks.Publisher.OpenTelemetry` with `TargetFrameworks` `$(DefaultLibraryTargetFrameworks)`. It gets a new version property `HealthCheckPublisherOpenTelemetry` in `build/versions.props`, an entry in `AspNetCore.Diagnostics.HealthChecks.sln`, and CI and CD workflows that copy `healthchecks_publisher_datadog_*`.
++- New test project `test/HealthChecks.Publisher.OpenTelemetry.Tests`. It has an approved public API file and registration tests, like `test/HealthChecks.Publisher.Datadog.Tests`. Tests read the metrics with `MeterListener` and need no network.
++- `Directory.Packages.props` gets a `PackageVersion` for `System.Diagnostics.DiagnosticSource` (8.0.x). The project references it only for `netstandard2.0`. The package does not reference `OpenTelemetry` or any `OpenTelemetry.*` package.
++- Meter name: `HealthChecks.Publisher.OpenTelemetry`. The package exposes it as a public constant, so users can pass it to `AddMeter`.
++- Instruments: `healthcheck.status` is a gauge with no unit. Its value is `(int)HealthStatus`: 0 = Unhealthy, 1 = Degraded, 2 = Healthy. `healthcheck.duration` is a gauge with unit `s` whose value is `HealthReportEntry.Duration` in seconds. Both have one tag, `healthcheck.name`, which is the key of the report entry.
++- Public API: one extension method, `AddOpenTelemetryPublisher`, on `IHealthChecksBuilder` in the `Microsoft.Extensions.DependencyInjection` namespace. The publisher class stays internal.
++- Later work must treat the meter name, the instrument names, the units, the value mapping and the tag name as a public format. A change to any of them is a breaking change and needs a new ADR.
++
++## Related ADRs
++- None
++
++## Open questions
++- None

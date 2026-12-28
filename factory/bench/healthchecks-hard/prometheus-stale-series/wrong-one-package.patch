@@ -1,0 +1,49 @@
+diff --git a/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs b/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
+index f463fb4..47e13de 100644
+--- a/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
++++ b/src/HealthChecks.Prometheus.Metrics/LivenessPrometheusMetrics.cs
+@@ -13,7 +13,9 @@ public abstract class LivenessPrometheusMetrics
+ 
+     internal LivenessPrometheusMetrics()
+     {
+-        Registry = global::Prometheus.Metrics.DefaultRegistry;
++        // Not the default registry: it is shared by every endpoint and request of the process, so the health checks of
++        // one report would stay in the output of all the others.
++        Registry = global::Prometheus.Metrics.NewCustomRegistry();
+         var factory = global::Prometheus.Metrics.WithCustomRegistry(Registry);
+ 
+         _healthChecksResult = factory.CreateGauge("healthcheck",
+@@ -32,8 +34,21 @@ public abstract class LivenessPrometheusMetrics
+             });
+     }
+ 
++    /// <summary>Writes the metrics of the application (the default registry), then those of the latest health report.</summary>
++    private protected async Task ExportAsync(Stream stream, CancellationToken cancellationToken)
++    {
++        await global::Prometheus.Metrics.DefaultRegistry.CollectAndExportAsTextAsync(stream, cancellationToken).ConfigureAwait(false);
++        await Registry.CollectAndExportAsTextAsync(stream, cancellationToken).ConfigureAwait(false);
++    }
++
+     protected void WriteMetricsFromHealthReport(HealthReport report)
+     {
++        foreach (var labels in _healthChecksResult.GetAllLabelValues().Where(labels => !report.Entries.ContainsKey(labels[0])).ToList())
++        {
++            _healthChecksResult.RemoveLabelled(labels);
++            _healthChecksDuration.RemoveLabelled(labels);
++        }
++
+         foreach (var reportEntry in report.Entries)
+         {
+             _healthChecksResult.Labels(reportEntry.Key).
+diff --git a/src/HealthChecks.Prometheus.Metrics/PrometheusResponseWriter.cs b/src/HealthChecks.Prometheus.Metrics/PrometheusResponseWriter.cs
+index 7e61407..7d0a17d 100644
+--- a/src/HealthChecks.Prometheus.Metrics/PrometheusResponseWriter.cs
++++ b/src/HealthChecks.Prometheus.Metrics/PrometheusResponseWriter.cs
+@@ -13,6 +13,6 @@ public sealed class PrometheusResponseWriter : LivenessPrometheusMetrics
+         instance.WriteMetricsFromHealthReport(report);
+ 
+         context.Response.ContentType = CONTENT_TYPE;
+-        await instance.Registry.CollectAndExportAsTextAsync(context.Response.Body, context.RequestAborted).ConfigureAwait(false);
++        await instance.ExportAsync(context.Response.Body, context.RequestAborted).ConfigureAwait(false);
+     }
+ }

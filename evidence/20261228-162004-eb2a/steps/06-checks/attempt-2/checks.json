@@ -1,0 +1,958 @@
+{
+  "schema": 1,
+  "stack": "dotnet",
+  "baseCommit": "3b6abbd374a5d7bc8d209ff48bc38df947266054",
+  "headCommit": "74c3f5c3bad7e9af8c0e3a0dea1b1309fcdc2a51",
+  "state": "passed",
+  "outcome": "all checks passed (2 of 3 affected projects checked to the end)",
+  "changedFiles": [
+    "src/HealthChecks.Network/SslHealthCheck.cs",
+    "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs"
+  ],
+  "affectedProjects": [
+    "src/HealthChecks.Network/HealthChecks.Network.csproj",
+    "test/FunctionalTests/FunctionalTests.csproj",
+    "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj"
+  ],
+  "baselineUsed": true,
+  "warnings": [],
+  "audit": {
+    "state": "measured",
+    "found": [
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-q939-rpr3-3284",
+        "severity": "High",
+        "transitive": false,
+        "id": "GHSA-q939-rpr3-3284"
+      },
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+        "severity": "High",
+        "transitive": false,
+        "id": "GHSA-mggc-4xg6-vcxf"
+      },
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-q939-rpr3-3284",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-q939-rpr3-3284"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-mggc-4xg6-vcxf"
+      }
+    ],
+    "new": [],
+    "fixed": [],
+    "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new"
+  },
+  "coverage": {
+    "state": "measured",
+    "lines": 7,
+    "covered": 7,
+    "percent": 100,
+    "files": [
+      {
+        "path": "src/HealthChecks.Network/SslHealthCheck.cs",
+        "lines": 7,
+        "covered": 7,
+        "uncovered": []
+      }
+    ],
+    "noData": [],
+    "evidence": [
+      "checks/09-test/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.1.cobertura.xml"
+    ],
+    "unmeasured": [],
+    "summary": "changed-line coverage 7 of 7 (100%)"
+  },
+  "proof": {
+    "state": "proved",
+    "tests": [
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net8.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net8.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _reportLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net8.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net8.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net9.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net9.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _reportLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net9.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net9.0]",
+        "message": "Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)"
+      }
+    ],
+    "needTheChange": [],
+    "compared": 87,
+    "summary": "proved: 8 tests fail without the change and pass with it"
+  },
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "`CheckHealthAsync` runs against a silent server, and the caller cancels the token after the server accepted the connecti…",
+      "state": "proved",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net8.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net9.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    },
+    {
+      "id": "AC-2",
+      "text": "The handshake with a silent server (as in AC-1) is canceled, and the registration has `failureStatus: HealthStatus.Degra…",
+      "state": "proved",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net8.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net9.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    },
+    {
+      "id": "AC-3",
+      "text": "A check is registered with `AddSslHealthCheck`, a silent server (as in AC-1) as its only host, and `timeout: TimeSpan.Fr…",
+      "state": "proved",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net8.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net9.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    },
+    {
+      "id": "AC-4",
+      "text": "`WithCheckAllHosts()` is set, two silent servers (as in AC-1) are configured, and the caller cancels the token during th…",
+      "state": "proved",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net8.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net9.0]",
+          "outcome": "Passed",
+          "proves": true,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    },
+    {
+      "id": "AC-5",
+      "text": "The token is not canceled, and the server on `127.0.0.1` closes the connection immediately after it accepts it",
+      "state": "tested",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC5_report_certificate_not_present_when_server_closes_connection [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC5_report_certificate_not_present_when_server_closes_connection [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    },
+    {
+      "id": "AC-6",
+      "text": "The token is not canceled, and the server on `127.0.0.1` does the TLS handshake with a self-signed certificate that is n…",
+      "state": "tested",
+      "tests": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC6_report_certificate_not_valid_when_certificate_is_self_signed [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "id",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "test": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC6_report_certificate_not_valid_when_certificate_is_self_signed [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "id",
+          "noBuild": false
+        }
+      ]
+    }
+  ],
+  "holdout": {
+    "state": "passed",
+    "summary": "24 of 24 hidden tests pass",
+    "criteria": [
+      {
+        "id": "AC-1",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "id": "AC-2",
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "id": "AC-3",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "id": "AC-4",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "id": "AC-5",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "id": "AC-6",
+        "passed": 6,
+        "failed": 0
+      }
+    ],
+    "evidenceHash": "sha256:635f629de9d94350adfeb4282f800d0ca33ae5068e9f33aa6a21e20a6b3d4f52"
+  },
+  "checks": [
+    {
+      "name": "conformance",
+      "state": "passed",
+      "summary": "66 test projects follow the test policy",
+      "durationMs": 151,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "guard",
+      "state": "passed",
+      "summary": "no change weakens the checks (2 files read)",
+      "durationMs": 97,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "restore",
+      "state": "passed",
+      "summary": "2 passed, 1 broken at base",
+      "durationMs": 29450,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/FunctionalTests/FunctionalTests.csproj",
+          "state": "broken_at_base",
+          "exitCode": 1,
+          "detail": "fails on the base commit too; not checked further",
+          "log": "checks/03-restore/test_FunctionalTests_FunctionalTests.log",
+          "baseLog": "checks/03-restore/test_FunctionalTests_FunctionalTests.base.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "NU1504",
+          "message": "Warning As Error: Duplicate 'PackageReference' items found. Remove the duplicate items or use the Update functionality to ensure a consistent restore behavior. The duplicate 'PackageReference' items are: Microsoft.AspNetCore.TestHost , Microsoft.AspNetCore.TestHost ; Microsoft.Extensions.Configuration.Json , Microsoft.Extensions.Configuration.Json ; NSubstitute , NSubstitute ; Microsoft.NET.Test.Sdk , Microsoft.NET.Test.Sdk ; xunit , xunit ; xunit.runner.visualstudio , xunit.runner.visualstudio .",
+          "file": "test/FunctionalTests/FunctionalTests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "state": "passed",
+      "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new",
+      "durationMs": 50410,
+      "projects": [],
+      "findings": [
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0: High vulnerability GHSA-q939-rpr3-3284, https://github.com/advisories/GHSA-q939-rpr3-3284",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0: High vulnerability GHSA-mggc-4xg6-vcxf, https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0 (transitive): High vulnerability GHSA-q939-rpr3-3284, https://github.com/advisories/GHSA-q939-rpr3-3284",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0 (transitive): High vulnerability GHSA-mggc-4xg6-vcxf, https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "format",
+      "state": "passed",
+      "summary": "0 problems on changed lines in 2 files",
+      "durationMs": 30192,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "secrets",
+      "state": "passed",
+      "summary": "0 possible secrets in 3b6abbd..74c3f5c",
+      "durationMs": 748,
+      "projects": [],
+      "findings": [],
+      "log": "checks/06-secrets/gitleaks.log"
+    },
+    {
+      "name": "build",
+      "state": "passed",
+      "summary": "2 passed",
+      "durationMs": 18428,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "analyzers",
+      "state": "passed",
+      "summary": "0 failing findings and 6 reported on changed lines in 2 projects (NetAnalyzers and Sonar), 61 on other lines (ignored)",
+      "durationMs": 23402,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/08-analyzers/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/08-analyzers/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "CA1822",
+          "message": "Member 'GetSslCertificateAsync' does not access instance data and can be marked as static [Performance] (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822) (reported; it does not fail the checks)",
+          "file": "src/HealthChecks.Network/SslHealthCheck.cs",
+          "line": 74,
+          "isNew": false
+        },
+        {
+          "rule": "S2325",
+          "message": "Make 'GetSslCertificateAsync' a static method. [Minor Code Smell] (reported; it does not fail the checks)",
+          "file": "src/HealthChecks.Network/SslHealthCheck.cs",
+          "line": 74,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 31,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 44,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 95,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 232,
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "state": "passed",
+      "summary": "87 passed, 54 failed before the change too, 0 new failures in 1 test projects; changed-line coverage 7 of 7 (100%)",
+      "durationMs": 22954,
+      "projects": [
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 1,
+          "detail": "87 passed, 54 failed before the change too, 0 new failures",
+          "log": "checks/09-test/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log",
+          "baseLog": "checks/09-test/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.base.log",
+          "results": "trx-logger"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ping_healthcheck_should.be_healthy_when_all_hosts_reply_to_ping [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_performs_login_using_starttls_handshake [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_ssl [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.be_healthy_when_connection_is_successful [net8.0]: Shouldly.ShouldAssertException : response.StatusCode",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_tls [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connection_and_login_with_valid_account_using_tls_port_and_mode_auto [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_with_one_valid_authorization [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_when_connection_to_sftp_is_successful_using_private_key [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_performs_login_and_folder_check_using_starttls_handshake [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_port_without_login [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_connection_type_auto [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_connects_to_starttls_port [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net8.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net8.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_should.be_healthy_if_ssl_is_valid [net8.0]: Shouldly.ShouldAssertException : response.StatusCode",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_and_login_with_correct_account [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.tcp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net8.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_with_valid_authorization_and_file_creation_enabled [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_healthcheck_should.be_healthy_when_configured_hosts_dns_resolution_matches [net8.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_when_connection_to_sftp_is_successful_using_password_authentication [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connection_and_login_with_valid_account_using_ssl_port_and_mode_auto [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net8.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_with_a_correct_account_checking_an_existing_folder [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net8.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.be_healthy_when_connection_is_successful_and_file_is_created [net8.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_resolve_host_count_should.be_healthy_when_the_configured_number_of_resolved_addresses_is_within_the_threshold [net8.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_resolve_host_count_should.be_unhealthy_when_the_configured_number_of_resolved_is_out_of_range [net8.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net9.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connection_and_login_with_valid_account_using_tls_port_and_mode_auto [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_ssl [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_with_a_correct_account_checking_an_existing_folder [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_port_without_login [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_resolve_host_count_should.be_unhealthy_when_the_configured_number_of_resolved_is_out_of_range [net9.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_healthcheck_should.be_healthy_when_configured_hosts_dns_resolution_matches [net9.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_performs_login_using_starttls_handshake [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_when_connection_to_sftp_is_successful_using_password_authentication [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net9.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_tls [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.tcp_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net9.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_with_one_valid_authorization [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connecting_using_connection_type_auto [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_connects_to_starttls_port [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_when_connection_to_sftp_is_successful_using_private_key [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.be_healthy_when_connection_is_successful_and_file_is_created [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_connecting_to_imap_ssl_and_login_with_correct_account [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.be_healthy_when_imap_performs_login_and_folder_check_using_starttls_handshake [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_should.be_healthy_if_ssl_is_valid [net9.0]: Shouldly.ShouldAssertException : response.StatusCode",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net9.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.imap_healthcheck_should.respect_configured_timeout_and_throw_operation_cancelled_exception [net9.0]: Shouldly.ShouldAssertException : result.Exception",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.dns_resolve_host_count_should.be_healthy_when_the_configured_number_of_resolved_addresses_is_within_the_threshold [net9.0]: System.Net.Sockets.SocketException : Resource temporarily unavailable",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ftp_healthcheck_should.be_healthy_when_connection_is_successful [net9.0]: Shouldly.ShouldAssertException : response.StatusCode",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.ping_healthcheck_should.be_healthy_when_all_hosts_reply_to_ping [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.smtp_healthcheck_should.be_healthy_when_connection_and_login_with_valid_account_using_ssl_port_and_mode_auto [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.Network.Tests.Functional.sftp_healthcheck_should.be_healthy_with_valid_authorization_and_file_creation_enabled [net9.0]: System.Net.Http.HttpRequestException : Response status code does not indicate success: 503 (Service Unavailable).",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "kept",
+      "state": "passed",
+      "summary": "the test writer's 0 locked files are unchanged, 1 of the 1 files that the human allowed changed, and its 8 red tests pass",
+      "durationMs": 42,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "holdout",
+      "state": "passed",
+      "summary": "24 of 24 hidden tests pass",
+      "durationMs": 28361,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "proof",
+      "state": "passed",
+      "summary": "proved: 8 tests fail without the change and pass with it",
+      "durationMs": 46537,
+      "projects": [],
+      "findings": [
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net8.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net8.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _reportLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net8.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net8.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC2_return_failure_status_and_cancellation_exception_when_handshake_is_canceled [net9.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC3_respect_registration_timeout_during_handshake [net9.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _reportLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC1_complete_when_token_is_canceled_during_handshake [net9.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "proof",
+          "message": "HealthChecks.Network.Tests.Functional.ssl_healthcheck_handshake_should.AC4_not_connect_to_next_host_when_handshake_is_canceled [net9.0] fails without the change: Shouldly.ShouldAssertException : await CompletesWithinAsync(check, _cancellationLimit)",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    }
+  ]
+}

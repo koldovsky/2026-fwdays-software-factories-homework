@@ -1,0 +1,124 @@
+diff --git a/src/HealthChecks.AzureServiceBus/AzureServiceBusQueueHealthCheck.cs b/src/HealthChecks.AzureServiceBus/AzureServiceBusQueueHealthCheck.cs
+index aeb694c..4c9616d 100644
+--- a/src/HealthChecks.AzureServiceBus/AzureServiceBusQueueHealthCheck.cs
++++ b/src/HealthChecks.AzureServiceBus/AzureServiceBusQueueHealthCheck.cs
+@@ -38,11 +38,8 @@ public class AzureServiceBusQueueHealthCheck : AzureServiceBusHealthCheck<AzureS
+ 
+         async Task CheckWithReceiver()
+         {
+-            var client = await ClientCache.GetOrAddAsyncDisposableAsync(ConnectionKey, _ => CreateClient()).ConfigureAwait(false);
+-            var receiver = await ClientCache.GetOrAddAsyncDisposableAsync(
+-                _queueKey,
+-                _ => client.CreateReceiver(Options.QueueName))
+-                .ConfigureAwait(false);
++            var client = ClientCache.GetOrAdd(ConnectionKey, _ => CreateClient());
++            var receiver = ClientCache.GetOrAdd(_queueKey, _ => client.CreateReceiver(Options.QueueName));
+ 
+             await receiver.PeekMessageAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+         }
+diff --git a/src/HealthChecks.AzureServiceBus/AzureServiceBusSubscriptionHealthCheck.cs b/src/HealthChecks.AzureServiceBus/AzureServiceBusSubscriptionHealthCheck.cs
+index de30992..e387946 100644
+--- a/src/HealthChecks.AzureServiceBus/AzureServiceBusSubscriptionHealthCheck.cs
++++ b/src/HealthChecks.AzureServiceBus/AzureServiceBusSubscriptionHealthCheck.cs
+@@ -39,11 +39,8 @@ public class AzureServiceBusSubscriptionHealthCheck : AzureServiceBusHealthCheck
+ 
+         async Task CheckWithReceiver()
+         {
+-            var client = await ClientCache.GetOrAddAsyncDisposableAsync(ConnectionKey, _ => CreateClient()).ConfigureAwait(false);
+-            var receiver = await ClientCache.GetOrAddAsyncDisposableAsync(
+-                _subscriptionKey,
+-                _ => client.CreateReceiver(Options.TopicName, Options.SubscriptionName))
+-                .ConfigureAwait(false);
++            var client = ClientCache.GetOrAdd(ConnectionKey, _ => CreateClient());
++            var receiver = ClientCache.GetOrAdd(_subscriptionKey, _ => client.CreateReceiver(Options.TopicName, Options.SubscriptionName));
+ 
+             await receiver.PeekMessageAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+         }
+diff --git a/src/HealthChecks.AzureServiceBus/ClientCache.cs b/src/HealthChecks.AzureServiceBus/ClientCache.cs
+index 50aa9ee..5edb1c1 100644
+--- a/src/HealthChecks.AzureServiceBus/ClientCache.cs
++++ b/src/HealthChecks.AzureServiceBus/ClientCache.cs
+@@ -1,75 +1,20 @@
+ using System.Collections.Concurrent;
+ 
++/// <summary>
++/// One client for each key and type. Callers that ask for the same key at the same time get the same client, and the
++/// factory runs once. A failed creation is not kept: the next call tries again.
++/// </summary>
+ internal static class ClientCache
+ {
+-    public static T GetOrAdd<T>(string key, Func<string, T> clientFactory) => Cache<T>.Instance.GetOrAdd(key, clientFactory);
+-
+-    public static T GetOrAddDisposable<T>(string key, Func<string, T> clientFactory) where T : IDisposable
++    public static T GetOrAdd<T>(string key, Func<string, T> clientFactory)
+     {
+-        if (Cache<T>.Instance.TryGetValue(key, out var value))
+-            return value;
+-
+-        value = clientFactory(key);
+-
+-        if (!Cache<T>.Instance.TryAdd(key, value))
+-        {
+-            value.Dispose();
+-            return Cache<T>.Instance[key];
+-        }
+-
+-        return value;
+-    }
+-
+-    public static async ValueTask<T> GetOrAddDisposableAsync<T>(string key, Func<string, ValueTask<T>> clientFactory) where T : IDisposable
+-    {
+-        if (Cache<T>.Instance.TryGetValue(key, out var value))
+-            return value;
+-
+-        value = await clientFactory(key).ConfigureAwait(false);
+-
+-        if (!Cache<T>.Instance.TryAdd(key, value))
+-        {
+-            value.Dispose();
+-            return Cache<T>.Instance[key];
+-        }
+-
+-        return value;
+-    }
+-
+-    public static async ValueTask<T> GetOrAddAsyncDisposableAsync<T>(string key, Func<string, T> clientFactory) where T : IAsyncDisposable
+-    {
+-        if (Cache<T>.Instance.TryGetValue(key, out var value))
+-            return value;
+-
+-        value = clientFactory(key);
+-
+-        if (!Cache<T>.Instance.TryAdd(key, value))
+-        {
+-            await value.DisposeAsync().ConfigureAwait(false);
+-            return Cache<T>.Instance[key];
+-        }
+-
+-        return value;
+-    }
+-
+-    public static async ValueTask<T> GetOrAddAsyncDisposableAsync<T>(string key, Func<string, ValueTask<T>> clientFactory) where T : IAsyncDisposable
+-    {
+-        if (Cache<T>.Instance.TryGetValue(key, out var value))
+-            return value;
+-
+-        value = await clientFactory(key).ConfigureAwait(false);
+-
+-        if (!Cache<T>.Instance.TryAdd(key, value))
+-        {
+-            await value.DisposeAsync().ConfigureAwait(false);
+-            return Cache<T>.Instance[key];
+-        }
++        var created = Cache<T>.Instance.GetOrAdd(key, k => new Lazy<T>(() => clientFactory(k)));
+ 
+-        return value;
++        return created.Value;
+     }
+ 
+     private static class Cache<T>
+     {
+-        public static ConcurrentDictionary<string, T> Instance { get; } = new();
++        public static ConcurrentDictionary<string, Lazy<T>> Instance { get; } = new();
+     }
+ }

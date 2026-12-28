@@ -1,0 +1,19 @@
+{
+  "stage": "spec",
+  "level": "high",
+  "rulesHash": "sha256:9df1c393c60968ee05d79af0c78efee5d6ed83a73219292bf0a8604998bc01f3",
+  "matches": [
+    {
+      "rule": "security",
+      "level": "high",
+      "what": "Authentication, authorization, cryptography, certificates or TLS",
+      "evidence": [
+        "the spec says \"…parameter, and it calls 'ssl.AuthenticateAsClientAsync(host)' without…\"",
+        "the spec says \"…d handshake would look like a certificate that is not valid.  ## Scope…\"",
+        "the spec says \"…, 'Description' equal to 'Ssl certificate not present or not valid for…\""
+      ],
+      "count": 10
+    }
+  ],
+  "summary": "high: security"
+}
