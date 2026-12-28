@@ -1,0 +1,16 @@
+[
+  {
+    "id": "all-connected",
+    "requirement": "R1",
+    "description": "two requirements, two tests",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "missing-test",
+    "requirement": "R2",
+    "description": "second requirement has no test",
+    "status": "passed",
+    "problems": []
+  }
+]

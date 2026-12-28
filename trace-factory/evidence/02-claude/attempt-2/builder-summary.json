@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "exitCode": 1,
+  "durationMs": 617,
+  "toolCalls": [],
+  "model": "claude-sonnet-5-6",
+  "claudeCode": "2.1.358",
+  "tools": [
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+  ],
+  "mcpServers": [],
+  "costUSD": 0,
+  "finalMessage": "Not logged in · Please run /login"
+}

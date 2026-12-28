@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "05-claude-v2",
+  "policyDigest": "fff1f81d66194df1b413b8e8e8070de485a310cecbd29f00fbb2f517fb468bcf",
+  "candidateDir": "<project>/candidates/agent",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": null,
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-28T15:55:40.347Z",
+      "state": "created",
+      "details": {
+        "taskId": "TRACE-01",
+        "profile": "software-change",
+        "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc"
+      },
+      "previous": null,
+      "digest": "be66ceabd237d864fa910ed034e77fb2226478ecb1275dff05fd11bdf88f4e79"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-28T15:55:40.352Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "be66ceabd237d864fa910ed034e77fb2226478ecb1275dff05fd11bdf88f4e79",
+      "digest": "2fab4b1c9c6d3984be7cbcae2de3ba37527c5587fc8f9488688139b40cb1d8d4"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-28T15:55:40.359Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "7811880aa24489948d847072120e6bb694317d0b2e428bf1aa5b38e1e754ee49"
+      },
+      "previous": "2fab4b1c9c6d3984be7cbcae2de3ba37527c5587fc8f9488688139b40cb1d8d4",
+      "digest": "b56739264b9838f037f61326f9e4fc5a0bd13e9ce93dc04eb3decf4a3e557108"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-28T15:55:40.702Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1
+      },
+      "previous": "b56739264b9838f037f61326f9e4fc5a0bd13e9ce93dc04eb3decf4a3e557108",
+      "digest": "0a56d47600152848f134bc39a4e7b6194d5192f71da91f49d3c7c634ea8fcc4c"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "7811880aa24489948d847072120e6bb694317d0b2e428bf1aa5b38e1e754ee49",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "b5578ed499fb82025d679dba36eab9bdaa0c6ede97d997c31927ef9f2c568a89",
+  "attemptManifest": {
+    "files": {
+      "evidence.json": "b5578ed499fb82025d679dba36eab9bdaa0c6ede97d997c31927ef9f2c568a89",
+      "hidden/details.json": "a72bbd8dfabd6a9e241a8b8de593def6fd3e4f7a1e4dcf352e296e81d537088d",
+      "hidden/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hidden/stdout.log": "59f0893c3e7cf0c36ddc58d3b22f00d1a837fd84f934456cf22bd4c08eace2f0",
+      "public/details.json": "7d450f5f7869566274e3da8b9cc49e1b8f3209965b30f24d54eb83e13e8c20fc",
+      "public/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public/stdout.log": "12c07871cd21de12264b9c2801792854cda41ed91e25c0f4dfd9c34589941ddd"
+    },
+    "digest": "d824d9d8ef06e52fdb3f3143a83d6a1518be5064b109ab4133d81f3a671b9eae"
+  }
+}

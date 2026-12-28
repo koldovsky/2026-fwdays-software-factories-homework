@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    "evaluators/evaluate.py": "a517b0875b3af339757c53212cee5bfad3b9f04aad409ff5a9df33cfee7cc181",
+    "profile.json": "726d140e6436cc7e5c98979886b935b7fac87876e63658474e74013f81b26811",
+    "task.json": "d649727ad9c6bf8251ba9bfc1c0e7e667e50f45bd8ed036e7009a2a6e2447090"
+  },
+  "digest": "93cf0fb93a078a385bdfa454dfc05666f59786725d5b54a9b642c3105e6f95b5"
+}

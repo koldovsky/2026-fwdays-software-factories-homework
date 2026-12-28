@@ -1,0 +1,116 @@
+[
+  {
+    "id": "h01",
+    "requirement": "R3",
+    "description": "mark is commented out",
+    "status": "failed",
+    "problems": [
+      "exit code 0, expected 1",
+      "printed OK for a broken project",
+      "no line starts with 'openspec/specs/note/spec.md:6: ' and contains 'FR-NOTE-02'",
+      "stdout: 'OK: 2 requirements, 1 marked tests\\n'",
+      "stderr: ''"
+    ]
+  },
+  {
+    "id": "h02",
+    "requirement": "R3",
+    "description": "mark is only inside a docstring",
+    "status": "failed",
+    "problems": [
+      "exit code 0, expected 1",
+      "printed OK for a broken project",
+      "no line starts with 'openspec/specs/note/spec.md:6: ' and contains 'FR-NOTE-02'",
+      "stdout: 'OK: 2 requirements, 1 marked tests\\n'",
+      "stderr: ''"
+    ]
+  },
+  {
+    "id": "h03",
+    "requirement": "R1",
+    "description": "one mark with two numbers, on an async test in a subfolder",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h04",
+    "requirement": "R1",
+    "description": "mark on a class with a test",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h05",
+    "requirement": "R4",
+    "description": "requirement has no number",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h06",
+    "requirement": "R4",
+    "description": "three wrong formats",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h07",
+    "requirement": "R4",
+    "description": "same number in two specs",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h08",
+    "requirement": "R5",
+    "description": "unknown number",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h09",
+    "requirement": "R5",
+    "description": "variable instead of text, and an empty mark",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h10",
+    "requirement": "R5",
+    "description": "mark on a helper function covers nothing",
+    "status": "failed",
+    "problems": [
+      "no line starts with 'openspec/specs/note/spec.md:3: ' and contains 'FR-NOTE-01'",
+      "stdout: 'tests/test_note.py:3: helper is not a test\\n'",
+      "stderr: ''"
+    ]
+  },
+  {
+    "id": "h11",
+    "requirement": "R6",
+    "description": "several different errors in one run",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h12",
+    "requirement": "R6",
+    "description": "no specs at all",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h13",
+    "requirement": "R6",
+    "description": "syntax error in a test file",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h14",
+    "requirement": "R7",
+    "description": "test file has a side effect when it is run",
+    "status": "passed",
+    "problems": []
+  }
+]

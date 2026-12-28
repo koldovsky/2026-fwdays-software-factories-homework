@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "id": "04-defect-v2",
+  "policyDigest": "fff1f81d66194df1b413b8e8e8070de485a310cecbd29f00fbb2f517fb468bcf",
+  "candidateDir": "<project>/candidates/defect",
+  "agent": "manual",
+  "executionSpec": {
+    "agent": "manual",
+    "model": null,
+    "executable": null,
+    "maxBudgetUsd": null,
+    "baseURL": null,
+    "serveDir": null,
+    "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7"
+  },
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "state": "failed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-28T15:55:39.642Z",
+      "state": "created",
+      "details": {
+        "taskId": "TRACE-01",
+        "profile": "software-change",
+        "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc"
+      },
+      "previous": null,
+      "digest": "d26870b1311c11f0761f78a351a5354605646117bf63f6b733236d0e94f224d3"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-28T15:55:39.647Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "manual"
+      },
+      "previous": "d26870b1311c11f0761f78a351a5354605646117bf63f6b733236d0e94f224d3",
+      "digest": "e4c6204a374da5ebce80684be462372728279e6e441fd51dfad89b5c6eac2851"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-28T15:55:39.654Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "d4eef486c602b9c800793863ae7b1ec309bd906b6cd8a5d32996c618236c6542"
+      },
+      "previous": "e4c6204a374da5ebce80684be462372728279e6e441fd51dfad89b5c6eac2851",
+      "digest": "acbe1a4b8fefd6ee5a6d09dd8e644077ab921314ad8d300195e87e4edb58c3b8"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-28T15:55:40.041Z",
+      "state": "attempt-failed",
+      "details": {
+        "attempt": 1,
+        "failedChecks": [
+          "hidden"
+        ]
+      },
+      "previous": "acbe1a4b8fefd6ee5a6d09dd8e644077ab921314ad8d300195e87e4edb58c3b8",
+      "digest": "14dcbdfc9c019d457e9f76c05afd358684578a0fa35502c32e9df89eff828fdc"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-28T15:55:40.046Z",
+      "state": "failed",
+      "details": {
+        "reason": "No accepted candidate within the attempt budget"
+      },
+      "previous": "14dcbdfc9c019d457e9f76c05afd358684578a0fa35502c32e9df89eff828fdc",
+      "digest": "7367234da4f5ba06691422b1f714efc3e23dbfd919202f2a3dbc060579591fe3"
+    }
+  ],
+  "releaseAuthorized": false,
+  "candidateDigest": "d4eef486c602b9c800793863ae7b1ec309bd906b6cd8a5d32996c618236c6542",
+  "evidencePath": "attempt-1/evidence.json",
+  "evidenceDigest": "9c97da3c3fb93a474931eaee0099c3b7746476eb0112349b28cd8e89d4536051",
+  "attemptManifest": {
+    "files": {
+      "evidence.json": "9c97da3c3fb93a474931eaee0099c3b7746476eb0112349b28cd8e89d4536051",
+      "hidden/details.json": "893a4f170d7fd2fb27dae58d2f9060e712bb3d61904f640949d826d999222acc",
+      "hidden/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hidden/stdout.log": "bb260f44193ac5c1b008583b9fc9824dcf68373c7e44a69fa9319e3d492d2430",
+      "public/details.json": "7d450f5f7869566274e3da8b9cc49e1b8f3209965b30f24d54eb83e13e8c20fc",
+      "public/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public/stdout.log": "12c07871cd21de12264b9c2801792854cda41ed91e25c0f4dfd9c34589941ddd"
+    },
+    "digest": "d3ff7b14dae3f506910006eec2d10e4c3072eed57913f129643114150ff209ae"
+  }
+}

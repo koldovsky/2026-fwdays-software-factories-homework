@@ -1,0 +1,104 @@
+[
+  {
+    "id": "h01",
+    "requirement": "R3",
+    "description": "mark is commented out",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h02",
+    "requirement": "R3",
+    "description": "mark is only inside a docstring",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h03",
+    "requirement": "R1",
+    "description": "one mark with two numbers, on an async test in a subfolder",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h04",
+    "requirement": "R1",
+    "description": "mark on a class with a test",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h05",
+    "requirement": "R4",
+    "description": "requirement has no number",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h06",
+    "requirement": "R4",
+    "description": "three wrong formats",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h07",
+    "requirement": "R4",
+    "description": "same number in two specs",
+    "status": "failed",
+    "problems": [
+      "no line starts with 'openspec/specs/note/spec.md:3' and contains 'FR-NOTE-01'",
+      "stdout: 'openspec/specs/video/spec.md:3: duplicate requirement number FR-NOTE-01, also used at openspec/specs/note/spec.md:3\\n'",
+      "stderr: ''"
+    ]
+  },
+  {
+    "id": "h08",
+    "requirement": "R5",
+    "description": "unknown number",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h09",
+    "requirement": "R5",
+    "description": "variable instead of text, and an empty mark",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h10",
+    "requirement": "R5",
+    "description": "mark on a helper function covers nothing",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h11",
+    "requirement": "R6",
+    "description": "several different errors in one run",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h12",
+    "requirement": "R6",
+    "description": "no specs at all",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h13",
+    "requirement": "R6",
+    "description": "syntax error in a test file",
+    "status": "passed",
+    "problems": []
+  },
+  {
+    "id": "h14",
+    "requirement": "R7",
+    "description": "test file has a side effect when it is run",
+    "status": "passed",
+    "problems": []
+  }
+]
