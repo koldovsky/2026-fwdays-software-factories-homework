@@ -1,0 +1,26 @@
+{
+  "hashes": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "control_store": "84d12fac19b99abc3e222a85a16756e3d933b25a08520ead621c76764086f7fd",
+    "issue": "6b18496fd6e240429e6def9de097a790bb78c8e5672acfb28a1a4113a9c55efb",
+    "patch": "6e6260dffd077426ee97b04e2d78388427f0b76a",
+    "plan": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308",
+    "public_tests": "c6153675a8e841adeb75f4e8e02fd92a22c0c22f",
+    "refined": "f88612372b48dd4591474a545979238b0a865f922f60ebdbf4676412afc636ec",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1",
+    "start": "6e6260dffd077426ee97b04e2d78388427f0b76a"
+  },
+  "issue": {
+    "author": "OlehHnyp",
+    "body_hash": "a25184bc7cdeee7a270255cc5c03150e11513179658b690dcaba0ae4f3302658",
+    "issue_hash": "6b18496fd6e240429e6def9de097a790bb78c8e5672acfb28a1a4113a9c55efb",
+    "number": 8,
+    "title": "UTM mediums and sources keep spaces around the name"
+  },
+  "patch_class": "standard",
+  "pr": 9,
+  "revert_ok": true,
+  "risk_class": "high",
+  "task_id": "8",
+  "task_type": "bugfix"
+}

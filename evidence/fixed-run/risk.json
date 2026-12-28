@@ -1,0 +1,9 @@
+{
+  "risk_class": "high",
+  "role_class": "high",
+  "role_reasons": [
+    "Overrides create and write in utm, a module many others depend on, and changes the duplicate-name counter behaviour and error handling that other modules can notice."
+  ],
+  "rule_class": null,
+  "rule_reasons": []
+}

@@ -1,0 +1,11 @@
+{"actor": "controller", "run_id": "r002", "seq": 1, "task_id": "8", "time": "2026-12-28T09:21:37Z", "type": "run_started"}
+{"actor": "user", "data": {"trigger": "request_changes"}, "run_id": "r002", "seq": 2, "status": "PLANNED", "task_id": "8", "time": "2026-12-28T09:21:37Z", "type": "state_changed"}
+{"actor": "controller", "data": {"run": "r001"}, "run_id": "r002", "seq": 3, "task_id": "8", "time": "2026-12-28T09:21:39Z", "type": "run_removed"}
+{"actor": "planner", "run_id": "r002", "seq": 4, "stage": "plan", "task_id": "8", "time": "2026-12-28T09:21:39Z", "type": "component_started"}
+{"actor": "planner", "data": {"attempt": 1, "cache_read_tokens": 5441, "cache_write_tokens": 35316, "cost_usd": 0.2906042, "exit_code": 0, "input_tokens": 2, "seconds": 5.6}, "run_id": "r002", "seq": 5, "stage": "plan", "status": "FAIL", "task_id": "8", "time": "2026-12-28T09:21:57Z", "type": "component_finished"}
+{"actor": "controller", "data": {"reason": "review_conflicts_spec", "trigger": "plan_check_fail"}, "run_id": "r002", "seq": 6, "status": "PLANNED", "task_id": "8", "time": "2026-12-28T09:21:57Z", "type": "state_changed"}
+{"actor": "planner", "run_id": "r002", "seq": 7, "stage": "plan", "task_id": "8", "time": "2026-12-28T09:21:57Z", "type": "component_started"}
+{"actor": "planner", "data": {"attempt": 1, "cache_read_tokens": 5441, "cache_write_tokens": 35391, "cost_usd": 0.2942442, "exit_code": 0, "input_tokens": 2, "seconds": 6.6}, "run_id": "r002", "seq": 8, "stage": "plan", "status": "FAIL", "task_id": "8", "time": "2026-12-28T09:22:14Z", "type": "component_finished"}
+{"actor": "controller", "data": {"reason": "review_conflicts_spec", "trigger": "stage_fail"}, "run_id": "r002", "seq": 9, "status": "NEEDS_HUMAN", "task_id": "8", "time": "2026-12-28T09:22:14Z", "type": "state_changed"}
+{"actor": "controller", "key": "8:r002:notice:83767a694ccef6dd7605a04916670f9822ad70af91df8800b5938cd455b515c2", "run_id": "r002", "seq": 10, "task_id": "8", "time": "2026-12-28T09:22:14Z", "type": "intent"}
+{"actor": "controller", "data": {"comment": 8145596320, "ok": true}, "key": "8:r002:notice:83767a694ccef6dd7605a04916670f9822ad70af91df8800b5938cd455b515c2", "run_id": "r002", "seq": 11, "task_id": "8", "time": "2026-12-28T09:22:15Z", "type": "done"}

@@ -1,0 +1,36 @@
+{
+  "R-1": [
+    "utm:TestUtmNameStrip.test_medium_create_strips"
+  ],
+  "R-10": [
+    "utm:TestUtmNameStrip.test_clean_name_unchanged"
+  ],
+  "R-11": [
+    "utm:TestUtmNameStrip.test_tag_not_stripped"
+  ],
+  "R-2": [
+    "utm:TestUtmNameStrip.test_source_create_strips"
+  ],
+  "R-3": [
+    "utm:TestUtmNameStrip.test_medium_write_strips"
+  ],
+  "R-4": [
+    "utm:TestUtmNameStrip.test_source_write_strips"
+  ],
+  "R-5": [
+    "utm:TestUtmNameStrip.test_medium_create_blank"
+  ],
+  "R-6": [
+    "utm:TestUtmNameStrip.test_source_create_blank"
+  ],
+  "R-7": [
+    "utm:TestUtmNameStrip.test_medium_write_blank",
+    "utm:TestUtmNameStrip.test_source_write_blank"
+  ],
+  "R-8": [
+    "utm:TestUtmNameStrip.test_medium_strip_before_counter"
+  ],
+  "R-9": [
+    "utm:TestUtmNameStrip.test_source_strip_before_counter"
+  ]
+}

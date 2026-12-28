@@ -1,0 +1,12 @@
+{
+  "component": "evidence_complete",
+  "component_version": "0.1.0",
+  "inputs": {
+    "contract:evidence_complete": "89febd8c9a41ecbeb3ed27c9ba8367e6ac40341e6f9298b96a9497b072516a7b",
+    "patch": "6e6260dffd077426ee97b04e2d78388427f0b76a",
+    "plan": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/evidence_complete.json",
+  "verdict": "PASS"
+}

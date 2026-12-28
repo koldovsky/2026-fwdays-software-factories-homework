@@ -1,0 +1,10 @@
+{
+  "component": "risk_classifier",
+  "component_version": "0.1.0",
+  "inputs": {
+    "contract:risk_classifier": "a9c36c8b4aa74fa2e7fd77ae83e2f798d14dd7ee00b6582584186969cd7ddfbf",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/risk_classifier.json",
+  "verdict": "PASS"
+}

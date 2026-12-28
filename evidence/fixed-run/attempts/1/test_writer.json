@@ -1,0 +1,12 @@
+{
+  "component": "test_writer",
+  "component_version": "0.1.0",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:test_writer": "1d07f0bb492d6b8b63a0fb63ac8fc78e45da399521da631c732e6fd2965c69b8",
+    "rules": "34f05ad867b9a20e196bb02ff286f595bfcf9386613cd4e5ff533b8d81c0b5e8",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/test_writer.json",
+  "verdict": "PASS"
+}

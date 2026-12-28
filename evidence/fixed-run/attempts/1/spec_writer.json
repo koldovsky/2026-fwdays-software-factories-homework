@@ -1,0 +1,11 @@
+{
+  "component": "spec_writer",
+  "component_version": "0.1.0",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:spec_writer": "6911578e31d09a42aa2c302d9980166b84e051cdc60b598580b21bc5e444ecbf",
+    "refined": "f88612372b48dd4591474a545979238b0a865f922f60ebdbf4676412afc636ec"
+  },
+  "report": "attempts/1/spec_writer.json",
+  "verdict": "PASS"
+}

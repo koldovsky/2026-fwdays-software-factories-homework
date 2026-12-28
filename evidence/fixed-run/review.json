@@ -1,0 +1,46 @@
+{
+  "findings": [
+    {
+      "category": "entry_point",
+      "file": "addons/utm/models/utm_medium.py",
+      "line": 24,
+      "requirement": "R-1",
+      "severity": "minor",
+      "text": "Strip reads only vals; a name from context default_name or ir.default is added in _prepare_create_values after the override and saved unstripped (same for utm_source.py:20)."
+    },
+    {
+      "category": "test_gap",
+      "file": "addons/utm/tests/test_utm_name_strip.py",
+      "line": 71,
+      "requirement": "R-10",
+      "severity": "minor",
+      "text": "No tests for copy, batch create of names that collide once stripped, R-10 on Source, R-11 on Campaign/Stage, or the second-call duplicate case."
+    },
+    {
+      "category": "risky_pattern",
+      "file": "addons/utm/models/utm_medium.py",
+      "line": 34,
+      "requirement": "R-3",
+      "severity": "minor",
+      "text": "write rewrites the caller's vals dict in place (also utm_source.py:30)."
+    },
+    {
+      "category": "requirement_missing",
+      "file": "addons/utm/models/utm_mixin.py",
+      "line": 124,
+      "requirement": "R-5",
+      "severity": "minor",
+      "text": "Pre-existing: _find_or_create_record with an all-space name raises UnboundLocalError instead of reaching the new UserError."
+    }
+  ],
+  "lessons": [
+    "Run a create-time normalisation in _prepare_create_values or also handle default_<field>, or context defaults bypass it.",
+    "Each edge case the spec lists (copy, second call, batch) gets its own test."
+  ],
+  "untested_risks": [
+    "with_context(default_name=' X ').create({}) on utm.medium/utm.source saves the name unstripped.",
+    "Batch create of [' A ', 'A '] relies on _get_unique_names giving 'A', 'A [2]'; no test.",
+    "copy() of a record whose stored name has spaces is not tested.",
+    "Overrides of utm.medium/utm.source create/write in other or enterprise modules that set name after super() would bypass the strip."
+  ]
+}

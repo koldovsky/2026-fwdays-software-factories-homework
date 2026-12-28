@@ -1,0 +1,13 @@
+{
+  "component": "plan_check",
+  "component_version": "0.1.0",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:plan_check": "0bbaca4031afd3b514b28a45a4c2eba85aaedb4a93cb1ec7e23c63db73360a26",
+    "plan": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308",
+    "rules": "34f05ad867b9a20e196bb02ff286f595bfcf9386613cd4e5ff533b8d81c0b5e8",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/plan_check.json",
+  "verdict": "PASS"
+}

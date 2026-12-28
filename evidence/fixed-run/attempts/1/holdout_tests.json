@@ -1,0 +1,13 @@
+{
+  "component": "holdout_tests",
+  "component_version": "0.1.0",
+  "inputs": {
+    "contract:holdout_tests": "d738a1e6f9ebc7fbd2b8b4224f90b3457bfb5d1f31c1e29687d1433ad58754ed",
+    "control_store": "84d12fac19b99abc3e222a85a16756e3d933b25a08520ead621c76764086f7fd",
+    "patch": "6e6260dffd077426ee97b04e2d78388427f0b76a",
+    "plan": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/holdout_tests.json",
+  "verdict": "PASS"
+}

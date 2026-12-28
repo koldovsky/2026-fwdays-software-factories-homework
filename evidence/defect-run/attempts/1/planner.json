@@ -1,0 +1,13 @@
+{
+  "component": "planner",
+  "component_version": "0.1.0",
+  "error_class": "review_conflicts_spec",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:planner": "5988925c87345509cbea6472dc440ac73b94bb991f4d506a3b80f6085ec658a7",
+    "rules": "34f05ad867b9a20e196bb02ff286f595bfcf9386613cd4e5ff533b8d81c0b5e8",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/planner.json",
+  "verdict": "FAIL"
+}

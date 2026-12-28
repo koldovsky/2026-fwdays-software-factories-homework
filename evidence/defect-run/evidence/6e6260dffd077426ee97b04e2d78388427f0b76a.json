@@ -1,0 +1,94 @@
+{
+  "approvals": [
+    {
+      "approver": "OlehHnyp",
+      "kind": "spec",
+      "target": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+    },
+    {
+      "approver": "OlehHnyp",
+      "kind": "plan",
+      "target": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308"
+    }
+  ],
+  "cost_usd": 1.7276,
+  "findings": [
+    "planner: R-2 conflicts with the review",
+    "planner: R-4 conflicts with the review",
+    "planner: R-6 conflicts with the review",
+    "planner: R-7 conflicts with the review",
+    "planner: R-9 conflicts with the review"
+  ],
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:evidence_complete": "89febd8c9a41ecbeb3ed27c9ba8367e6ac40341e6f9298b96a9497b072516a7b",
+    "contract:executor": "55e5bb19c5002b1a607622ebdd96be3ba702c05ad662c390eb981e41201703b5",
+    "contract:full_suite": "d15d80cb3b1845e4353fe8bed637bfd9e97243f6f1e337a647478198c904787e",
+    "contract:holdout_tests": "d738a1e6f9ebc7fbd2b8b4224f90b3457bfb5d1f31c1e29687d1433ad58754ed",
+    "contract:holdout_writer": "578615165f2801a6f565052d9f499cc4e95fcb63c3cce7ec981197a93ff89e3b",
+    "contract:manifest_check": "979db7248df549e84046eccf74aebfb5c8fc5eed1d4ddbb73755b0a5d0886115",
+    "contract:module_graph": "bdd1f14a50c5eec2bc5db4578dd7975092afb0d5558b8b01acb45b0190d3bf94",
+    "contract:mutation_check": "e9a695aa7ecc9b25e25adb9999dc8936b3ec4f0f8195ad7417e4640a91df1027",
+    "contract:odoo_install": "ac62a9cb170fa1060c2b746291c1ae3f910ea6cb490750a9be07945ae652075e",
+    "contract:patch_classifier": "006df7e68540f931553e7b870a3e1da65bccac7d68c385bfaaad55addfaaf99f",
+    "contract:plan_check": "0bbaca4031afd3b514b28a45a4c2eba85aaedb4a93cb1ec7e23c63db73360a26",
+    "contract:planner": "5988925c87345509cbea6472dc440ac73b94bb991f4d506a3b80f6085ec658a7",
+    "contract:public_tests": "9f730d517ae6ed8f8d5f4ddfaea06fc886c95ec6ea98958ca953c5839433cb27",
+    "contract:python_lint": "02ae86f38a7775a82b335e79f329bd811f0131bcdcb19dc6111dc818248d91c0",
+    "contract:red_green": "70e80af01e86ea2ada8754058f99b3e5d0f8fb4717ced7d04bf16e9a63851595",
+    "contract:refiner": "d0c1b669ddd72e25997c82b0ce6db8cda121d15634cb2161af430f3f46ab0320",
+    "contract:revert_check": "3105f2300dc25ef104938e95c3b9095a3890451acb10f4b524410d6dbff1d616",
+    "contract:reviewer": "48d5cef74459dac91bb3248c305e91919b3e904df15bc1fee500fcced9bea76d",
+    "contract:risk_classifier": "a9c36c8b4aa74fa2e7fd77ae83e2f798d14dd7ee00b6582584186969cd7ddfbf",
+    "contract:scope_guard": "2beaf68c6e4176eefc2acb279b82569de59f04233ff3d9e3812d7e9525e137fc",
+    "contract:security_csv_check": "7f89ba31fdbac8cf211ab2f43d3add84f98d5cdbb18aee910cbd7396bf6ab369",
+    "contract:spec_writer": "6911578e31d09a42aa2c302d9980166b84e051cdc60b598580b21bc5e444ecbf",
+    "contract:test_writer": "1d07f0bb492d6b8b63a0fb63ac8fc78e45da399521da631c732e6fd2965c69b8",
+    "contract:xml_check": "975f09bfe3a98e0d63e4a56e59fbdce6a1599e89bd7b21f0c2474093a5c2a0be",
+    "control_store": "84d12fac19b99abc3e222a85a16756e3d933b25a08520ead621c76764086f7fd",
+    "issue": "6b18496fd6e240429e6def9de097a790bb78c8e5672acfb28a1a4113a9c55efb",
+    "patch": "6e6260dffd077426ee97b04e2d78388427f0b76a",
+    "plan": "1b7352afd5cd7c0d25b207d3ac69148e4d0d11e2b197d22c1591d52611bd6308",
+    "public_tests": "c6153675a8e841adeb75f4e8e02fd92a22c0c22f",
+    "refined": "f88612372b48dd4591474a545979238b0a865f922f60ebdbf4676412afc636ec",
+    "rules": "34f05ad867b9a20e196bb02ff286f595bfcf9386613cd4e5ff533b8d81c0b5e8",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1",
+    "start": "6e6260dffd077426ee97b04e2d78388427f0b76a"
+  },
+  "outcome": "FAIL",
+  "patch_class": "standard",
+  "reason": "review_conflicts_spec",
+  "requirement_ids": [
+    "R-1",
+    "R-2",
+    "R-3",
+    "R-4",
+    "R-5",
+    "R-6",
+    "R-7",
+    "R-8",
+    "R-9",
+    "R-10",
+    "R-11"
+  ],
+  "revert_ok": true,
+  "risk_class": "high",
+  "run_id": "r002",
+  "sha": "6e6260dffd077426ee97b04e2d78388427f0b76a",
+  "task_id": "8",
+  "verdicts": [
+    {
+      "component": "planner",
+      "component_version": "0.1.0",
+      "error_class": "review_conflicts_spec",
+      "inputs": {
+        "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+        "contract:planner": "5988925c87345509cbea6472dc440ac73b94bb991f4d506a3b80f6085ec658a7",
+        "rules": "34f05ad867b9a20e196bb02ff286f595bfcf9386613cd4e5ff533b8d81c0b5e8",
+        "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+      },
+      "report": "attempts/1/planner.json",
+      "verdict": "FAIL"
+    }
+  ]
+}

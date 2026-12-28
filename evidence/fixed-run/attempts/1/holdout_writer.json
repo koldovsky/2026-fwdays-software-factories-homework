@@ -1,0 +1,11 @@
+{
+  "component": "holdout_writer",
+  "component_version": "0.1.0",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:holdout_writer": "578615165f2801a6f565052d9f499cc4e95fcb63c3cce7ec981197a93ff89e3b",
+    "spec": "fd9bfb3aa07cf96b497df5760b65fb0c74015cf907bfe5c450d0a5de4c4083b1"
+  },
+  "report": "attempts/1/holdout_writer.json",
+  "verdict": "PASS"
+}

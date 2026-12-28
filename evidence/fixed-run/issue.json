@@ -1,0 +1,12 @@
+{
+  "author": "OlehHnyp",
+  "body": "When I create a Medium or a Source with spaces at the start or end of the name, the spaces are saved too. They should be removed.",
+  "body_hash": "a25184bc7cdeee7a270255cc5c03150e11513179658b690dcaba0ae4f3302658",
+  "created_at": "2026-12-28T08:31:43Z",
+  "issue_hash": "6b18496fd6e240429e6def9de097a790bb78c8e5672acfb28a1a4113a9c55efb",
+  "labels": [],
+  "number": 8,
+  "title": "UTM mediums and sources keep spaces around the name",
+  "updated_at": "2026-12-28T08:31:43Z",
+  "url": "https://github.com/OlehHnyp/sfCc/issues/8"
+}

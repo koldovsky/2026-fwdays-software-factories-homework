@@ -1,0 +1,10 @@
+{
+  "component": "patch_classifier",
+  "component_version": "0.1.0",
+  "inputs": {
+    "contract:patch_classifier": "006df7e68540f931553e7b870a3e1da65bccac7d68c385bfaaad55addfaaf99f",
+    "patch": "6e6260dffd077426ee97b04e2d78388427f0b76a"
+  },
+  "report": "attempts/1/patch_classifier.json",
+  "verdict": "PASS"
+}

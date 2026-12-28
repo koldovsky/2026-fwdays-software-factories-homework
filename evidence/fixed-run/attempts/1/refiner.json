@@ -1,0 +1,11 @@
+{
+  "component": "refiner",
+  "component_version": "0.1.0",
+  "inputs": {
+    "base": "77d6df80c5a8416e775a35da9b00ea1acbaa75e5",
+    "contract:refiner": "d0c1b669ddd72e25997c82b0ce6db8cda121d15634cb2161af430f3f46ab0320",
+    "issue": "6b18496fd6e240429e6def9de097a790bb78c8e5672acfb28a1a4113a9c55efb"
+  },
+  "report": "attempts/1/refiner.json",
+  "verdict": "PASS"
+}
