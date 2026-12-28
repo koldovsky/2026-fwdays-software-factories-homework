@@ -1,0 +1,173 @@
+{
+  "id": "3a4b8832-cfb2-4aa4-8b5d-3e1a2ad870ef",
+  "started": "2026-12-28T13:10:05.383Z",
+  "task": "SNAKE-01",
+  "command": [
+    "review"
+  ],
+  "status": "ACCEPTED",
+  "reason": null,
+  "violated": [],
+  "checker_sha256": "c0340b43707174c3fae0fa3661c40087a4a87ad70a50258a9af381ac6c70089f",
+  "contract": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922"
+  },
+  "sets": {
+    "public": "04f2df93c98921d8277cc0809591f94d5f15431456cdcced4c6891d77e124a04",
+    "holdout": "50e0cd394be87cfbb6f05719a9039d232274a2dec8689268c74902597eade5a1"
+  },
+  "candidate_sha256": "97c13879b8ab879bb3bd638133003d927d4e85b4bd172450d215abd6cf95415d",
+  "stages": [
+    {
+      "name": "integrity",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "bounds",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "ids",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "purity",
+      "status": "passed",
+      "ms": 2
+    },
+    {
+      "name": "page",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "public",
+      "status": "passed",
+      "ms": 67
+    },
+    {
+      "name": "holdout",
+      "status": "passed",
+      "ms": 55
+    },
+    {
+      "name": "limits",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "agent",
+      "status": "passed",
+      "ms": 12438
+    },
+    {
+      "name": "reproduce",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "verdict",
+      "status": "passed",
+      "ms": 0
+    }
+  ],
+  "results": {
+    "SNAKE-01/R1": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R2": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 7,
+        "total": 7
+      }
+    },
+    "SNAKE-01/R3": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R4": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R5": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R6": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R7": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "reviewer_prompt_sha256": "8609c0644260a40324c9b0eb3c9218fd86fa634764720af8684a0f21ef9eec2c",
+  "agent": {
+    "role": "reviewer",
+    "model": "claude-sonnet-5-6",
+    "claude_version": "2.1.358 (Claude Code)",
+    "prompt_sha256": "a0ff842b12cd2ed0e27ac490bc1f1f14a9e457b639203115941cfbb022568ead",
+    "status": "ok",
+    "ms": 12417,
+    "cost_usd": 0.0565758
+  },
+  "review": {
+    "findings": [],
+    "notes": [
+      {
+        "requirement": "SNAKE-01/R8",
+        "text": "Межовий випадок, не явне порушення: обробник keydown у index.html відкидає стрілки, натиснуті разом з Ctrl, Alt або Meta (`if (event.altKey || event.ctrlKey || event.metaKey) return;`), тому такі натискання не потрапляють у `keys`. Якщо «усі натискання між кроками» охоплює й комбінації з модифікаторами, це відхилення. Якщо це системні скорочення браузера, поведінка прийнятна."
+      }
+    ]
+  },
+  "calibration": {
+    "run_id": "f2c14b8a-387c-4408-87db-ed67160a6b70",
+    "status": "CHECKS_PASSED"
+  }
+}
