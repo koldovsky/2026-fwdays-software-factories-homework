@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "requirement": "BOOK-01",
-  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "controlDigest": "5d36b739e4164f7330d01e86e7180ed70955278a7f3821e8cf3f9eafd32bfec9",
   "files": {
     "lib/check.mjs": "3e26867fa36626b078487caaa214362b07a6f91a5e417f31184e3ef935c9f879",
-    "lib/control.mjs": "6054872c81ff35019ecfec7c913e28533e97989dd23fccd80b2b013941a6e888",
+    "lib/control.mjs": "a78c1bec61d1e38aa9e2a1db6175f3dbec138caec265ca98dce4a2e2f58934cf",
     "lib/isolation.mjs": "97cab60d6d2b82ae50ea233790d7b35bbec1c95f3dcf5c425653b3550502a9cb",
-    "lib/json-cases.mjs": "a8327a68c969441ddbddabc0e9e0dd7f5269cd9a29deb4f821bd4fe3a7a75e70",
-    "pack/checker.mjs": "b7eeeaa466939925d3837fe3c1bf3bcc68e098459120dc81aa24649cd220d180",
+    "lib/json-cases.mjs": "f7ee982cdab00a7867188b520545b8b81d0b702185921208d083b3da60f043b2",
+    "pack/checker.mjs": "0708ff6ff3106f85db1d34a8c78994cf378719051cd59988c03c448d55ccc476",
     "pack/drills.mjs": "574738fa70d3a6d0db84edbfdca4643a707695c599563ca47e31167a5b91b2f1",
     "pack/holdout-cases.json": "37f1fed70c1d455c3d6976eb4dd7c91c68cadec91b9404d7a233a5dc0fe348cb",
     "pack/policy.json": "5b91daf444ddeb484928076fe0bce5f6bc3bd1d338ad8772b272e752a0204901",
@@ -23,5 +23,5 @@
     "pack/view.mjs": "3574eb5ddbd80d1fd8391ebddf7686d99f1b7d9ae33dd68c71b72fe474730885"
   },
   "approvedBy": "visor",
-  "approvedAt": "2026-12-27T23:32:42.375Z"
+  "approvedAt": "2026-12-28T14:13:03.685Z"
 }
