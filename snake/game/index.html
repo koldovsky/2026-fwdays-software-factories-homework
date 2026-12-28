@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Змійка</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #10141c;
+      color: #eef1f6;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+    }
+    h1, p { margin: 0; }
+    .score { font-size: 1.4rem; }
+    canvas {
+      width: min(480px, 90vw, 65vh);
+      height: auto;
+      border: 4px solid #8fa3c7;
+      background: #1b2230;
+    }
+    #message { min-height: 3em; font-size: 1.15rem; }
+  </style>
+</head>
+<body>
+  <!-- SNAKE-01/R8: екран із полем, змійкою, їжею, рахунком і результатом -->
+  <h1>Змійка</h1>
+  <p class="score">Рахунок: <strong id="score">0</strong></p>
+  <canvas id="board" width="480" height="480" aria-label="Ігрове поле"></canvas>
+  <p id="message" role="status">Гра не завантажилася. Відкрийте сторінку через локальний вебсервер, а не як файл.</p>
+  <p>Керування: стрілки ← ↑ → ↓. Нова гра після завершення: Enter.<br>
+     Жовта клітинка з очима — голова, зелені — тіло, червоний круг — їжа.</p>
+
+  <script type="module">
+    import { step } from './snake.mjs';
+
+    const SIZE = 20;
+    const DELAY = 140;
+    const DIRECTIONS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+    const LOOK = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+    const canvas = document.getElementById('board');
+    const context = canvas.getContext('2d');
+    const scoreText = document.getElementById('score');
+    const message = document.getElementById('message');
+    const cell = canvas.width / SIZE;
+
+    let state;
+    let keys = [];
+    let timer = null;
+
+    function newGame() {
+      clearInterval(timer);
+      timer = null;
+      keys = [];
+      state = {
+        width: SIZE,
+        height: SIZE,
+        snake: [[5, 10], [4, 10], [3, 10]],
+        dir: 'right',
+        food: [13, 7],
+        score: 0,
+        status: 'playing',
+      };
+      message.textContent = 'Натисніть будь-яку стрілку, щоб почати.';
+      draw();
+    }
+
+    function tick() {
+      // SNAKE-01/R8: у step передаються всі натискання, зібрані між кроками
+      state = step(state, keys, Math.random());
+      keys = [];
+      if (state.status !== 'playing') {
+        clearInterval(timer);
+        // SNAKE-01/R8: після завершення показуємо результат
+        const result = state.status === 'won' ? 'Перемога!' : 'Гру закінчено.';
+        message.textContent = `${result} Ваш рахунок: ${state.score}. Натисніть Enter, щоб зіграти ще.`;
+      }
+      draw();
+    }
+
+    function square(x, y, color) {
+      context.fillStyle = color;
+      context.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+    }
+
+    function circle(x, y, radius, color) {
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(x, y, radius, 0, 2 * Math.PI);
+      context.fill();
+    }
+
+    // SNAKE-01/R8: малюємо поле, змійку з виділеною головою, їжу та рахунок
+    function draw() {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      scoreText.textContent = state.score;
+
+      if (state.food) {
+        const [x, y] = state.food;
+        circle((x + 0.5) * cell, (y + 0.5) * cell, cell * 0.4, '#ff5c5c');
+      }
+
+      state.snake.slice(1).forEach(([x, y]) => square(x, y, '#3fbf6f'));
+
+      const [x, y] = state.snake[0];
+      square(x, y, '#ffd83d');
+      const [dx, dy] = LOOK[state.dir];
+      for (const side of [-1, 1]) {
+        circle(
+          (x + 0.5 + dx * 0.2 - dy * side * 0.22) * cell,
+          (y + 0.5 + dy * 0.2 + dx * side * 0.22) * cell,
+          cell * 0.1,
+          '#10141c',
+        );
+      }
+    }
+
+    // SNAKE-01/R8: стрілки керують змійкою, Enter починає нову гру
+    window.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const direction = DIRECTIONS[event.key];
+      if (direction) {
+        event.preventDefault(); // стрілки не прокручують сторінку
+        if (state.status !== 'playing') return;
+        keys.push(direction);
+        if (timer === null) {
+          message.textContent = 'Гра триває.';
+          timer = setInterval(tick, DELAY);
+        }
+      } else if (event.key === 'Enter' && state.status !== 'playing') {
+        newGame();
+      }
+    });
+
+    newGame();
+  </script>
+</body>
+</html>

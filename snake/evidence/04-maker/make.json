@@ -1,0 +1,243 @@
+{
+  "id": "6a06445c-261b-4c0a-baa5-eae7a2052528",
+  "started": "2026-12-28T12:26:42.808Z",
+  "task": "SNAKE-01",
+  "command": [
+    "make"
+  ],
+  "status": "CHECKS_PASSED",
+  "reason": null,
+  "violated": [],
+  "checker_sha256": "9ff4a060ac7f29eb9873cbb61f08ad4e97bb107a21a0c71f5714ae93bcc6b72a",
+  "contract": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922"
+  },
+  "sets": {
+    "public": "04f2df93c98921d8277cc0809591f94d5f15431456cdcced4c6891d77e124a04",
+    "holdout": "50e0cd394be87cfbb6f05719a9039d232274a2dec8689268c74902597eade5a1"
+  },
+  "candidate_sha256": "97c13879b8ab879bb3bd638133003d927d4e85b4bd172450d215abd6cf95415d",
+  "stages": [
+    {
+      "name": "integrity",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "limits",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "red-public",
+      "status": "passed",
+      "ms": 43
+    },
+    {
+      "name": "red-holdout",
+      "status": "passed",
+      "ms": 30
+    },
+    {
+      "name": "agent",
+      "status": "passed",
+      "ms": 30010
+    },
+    {
+      "name": "bounds",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "ids",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "purity",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "page",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "public",
+      "status": "passed",
+      "ms": 28
+    },
+    {
+      "name": "holdout",
+      "status": "passed",
+      "ms": 25
+    },
+    {
+      "name": "save",
+      "status": "passed",
+      "ms": 0
+    }
+  ],
+  "results": {
+    "SNAKE-01/R1": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R2": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 7,
+        "total": 7
+      }
+    },
+    "SNAKE-01/R3": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R4": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R5": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R6": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 2,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R7": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "red": {
+    "SNAKE-01/R1": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R2": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 7
+      }
+    },
+    "SNAKE-01/R3": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R4": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R5": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 1
+      }
+    },
+    "SNAKE-01/R6": {
+      "public": {
+        "passed": 0,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 0,
+        "total": 2
+      }
+    },
+    "SNAKE-01/R7": {
+      "public": {
+        "passed": 2,
+        "total": 2
+      },
+      "holdout": {
+        "passed": 1,
+        "total": 1
+      }
+    }
+  },
+  "previous_run": null,
+  "inputs": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "public.test.mjs": "c7eb7cff3d37c4abdd923becab50dc03a26eeb9ca831e5aec5ecd949ea720f5c",
+    "public-cases.json": "04f2df93c98921d8277cc0809591f94d5f15431456cdcced4c6891d77e124a04"
+  },
+  "agent": {
+    "role": "maker",
+    "model": "claude-sonnet-5-6",
+    "claude_version": "2.1.355 (Claude Code)",
+    "prompt_sha256": "56412a14d26991052359e8d7d817a709a8f1d845a0dcc3389b3a92346ff65a42",
+    "status": "ok",
+    "ms": 29979,
+    "cost_usd": 0.12606969999999998,
+    "denied_actions": 0
+  }
+}
