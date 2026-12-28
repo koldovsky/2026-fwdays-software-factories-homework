@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "TRACE-01",
+  "profile": "software-change",
+  "title": "Find requirements that no test covers",
+  "intent": "Implement check_traceability.py, a command that connects numbered requirements in Markdown specs with marks in Python tests. It must never report success when a requirement has no real test.",
+  "context": [
+    "The only product file is check_traceability.py in the workspace root. Use only the Python standard library (Python 3.9 or newer). Do not add other files.",
+    "Command: python3 check_traceability.py PROJECT_DIR",
+    "Specs are PROJECT_DIR/openspec/specs/*/spec.md. A requirement starts with a line '### Requirement: <heading>'. Its text is the first non-empty line after the heading and starts with its number, for example '[FR-NOTE-01] Each note SHALL ...'.",
+    "Number format: FR-<AREA>-<NN>, where AREA is one word in capital Latin letters and NN has at least two digits.",
+    "Tests are all files PROJECT_DIR/tests/**/test_*.py. A test is a function (also async) whose name starts with 'test'. A mark is the decorator @pytest.mark.trace(\"FR-NOTE-01\", ...) on a test function, or on a class that contains at least one test function.",
+    "Error line on stdout: '<path>:<line>: <message>'. The path is relative to PROJECT_DIR with forward slashes. The line is the requirement heading line for spec errors and the decorator line for mark errors. The message contains the requirement number when there is one.",
+    "Success line on stdout: 'OK: <N> requirements, <M> marked tests'. M counts the marked functions and classes."
+  ],
+  "requirements": [
+    {"id": "R1", "description": "When every requirement has a valid number and at least one marked test, print the success line with both counts and exit with code 0.", "checkIds": ["public", "hidden"]},
+    {"id": "R2", "description": "A requirement that no test names is an error: exit with code 1 and print its place and number.", "checkIds": ["public", "hidden"]},
+    {"id": "R3", "description": "Only a real decorator counts as a mark. The same text in a comment, a docstring or another string does not cover a requirement.", "checkIds": ["hidden"]},
+    {"id": "R4", "description": "A requirement with no number or a wrongly formatted number is an error. A number used by two requirements is an error that prints both places.", "checkIds": ["hidden"]},
+    {"id": "R5", "description": "A mark that names an unknown number is an error. A mark with no number, with anything other than plain text in quotes, or on a function or class that is not a test is an error.", "checkIds": ["hidden"]},
+    {"id": "R6", "description": "Print all errors in one run. Fail with code 1 when there are no requirements or when a test file has a syntax error; for a syntax error name the file.", "checkIds": ["hidden"]},
+    {"id": "R7", "description": "Never run or import the test files, and never change any file in PROJECT_DIR.", "checkIds": ["hidden"]}
+  ],
+  "checks": [
+    {"id": "public", "kind": "command", "dependsOn": [], "expectedCases": ["all-connected", "missing-test"], "timeoutMs": 30000, "argv": ["python3", "-B", "{control}/evaluators/evaluate.py", "public"]},
+    {"id": "hidden", "kind": "command", "dependsOn": ["public"], "expectedCases": ["h01", "h02", "h03", "h04", "h05", "h06", "h07", "h08", "h09", "h10", "h11", "h12", "h13", "h14"], "timeoutMs": 60000, "argv": ["python3", "-B", "{control}/evaluators/evaluate.py", "hidden"]}
+  ],
+  "budget": {"maxAttempts": 2, "agentTimeoutMs": 300000}
+}

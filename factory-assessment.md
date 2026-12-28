@@ -1,0 +1,37 @@
+# Самооцінка фабрики · TRACE-01
+
+- 1.1 | 2 | trace-factory/verify.py: requirement changed after approval → відмова
+- 1.2 | 2 | trace-factory/verify.py: requirement without a check → відмова на вході
+- 1.3 | 0 |
+- 2.1 | 1 | trace-factory/README.md: verify.py повторює перевірку з чистої копії
+- 2.2 | 1 | trace-factory/evidence/03-claude/attempt-1/prompt.json: агент отримує лише завдання
+- 2.3 | 1 | trace-factory/evidence/*/run.json: стан поза чатом; відновлення не випробувано
+- 2.4 | 0 |
+- 3.1 | 2 | trace-factory/evidence/03-claude/run.json: агент завершив роботу, контролер відхилив
+- 3.2 | 2 | trace-factory/verify.py: empty program → hidden blocked, не запущено
+- 3.3 | 1 | trace-factory/evidence/03-claude/run.json: зупинка після 2 спроб; ручна зупинка не випробувана
+- 4.1 | 2 | trace-factory/evidence/04-defect-v2: точні рядки й код виходу, дефект відхилено
+- 4.2 | 1 | trace-factory/verify.py: зміна правил → відмова; читання holdout агентом не випробувано
+- 4.3 | 2 | trace-factory/verify.py: report deleted → приймання не підтверджується
+- 4.4 | 0 |
+- 4.5 | 2 | trace-factory/evidence/04-defect-v2: відкриті 2/2, приховані 11/14
+- 4.6 | 0 |
+- 4.7 | 0 |
+- 5.1 | 1 | trace-factory/evidence/03-claude/attempt-1/builder-summary.json: лише файлові інструменти
+- 5.2 | 0 |
+- 5.3 | 2 | trace-factory/verify.py: old acceptance for new code → відмова
+- 5.4 | 0 |
+- 6.1 | 1 | trace-factory/evidence/03-claude/run.json: ID, час і стан кожного етапу
+- 6.2 | 1 | trace-factory/evidence/05-claude-v2/attempt-1/hidden/details.json: вимога → приклад → вердикт
+- 6.3 | 1 | trace-factory/README.md: $0.23 за прийняту зміну разом із відмовами
+- 6.4 | 1 | trace-factory/README.md: історія п’яти запусків; дашборд показано у відео
+- 7.1 | 0 |
+- 7.2 | 0 |
+- 7.3 | 0 |
+- 8.1 | 0 |
+- 8.2 | 0 |
+- 8.3 | 1 | trace-factory/README.md, «Обмеження»: межі названо, відповідальних не призначено
+- 9.1 | 1 | trace-factory/README.md, «Чому з’явилася v2»: зміну перевірки погоджено окремо
+- 9.2 | 1 | trace-factory/verify.py: short-number-accepted — приклад h06 посилено після пропуску
+- 9.3 | 0 |
+- 9.4 | 0 |

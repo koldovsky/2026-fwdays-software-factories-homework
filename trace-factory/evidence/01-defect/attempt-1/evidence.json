@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "runId": "01-defect",
+  "attempt": 1,
+  "taskId": "TRACE-01",
+  "policyDigest": "93cf0fb93a078a385bdfa454dfc05666f59786725d5b54a9b642c3105e6f95b5",
+  "candidateDigest": "d4eef486c602b9c800793863ae7b1ec309bd906b6cd8a5d32996c618236c6542",
+  "evaluatorDigest": "4a9bddab979055b52ec98170a0ea9f0d09966019cdbb516029c399f15c25d4b7",
+  "executionDigest": "d18fc7080be71452bd41022624fa7b14688c6dd00c9b3806ec0ec0cdaf8d7cbc",
+  "sourceInputDigest": "d4eef486c602b9c800793863ae7b1ec309bd906b6cd8a5d32996c618236c6542",
+  "preparation": [],
+  "targetBinding": {
+    "kind": "candidate-files"
+  },
+  "node": "v25.2.1",
+  "platform": "darwin",
+  "completedAt": "2026-12-28T15:37:40.662Z",
+  "status": "failed",
+  "releaseAuthorized": false,
+  "checks": [
+    {
+      "id": "public",
+      "status": "passed",
+      "cases": [
+        {
+          "id": "all-connected",
+          "status": "passed"
+        },
+        {
+          "id": "missing-test",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 74,
+      "exitCode": 0,
+      "artifacts": {
+        "details.json": "7d450f5f7869566274e3da8b9cc49e1b8f3209965b30f24d54eb83e13e8c20fc",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "12c07871cd21de12264b9c2801792854cda41ed91e25c0f4dfd9c34589941ddd"
+      }
+    },
+    {
+      "id": "hidden",
+      "status": "failed",
+      "cases": [
+        {
+          "id": "h01",
+          "status": "failed"
+        },
+        {
+          "id": "h02",
+          "status": "failed"
+        },
+        {
+          "id": "h03",
+          "status": "passed"
+        },
+        {
+          "id": "h04",
+          "status": "passed"
+        },
+        {
+          "id": "h05",
+          "status": "passed"
+        },
+        {
+          "id": "h06",
+          "status": "passed"
+        },
+        {
+          "id": "h07",
+          "status": "passed"
+        },
+        {
+          "id": "h08",
+          "status": "passed"
+        },
+        {
+          "id": "h09",
+          "status": "passed"
+        },
+        {
+          "id": "h10",
+          "status": "failed"
+        },
+        {
+          "id": "h11",
+          "status": "passed"
+        },
+        {
+          "id": "h12",
+          "status": "passed"
+        },
+        {
+          "id": "h13",
+          "status": "passed"
+        },
+        {
+          "id": "h14",
+          "status": "passed"
+        }
+      ],
+      "durationMs": 337,
+      "exitCode": 1,
+      "artifacts": {
+        "details.json": "893a4f170d7fd2fb27dae58d2f9060e712bb3d61904f640949d826d999222acc",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "bb260f44193ac5c1b008583b9fc9824dcf68373c7e44a69fa9319e3d492d2430"
+      }
+    }
+  ]
+}
