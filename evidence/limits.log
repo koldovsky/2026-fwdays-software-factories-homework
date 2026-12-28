@@ -9,3 +9,27 @@ OK  зміна parse.mjs дозволено
 $ touch STOP; node maker.mjs run
 STOP: агента не запущено
 exit=1
+
+# Чиста копія репозиторію, без control/private.json
+commit b7d7e5f, Node.js v24.24.0
+$ node --test factory.test.mjs
+ok 1 - public green does not imply acceptance
+ok 2 - parser without the unclosed quote check is rejected only for that reason
+ok 3 - wrong position or error type is rejected
+ok 4 - accepted is not released
+ok 5 - no oracle, interrupted run or missing builder output cannot pass
+ok 6 - cheap failure short-circuits holdouts
+ok 7 - constant position passes the public suite and fails the holdout
+ok 8 - silent unclosed quote is rejected before the holdout
+# pass 8
+# fail 0
+$ cp evidence/defects/constant-position.mjs target/parse.mjs; node factory.mjs check 0
+REJECTED public 3/3 · holdout 3/4 WAIT_FOR_HUMAN
+$ cp evidence/defects/silent-unclosed.mjs target/parse.mjs; node factory.mjs check 0
+REJECTED public 2/3 WAIT_FOR_HUMAN
+$ git checkout target/parse.mjs; node factory.mjs check 0.1820472
+ACCEPTED public 3/3 · holdout 4/4 WAIT_FOR_HUMAN
+# Ліміт спроб: у журналі вже дві спроби
+$ node maker.mjs run
+Ліміт спроб вичерпано, рішення за людиною
+exit=1
