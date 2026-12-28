@@ -47,7 +47,7 @@ After confirming the task, commit, evidence checksum and missing receipt, we res
 
 The separate Python checkout passed all 48 tests again. Both the Python and [C#](KBD-01-CSharp.md) CLIs matched all 24 distinct public input/output pairs byte for byte with zero exit codes and empty stderr. These comparisons ran after the controller's verdict.
 
-An additional probe confirmed that a supplementary Unicode character can change how the two programs resolve punctuation ties. Python counts Unicode code points and C# counts UTF-16 code units. The [contract](KBD-01.md) leaves that distance unit open. Counting code points is a proposal pending the owner's decision.
+An additional probe confirmed that a supplementary Unicode character can change how the two programs resolve punctuation ties. Python counts Unicode code points and C# counts UTF-16 code units. The [contract](KBD-01.md) leaves that distance unit open. On 28 December 2026 the owner said this case does not matter, so no check judges it.
 
 ### Replay without a model
 

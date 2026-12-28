@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Kbd/Kbd.csproj" />
+  <Project Path="tests/Kbd.Tests/Kbd.Tests.csproj" />
+</Solution>

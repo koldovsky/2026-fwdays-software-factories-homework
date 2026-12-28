@@ -68,6 +68,8 @@ For each punctuation mark with two possible mappings, infer its source layout fr
 | `a..ф` | `фю/a` | Each period uses its own nearest letter. |
 | `Hello ...` | `Hello ...` | The last word has no letters. Earlier words give no hint. |
 
+The owner does not care how these distances count emoji and other characters outside the basic plane. Checks do not judge it.
+
 Two conversions need not restore the original input. For example, `ю` becomes `.`, then the standalone period remains `.`. Check exact expected outputs in each direction.
 
 ## Agreed control defect · whole-line conversion
@@ -82,4 +84,4 @@ These are public examples. Keep any future private cases outside the repository 
 
 ## Evidence for the course
 
-The [C#](KBD-01-CSharp.md) and [Python](KBD-01-Python.md) task cards record the scope and limits of both live runs. Step 3 uses the project's own commands. The [course task card](../task-template.md) and proof of rejection of the control defect remain separate work.
+The [C#](KBD-01-CSharp.md), [Python](KBD-01-Python.md) and [TypeScript](KBD-01-TypeScript.md) task cards record the scope and limits of the live runs. Step 3 uses the project's own commands. The [course task card](../task-template.md) and proof of rejection of the control defect remain separate work.

@@ -1,11 +1,13 @@
 #Requires -Version 7.4
-# Default to an offline replay of the recorded Python answer. Only -Live contacts a running factory.
+# Build the KBD-01 etalon from an empty project in one of three languages. The default replays a recorded
+# answer offline. Only -Live contacts a running factory, and it calls paid models.
 param(
     [switch] $Panel,
     [switch] $Live,
     [switch] $Review,
     [ValidateSet('claude-code','codex','both')][string] $Agent = 'claude-code',
-    [string] $Candidate = (Join-Path $PSScriptRoot '../../KBD-01-Python/candidate'),
+    [ValidateSet('python','csharp','typescript')][string] $Language = 'python',
+    [string] $Candidate,
     [int] $Port = 5080,
     [string] $Report = (Join-Path ([IO.Path]::GetTempPath()) "kbd-$([guid]::NewGuid()).json")
 )
@@ -13,27 +15,64 @@ $ErrorActionPreference = 'Stop'
 if ($Panel -and $Live) { throw 'The panel rehearsal only runs offline.' }
 $PSNativeCommandUseErrorActionPreference = $true
 $root = (Resolve-Path "$PSScriptRoot/..").Path
-$card = Get-Content -Raw -LiteralPath "$root/docs/KBD-01-Python.md"
+$Language = $Language.ToLowerInvariant()
+# The empty project of each language is under kbd-01/. None of them contains conversion code.
+$etalon = @{
+    python = @{
+        card = 'KBD-01-Python'; setup = $null
+        checks = @('python -m compileall -q kbd tests', 'python -m unittest discover -s tests')
+        recording = '65ec71dabcdca309588144a4748dff9ac29a9996'; answer = @('kbd', 'tests')
+        cli = "[sys.executable, '-m', 'kbd']"
+    }
+    csharp = @{
+        card = 'KBD-01-CSharp'; setup = $null
+        checks = @('dotnet build Kbd.slnx -c Release', 'dotnet test Kbd.slnx -c Release --no-build')
+        recording = '4ced0cdb35898f19be0a61bfbcf8a9854c052275'; answer = @('src', 'tests', 'Kbd.slnx')
+        cli = "['dotnet', 'run', '--project', 'src/Kbd.Cli', '-c', 'Release', '--no-build']"
+    }
+    typescript = @{
+        card = 'KBD-01-TypeScript'; setup = 'npm ci'
+        checks = @('npm run typecheck', 'npm test')
+        recording = $null
+    }
+}[$Language]
+if (!$Live -and !$etalon.recording) { throw "$Language has no recorded answer to replay. Use -Live, which calls paid models." }
+if (!$Candidate) { $Candidate = Join-Path $PSScriptRoot "../../$($etalon.card)/candidate" }
+$card = Get-Content -Raw -LiteralPath "$root/docs/$($etalon.card).md"
 $request = ($card -split '## Task sent to the factory\r?\n', 2)[1].Trim()
-$recording = '65ec71dabcdca309588144a4748dff9ac29a9996'
 if (Test-Path -LiteralPath $Report) { throw 'Choose a new report file.' }
+# Time the factory spends waiting for the owner is not the factory's.
+$waiting = [Diagnostics.Stopwatch]::new()
 
 function Send-FactoryRequest($path, $body) {
     Invoke-RestMethod -Method Post -Uri "$api/$path" -ContentType 'application/json; charset=utf-8' -Body ($body | ConvertTo-Json -Depth 6)
 }
 
+# A live question is the owner's to answer, in the panel or over HTTP. A replay returns it to the script.
 function Wait-FactoryTask($id) {
-    do {
+    $asked = $null
+    while ($true) {
         Start-Sleep -Seconds 1
         $task = Invoke-RestMethod "$api/tasks/$id"
-    } while ($task.state -eq 'Active' -and $task.stage -ne 'Done')
-    return $task
+        if ($task.state -eq 'WaitingForHuman' -and $Live) {
+            $waiting.Start()
+            if ($task.question.questionId -ne $asked) {
+                $asked = $task.question.questionId
+                Write-Host "`n$($task.question.kind) · task $id`n$($task.question.prompt)"
+                Write-Host "Answer in the panel at $api/ ($($task.question.answers -join ', '))"
+            }
+            continue
+        }
+        $waiting.Stop()
+        if ($task.stage -eq 'Done' -or $task.state -notin 'Active', 'WaitingForReset') { return $task }
+    }
 }
 
 function Get-Reviewer($author) {
     if (!$Review) { return $null }
     if ($author -eq 'codex') { return @{ agent = 'claude-code'; model = 'haiku' } }
-    return @{ agent = 'codex' }
+    # Another model of the author's provider reviews, in a fresh context, if Codex cannot.
+    return @{ agent = 'codex'; fallbackModel = 'sonnet' }
 }
 
 function Get-RunSummary($runs) {
@@ -42,87 +81,81 @@ function Get-RunSummary($runs) {
 }
 
 function Invoke-ConverterTask($api, $source) {
-    # A committed skeleton lets the baseline pass before there is an implementation.
+    # A committed empty project lets the baseline pass before there is an implementation.
     git init --quiet -b main $source
-    New-Item -ItemType Directory -Path "$source/kbd","$source/tests" | Out-Null
-    Set-Content "$source/.gitignore" "__pycache__/"
-    Set-Content "$source/kbd/.gitkeep" ''
-    Set-Content "$source/pyproject.toml" "[project]`nname = 'kbd-01'`nversion = '0.1.0'"
-    Set-Content "$source/tests/test_metadata.py" @'
-import pathlib, tomllib, unittest
-class Metadata(unittest.TestCase):
-    def test_project(self):
-        self.assertEqual(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["name"], "kbd-01")
-'@
+    Copy-Item -Path "$PSScriptRoot/kbd-01/$Language/*" -Destination $source -Recurse -Force
     git -C $source add .
-    git -C $source -c user.name=Factory -c user.email=agent@factory.invalid -c commit.gpgsign=false commit --quiet -m 'Empty Python package'
+    git -C $source -c user.name=Factory -c user.email=agent@factory.invalid -c commit.gpgsign=false commit --quiet -m "Empty $Language package"
     if ($Panel) {
         Write-Host "Offline control room: $api/"
         Write-Host "Repository: $source"
         Write-Host "Base: main"
-        Write-Host "python -m compileall -q kbd tests"
-        Write-Host "python -m unittest discover -s tests"
-        Write-Host "Public request: docs/KBD-01-Python.md, under 'Task sent to the factory'."
+        if ($etalon.setup) { Write-Host "Setup: $($etalon.setup)" }
+        $etalon.checks | Write-Host
+        Write-Host "Public request: docs/$($etalon.card).md, under 'Task sent to the factory'."
         $null = Read-Host 'Press Enter to stop the controller and discard this rehearsal'
         return
     }
     $authors = if ($Agent -eq 'both') { 'claude-code','codex' } else { $Agent.ToLowerInvariant() }
     $first = @($authors)[0]
     $project = Send-FactoryRequest projects @{
-        name = "kbd-$([guid]::NewGuid())"; repository = $source; base = (git -C $source rev-parse HEAD)
+        name = "kbd-$Language-$([guid]::NewGuid())"; repository = $source; base = (git -C $source rev-parse HEAD)
         agent = $first; model = if ($first -eq 'claude-code') { 'haiku' }
         review = Get-Reviewer $first
-        checks = @('python -m compileall -q kbd tests', 'python -m unittest discover -s tests')
+        setup = $etalon.setup; checks = $etalon.checks
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $draftId = (Send-FactoryRequest tasks @{ projectId = $project.projectId; kind = 'Holdout'; text = $request }).taskId
     $draft = Wait-FactoryTask $draftId
     $clock.Stop()
     $results = @()
-    if ($draft.question.kind -eq 'Approval') {
-        $decision = 'Approve'
-        if ($Live) {
-            Write-Host $draft.question.prompt
-            if ((Read-Host 'Read the file and type Approve to run these checks, or anything else to stop') -cne 'Approve') {
-                $decision = 'Stop'
+    # A replay approves its own synthetic fixture. A live draft has been answered by the owner by now.
+    if (!$Live -and $draft.question.kind -eq 'Approval') {
+        $null = Send-FactoryRequest "tasks/$draftId/answers" @{ questionId = $draft.question.questionId; answer = 'Approve' }
+        $draft = Wait-FactoryTask $draftId
+    }
+    if ($draft.stage -eq 'Done' -and $draft.holdoutVersion) {
+        foreach ($author in $authors) {
+            if ($author -ne $first) {
+                $project = Send-FactoryRequest "projects/$($project.projectId)/agent" @{
+                    versionId = $project.versionId; agent = $author; review = Get-Reviewer $author
+                }
             }
-        }
-        $null = Send-FactoryRequest "tasks/$draftId/answers" @{ questionId = $draft.question.questionId; answer = $decision }
-        if ($decision -eq 'Approve') {
-            foreach ($author in $authors) {
-                if ($author -ne $first) {
-                    $project = Send-FactoryRequest "projects/$($project.projectId)/agent" @{
-                        versionId = $project.versionId; agent = $author; review = Get-Reviewer $author
-                    }
-                }
-                $clock.Start()
-                $timer = [Diagnostics.Stopwatch]::StartNew()
-                $id = (Send-FactoryRequest tasks @{ projectId = $project.projectId; holdoutTaskId = $draftId }).taskId
+            $clock.Start()
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            $waited = $waiting.Elapsed
+            $id = (Send-FactoryRequest tasks @{ projectId = $project.projectId; holdoutTaskId = $draftId }).taskId
+            $code = Wait-FactoryTask $id
+            # A recorded answer that changes project files asks the owner to approve its merge.
+            if (!$Live -and $code.question.kind -eq 'Approval') {
+                Write-Host "Approving the recorded answer: $($code.attempts[-1].reviewReasons -join ' ')"
+                $null = Send-FactoryRequest "tasks/$id/answers" @{ questionId = $code.question.questionId; answer = 'Approve' }
                 $code = Wait-FactoryTask $id
-                $timer.Stop()
-                $clock.Stop()
-                $passed = $code.stage -eq 'Done' -and $code.holdoutVersion -eq $draft.holdoutVersion -and
-                    $code.baseSha -eq $draft.baseSha -and $code.attempts.Count -gt 0 -and
-                    !($code.attempts | Where-Object agent -ne $author)
-                $reviews = @($code.attempts.reviews | Where-Object runId | Select-Object runId, agent, model, round,
-                    commitSha, fallback, outcome, inputTokens, outputTokens,
-                    @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
-                if ($Review) {
-                    $passed = $passed -and $reviews.Count -gt 0 -and $reviews[-1].outcome -eq 'Accepted' -and
-                        $reviews[-1].commitSha -eq $code.commitSha -and $reviews[-1].agent -ne $author
-                }
-                $results += [ordered]@{
-                    agent = $author; codeTask = $id; commit = $code.commitSha; question = $code.question.kind
-                    verdict = if ($passed) { 'Passed' } else { 'Incomplete' }
-                    seconds = [math]::Round($timer.Elapsed.TotalSeconds, 2)
-                    attempts = @(Get-RunSummary $code.attempts)
-                    reviews = $reviews
-                }
-                Write-Host "$author $($results[-1].verdict) $($code.commitSha)"
-                # The next author starts from the same empty package, not from this one's accepted work.
-                if ($code.mergedInto) {
-                    git -C $code.candidateRepository update-ref -d "refs/heads/$($code.mergedInto)"
-                }
+            }
+            $timer.Stop()
+            $clock.Stop()
+            $passed = $code.stage -eq 'Done' -and $code.holdoutVersion -eq $draft.holdoutVersion -and
+                $code.baseSha -eq $draft.baseSha -and $code.attempts.Count -gt 0 -and
+                !($code.attempts | Where-Object agent -ne $author)
+            $reviews = @($code.attempts.reviews | Where-Object runId | Select-Object runId, agent, model, round,
+                commitSha, fallback, outcome, inputTokens, outputTokens,
+                @{ n = 'estimatedUsd'; e = { if ($Live) { $_.costUsd } else { 0 } } })
+            if ($Review) {
+                $passed = $passed -and $reviews.Count -gt 0 -and $reviews[-1].outcome -eq 'Accepted' -and
+                    $reviews[-1].commitSha -eq $code.commitSha -and
+                    ($reviews[-1].agent -ne $author -or $reviews[-1].fallback)
+            }
+            $results += [ordered]@{
+                agent = $author; codeTask = $id; commit = $code.commitSha; question = $code.question.kind
+                verdict = if ($passed) { 'Passed' } else { 'Incomplete' }
+                seconds = [math]::Round(($timer.Elapsed - ($waiting.Elapsed - $waited)).TotalSeconds, 2)
+                attempts = @(Get-RunSummary $code.attempts)
+                reviews = $reviews
+            }
+            Write-Host "$author $($results[-1].verdict) $($code.commitSha)"
+            # The next author starts from the same empty package, not from this one's accepted work.
+            if ($code.mergedInto -and $author -ne @($authors)[-1]) {
+                git -C $code.candidateRepository update-ref -d "refs/heads/$($code.mergedInto)"
             }
         }
     }
@@ -131,7 +164,8 @@ class Metadata(unittest.TestCase):
     $allRuns = $attempts + @($results | ForEach-Object { $_.reviews })
     $result = [ordered]@{
         mode = if ($Live) { 'live' } else { 'offline' }
-        recordedAnswer = if (!$Live) { $recording }
+        language = $Language
+        recordedAnswer = if (!$Live) { $etalon.recording }
         draftTask = $draftId
         baseSha = $draft.baseSha
         holdoutVersion = $draft.holdoutVersion
@@ -141,7 +175,8 @@ class Metadata(unittest.TestCase):
         commit = $results[0].commit
         authors = $results
         attempts = $attempts
-        seconds = [math]::Round($clock.Elapsed.TotalSeconds, 2)
+        seconds = [math]::Round(($clock.Elapsed - $waiting.Elapsed).TotalSeconds, 2)
+        ownerSeconds = [math]::Round($waiting.Elapsed.TotalSeconds, 2)
         estimatedUsd = if (!$Live) { 0 } elseif ($allRuns.Count -and !($allRuns | Where-Object { $null -eq $_.estimatedUsd })) {
             ($allRuns | Measure-Object estimatedUsd -Sum).Sum
         }
@@ -157,7 +192,7 @@ if ($Live) {
 }
 
 # Replay uses the stand-in and a disposable database. No user-configured API or provider.
-if (!(Test-Path -LiteralPath $Candidate)) { throw 'Pass -Candidate pointing to the saved Step 3 Python checkout.' }
+if (!(Test-Path -LiteralPath $Candidate)) { throw "Pass -Candidate pointing to the saved Step 3 $Language checkout." }
 $suffix = [IO.Path]::GetExtension((Get-Command dotnet -CommandType Application | Select-Object -First 1).Source)
 $standIn = (Resolve-Path "$root/tests/Factory.ClaudeStandIn/bin/Debug/net10.0/Factory.ClaudeStandIn$suffix").Path
 & "$root/tests/Test-Migrations.ps1" -Scenario {
@@ -165,7 +200,7 @@ $standIn = (Resolve-Path "$root/tests/Factory.ClaudeStandIn/bin/Debug/net10.0/Fa
     $storage = "$cluster/factory"
     $replay = "$storage/replay"
     New-Item -ItemType Directory -Path $replay -Force | Out-Null
-    git -C $Candidate archive --format=zip "--output=$cluster/answer.zip" $recording -- kbd tests
+    git -C $Candidate archive --format=zip "--output=$cluster/answer.zip" $etalon.recording -- @($etalon.answer)
     [IO.Compression.ZipFile]::ExtractToDirectory("$cluster/answer.zip", "$replay/answer")
     # Synthetic drafting response. Generate a fresh unseen prefix outside Git and the coding request.
     $prefix = [guid]::NewGuid().ToString('N')
@@ -175,7 +210,7 @@ $standIn = (Resolve-Path "$root/tests/Factory.ClaudeStandIn/bin/Debug/net10.0/Fa
         command = 'python {script}'
         script = @"
 import subprocess, sys
-actual = subprocess.check_output([sys.executable, '-m', 'kbd'], input='$prefix\tGhbdtn \r\n'.encode())
+actual = subprocess.check_output($($etalon.cli), input='$prefix\tGhbdtn \r\n'.encode())
 sys.exit(actual != '$prefix\tПривет \r\n'.encode())
 "@
     }) }

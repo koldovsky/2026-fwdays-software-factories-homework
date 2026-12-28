@@ -34,7 +34,7 @@ The local HTTP controller at factory commit `01c2261` took this task from text t
 
 **Separate inspection.** A fresh checkout of the exact candidate passed all 190 tests again. The Windows executable matched the 24 distinct input/output pairs in the [public contract](KBD-01.md) byte for byte, with exit code 0 and empty stderr. These comparisons ran after the factory verdict. The agent received seven of the pairs in its task.
 
-**Open question.** A separate probe found that `InferSourceLayout` measures distances in UTF-16 code units. An emoji can then count twice and change a punctuation tie. The [Python comparison](KBD-01-Python.md#independent-comparison) confirmed the difference. The distance unit remains open.
+**Open question.** A separate probe found that `InferSourceLayout` measures distances in UTF-16 code units. An emoji can then count twice and change a punctuation tie. The [Python comparison](KBD-01-Python.md#independent-comparison) confirmed the difference. The distance unit remains open. On 28 December 2026 the owner said this emoji case does not matter, so no check judges it.
 
 **Replay without a model.** From the factory repository on the original machine, use the saved inspection checkout. The original source remains at its starting commit.
 

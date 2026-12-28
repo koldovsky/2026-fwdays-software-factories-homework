@@ -131,7 +131,19 @@ Until Step 4, we write each project's setup and check commands by hand.
 | 13 · Delivery · **implemented and proven offline** 27 December 2026 | [Publish accepted work](../README.md#publish-accepted-work-to-github): push the [integration branch](#task-merges-and-delivery), keep one external PR per permission to publish, and merge into the target branch only after you approve the exact final commit | With a local repository playing GitHub, several tasks went into one PR and a new commit needed fresh approval. A first real push and PR need a go-ahead |
 | 14 · Several at once · **implemented and proven offline** 28 December 2026 | [Run independent tasks](../README.md#run-independent-tasks-in-parallel) up to a limit, queue merges, resolve conflicts, wait or switch subscriptions and notify the owner | Three scripted agents ran across a restart while a fourth waited. The combined commits passed fresh checks before merging. Live quotas remain untested |
 
+### Ready for new projects
+
 **New projects are ready when** the etalon passes in three languages, Step 11's application is built, and the production factory has built one real internal tool for your team without anyone touching its code or database by hand.
+
+This is a gate after Step 14, not a numbered step. None of the three conditions is met. Status on 28 December 2026:
+
+| Condition | What exists | What is missing |
+| --- | --- | --- |
+| [The etalon](#the-etalon) passes in three languages | [TypeScript](KBD-01-TypeScript.md) passed live with private tests and review on 28 December. [One command](../README.md#replay-kbd-01) builds any of the three | C# and Python live runs judged by private tests. Their earlier live passes used only the tests the author wrote and the build |
+| Step 11's application is built | A scripted tally counter | A real brief planned, reviewed and built by live models. Needs your choice of application and a go-ahead |
+| The production factory builds one internal tool | The container, proven with the stand-in | A live model in the container and the tool itself. Needs your choice of tool and a go-ahead |
+
+Planning and building from a plan have not run with a live model, so the second condition is likely to find defects. The owner chose TypeScript as the third etalon language on 28 December 2026.
 
 ### Then
 

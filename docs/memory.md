@@ -651,6 +651,18 @@ A review on 28 December 2026 found defects that the 27 existing step 14 tests di
 
 Choices open to change: a decision, a quota wait or a return to the author gives up the place in the merge queue, so an approval of a combined commit can go stale and be asked again. A publication starts over if work merges during its check. A task that hit a quota keeps requiring subscription billing and an authorized author. Publication checks do not count against the task limit.
 
+## TypeScript etalon and live quota probe · 28 December 2026
+
+The owner chose TypeScript as the third etalon language, approved paid runs for it and said the emoji distance case does not matter. [One script](../README.md#replay-kbd-01) now builds KBD-01 from an empty Python, C# or TypeScript project. Python and C# replayed offline with their saved answers. The [live TypeScript run](KBD-01-TypeScript.md) passed private tests and a Codex review.
+
+- The private test drafter wrote two wrong expected values in its first draft. Reading the scripts before approval is a real safeguard, not a formality.
+- The other provider's review found a case that the private tests did not cover.
+- The first live AI reviews ran, in both directions.
+- The owner reported that Codex was out of limits. Two probes through the factory, on the default model and `gpt-6.3-astra`, succeeded, as did both reviews. A live quota refusal is therefore still unproven. Project `quota-probe-2026-12-28` in the local database is ready: give it any small task when Codex shows the limit.
+- Read from the code, not observed: if Codex writes and Claude reviews, switching to Claude as backup author leaves the review waiting for Codex, with no other reviewer to choose.
+
+The local database now has the Step 13 and 14 migrations.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. Check [Stage 5 readiness](plan.md#stage-5--daily-use) before Stage 6. The three-language etalon, a real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. Meet the conditions to be [ready for new projects](plan.md#ready-for-new-projects) before Stage 6. C# and Python live runs with private tests, a real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request.
