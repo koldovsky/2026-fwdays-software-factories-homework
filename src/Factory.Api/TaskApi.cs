@@ -19,6 +19,7 @@ internal static class TaskApi
     private sealed record NewAnswer(Guid QuestionId, TaskAnswer Answer, string? Comment = null);
     private sealed record ChangeAgent(Guid VersionId, string Agent, string? Model = null, ReviewSettings? Review = null,
         ModelTable? Models = null);
+    private sealed record ChangeQuota(Guid VersionId, QuotaPolicy OnQuotaExhaustion, BackupSubscription? Backup = null);
     private sealed record ChangeModels(Guid VersionId, ModelTable? Models);
 
     public static void Map(WebApplication app, string dataDirectory, string? password)
@@ -71,9 +72,25 @@ internal static class TaskApi
             var updatedAgent = agent with
             {
                 Name = change.Agent, Model = change.Model, Review = change.Review ?? agent.Review,
+                Backup = agent.Name == change.Agent ? agent.Backup : null,
                 Models = change.Models ?? (agent.Name == change.Agent ? agent.Models : null)
             };
             var settings = current.Settings with { Agent = updatedAgent };
+            var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
+            return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
+        }));
+
+        api.MapPost("/projects/{projectId:guid}/quota", async (Guid projectId, HttpRequest request,
+            IProjectRegistry projects, CancellationToken token) => await HandleAsync(async () =>
+        {
+            var change = await ReadAsync<ChangeQuota>(request, token);
+            var current = await projects.GetCurrentAsync(projectId, token)
+                ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
+            var agent = current.Settings.Agent ?? new AgentSettings();
+            var settings = current.Settings with
+            {
+                OnQuotaExhaustion = change.OnQuotaExhaustion, Agent = agent with { Backup = change.Backup }
+            };
             var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
             return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
         }));

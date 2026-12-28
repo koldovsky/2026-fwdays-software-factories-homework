@@ -19,6 +19,10 @@ internal sealed class FactoryTask
     public DateTimeOffset CreatedAt { get; private set; }
     public TaskStage Stage { get; set; } = TaskStage.ToDo;
     public TaskState State { get; set; } = TaskState.Active;
+    public bool Admitted { get; set; }
+    // The task's place in its project's merge queue. Kept while a combination is judged, lost on a return to the author.
+    public DateTimeOffset? MergeQueuedAt { get; set; }
+    public SubscriptionCheckpoint? Quota { get; set; }
     // What the task's change is measured against. The checks passed on it before any agent worked. When newer work
     // was accepted while the task ran, it becomes that work.
     public string? BaseSha { get; set; }
@@ -54,7 +58,7 @@ internal sealed class FactoryTask
         var reasons = ApprovalReasons();
         if (reasons.Length == 0)
         {
-            Stage = TaskStage.Merge;
+            QueueMerge();
             return;
         }
         Stage = TaskStage.HumanReview;
@@ -69,6 +73,13 @@ internal sealed class FactoryTask
             string.Join("\n", reasons.Select(reason => "- " + reason)));
     }
 
+    public void QueueMerge()
+    {
+        Stage = TaskStage.Merge;
+        Admitted = false;
+        MergeQueuedAt ??= DateTimeOffset.UtcNow;
+    }
+
     public string[] ApprovalReasons() =>
         [.. RequireApproval ? new[] { "Owner requested approval." } : Array.Empty<string>(),
          .. Classification?.ReviewReasons ?? [], .. LatestAttempt?.ReviewReasons ?? []];
@@ -77,6 +88,7 @@ internal sealed class FactoryTask
     {
         Questions.Add(new TaskQuestion { Kind = kind, Prompt = prompt, Sequence = Questions.Count });
         State = TaskState.WaitingForHuman;
+        Admitted = false;
     }
 
     // The work must go beyond the given commit. A failed check travels with the attempts until a new verdict.
@@ -90,6 +102,7 @@ internal sealed class FactoryTask
             Number = (LatestAttempt?.Number ?? 0) + 1, SinceSha = sinceSha, CheckFailure = checkFailure
         });
         Stage = TaskStage.InProgress;
+        MergeQueuedAt = null;
     }
 
     // A checked commit merged with newer accepted work. Nothing has judged the result, so it gets the checks and

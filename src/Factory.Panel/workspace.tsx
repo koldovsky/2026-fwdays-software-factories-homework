@@ -79,7 +79,7 @@ function Decision({ task, question, update }: { task: Task, question: Question, 
           "Approve and start task list" : value === "Approve" && task.kind === "TaskList" ? "Approve task list" :
           value === "Approve" && question.kind === "Commands" ? "Allow commands" :
           value === "Approve" && task.kind === "FinalCheck" ? "Approve final result" :
-          value === "Approve" && task.kind === "Code" ? "Approve merge" : value}
+          value === "Approve" && task.kind === "Code" ? "Approve merge" : words(value)}
       </button>)}</div>
   </section>
 }
@@ -159,7 +159,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
   if (!task) return <div className="empty">{error || "Loading task…"}</div>
   const last = task.attempts.at(-1)
   const attempt = task.attempts.find(a => a.number === number) ?? last
-  const live = task.state === "Active" && task.stage !== "Done"
+  const live = (task.state === "Active" || task.state === "WaitingForReset") && task.stage !== "Done"
   const state = task.state === "Cancelled" ? "Cancelled" : stages[task.stage]
   const reviewer = attempt?.reviews.at(-1)
   const classification = task.classification
@@ -174,7 +174,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
   return <div className="workspace">
     {(error || problem) && <div role="alert">{error || problem}</div>}
     <div className="row meta"><small>{project?.name ?? "Archived project"} · {words(task.kind)} · {date(task.createdAt)}</small>
-      {live && task.stage !== "Merge" && <button className="stop" disabled={stopping} onClick={cancel}><Square/>Stop task</button>}
+      {live && (task.stage !== "Merge" || !task.admitted) && <button className="stop" disabled={stopping} onClick={cancel}><Square/>Stop task</button>}
     </div>
     <h2>{title.slice(0,120)}{title.length > 120 && "…"}</h2>
     <div className="status"><strong>{state}</strong>
@@ -185,6 +185,11 @@ export function Workspace({ id, project, refresh, update }: Props) {
       {task.plan && <span>Approved list · <code title={task.plan.listSha}>{short(task.plan.listSha)}</code></span>}
       {task.plan?.risk && <span>{task.plan.risk} risk</span>}
     </div>
+    {task.state === "WaitingForReset" && task.quota?.resetsAt && <p className="notice">
+      {agentName(task.quota.agent)} subscription exhausted. Queued to resume after {date(task.quota.resetsAt)}.</p>}
+    {task.state === "Active" && live && !task.admitted && !task.waitingFor?.length &&
+      <p className="notice">{task.stage === "Merge" ? "Queued to merge after the work ahead of it." :
+        "Queued for the next available task slot."}</p>}
     {task.plan && task.stage === "ToDo" && live && !!task.waitingFor?.length && <p className="notice">Waiting for {task.waitingFor.map(key =>
       key === "$suite" ? "private test approval" : key + " to merge").join(", ")}</p>}
     {task.text && <details className="request"><summary>Full request</summary><p>{task.text}</p></details>}

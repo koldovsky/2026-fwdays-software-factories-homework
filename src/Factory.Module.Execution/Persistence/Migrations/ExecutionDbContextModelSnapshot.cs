@@ -289,6 +289,10 @@ namespace Factory.Module.Execution.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
 
+                    b.Property<string>("Quota")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("quota");
+
                     b.Property<bool>("ReplyOnly")
                         .HasColumnType("boolean")
                         .HasColumnName("reply_only");

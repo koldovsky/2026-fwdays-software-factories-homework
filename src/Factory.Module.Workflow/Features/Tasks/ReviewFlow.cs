@@ -41,7 +41,7 @@ internal static class ReviewFlow
     public static ReviewDetails Schedule(FactoryTask task, ProjectConfiguration project, bool fallback)
     {
         var attempt = task.LatestAttempt!;
-        var author = project.Settings.Agent!;
+        var author = SubscriptionQuota.Author(task, project.Settings)!;
         var policy = author.Review!;
         var round = 1 + task.Attempts.Count(a => a.ReviewHistory?.Runs.Any(
             r => r.Outcome == ReviewOutcome.ChangesRequested) == true);
@@ -65,7 +65,9 @@ internal static class ReviewFlow
             Model = report?.Model ?? pending.Model, CostUsd = report?.CostUsd,
             InputTokens = report?.InputTokens, OutputTokens = report?.OutputTokens
         };
-        if (report is { State: AgentRunState.Unfinished })
+        if (report is { State: AgentRunState.QuotaExhausted })
+            review = review with { Outcome = ReviewOutcome.QuotaExhausted };
+        else if (report is { State: AgentRunState.Unfinished })
             review = review with { Outcome = ReviewOutcome.Invalid };
         else if (report is not { State: AgentRunState.Finished })
             review = review with { Outcome = report?.State == AgentRunState.Stopped
@@ -85,7 +87,12 @@ internal static class ReviewFlow
         if (task.State != TaskState.Active)
             return;
 
-        var agent = project?.Settings.Agent;
+        if (review.Outcome == ReviewOutcome.QuotaExhausted)
+        {
+            SubscriptionQuota.Refused(task, report!, project?.Settings);
+            return;
+        }
+        var agent = project == null ? null : SubscriptionQuota.Author(task, project.Settings);
         if (review.Outcome == ReviewOutcome.Unavailable && !review.Fallback &&
             agent?.Name == author.Agent && agent.Review?.FallbackModel is { } model && model != author.Model)
         {

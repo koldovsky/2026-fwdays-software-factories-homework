@@ -1,6 +1,6 @@
 # Project memory
 
-**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 13 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
+**Resume here.** Follow the [direction](#direction-set-by-the-owner--25-december-2026) and [plan](plan.md). The old Step 9 stops at 9o. Steps 1 to 14 of the current plan are implemented. See [next session](#next-session) for pending live proofs.
 
 **Update on 26 December 2026.** The owner agreed to [automatic internal merges and one external PR per top-level request](#agreed-git-and-pr-workflow). [Step 7.5](#plan-step-75--local-integration--26-december-2026) added local integration. Step 13 adds external delivery.
 
@@ -634,6 +634,23 @@ dotnet build Factory.slnx
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.BuildPlan_|FullyQualifiedName~ArchitectureTests|FullyQualifiedName~ValidationTests|FullyQualifiedName~Publishing_keeps_one_pull_request|FullyQualifiedName~Publishing_is_refused"
 ```
 
+## Plan Step 14 · Several at once · 27 December 2026
+
+[Parallel tasks](../README.md#run-independent-tasks-in-parallel) use durable PostgreSQL admission and a merge queue per project. The [design](architecture.md#step-14-of-the-plan--several-at-once) covers repository locking, restarts and subscription checkpoints. The subscription policies follow the [earlier agreement](#agreed-subscription-quota-policy). Implementation choices open to change include a default of three tasks across the factory, explicit backup author settings, owner confirmation if there is no reset time and opt-in desktop alerts while the panel is open.
+
+A review on 28 December 2026 found defects that the 27 existing step 14 tests did not catch. All are fixed.
+
+- The merge queue did not hold while a combined commit was being checked, so the next task combined with a branch that was about to move. That repeats checks, paid reviews and approvals. A new test fails on the old scheduler.
+- A task queued to merge could not be stopped.
+- A publication held the project's repository lock during its checks, which stalled other tasks in that project.
+- Neither CLI's quota refusal was fully recognized. Codex words it with a typographic apostrophe and Claude Code names session and weekly limits differently. The stand-in had matched the code, not the CLIs. It now uses wording read from the Claude Code 2.1.327 binary and Codex's public source.
+
+**Verified on Windows, 28 December 2026.** All 247 tests passed with disposable PostgreSQL in two sequential runs, and 61 passed with 186 skipped without a database. The panel was exercised in a browser against a controller running the scripted agent: queued work, the queued merge and its Stop button, the reset wait, the quota question, the subscription form and an alert carrying only the number of decisions. The browser's notification permission was stubbed, so no real desktop notification was seen.
+
+**Not proven.** No live model or live quota refusal. The Linux suite and the container proof did not run: the step changes no OS-specific code, but parallel work in the container is untested. The narrower publication lock has no concurrency test of its own.
+
+Choices open to change: a decision, a quota wait or a return to the author gives up the place in the merge queue, so an approval of a combined commit can go stale and be asked again. A publication starts over if work merges during its check. A task that hit a quota keeps requiring subscription billing and an authorized author. Publication checks do not count against the task limit.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. Steps 11 through 13 are implemented and proven offline. Next is [Step 14 · several at once](plan.md#stage-5--daily-use). Any live trial, including Steps 7, 10, 11, 12 and 13, needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.
+Leave the Step 6 private suite pending as requested. Check [Stage 5 readiness](plan.md#stage-5--daily-use) before Stage 6. The three-language etalon, a real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request. The proposed Unicode distance unit is code points, pending owner confirmation.

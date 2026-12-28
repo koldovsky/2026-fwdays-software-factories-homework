@@ -10,7 +10,8 @@ internal sealed record ProjectSettingsFile(string Name, string Repository, strin
     IReadOnlyList<string>? Checks = null, string? Setup = null, int CommandTimeoutMinutes = 30, int AttemptLimit = 3,
     string Agent = "claude-code", string? Model = null, int AgentTimeLimitMinutes = 30,
     BillingMode Billing = BillingMode.Subscription, ReviewSettings? Review = null, ModelTable? Models = null,
-    ProjectBrief? Brief = null, [property: JsonPropertyName("github")] string? GitHub = null)
+    ProjectBrief? Brief = null, [property: JsonPropertyName("github")] string? GitHub = null,
+    QuotaPolicy OnQuotaExhaustion = QuotaPolicy.AskHuman, BackupSubscription? Backup = null)
 {
     public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
     {
@@ -21,8 +22,8 @@ internal sealed record ProjectSettingsFile(string Name, string Repository, strin
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public ProjectSettings ToSettings() => new(AttemptLimit, Billing,
+    public ProjectSettings ToSettings() => new(AttemptLimit, Billing, OnQuotaExhaustion,
         Verification: VerificationProfile.ProjectCommandsV1,
         Source: new ProjectSource(Repository, Base, Setup, Checks ?? [], CommandTimeoutMinutes, Brief, GitHub),
-        Agent: new AgentSettings(Agent, Model, AgentTimeLimitMinutes, Review, Models));
+        Agent: new AgentSettings(Agent, Model, AgentTimeLimitMinutes, Review, Models, Backup));
 }

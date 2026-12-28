@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Factory.Infrastructure.Persistence;
+using Factory.Module.Execution.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Factory.Module.Execution.Persistence;
@@ -75,6 +77,9 @@ internal sealed class ExecutionDbContext(DbContextOptions<ExecutionDbContext> op
         agent.Property(x => x.SessionId).HasColumnName("session_id");
         agent.Property(x => x.Extensions).HasColumnName("extensions");
         agent.Property(x => x.Succeeded).HasColumnName("succeeded");
+        agent.Property(x => x.Quota).HasColumnName("quota").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<SubscriptionRefusal>(json, JsonSerializerOptions.Web)!);
         agent.Property(x => x.Message).HasColumnName("message");
         agent.Property(x => x.CostUsd).HasColumnName("cost_usd");
         agent.Property(x => x.InputTokens).HasColumnName("input_tokens");

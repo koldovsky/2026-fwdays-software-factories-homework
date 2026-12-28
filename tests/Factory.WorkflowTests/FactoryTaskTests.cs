@@ -152,6 +152,8 @@ public partial class FactoryTaskTests : PostgresScenario
     [PostgresFact]
     public async Task Tasks_wait_their_turn_and_cancel_stops_the_agent()
     {
+        await StopControllerAsync();
+        await StartControllerAsync(limit: 1);
         var project = await ProjectAsync();
         var running = await TaskAsync(project, "wait 60000");
         var waiting = await TaskAsync(project, "write a.txt x\ncommit a");
@@ -265,7 +267,7 @@ public partial class FactoryTaskTests : PostgresScenario
         Assert.Empty(await ListAsync());
     }
 
-    private async Task StartControllerAsync()
+    private async Task StartControllerAsync(int limit = 3)
     {
         var standIn = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Factory.ClaudeStandIn.exe" : "Factory.ClaudeStandIn");
@@ -273,7 +275,7 @@ public partial class FactoryTaskTests : PostgresScenario
             "--urls=http://127.0.0.1:0", $"--ConnectionStrings:Factory={ConnectionString}",
             $"--Factory:DataDirectory={Data}", $"--Factory:ClaudeCodeExecutable={standIn}",
             $"--Factory:CodexExecutable={standIn}", $"--Factory:GitHubExecutable={standIn}",
-            "--Logging:LogLevel:Default=Warning"
+            $"--Factory:MaxParallelTasks={limit}", "--Logging:LogLevel:Default=Warning"
         ]);
         await controller.StartAsync();
         var address = controller.Services.GetRequiredService<IServer>().Features

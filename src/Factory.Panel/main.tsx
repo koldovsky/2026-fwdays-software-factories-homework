@@ -1,9 +1,9 @@
 import { createRoot } from "react-dom/client"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, Inbox, ListTodo,
   Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight, FileText } from "lucide-react"
 import { agentName, date, levels, Project, stages, Summary, useRead, words } from "./api"
-import { ModelForm, ProjectForm, TaskForm } from "./forms"
+import { ModelForm, ProjectForm, QuotaForm, TaskForm } from "./forms"
 import { onGitHub, Publication, PublicationCard } from "./publications"
 import { Workspace } from "./workspace"
 import "./style.css"
@@ -12,16 +12,53 @@ const stageList = Object.entries(stages)
 const kindIcon = { Setup: Wrench, Code: CodeXml, Holdout: ShieldCheck, Specification: FileText, TaskList: ListTodo,
   CreateTasks: ListTodo, FinalCheck: CheckCircle2 }
 function status(task: Summary) {
+  if (task.state === "WaitingForReset") return "Waiting for reset"
   if (task.state === "Cancelled") return "Cancelled"
   if (task.state === "WaitingForHuman") return "Needs you"
   if (task.stage === "Done") return "Done"
-  return task.stage === "ToDo" ? "Queued" : "Running"
+  return task.admitted ? "Running" : "Queued"
 }
-const statusIcons = { Cancelled: CircleSlash, "Needs you": CircleHelp, Done: CheckCircle2, Running: Activity, Queued: Circle }
+const statusIcons = { "Waiting for reset": Circle, Cancelled: CircleSlash, "Needs you": CircleHelp, Done: CheckCircle2, Running: Activity, Queued: Circle }
+
+// Only question IDs cross this boundary. A desktop alert never exposes a request or a private check.
+function Decisions({ ids, open }: { ids: string[], open: () => void }) {
+  const available = "Notification" in window
+  const [alerts, setAlerts] = useState(false)
+  const [blocked, setBlocked] = useState(false)
+  const previous = useRef(new Set<string>())
+  const count = ids.length
+  useEffect(() => {
+    document.title = (count ? "(" + count + ") " : "") + "Factory Control Room"
+    if (alerts && ids.some(id => !previous.current.has(id))) {
+      try {
+        const alert = new Notification("Factory Control Room", {
+          tag: "factory-decisions", body: count === 1 ? "One decision needs you." : count + " decisions need you."
+        })
+        alert.onclick = () => { window.focus(); open(); alert.close() }
+      } catch { setBlocked(true); setAlerts(false) }
+    }
+    previous.current = new Set(ids)
+  }, [ids, alerts])
+  async function toggle() {
+    if (alerts) { setAlerts(false); return }
+    try {
+      const allowed = await Notification.requestPermission() === "granted"
+      setAlerts(allowed); setBlocked(!allowed)
+    } catch { setBlocked(true) }
+  }
+  return <div className="actions">
+    <span role="status">{!!count && <button className="waiting" onClick={open}>
+      <Inbox/>Needs you · {count}</button>}</span>
+    {available && <button aria-pressed={alerts} onClick={toggle} title="While this tab is open">
+      {alerts ? "Mute alerts" : "Enable alerts"}</button>}
+    {blocked && <small>Desktop alerts unavailable</small>}
+  </div>
+}
 
 function Room() {
   const [page, setPage] = useState("Tasks")
   const [form, setForm] = useState("")
+  const [quota, setQuota] = useState<Project>()
   const [editing, setEditing] = useState<Project>()
   const [project, setProject] = useState("")
   const [selected, setSelected] = useState("")
@@ -48,6 +85,8 @@ function Room() {
   const waiting = scoped.filter(t => status(t) === "Needs you").length
   const publicationOf = (id: string) => publications.data?.find(p => p.projectId === id)
   const asking = (publications.data ?? []).filter(p => p.question && (!project || p.projectId === project))
+  const decisions = [...all.map(t => t.questionId), ...(publications.data ?? []).map(p => p.question?.questionId)]
+    .filter((id): id is string => !!id)
   const updated = () => setRefresh(v => v + 1)
   return <>
     <header><div className="bar">
@@ -67,6 +106,7 @@ function Room() {
           {list.map(p => <option key={p.projectId} value={p.projectId}>{p.name}</option>)}
         </select>}
         <div className="actions">
+          <Decisions ids={decisions} open={() => { showTasks(); setFilter("Needs you") }}/>
           <button className={page === "Projects" || !list.length ? "primary" : ""} disabled={!ready}
             onClick={() => setForm("project")}><FolderGit2/>Add project</button>
           {page === "Tasks" && !!list.length &&
@@ -88,7 +128,9 @@ function Room() {
             <p>{agentName(p.agent.name)} {!p.agent.models && p.agent.model} · {p.billing} · {p.attemptLimit} attempts · {p.agent.timeLimitMinutes} min per run</p>
             {p.agent.models && <p>{levels.map(level => level + " → " + p.agent.models![level].model +
               " (" + p.agent.models![level].effort + ")").join(" · ")}</p>}
-            <button onClick={() => setEditing(p)}>Edit models</button>
+            <div className="actions"><button onClick={() => setEditing(p)}>Edit models</button>
+              {p.billing === "Subscription" && <button onClick={() => setQuota(p)}>Subscription settings</button>}
+            </div>
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
             {(onGitHub(p) || publicationOf(p.projectId)) && <PublicationCard project={onGitHub(p) ? p : undefined}
               awaitingPlan={!!p.source.brief && !all.some(t => t.projectId === p.projectId &&
@@ -122,7 +164,7 @@ function Room() {
                   <small><Icon/>{words(t.kind)} · {byId(t.projectId)?.name ?? "Archived project"}</small>
                   <strong>{t.title || "Set up project commands"}</strong>
                   <small className={t.state === "Cancelled" ? "cancelled" : t.state === "WaitingForHuman" ? "waiting" : t.stage}>
-                    <State/>{t.state === "Active" ? stages[t.stage] : status(t)}<time>{date(t.createdAt)}</time>
+                    <State/>{status(t) === "Running" ? stages[t.stage] : status(t)}<time>{date(t.createdAt)}</time>
                   </small>
                 </button>
               })}</div>
@@ -136,6 +178,7 @@ function Room() {
           </section>
         </>}
     </main>
+    {quota && <QuotaForm project={quota} close={() => setQuota(undefined)} saved={() => { setQuota(undefined); updated() }}/>}
     {editing && <ModelForm project={editing} close={() => setEditing(undefined)}
       saved={() => { setEditing(undefined); setRefresh(v => v + 1) }}/>}
     {form === "project" && <ProjectForm close={() => setForm("")} saved={id => showTasks(id)}/>}

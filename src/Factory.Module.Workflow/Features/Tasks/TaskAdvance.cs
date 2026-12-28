@@ -5,63 +5,74 @@ using Factory.Module.Verification.Contracts;
 using Factory.Module.Workflow.Contracts;
 using Factory.Module.Workflow.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace Factory.Module.Workflow.Features.Tasks;
 
 // Does what a task needs next: the first check of the project, an agent's run or the check of its commit.
 // Slow work runs outside any transaction. Each step first looks for what already happened, so it can be repeated.
 internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry projects, ICommitCheck commits,
-    IAgentRuns runs, ICandidateVerifier verifier, IIntegrationBranch integration, ILogger<TaskAdvance> logger)
+    IAgentRuns runs, ICandidateVerifier verifier, IIntegrationBranch integration)
 {
-    public async Task AdvancePendingAsync(CancellationToken token)
+    // Reserve capacity before leaving the transaction, including during baselines and between worker polls.
+    // Existing work drains first if a restart lowered the limit. A human or quota pause releases its slot.
+    public async Task<Guid[]> ScheduleAsync(int limit, CancellationToken token)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        await using var transaction = await db.Database.BeginTransactionAsync(token);
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended('factory.admission', 0))", token);
         var active = await db.FactoryTasks.AsNoTracking()
-            .Where(t => t.State == TaskState.Active && t.Stage != TaskStage.Done)
-            .OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
-            .Select(t => new { t.Id, t.Stage, t.ProjectId, t.Plan }).ToListAsync(token);
-        // One task at a time: a new one starts only when no other is being worked on.
-        var started = active.Where(t => t.Stage != TaskStage.ToDo).ToList();
+            .Where(t => (t.State == TaskState.Active || t.State == TaskState.WaitingForReset) && t.Stage != TaskStage.Done)
+            .OrderByDescending(t => t.Stage == TaskStage.Merge)
+            .ThenBy(t => t.Stage == TaskStage.Merge ? t.MergeQueuedAt : t.CreatedAt).ThenBy(t => t.Id)
+            .Select(t => new { t.Id, t.ProjectId, t.Admitted, t.Stage, t.State, t.Plan, t.Quota }).ToListAsync(token);
+        var selected = active.Where(t => t.Admitted).Select(t => t.Id).ToList();
+        // A project merges one commit at a time, including the checks and review of a combined commit. Moving the
+        // branch meanwhile would waste them. A task waiting for a person or a quota does not hold the queue.
+        var merging = active.Where(t => t.Admitted && t.Stage == TaskStage.Merge)
+            .Select(t => t.ProjectId).ToHashSet();
+        merging.UnionWith(await db.FactoryTasks.AsNoTracking().Where(t => t.State == TaskState.Active &&
+                (t.Stage == TaskStage.Checks || t.Stage == TaskStage.AiReview) &&
+                t.Attempts.OrderByDescending(a => a.Number).First().MergeOf != null)
+            .Select(t => t.ProjectId).ToListAsync(token));
         var planned = active.Where(t => t.Plan != null).Select(t => t.ProjectId).Distinct().ToArray();
         var done = new HashSet<(Guid Project, string Key)>();
-        if (started.Count == 0 && planned.Length != 0)
+        if (selected.Count < limit && planned.Length != 0)
         {
             var completed = await BuildPlan.Completed(db).Where(t => planned.Contains(t.ProjectId))
                 .Select(t => new { t.ProjectId, t.PlanKey }).ToListAsync(token);
             foreach (var item in completed)
                 done.Add((item.ProjectId, item.PlanKey!));
         }
-        foreach (var task in started.Count > 0 ? started : active)
+        foreach (var task in active.Where(t => !t.Admitted))
         {
+            if (selected.Count >= limit)
+                break;
+            if (task.Stage == TaskStage.Merge && !merging.Add(task.ProjectId))
+                continue;
+            if (task.State == TaskState.WaitingForReset && !(task.Quota?.ResetsAt <= DateTimeOffset.UtcNow))
+                continue;
             if (task.Stage == TaskStage.ToDo &&
                 task.Plan?.DependsOn.Any(key => !done.Contains((task.ProjectId, key))) == true)
                 continue;
-            try
-            {
-                await AdvanceAsync(task.Id, token);
-            }
-            catch (Exception error) when (!token.IsCancellationRequested)
-            {
-                logger.LogError("Task {TaskId} could not move on ({ErrorType}). Will retry.", task.Id,
-                    error.GetType().Name);
-            }
-            finally
-            {
-                db.ChangeTracker.Clear();
-            }
-            if (started.Count == 0)
-                break;
+            var admitted = await db.FactoryTasks.Where(t => t.Id == task.Id && t.State == task.State &&
+                    t.Stage == task.Stage && !t.Admitted)
+                .ExecuteUpdateAsync(set => set.SetProperty(t => t.Admitted, true)
+                    .SetProperty(t => t.State, TaskState.Active), token);
+            if (admitted == 1)
+                selected.Add(task.Id);
         }
+        await transaction.CommitAsync(token);
+        return [.. selected];
     }
 
-    private async Task AdvanceAsync(Guid taskId, CancellationToken token)
+    public async Task AdvanceAsync(Guid taskId, CancellationToken token)
     {
         await using var claim = await PostgresSessionLock.TryAcquireAsync(db, $"factory.task.{taskId:N}", token);
         if (claim == null)
             return;
         var task = await db.FactoryTasks.AsNoTracking().Include(t => t.Attempts).AsSplitQuery()
             .SingleAsync(t => t.Id == taskId, token);
-        if (task.State != TaskState.Active)
+        if (task.State != TaskState.Active || !task.Admitted)
             return;
 
         switch (task.Stage)
@@ -111,8 +122,15 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
         var drafting = task.Kind != TaskKind.Code || task.Plan?.Skeleton == true;
         var commands = drafting ? new CheckCommands(null, ["exit 0"], Timeout(source)) : Commands(source);
         // Accepted work counts from the first check on. A setup drafts the commands of the project as its owner has it.
-        var start = task.Kind == TaskKind.Setup ? new StartPoint(source.Repository, source.Base)
-            : await integration.StartAsync(Integration(task, source), token);
+        var start = new StartPoint(source.Repository, source.Base);
+        if (task.Kind != TaskKind.Setup)
+        {
+            await using var repository = await PostgresSessionLock.TryAcquireAsync(db,
+                IntegrationRequest.RepositoryLock(task.ProjectId), token);
+            if (repository == null)
+                return;
+            start = await integration.StartAsync(Integration(task, source), token);
+        }
         if (start.Problem != null)
         {
             await AskAsync(task.Id, TaskStage.ToDo, TaskQuestionKind.Baseline, start.Problem, token);
@@ -209,7 +227,12 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
             return;
         }
 
-        var agent = current.Settings.Agent ?? new AgentSettings();
+        if (SubscriptionQuota.Author(task, current.Settings) is not { } agent)
+        {
+            await AskAsync(task.Id, TaskStage.InProgress, TaskQuestionKind.Project,
+                "The selected subscription is no longer authorized. Restore permission and retry, or stop.", token);
+            return;
+        }
         var selection = ClassificationRules.Select(task, agent);
         if (!await ChangeAsync(task.Id, TaskStage.InProgress, locked =>
             {
@@ -262,7 +285,8 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
 
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
         var author = await runs.GetAsync(task.AuthorAttempt!.Id, token);
-        if (current?.Settings.Agent is not { Review: not null } agent || author == null ||
+        if (current == null || SubscriptionQuota.Author(task, current.Settings) is not { Review: not null } agent ||
+            author == null ||
             author.Agent != agent.Name || attempt.Verdict != Verdict.Passed ||
             (attempt.MergeOf ?? attempt.CommitSha) != author.CommitSha)
         {
@@ -272,8 +296,17 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
         }
         if (review?.Outcome != ReviewOutcome.Pending || review.VersionId != current.VersionId)
         {
+            var selected = review?.Outcome == ReviewOutcome.QuotaExhausted ? task.Quota?.ResumeWith : null;
+            var fallback = selected == agent.Name;
+            if (fallback && (agent.Review.FallbackModel == null || agent.Review.FallbackModel == author.Model) ||
+                !fallback && selected != null && selected != agent.Review.Agent)
+            {
+                await AskAsync(task.Id, TaskStage.AiReview, TaskQuestionKind.Review,
+                    "The selected review subscription changed. Restore it and retry, or stop?", token);
+                return;
+            }
             if (!await ChangeAsync(task.Id, TaskStage.AiReview,
-                locked => review = ReviewFlow.Schedule(locked, current, fallback: false), token))
+                locked => review = ReviewFlow.Schedule(locked, current, fallback), token))
                 return;
         }
         try
@@ -356,6 +389,16 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
             await AskAsync(task.Id, TaskStage.Merge, TaskQuestionKind.Project, TaskMessages.NoProject, token);
             return;
         }
+        // Only the queue head competes for the repository. Followers cannot starve it by winning the lock.
+        var first = await db.FactoryTasks.Where(t => t.ProjectId == task.ProjectId && t.Admitted &&
+                t.Stage == TaskStage.Merge && t.State == TaskState.Active)
+            .OrderBy(t => t.MergeQueuedAt).ThenBy(t => t.Id).Select(t => t.Id).FirstOrDefaultAsync(token);
+        if (first != task.Id)
+            return;
+        await using var repository = await PostgresSessionLock.TryAcquireAsync(db,
+            IntegrationRequest.RepositoryLock(task.ProjectId), token);
+        if (repository == null)
+            return;
         var commit = task.LatestAttempt!.CommitSha!;
         var result = await integration.MergeAsync(Integration(task, source), commit, token);
         await ChangeAsync(task.Id, TaskStage.Merge, locked =>
@@ -365,6 +408,7 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
                 case MergeOutcome.Merged:
                     locked.MergedSha = commit;
                     locked.Stage = TaskStage.Done;
+                    locked.Admitted = false;
                     // This insert and the specification's Done checkpoint commit together, including on recovery.
                     if (locked.Kind == TaskKind.Specification)
                         db.FactoryTasks.Add(Planning.Create(current, TaskKind.TaskList, locked.DataDirectory));

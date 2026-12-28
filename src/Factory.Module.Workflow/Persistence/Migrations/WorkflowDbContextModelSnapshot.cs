@@ -339,6 +339,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Admitted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("admitted");
+
                     b.Property<string>("BaseSha")
                         .HasColumnType("text")
                         .HasColumnName("base_sha");
@@ -387,6 +391,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("kind");
 
+                    b.Property<DateTimeOffset?>("MergeQueuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("merge_queued_at");
+
                     b.Property<string>("MergedSha")
                         .HasColumnType("text")
                         .HasColumnName("merged_sha");
@@ -402,6 +410,10 @@ namespace Factory.Module.Workflow.Persistence.Migrations
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uuid")
                         .HasColumnName("project_id");
+
+                    b.Property<string>("Quota")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("quota");
 
                     b.Property<bool>("RequireApproval")
                         .HasColumnType("boolean")

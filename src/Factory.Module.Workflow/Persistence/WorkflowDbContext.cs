@@ -170,6 +170,11 @@ internal sealed class WorkflowDbContext(DbContextOptions<WorkflowDbContext> opti
         task.Property(x => x.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("statement_timestamp()");
         task.Property(x => x.Stage).HasColumnName("stage").HasConversion<string>();
         task.Property(x => x.State).HasColumnName("state").HasConversion<string>();
+        task.Property(x => x.Admitted).HasColumnName("admitted");
+        task.Property(x => x.MergeQueuedAt).HasColumnName("merge_queued_at");
+        task.Property(x => x.Quota).HasColumnName("quota").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<SubscriptionCheckpoint>(json, JsonSerializerOptions.Web)!);
         task.Property(x => x.BaseSha).HasColumnName("base_sha");
         task.Property(x => x.BaselineEvidence).HasColumnName("baseline_evidence");
         task.Property(x => x.GrantedAttempts).HasColumnName("granted_attempts");

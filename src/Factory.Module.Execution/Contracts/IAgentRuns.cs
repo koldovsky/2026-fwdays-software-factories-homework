@@ -45,13 +45,15 @@ public enum AgentBilling { Subscription, ApiKey }
 
 // Unfinished: the agent ended well but left no new commit or left work uncommitted.
 // Lost: the controller stopped before the agent was recorded as running.
-public enum AgentRunState { Preparing, Running, Collecting, Finished, Unfinished, Failed, TimedOut, Stopped, Lost }
+public enum AgentRunState { Preparing, Running, Collecting, Finished, Unfinished, Failed, TimedOut, Stopped, Lost, QuotaExhausted }
+
+public sealed record SubscriptionRefusal(DateTimeOffset? ResetsAt);
 
 // CostUsd is the agent's own estimate, not a bill. Extensions are the plugins and tool servers it loaded.
 public sealed record AgentRunReport(Guid RunId, AgentRunState State, string Agent, string? Model,
     string? StartingSha, string? CommitSha, IReadOnlyList<string> Problems, decimal? CostUsd, long? InputTokens,
     long? OutputTokens, int? Turns, int? ExitCode, string? Message, IReadOnlyList<string> Extensions,
-    string RunDirectory, string CandidateRepository);
+    string RunDirectory, string CandidateRepository, SubscriptionRefusal? Quota = null);
 
 // Where the controller's own installation of each agent is, when not in its usual place. Never from a project.
 public sealed record AgentExecutables(string? ClaudeCode = null, string? Codex = null);

@@ -286,6 +286,10 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
 
     private static void Apply(AgentRun run, AgentRecord record)
     {
+        // A terminal error can repeat a refusal without its earlier reset timestamp.
+        if (run.Billing == AgentBilling.Subscription && record.Quota != null &&
+            (run.Quota == null || record.Quota.ResetsAt != null))
+            run.Quota = record.Quota;
         run.SessionId = record.SessionId ?? run.SessionId;
         run.Model = record.Model ?? run.Model;
         run.Extensions = record.Extensions?.ToArray() ?? run.Extensions;
@@ -294,6 +298,8 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         if (record.Result is not { } result)
             return;
         run.Succeeded = result.Succeeded;
+        if (result.Succeeded)
+            run.Quota = null;
         run.CostUsd = result.CostUsd;
         run.InputTokens = result.InputTokens;
         run.OutputTokens = result.OutputTokens;
@@ -310,6 +316,11 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
         if (run.State != AgentRunState.Collecting)
             return true;
 
+        // Writers fetch into the same bare repository as integration and publishing.
+        await using var repository = run.ReplyOnly ? null : await PostgresSessionLock.TryAcquireAsync(db,
+            IntegrationRequest.RepositoryLock(run.ProjectId), token);
+        if (!run.ReplyOnly && repository == null)
+            return false;
         string? commit = null;
         string[] problems;
         var inspected = false;
@@ -343,6 +354,9 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
             return (AgentRunState.Stopped, ["Stopped on request.", .. problems]);
         if (run.Ending == AgentEnding.TimedOut)
             return (AgentRunState.TimedOut, [$"Not finished within {run.TimeLimit}.", .. problems]);
+
+        if (run.Quota != null && run.Succeeded != true)
+            return (AgentRunState.QuotaExhausted, ["Subscription quota exhausted.", .. problems]);
 
         var failure =
             run.Succeeded == false && run.ReplyOnly ? "The agent reported an error while drafting." :
@@ -388,7 +402,7 @@ internal sealed class AgentRuns(ExecutionDbContext db, IEnumerable<ICodingAgent>
 
     private static AgentRunReport Report(AgentRun run) => new(run.Id, run.State, run.Agent, run.Model,
         run.StartingSha, run.CommitSha, run.Problems, run.CostUsd, run.InputTokens, run.OutputTokens, run.Turns,
-        run.ExitCode, run.Message, run.Extensions, run.Directory, run.CandidateRepository);
+        run.ExitCode, run.Message, run.Extensions, run.Directory, run.CandidateRepository, run.Quota);
 }
 
 // The agents this controller started or found again. Disposing releases them and leaves them running.

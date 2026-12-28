@@ -1,6 +1,8 @@
 # Implementation handoff
 
-**Next · [Step 14](plan.md#stage-5--daily-use).** Run independent tasks in parallel up to a limit, queue their merges and notify the owner. Every push, pull request and paid call needs a same-day go-ahead. Preserve the plan's merge dependencies and shared criterion ordering.
+**Next · [Stage 5 readiness](plan.md#stage-5--daily-use).** The remaining milestones are the etalon in three languages, a real application from a plan and an internal tool built in production. Step 15 needs the owner's go-ahead after new projects are ready. Keep the live Step 6 private suite pending. Every push, pull request and paid call needs a same-day go-ahead.
+
+[Step 14](memory.md#plan-step-14--several-at-once--27-december-2026) runs [independent tasks in parallel](../README.md#run-independent-tasks-in-parallel) and serializes merges per project. The default limit of three and opt-in browser alerts are implementation choices. Project subscriptions default to AskHuman. A reviewer needs separate permission to take over writing. Keep the plan dependencies and shared criterion ordering intact. It is proven offline on Windows. A live quota refusal and parallel work in the container are untested.
 
 [Step 13](memory.md#plan-step-13--delivery--27-december-2026) [publishes accepted work](../README.md#publish-accepted-work-to-github) as one pull request and moves the target branch only to the approved commit. Publishing is permitted once per pull request. It is proven offline only. A first real push and pull request need a go-ahead.
 

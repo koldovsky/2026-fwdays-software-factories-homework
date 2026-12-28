@@ -156,6 +156,10 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
     private async Task PrepareAsync(Publication publication, ProjectConfiguration current, string candidates,
         CancellationToken token)
     {
+        // The tip and the candidate made from it belong together.
+        await using var repository = await LockRepositoryAsync(publication, token);
+        if (repository == null)
+            return;
         if (await TipAsync(candidates, token) is not { } tip)
         {
             await AskAsync(publication, $"The accepted work is missing from {candidates}. Restore it, or stop.", token);
@@ -219,6 +223,17 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
                     $"Evidence: {report.EvidencePath}. A task that fixes it is checked again once it is done. " +
                     "Retry this check, or stop publishing?");
             }, token);
+            return;
+        }
+
+        // Tasks carried on during the check. Moving the branch needs the repository, and the stored report is
+        // reused if it is busy now.
+        await using var repository = await LockRepositoryAsync(publication, token);
+        if (repository == null)
+            return;
+        if (await TipAsync(candidates, token) != publication.Tip)
+        {
+            await ChangeAsync(publication, locked => locked.StartOver("Newer work was accepted."), token);
             return;
         }
 
@@ -343,6 +358,10 @@ internal sealed class PublicationAdvance(WorkflowDbContext db, IProjectRegistry 
         await ChangeAsync(publication, locked => locked.Finish(PublicationStatus.Merged,
             $"Moved '{target}' to the approved commit {sha}."), token);
     }
+
+    // Shared with the tasks of the project. Held only around Git writes, never while checks run.
+    private Task<PostgresSessionLock?> LockRepositoryAsync(Publication publication, CancellationToken token)
+        => PostgresSessionLock.TryAcquireAsync(db, IntegrationRequest.RepositoryLock(publication.ProjectId), token);
 
     private static IntegrationRequest Integration(Publication publication)
         => new(publication.ProjectId, publication.Id, publication.Repository, publication.Base,

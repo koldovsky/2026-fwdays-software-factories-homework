@@ -65,8 +65,48 @@ export function ModelForm({ project, close, saved }: { project: Project, close: 
   </Form>
 }
 
+function quotaSettings(data: FormData, other: string) {
+  return {
+    onQuotaExhaustion: data.get("policy") ?? "AskHuman",
+    backup: data.has("backup") ? { name: other, model: data.get("backupModel") || null,
+      timeLimitMinutes: Number(data.get("backupMinutes")) } : null
+  }
+}
+
+function QuotaFields({ other, project }: { other: string, project?: Project }) {
+  const [backup, setBackup] = useState(!!project?.agent.backup)
+  return <>
+    <label>When the subscription runs out<select name="policy" defaultValue={project?.onQuotaExhaustion ?? "AskHuman"}>
+      <option value="AskHuman">Ask me</option><option value="WaitForReset">Wait for reset</option>
+      <option value="SwitchProvider">Switch if authorized, otherwise ask me</option><option value="Stop">Stop the task</option>
+    </select></label>
+    <label className="tick"><input name="backup" type="checkbox" checked={backup}
+      onChange={e => setBackup(e.target.checked)}/>Allow {agentName(other)} to take over as author</label>
+    {backup && <>
+      <small>Shares the request and working files with this provider. Requires a subscription login.
+        If it normally reviews, the original provider will review its work.</small>
+      <div className="pair">
+        <label>Backup model<input name="backupModel" placeholder="Provider default" defaultValue={project?.agent.backup?.model}/></label>
+        <label>Minutes per backup run<input name="backupMinutes" type="number" min={1} required
+          defaultValue={project?.agent.backup?.timeLimitMinutes ?? 30}/></label>
+      </div>
+    </>}
+  </>
+}
+
+export function QuotaForm({ project, close, saved }: { project: Project, close: () => void, saved: () => void }) {
+  const other = project.agent.backup?.name ?? (project.agent.name === "codex" ? "claude-code" : "codex")
+  return <Form title={"Subscription · " + project.name} action="Save settings" close={close} save={async data => {
+    await request("/projects/" + project.projectId + "/quota", {
+      versionId: project.versionId, ...quotaSettings(data, other)
+    })
+    saved()
+  }}><QuotaFields other={other} project={project}/></Form>
+}
+
 export function ProjectForm({ close, saved }: { close: () => void, saved: (id: string) => void }) {
   const [agent, setAgent] = useState("claude-code")
+  const [billing, setBilling] = useState("Subscription")
   const [review, setReview] = useState(false)
   const [planning, setPlanning] = useState(false)
   const reviewer = agent === "codex" ? "claude-code" : "codex"
@@ -74,7 +114,7 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
     const field = (name: string) => String(data.get(name) ?? "").trim()
     const result = await request<Project>("/projects", {
       name: field("name"), repository: field("repository"), base: field("base"), setup: field("setup") || null,
-      github: field("github") || null,
+      github: field("github") || null, ...quotaSettings(data, reviewer),
       checks: field("checks").split("\n").map(line => line.trim()).filter(Boolean), agent,
       model: field("model") || null, models: modelTable(data), attemptLimit: Number(field("attempts")),
       agentTimeLimitMinutes: Number(field("minutes")), billing: field("billing"),
@@ -109,7 +149,8 @@ export function ProjectForm({ close, saved }: { close: () => void, saved: (id: s
       <label>Minutes per run<input name="minutes" type="number" defaultValue="30" required min={1}/></label>
     </div>
     <ModelFields key={agent}/>
-    <label>Billing<select name="billing"><option>Subscription</option><option value="Api">API key</option></select></label>
+    <label>Billing<select name="billing" value={billing} onChange={e => setBilling(e.target.value)}><option>Subscription</option><option value="Api">API key</option></select></label>
+    {billing === "Subscription" && <QuotaFields key={reviewer} other={reviewer}/>}
     <label className="tick"><input type="checkbox" disabled={planning} checked={review || planning} onChange={e => setReview(e.target.checked)}/>
       Share {planning ? "plans and checked code" : "checked code"} with {agentName(reviewer)} for review</label>
     {(review || planning) && <label>Reviewer model<input key={reviewer} name="reviewer" placeholder="Provider default"/></label>}

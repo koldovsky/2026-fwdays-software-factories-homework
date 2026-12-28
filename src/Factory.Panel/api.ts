@@ -3,10 +3,11 @@ import { useEffect, useState } from "react"
 export const levels = ["low", "medium", "high"] as const
 export type Models = Record<typeof levels[number], { model: string, effort: string }> & { askModel: boolean }
 export type Project = {
-  projectId: string, versionId: string, name: string, billing: string, attemptLimit: number,
+  projectId: string, versionId: string, name: string, billing: string, attemptLimit: number, onQuotaExhaustion: string,
   source: { base: string, repository: string, gitHub?: string, setup?: string, checks: string[],
     brief?: { description: string, statementOfWork: string, stack: string } },
-  agent: { name: string, model?: string, models?: Models, timeLimitMinutes: number, review?: { agent: string, model?: string } }
+  agent: { name: string, model?: string, models?: Models, timeLimitMinutes: number,
+    backup?: { name: string, model?: string, timeLimitMinutes: number }, review?: { agent: string, model?: string } }
 }
 
 export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
@@ -14,7 +15,8 @@ export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In pro
 export type Summary = {
   taskId: string, projectId: string, title: string, planKey?: string,
   kind: "Setup" | "Holdout" | "Code" | "Specification" | "TaskList" | "CreateTasks" | "FinalCheck",
-  stage: keyof typeof stages, state: "Active" | "WaitingForHuman" | "Cancelled", createdAt: string
+  stage: keyof typeof stages, state: "Active" | "WaitingForHuman" | "WaitingForReset" | "Cancelled", createdAt: string,
+  admitted: boolean, questionId?: string
 }
 export type Usage = {
   runId: string, model?: string, agent: string, costUsd: number | null,
@@ -32,6 +34,7 @@ export type Attempt = Usage & {
 export type Question = { questionId: string, kind: string, answers: string[], prompt: string }
 export type Task = Omit<Summary, "title"> & {
   planKey?: string, plan?: { listSha: string, risk?: string, dependsOn: string[], criteria: string[] },
+  quota?: { agent: string, resetsAt?: string, resumeWith?: string },
   waitingFor?: string[], holdoutVersion?: string,
   classification?: { rating: string, source: string, reviewReasons: string[], classifier?: Usage & { outcome: string } },
   text: string, attempts: Attempt[], baseSha?: string, mergedInto?: string, commitSha?: string,

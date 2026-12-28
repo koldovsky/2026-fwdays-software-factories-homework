@@ -129,7 +129,7 @@ Until Step 4, we write each project's setup and check commands by hand.
 | --- | --- | --- |
 | 12 · Production container · **implemented and proven offline** 27 December 2026 | [Run in Docker](../README.md#run-the-factory-in-docker) with one Linux user per task and keep its data on the persistent volume | With the stand-in, an agent was refused a holdout test and another task's folder, and the same attempt finished after the container was replaced. A real model in the container needs a go-ahead |
 | 13 · Delivery · **implemented and proven offline** 27 December 2026 | [Publish accepted work](../README.md#publish-accepted-work-to-github): push the [integration branch](#task-merges-and-delivery), keep one external PR per permission to publish, and merge into the target branch only after you approve the exact final commit | With a local repository playing GitHub, several tasks went into one PR and a new commit needed fresh approval. A first real push and PR need a go-ahead |
-| 14 · Several at once | Run independent tasks in parallel up to a limit, queue their merges, handle conflicts, wait or switch provider when a subscription runs out, and notify you when needed | Three tasks run while a fourth waits. A task whose base changed passes checks again before merging |
+| 14 · Several at once · **implemented and proven offline** 28 December 2026 | [Run independent tasks](../README.md#run-independent-tasks-in-parallel) up to a limit, queue merges, resolve conflicts, wait or switch subscriptions and notify the owner | Three scripted agents ran across a restart while a fourth waited. The combined commits passed fresh checks before merging. Live quotas remain untested |
 
 **New projects are ready when** the etalon passes in three languages, Step 11's application is built, and the production factory has built one real internal tool for your team without anyone touching its code or database by hand.
 
@@ -204,7 +204,7 @@ The earlier question of what a crash means is answered by the new priorities: a 
 
 **Step 7.5 · Local integration.** Each agent commits in its own task clone. Only the controller advances the integration branch. It does so automatically once the combined result passes project checks, holdouts, AI review and any required human review. Step 9 adds risk-based selection for human review.
 
-If the branch advances during the task, prepare a candidate against the new tip. Send conflicts back to an agent for resolution. Check and review the resulting SHA again before advancing the branch. A failed check or missing approval leaves the branch unchanged. Dependent tasks start from the integrated result. Step 14 adds a merge queue for parallel work.
+If the branch advances during the task, prepare a candidate against the new tip. Send conflicts back to an agent for resolution. Check and review the resulting SHA again before advancing the branch. A failed check or missing approval leaves the branch unchanged. Dependent tasks start from the integrated result. [Step 14](architecture.md#step-14-of-the-plan--several-at-once) queues these merges per project.
 
 **Step 13 · External delivery.** With permission to publish, push the integration branch and update the same PR for the entire request. Run final checks on the combined work. The controller may merge into the target branch only after you approve the exact final SHA. A changed SHA needs fresh checks and approval. Internal merges grant no permission to push, merge the external PR or release.
 

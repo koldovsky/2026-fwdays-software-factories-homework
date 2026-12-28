@@ -35,6 +35,7 @@ internal sealed class AgentRun
     public string? SessionId { get; set; }
     public string[] Extensions { get; set; } = [];
     public bool? Succeeded { get; set; }
+    public SubscriptionRefusal? Quota { get; set; }
     public string? Message { get; set; }
     public decimal? CostUsd { get; set; }
     public long? InputTokens { get; set; }

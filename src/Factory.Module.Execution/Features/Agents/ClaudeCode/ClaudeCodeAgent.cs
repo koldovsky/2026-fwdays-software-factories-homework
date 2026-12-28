@@ -77,8 +77,15 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers us
                     Model = Text(record, "model"),
                     Extensions = [.. Names(record, "mcp_servers"), .. Names(record, "plugins")]
                 },
-                "assistant" => new() { Activity = [.. Activity(record)] },
-                "result" => new() { Result = Result(record) },
+                "rate_limit_event" when record.TryGetProperty("rate_limit_info", out var info) &&
+                    info.ValueKind == JsonValueKind.Object && Text(info, "status") == "rejected" =>
+                    new() { Quota = new(Reset(Number(info, "resetsAt"))) },
+                "assistant" => new()
+                {
+                    Activity = [.. Activity(record)],
+                    Quota = Text(record, "error") == "rate_limit" ? new(null) : null
+                },
+                "result" => Terminal(record),
                 // Tool results, retries and record types added by later versions.
                 _ => null
             };
@@ -87,6 +94,23 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers us
         {
             return null;
         }
+    }
+
+    private static DateTimeOffset? Reset(long? seconds) => seconds is > 0 and <= 253402300799
+        ? DateTimeOffset.FromUnixTimeSeconds(seconds.Value) : null;
+
+    // How Claude Code itself recognizes a limit message, such as "You've hit your session limit". Its reset time
+    // is local text, so only a rate_limit_event gives one.
+    private static readonly string[] Limits =
+        ["You've hit your", "You've reached your", "You're out of usage credits", "You're out of extra usage",
+         "Your org is out of usage"];
+
+    private static AgentRecord Terminal(JsonElement record)
+    {
+        var result = Result(record);
+        var exhausted = !result.Succeeded && result.Message is { } message &&
+            Limits.Any(limit => message.StartsWith(limit, StringComparison.Ordinal));
+        return new() { Result = result, Quota = exhausted ? new(null) : null };
     }
 
     private static AgentResult Result(JsonElement record)

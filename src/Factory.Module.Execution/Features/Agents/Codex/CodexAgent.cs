@@ -82,8 +82,7 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
                 // Cached input is already included in input_tokens. No USD estimate is provided.
                 "turn.completed" => new() { Result = new(true, null, null,
                     Tokens(usage, "input_tokens"), Tokens(usage, "output_tokens"), 1) },
-                "turn.failed" => new() { Result = new(false,
-                    Text(Field(record, "error"), "message") ?? "Codex turn failed.", null, null, null, 1) },
+                "turn.failed" => Failure(Field(record, "error")),
                 // A stream error can be followed by a successful reconnect.
                 "error" => new() { Activity = Activity(Text(record, "message")) },
                 _ => null
@@ -93,6 +92,23 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
         {
             return null;
         }
+    }
+
+    private static readonly string[] Limits =
+        ["You've hit your usage limit", "Your workspace is out of credits", "You hit your spend cap"];
+
+    // A failed turn carries only its message. Codex writes it with a typographic apostrophe, and any reset time
+    // in it is local text, so the owner confirms when the subscription is back.
+    private static AgentRecord Failure(JsonElement error)
+    {
+        var message = Text(error, "message") ?? "Codex turn failed.";
+        var plain = message.Replace('\u2019', '\'');
+        var exhausted = Limits.Any(limit => plain.StartsWith(limit, StringComparison.Ordinal));
+        return new()
+        {
+            Result = new(false, message, null, null, null, 1),
+            Quota = exhausted ? new(null) : null
+        };
     }
 
     private static JsonElement Field(JsonElement element, string name) =>

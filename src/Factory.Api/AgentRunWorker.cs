@@ -12,23 +12,31 @@ internal sealed class AgentRunWorker(IServiceScopeFactory scopes, ILogger<AgentR
         await using (var scope = scopes.CreateAsyncScope())
             if (scope.ServiceProvider.GetRequiredService<IAgentRuns>().RestartWarning is { } warning)
                 logger.LogWarning("{Warning}", warning);
-        while (!stoppingToken.IsCancellationRequested)
+        try
         {
-            try
+            while (!stoppingToken.IsCancellationRequested)
             {
-                foreach (var done in following.Where(f => f.Value.IsCompleted).Select(f => f.Key).ToArray())
-                    following.Remove(done);
-                await using var scope = scopes.CreateAsyncScope();
-                foreach (var runId in await scope.ServiceProvider.GetRequiredService<IAgentRuns>()
-                             .ListActiveAsync(stoppingToken))
-                    if (!following.ContainsKey(runId))
-                        following.Add(runId, FollowAsync(runId, stoppingToken));
+                try
+                {
+                    foreach (var done in following.Where(f => f.Value.IsCompleted).Select(f => f.Key).ToArray())
+                        following.Remove(done);
+                    await using var scope = scopes.CreateAsyncScope();
+                    foreach (var runId in await scope.ServiceProvider.GetRequiredService<IAgentRuns>()
+                                 .ListActiveAsync(stoppingToken))
+                        if (!following.ContainsKey(runId))
+                            following.Add(runId, FollowAsync(runId, stoppingToken));
+                }
+                catch (Exception error) when (!stoppingToken.IsCancellationRequested)
+                {
+                    logger.LogError("Listing agent runs failed ({ErrorType}). Will retry.", error.GetType().Name);
+                }
+                await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
             }
-            catch (Exception error) when (!stoppingToken.IsCancellationRequested)
-            {
-                logger.LogError("Listing agent runs failed ({ErrorType}). Will retry.", error.GetType().Name);
-            }
-            await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+        }
+        finally
+        {
+            // Stop observing before the host disposes its services. The agents themselves keep running.
+            await Task.WhenAll(following.Values);
         }
     }
 

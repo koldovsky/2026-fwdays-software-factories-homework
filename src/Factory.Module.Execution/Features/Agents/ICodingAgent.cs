@@ -35,6 +35,7 @@ internal sealed record AgentRecord
     public IReadOnlyList<string> Activity { get; init; } = [];
     // A reply may arrive before the terminal event. Checkpoint it with the stream offset.
     public string? Reply { get; init; }
+    public SubscriptionRefusal? Quota { get; init; }
     public AgentResult? Result { get; init; }
 }
 

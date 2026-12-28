@@ -2,6 +2,8 @@
 
 We are building a C# factory that can delegate a change, check the result independently and pause for a human decision. The first milestone is a reproducible change to a small product. The long-term goal is a tool we can trust with personal and professional projects.
 
+**Plan Step 14 · Several at once.** [Run independent tasks in parallel](#run-independent-tasks-in-parallel), watch the merge queue and decide how to handle a subscription limit.
+
 **Plan Steps 10 and 11.** [Plan a new project](#plan-a-new-project) from a brief, then [build the approved plan](#build-the-approved-plan). Try the tally counter offline with scripted agents.
 
 **Plan Step 9 · Classification.** [Choose models by task rating](#choose-models-by-task-rating) and inspect why a request or a particular change needs human review.
@@ -719,6 +721,48 @@ To repeat the [HTTP scenarios](tests/Factory.WorkflowTests/FactoryTaskTests.Buil
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.BuildPlan_"
 ```
 
+## Run independent tasks in parallel
+
+By default **three tasks** can run across all projects. Change `Factory__MaxParallelTasks` in the controller environment or Docker's `.env` and restart. Use a positive integer. Set it to 1 for serial work. Reducing the limit lets existing work finish. If two controllers share a database, use the same setting on both.
+
+Each baseline, writer, check or review takes one task slot. Manual tasks are independent, so submit dependent work after its prerequisite merges or use an [approved plan](#build-the-approved-plan). A planned task waits for all its dependencies, including earlier contributors to a shared criterion. A decision or a timed wait frees the slot. The oldest eligible tasks proceed, with priority for ready merges. The panel and `GET /tasks` show which tasks have a slot (`admitted`).
+
+For example, A, B and C start from the same commit while D waits. A merges and D can start from A. If B changes another file, the controller combines B with A and repeats checks, AI review and any required approval on that exact commit. If B conflicts, the author gets the accepted commit in the task clone and instructions to resolve the conflict. [Publishing](#publish-accepted-work-to-github) still needs separate permission.
+
+**The merge queue.** Each project merges one commit at a time. B keeps the queue while its combined commit is checked and reviewed, so C waits and is not checked against a branch that is about to move. A queued task holds no slot and you can still stop it. B gives up the queue if it goes back to its author, asks you or waits for a subscription. Other work can then merge first, so an approval of a combined commit may have to be given again.
+
+**Owner notifications.** The tab title and **Needs you** count include pending questions across all projects and publications. Select the count to see them. **Enable alerts** requests browser permission for desktop notifications while the tab is open. Each new question ID can trigger an alert. The notification includes a count and no project content. Closing the tab leaves the questions in the database.
+
+### Handle subscription limits
+
+Choose **Projects → Subscription settings**. The default is **Ask me**. A refusal leaves the task's files in place and gives no verdict. On resumption the writer gets a new run in the same clone without using a repair attempt. A review resumes on the checked commit. API billing never participates in a subscription switch.
+
+| Project setting | When a subscription refuses a run |
+| --- | --- |
+| `AskHuman` | Choose Wait for reset, an authorized switch if available, or Stop. |
+| `WaitForReset` | Wait until the reported reset time. Without a usable time, confirm availability in the panel. |
+| `SwitchProvider` | Continue with the authorized alternative. Ask if none is configured or the other subscription also refuses. |
+| `Stop` | Cancel the task and retain the work for inspection. |
+
+For a Claude Code project, these optional fields in the [project file](#take-a-task-to-a-verified-commit) authorize Codex to receive the request and working files. The backup needs its own subscription login. Codex subscription login is unavailable in the production container.
+
+```json
+{
+  "onQuotaExhaustion": "SwitchProvider",
+  "backup": { "name": "codex", "timeLimitMinutes": 30 }
+}
+```
+
+Only Claude Code reports a reset time the factory can read. Codex words it as local text, so a waiting task asks you to confirm that the subscription is back. Both adapters recognize a limit by the CLI's own message, so a new wording counts as a failed attempt until the adapter knows it.
+
+To change these fields use `POST /projects/{projectId}/quota` with the current `versionId` and the policy. Omitting `backup` revokes it. A backup can specify its own `model`. Review permission alone never authorizes writing. If the backup normally reviews, the original provider reviews its work. A reviewer can switch to the author's provider only with a distinct configured fallback model.
+
+After building, use [disposable PostgreSQL](#check-migration-ownership) and the [scripted scenarios](tests/Factory.WorkflowTests/FactoryTaskTests.Parallel.cs). These exercise the real controller without calling a model.
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Parallel_|FullyQualifiedName~FactoryTaskTests.Subscription_|FullyQualifiedName~A_conflict_goes_back|FullyQualifiedName~An_approval_does_not_cover|FullyQualifiedName~BuildPlan_shared_criteria|FullyQualifiedName~Tasks_wait_their_turn|FullyQualifiedName~ArchitectureTests|FullyQualifiedName~ValidationTests"
+```
+
 ## Take a task to a verified commit
 
 A task is written text for one project. The factory works through these stages. [How the loop works](docs/architecture.md#step-3-of-the-plan-the-full-loop).
@@ -736,7 +780,7 @@ A task is written text for one project. The factory works through these stages. 
 
 Accepted work reaches GitHub only when you [publish it](#publish-accepted-work-to-github): one pull request, merged at a commit you approve.
 
-An unfinished run or a failed check goes to the next attempt, in the same clone, with a description of what was wrong. After 3 attempts, the default, the task asks you. One task is worked on at a time.
+An unfinished run or a failed check goes to the next attempt, in the same clone, with a description of what was wrong. After 3 attempts, the default, the task asks you. The [parallel task limit](#run-independent-tasks-in-parallel) is separate from the attempt limit.
 
 **Done covers only the checks selected for this task.** By default these are the project's own commands. Attach [private tests](#judge-a-task-with-private-tests) to cover cases outside the commit and configure [review](#review-a-checked-commit) to catch changes outside the request.
 

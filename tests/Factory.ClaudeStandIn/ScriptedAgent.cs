@@ -12,6 +12,11 @@ using System.Text.RegularExpressions;
 // again when resumed. A wait that was cut off is not repeated.
 internal static class ScriptedAgent
 {
+    // As the CLIs word them. Codex uses a typographic apostrophe.
+    private const string ClaudeLimit = "You've hit your session limit · resets 3pm";
+    private const string CodexLimit = "You\u2019ve hit your usage limit. Visit https://chatgpt.com/settings/usage " +
+        "to purchase more credits or try again at 3:05 PM.";
+
     public static async Task<int> RunAsync(string[] args)
     {
         // For assertions on how it was launched. Values of secrets are never written.
@@ -102,10 +107,19 @@ internal static class ScriptedAgent
         if (assignment.StartsWith("Review the checked commit", StringComparison.Ordinal))
         {
             // Judge what the reviewer can actually see in its checkout, independently of the prompt.
+            if (Value(args, "--model") == "offline-quota")
+            {
+                Finish(codex ? CodexLimit : ClaudeLimit, 1, error: true);
+                return 1;
+            }
             if (Value(args, "--model") == "offline-unavailable")
                 return 3;
             if (File.Exists("slow-review.txt"))
                 await Task.Delay(6000);
+            // Held once the named file is in the checkout, so that only a combined commit waits for the test.
+            if (File.Exists("hold-review.txt") && File.Exists((await File.ReadAllTextAsync("hold-review.txt")).Trim()))
+                while (!File.Exists(Path.Combine(replay, "review")))
+                    await Task.Delay(100);
             var extra = File.Exists("unrequested.txt");
             var reply = File.Exists("invalid-review.txt") ? "{}" : JsonSerializer.Serialize(new
             {
@@ -223,6 +237,16 @@ internal static class ScriptedAgent
                 case "large":
                     Emit(new { type = "user", message = new { content = new string('x', int.Parse(value)) } });
                     break;
+                case "gate":
+                    while (!File.Exists(Path.Combine(replay, value)))
+                        await Task.Delay(100);
+                    break;
+                case "quota":
+                    if (!codex && int.TryParse(value, out var seconds))
+                        Emit(new { type = "rate_limit_event", rate_limit_info = new { status = "rejected",
+                            resetsAt = DateTimeOffset.UtcNow.AddSeconds(seconds).ToUnixTimeSeconds() } });
+                    Finish(codex ? CodexLimit : ClaudeLimit, turns, error: true);
+                    return 1;
                 case "crash":
                     return 3;
                 case "fail":

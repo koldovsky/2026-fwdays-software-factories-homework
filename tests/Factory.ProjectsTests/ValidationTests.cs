@@ -56,6 +56,8 @@ public class ValidationTests
         await using var provider = new ServiceCollection().AddProjects(null).BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
         var projects = scope.ServiceProvider.GetRequiredService<IProjectRegistry>();
+        await Assert.ThrowsAsync<ArgumentException>(() => projects.RegisterAsync("Mock",
+            new ProjectSettings(1, BillingMode.Api, Agent: new(Backup: new("codex")))));
         foreach (var agent in new[]
         {
             new AgentSettings(Name: " "),
@@ -66,6 +68,9 @@ public class ValidationTests
             new AgentSettings(Models: new(new("--option", "low"), new("middle", "medium"), new("big", "high"))),
             new AgentSettings(Models: new(new("small", "unknown"), new("middle", "medium"), new("big", "high"))),
             new AgentSettings(Models: new(null!, new("middle", "medium"), new("big", "high"))),
+            new AgentSettings(Backup: new("claude-code")),
+            new AgentSettings(Backup: new("codex", "--option")),
+            new AgentSettings(Backup: new("codex", TimeLimitMinutes: 0)),
             new AgentSettings(Review: new("claude-code")),
             new AgentSettings(Review: new("codex", RoundLimit: 0)),
             new AgentSettings(Review: new("codex", Model: "--option")),

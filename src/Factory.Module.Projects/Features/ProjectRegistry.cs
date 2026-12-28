@@ -16,7 +16,7 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
                              select new { project.Name, Version = version }).ToListAsync(cancellationToken);
         return current.Where(p => p.Version.Source != null).Select(p => new ActiveProject(p.Version.ProjectId,
             p.Name, p.Version.Id, p.Version.Source!, p.Version.Agent ?? new(), p.Version.Billing,
-            p.Version.AttemptLimit)).ToList();
+            p.Version.AttemptLimit, p.Version.OnQuotaExhaustion)).ToList();
     }
 
     public async Task<ProjectConfiguration> RegisterAsync(string name, ProjectSettings settings,
@@ -135,6 +135,10 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
             if (!IsName(agent.Name) || agent.Model != null && !IsName(agent.Model))
                 throw new ArgumentException("An agent and a model are single words.", nameof(settings));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(agent.TimeLimitMinutes);
+            if (agent.Backup is { } backup && (settings.Billing != BillingMode.Subscription ||
+                !IsName(backup.Name) || backup.Name == agent.Name || backup.TimeLimitMinutes < 1 ||
+                backup.Model != null && !IsName(backup.Model)))
+                throw new ArgumentException("Choose a different subscription agent with a valid model and time limit.");
             if (agent.Models is { } models)
             {
                 foreach (var choice in new[] { models.Low, models.Medium, models.High })

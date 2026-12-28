@@ -20,7 +20,11 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
         if (task is { Stage: TaskStage.Classify, Classification.Classifier: { Outcome: "Pending" } classifier }
             && classifier.RunId == message.RunId)
         {
-            ClassificationRules.Complete(task, await runs.GetAsync(message.RunId, cancellationToken));
+            var rating = await runs.GetAsync(message.RunId, cancellationToken);
+            ClassificationRules.Complete(task, rating);
+            // The local rating stands. Do not spend another call on the exhausted subscription to start writing.
+            if (task.State == TaskState.Active && rating?.State == AgentRunState.QuotaExhausted)
+                SubscriptionQuota.Refused(task, rating, (await projects.GetCurrentAsync(task.ProjectId, cancellationToken))?.Settings);
             return;
         }
         if (task is { Stage: TaskStage.AiReview, LatestAttempt: { } checkedAttempt } &&
@@ -63,6 +67,10 @@ internal sealed class AgentRunEndedHandler(IProjectRegistry projects, IAgentRuns
                 attempt.RequirementsVersion = versions.RequirementsVersion;
                 attempt.CheckerVersion = versions.CheckerVersion;
                 task.Stage = TaskStage.Checks;
+                break;
+            case AgentRunState.QuotaExhausted:
+                var project = await projects.GetCurrentAsync(task.ProjectId, cancellationToken);
+                SubscriptionQuota.Refused(task, report, project?.Settings);
                 break;
             case AgentRunState.Stopped:
                 task.Ask(TaskQuestionKind.Run,

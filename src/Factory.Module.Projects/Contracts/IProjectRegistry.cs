@@ -21,7 +21,7 @@ public interface IProjectRegistry
 }
 
 public sealed record ActiveProject(Guid ProjectId, string Name, Guid VersionId, ProjectSource Source,
-    AgentSettings Agent, BillingMode Billing, int AttemptLimit);
+    AgentSettings Agent, BillingMode Billing, int AttemptLimit, QuotaPolicy OnQuotaExhaustion = QuotaPolicy.AskHuman);
 
 public sealed record ProjectConfiguration(
     Guid ProjectId, Guid VersionId, int Revision, DateTimeOffset RecordedAt, ProjectSettings Settings);
@@ -38,7 +38,10 @@ public sealed record ProjectSettings(
 // Which coding agent works on the project's tasks. Model and time limit are passed to it as they are.
 // A null model leaves the agent's own default.
 public sealed record AgentSettings(string Name = "claude-code", string? Model = null, int TimeLimitMinutes = 30,
-    ReviewSettings? Review = null, ModelTable? Models = null);
+    ReviewSettings? Review = null, ModelTable? Models = null, BackupSubscription? Backup = null);
+
+// Author permission is separate from sharing checked commits with a reviewer.
+public sealed record BackupSubscription(string Name, string? Model = null, int TimeLimitMinutes = 30);
 
 // Each model belongs to the project's selected provider. A null table preserves single-model projects.
 public sealed record ModelTable(ModelChoice Low, ModelChoice Medium, ModelChoice High, bool AskModel = false);

@@ -121,16 +121,22 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
                 attempt.SinceSha, report?.EvidenceSha256, attempt.Selection, attempt.ReviewReasons));
         }
         var question = task.OpenQuestion;
+        var settings = question?.Kind == TaskQuestionKind.Quota
+            ? (await projects.GetCurrentAsync(task.ProjectId, token))?.Settings : null;
+        var prompt = question?.Prompt;
+        if (question?.Kind == TaskQuestionKind.Quota && SubscriptionQuota.Alternative(task, settings) is { } alternative)
+            prompt += $" You can switch to {alternative} for this task.";
         return new(task.Id, task.ProjectId, task.Kind, task.Text, task.Stage, task.State, task.CreatedAt,
             task.BaseSha, task.BaselineEvidence,
             task.Stage == TaskStage.Done ? task.LatestAttempt?.CommitSha : null,
             task.Kind == TaskKind.FinalCheck ? BuildPlan.Repository(task) :
                 task.Kind == TaskKind.Holdout ? null : run?.CandidateRepository,
             task.Kind == TaskKind.FinalCheck ? IntegrationRequest.Branch : $"factory/{task.Id:N}",
-            question == null ? null : new(question.Id, question.Kind, question.Prompt, Answers(task, question)), attempts,
+            question == null ? null : new(question.Id, question.Kind, prompt!, Answers(task, question, settings)), attempts,
             task.HoldoutTaskId, task.Kind == TaskKind.Holdout ? task.Draft : task.HoldoutVersion,
             task.MergedSha == null ? null : IntegrationRequest.Branch, task.ApprovalReasons().Length > 0,
-            task.Classification, task.PlanKey, task.Plan, await BuildPlan.WaitingAsync(db, task, token));
+            task.Classification, task.PlanKey, task.Plan, await BuildPlan.WaitingAsync(db, task, token),
+            task.Quota, task.Admitted && task.State == TaskState.Active && task.Stage != TaskStage.Done);
     }
 
     public async Task<HoldoutSuite?> InspectDraftAsync(Guid taskId, Guid questionId, CancellationToken token)
@@ -145,13 +151,20 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
 
     public async Task<IReadOnlyList<TaskSummary>> ListAsync(CancellationToken token)
     {
-        var tasks = await db.FactoryTasks.AsNoTracking().OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).ToListAsync(token);
+        var tasks = await db.FactoryTasks.AsNoTracking().OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)
+            .Select(t => new { t.Id, t.ProjectId, t.Kind, t.Text, t.Stage, t.State, t.CreatedAt, t.PlanKey, t.Admitted,
+                Question = t.State == TaskState.WaitingForHuman
+                    ? t.Questions.OrderByDescending(q => q.Sequence).Select(q => (Guid?)q.Id).FirstOrDefault() : null })
+            .ToListAsync(token);
         return tasks.Select(t => new TaskSummary(t.Id, t.ProjectId, t.Kind, Title(t.Text), t.Stage, t.State,
-            t.CreatedAt, t.PlanKey)).ToList();
+            t.CreatedAt, t.PlanKey, t.Question, t.Admitted && t.State == TaskState.Active && t.Stage != TaskStage.Done)).ToList();
     }
 
-    private static TaskAnswer[] Answers(FactoryTask task, TaskQuestion question) => question.Kind switch
+    private static TaskAnswer[] Answers(FactoryTask task, TaskQuestion question, ProjectSettings? settings)
+        => question.Kind switch
     {
+        TaskQuestionKind.Quota => SubscriptionQuota.Answers(task, settings),
+        TaskQuestionKind.Reset => [TaskAnswer.ResetConfirmed, TaskAnswer.Stop],
         TaskQuestionKind.FinalApproval => [TaskAnswer.Approve, TaskAnswer.Retry, TaskAnswer.Stop],
         TaskQuestionKind.Approval or TaskQuestionKind.Disagreement or TaskQuestionKind.Commands =>
             [TaskAnswer.Approve, TaskAnswer.Reject, TaskAnswer.Stop],
@@ -176,9 +189,9 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             return AnswerResult.QuestionNotFound;
         if (question.Answer != null || task.OpenQuestion != question)
             return AnswerResult.AlreadyResolved;
-        if (!Answers(task, question).Contains(answer))
-            return AnswerResult.AnswerNotAllowed;
         var current = await projects.GetCurrentAsync(task.ProjectId, token);
+        if (!Answers(task, question, current?.Settings).Contains(answer))
+            return AnswerResult.AnswerNotAllowed;
         if (current is null && answer != TaskAnswer.Stop)
             return AnswerResult.ProjectInactive;
 
@@ -188,6 +201,8 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         question.AnsweredAt = DateTimeOffset.UtcNow;
         if (answer == TaskAnswer.Stop)
             task.State = TaskState.Cancelled;
+        else if (question.Kind is TaskQuestionKind.Quota or TaskQuestionKind.Reset)
+            SubscriptionQuota.Resume(task, answer, current!.Settings);
         else if (task.Kind == TaskKind.FinalCheck)
         {
             var attempt = task.LatestAttempt;
@@ -225,7 +240,10 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
             else
                 question.AnswerVersionId = await SaveSetupAsync(task, current!, token);
             task.State = TaskState.Active;
-            task.Stage = task.Kind is TaskKind.Setup or TaskKind.Holdout ? TaskStage.Done : TaskStage.Merge;
+            if (task.Kind is TaskKind.Setup or TaskKind.Holdout)
+                task.Stage = TaskStage.Done;
+            else
+                task.QueueMerge();
         }
         else
             Resume(task, question, answer, comment);
@@ -292,11 +310,12 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         await using (var transaction = await db.Database.BeginTransactionAsync(token))
         {
             var task = await db.LockFactoryTaskAsync(taskId, token);
-            // A merge takes a moment, and the branch may already have moved.
+            // A merge takes a moment, and the branch may already have moved. A task still queued for one has no slot.
             if (task is null || task.Stage == TaskStage.Done || task.State == TaskState.Cancelled ||
-                task is { Stage: TaskStage.Merge, State: TaskState.Active })
+                task is { Stage: TaskStage.Merge, State: TaskState.Active, Admitted: true })
                 return false;
             task.State = TaskState.Cancelled;
+            task.Admitted = false;
             var attempt = task.LatestAttempt;
             runId = task.Stage == TaskStage.Classify ? task.Classification?.Classifier?.RunId :
                 task.Stage == TaskStage.AiReview ? attempt?.ReviewHistory?.Runs.LastOrDefault()?.RunId :
@@ -310,7 +329,9 @@ internal sealed class FactoryTasks(WorkflowDbContext db, IProjectRegistry projec
         return true;
     }
 
-    public Task AdvanceAsync(CancellationToken token) => advance.AdvancePendingAsync(token);
+    public Task<Guid[]> ScheduleAsync(int limit, CancellationToken token) => advance.ScheduleAsync(limit, token);
+
+    public Task AdvanceAsync(Guid taskId, CancellationToken token) => advance.AdvanceAsync(taskId, token);
 
     private static string Title(string text)
     {
