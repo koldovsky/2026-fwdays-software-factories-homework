@@ -137,7 +137,7 @@ async function preview(name, root) {
 const TAGS = new Set(('!doctype html head meta title style body section h1 h2 h3 p ul ol li a span code details summary pre ' +
   'table tr th td div strong button figure figcaption svg rect line text script main nav bdi br ins del').split(' '));
 const ATTRIBUTES = new Set(('html lang charset http-equiv content name class id href title data-rule data-field data-records ' +
-  'data-record data-do hidden type tabindex viewbox width height role aria-label x y x1 y1 x2 y2 open name').split(' '));
+  'data-record data-do hidden type tabindex viewbox width height role aria-label aria-live x y x1 y1 x2 y2 open name').split(' '));
 
 const withoutCode = html => html.replace(/(<style>)[\s\S]*?(<\/style>)/g, '$1$2').replace(/(<script>)[\s\S]*?(<\/script>)/g, '$1$2');
 const tagsOf = html => withoutCode(html).match(/<[^>]*>/g) ?? [];
@@ -715,13 +715,22 @@ describe('the player is complete without its script', () => {
     const listeners = {};
     const step = index => {
       const classes = new Set(index === failedAt ? ['step', 'failed'] : ['step']);
-      return { classes, classList: { contains: name => classes.has(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) } };
+      const attributes = new Map();
+      return {
+        classes, attributes,
+        classList: { contains: name => classes.has(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) },
+        setAttribute: (name, value) => attributes.set(name, value),
+        removeAttribute: name => attributes.delete(name),
+        querySelector: selector => ({ textContent: selector === '.gloss' ? `Етап ${index + 1}` : `stage-${index + 1}` })
+      };
     };
     const steps = Array.from({ length: count }, (_, index) => step(index));
     const buttons = ['back', 'play', 'pause', 'next'].map(name => ({ dataset: { do: name }, addEventListener: (_, run) => { listeners[name] = run; } }));
     const controls = { hidden: true, querySelectorAll: () => buttons };
+    const status = { textContent: '' };
     const player = {
-      querySelectorAll: () => steps, querySelector: () => controls,
+      querySelectorAll: () => steps,
+      querySelector: selector => ({ '.controls': controls, '.step-status': status })[selector],
       addEventListener: (_, run) => { listeners.key = run; }
     };
     let timer = null;
@@ -732,7 +741,7 @@ describe('the player is complete without its script', () => {
     const current = () => steps.findIndex(item => item.classes.has('current'));
     const tick = () => { if (timer) timer(); };
     const key = (name, target = player) => listeners.key({ key: name, target, preventDefault() {} });
-    return { listeners, controls, current, tick, key, running: () => timer !== null, steps };
+    return { listeners, controls, current, tick, key, running: () => timer !== null, steps, status };
   }
 
   test('the script: buttons appear, both steps move, play stops at the failed step', () => {
@@ -765,6 +774,41 @@ describe('the player is complete without its script', () => {
     it.listeners.play();
     for (let i = 0; i < 8; i += 1) it.tick();
     assert.deepEqual([it.current(), it.running()], [4, false]);
+  });
+
+  test('factory recovery: each player renders an empty live region before the script runs', async () => {
+    const found = players(bytes(await full()));
+    assert.ok(found.length > 1);
+    for (const player of found) {
+      assert.equal(player.match(/class="step-status" role="status" aria-live="polite"><\/span>/g)?.length, 1);
+      assert.doesNotMatch(player, /aria-current="step"/);
+    }
+  });
+
+  test('factory recovery: keyboard, buttons and autoplay announce exactly one current step', () => {
+    const it = fakePlayer(2, 4);
+    const selected = () => it.steps.flatMap((step, index) => step.attributes.get('aria-current') === 'step' ? [index] : []);
+    const verify = (index, suffix = '') => {
+      assert.deepEqual(selected(), [index]);
+      assert.equal(it.status.textContent, `Крок ${index + 1} із 4. Етап ${index + 1}.${suffix}`);
+    };
+    assert.deepEqual(selected(), []);
+    assert.equal(it.status.textContent, '');
+    it.key('ArrowRight');
+    verify(0);
+    it.listeners.next();
+    verify(1);
+    it.listeners.back();
+    verify(0);
+    it.listeners.play();
+    verify(1);
+    it.tick();
+    verify(2, ' Не пройдено.');
+    assert.equal(it.running(), false);
+    it.tick();
+    verify(2, ' Не пройдено.');
+    it.key('ArrowRight');
+    verify(3);
   });
 });
 

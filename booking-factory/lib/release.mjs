@@ -4,15 +4,16 @@
 // Each release has one numbered record, STARTED before the first byte is written. After an
 // interruption every check runs again and the same record is finished.
 // A permission is written only while the page on disk shows what the records give.
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmdirSync, rmSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import {
   Refusal, assertNotStopped, isHex, isName, isText, isTime, loadControl, matches, readJson, treeDigest, walk, writeBytes,
   writeJson
 } from './control.mjs';
 import { checkCandidate, editable, stageRecord, versionOf } from './check.mjs';
 import {
-  assertPlainFolder, candidateOf, finishRecord, readAttempts, readLedger, readReport, readReviews, startRecord
+  assertPlainFolder, candidateOf, readAttempts, readLedger, readReport, readReviews, startRecord
 } from './evidence.mjs';
 import { runGates } from './gates.mjs';
 import { assertPageCurrent, refreshPage, releasedDiffers } from './page.mjs';
@@ -36,6 +37,44 @@ const PERMISSION = {
 };
 const permissionFile = root => join(root, 'permits', 'release.json');
 
+function plainDirectory(folder, label) {
+  if (!lstatSync(folder, { throwIfNoEntry: false })) mkdirSync(folder, { recursive: true });
+  const entry = lstatSync(folder);
+  if (!entry.isDirectory()) throw new Refusal('RECORD_INVALID', `${label} is not a plain directory`);
+  return entry;
+}
+
+function sameDirectory(folder, original) {
+  const current = lstatSync(folder, { throwIfNoEntry: false });
+  return current?.isDirectory() && current.dev === original.dev && current.ino === original.ino &&
+    current.birthtimeMs === original.birthtimeMs;
+}
+
+// A single local checkout can have only one permission or release operation in flight.
+// A stopped process leaves the directory behind for the operator to clear.
+async function withReleaseLock(root, operation) {
+  assertNotStopped(root);
+  const runs = join(root, 'runs');
+  const parent = plainDirectory(runs, 'runs/');
+  const lock = join(runs, 'release.lock');
+  try {
+    mkdirSync(lock);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw new Refusal('RELEASE_INCOMPLETE', 'runs/release.lock exists; wait for allow or release to finish, or see the recovery instructions');
+  }
+  const owner = lstatSync(lock);
+  const stillOwned = () => sameDirectory(runs, parent) && sameDirectory(lock, owner);
+  const assertLocked = () => {
+    if (!stillOwned()) throw new Refusal('RELEASE_INCOMPLETE', 'the release lock changed during the operation');
+  };
+  try {
+    return await operation(assertLocked);
+  } finally {
+    if (stillOwned()) rmdirSync(lock);
+  }
+}
+
 // `waived` is the human's reason to release without a review. A defect that the controller
 // confirmed cannot be waived. `contained` is where recorded findings are reproduced.
 export async function allowRelease(root, { candidateDigest, by, waived }, { contained = {} } = {}) {
@@ -45,14 +84,16 @@ export async function allowRelease(root, { candidateDigest, by, waived }, { cont
   if (waived !== undefined && !isReason(waived)) {
     throw new Refusal('PERMISSION_INVALID', 'a reason to do without a review is 1 to 200 characters on one line');
   }
-  assertNotStopped(root);
+  return withReleaseLock(root, assertLocked => inspectPermission(root, { candidateDigest, by, waived }, contained, assertLocked));
+}
+
+async function inspectPermission(root, request, contained, assertLocked) {
   const control = await loadControl(root);
   runGates('allow', { root, control });
   // Both before the write: the page on disk and the rendered one show the previous permission.
   assertPageCounts(root, reviewerNow(control));
   await assertPageCurrent(root);
-  const request = { candidateDigest, by, waived };
-  return permit(root, control, request, contained).catch(async error => {
+  return permit(root, control, request, contained, assertLocked).catch(async error => {
     // The repeat may have completed records of the review before the refusal: the page follows them.
     await refreshPage(root);
     throw error;
@@ -60,7 +101,7 @@ export async function allowRelease(root, { candidateDigest, by, waived }, { cont
 }
 
 // The decision of `allow` and the write of the permission.
-async function permit(root, control, { candidateDigest, by, waived }, contained) {
+async function permit(root, control, { candidateDigest, by, waived }, contained, assertLocked) {
   const { newest: known, refused } = verdictsOf(root, control.controlDigest, candidateDigest);
   if (refused) throw new Refusal('NOT_ACCEPTED', `a record of this candidate under the current rules says ${refused.reason}`);
   const found = await reviewState(root, control, candidateDigest, { contained, against: true, settles: true });
@@ -90,6 +131,7 @@ async function permit(root, control, { candidateDigest, by, waived }, contained)
   const altered = last !== undefined && releasedDiffers(root, last.candidateDigest, control.policy.editablePaths);
   // The reproductions can take minutes, in which the human may have stopped the factory.
   assertNotStopped(root);
+  assertLocked();
   writeJson(permissionFile(root), permission);
   // Remarks for the human, not part of the permission. `unshown`: the page holds no verdict of
   // this candidate under the current rules; `unearned`: its newest one is NOT_EARNED.
@@ -133,11 +175,60 @@ function assertPermitted(root, control, candidateDigest) {
   return permission;
 }
 
+// Check every existing component below released/. Missing directories will be created on
+// their nearest existing parent's device. An old editable file may itself become a directory.
+function assertReleaseDevice(device, destination, paths) {
+  const check = entry => {
+    if (entry.dev !== device) {
+      throw new Refusal('RECORD_INVALID', 'runs/release-staging/ and release destinations must share a filesystem');
+    }
+  };
+  check(lstatSync(destination, { throwIfNoEntry: false }) ?? statSync(dirname(destination)));
+  for (const path of paths) {
+    let current = destination;
+    for (const part of path.split('/')) {
+      current = join(current, part);
+      const entry = lstatSync(current, { throwIfNoEntry: false });
+      if (!entry) break;
+      check(entry);
+      if (!entry.isDirectory()) break;
+    }
+  }
+}
+
+// One scratch file is reused for all atomic replacements, including the finished record.
+// It lives outside released/ and belongs to the exact ledger entry being resumed.
+function releaseStage(root, number, record, interrupted, destination, paths) {
+  const folder = join(root, 'runs', 'release-staging');
+  const directory = plainDirectory(folder, 'runs/release-staging/');
+  assertReleaseDevice(directory.dev, destination, paths);
+  const staged = join(folder, `release-${number}.${record.controlDigest}.${record.candidateDigest}.tmp`);
+  const existing = lstatSync(staged, { throwIfNoEntry: false });
+  if (existing) {
+    if (!interrupted || !existing.isFile() || existing.nlink !== 1) {
+      throw new Refusal('RECORD_INVALID', 'unexpected file at the release staging path');
+    }
+    rmSync(staged);
+  }
+  return staged;
+}
+
+function publishFile(staged, file, bytes) {
+  mkdirSync(dirname(file), { recursive: true });
+  writeBytes(staged, bytes, { flag: 'wx' });
+  renameSync(staged, file);
+}
+
 // Writes the candidate into released/ and reads it back.
-function writeReleased(folder, files, editablePaths) {
+function writeReleased(folder, files, editablePaths, staged) {
   const present = () => existsSync(folder) ? walk(folder).filter(entry => editable(editablePaths, entry.path)) : [];
-  for (const { path } of present()) if (!files.has(path)) rmSync(join(folder, path));
-  for (const [path, bytes] of files) writeBytes(join(folder, path), bytes);
+  const obsolete = present().filter(({ path }) => !files.has(path));
+  const paths = [...files.keys()];
+  const blocksNewFile = path => paths.some(next => next.startsWith(`${path}/`));
+  // Only remove an old file early if a new file needs it to become a directory.
+  for (const { path } of obsolete) if (blocksNewFile(path)) rmSync(join(folder, path));
+  for (const [path, bytes] of files) publishFile(staged, join(folder, path), bytes);
+  for (const { path } of obsolete) if (!blocksNewFile(path)) rmSync(join(folder, path));
   const written = new Map(present().map(({ path }) => [path, readFileSync(join(folder, path))]));
   if (treeDigest(written) !== treeDigest(files)) throw new Refusal('CANDIDATE_DIGEST_MISMATCH', 'released/ differs from the candidate');
 }
@@ -161,7 +252,10 @@ function interruptedRelease(records, controlDigest, candidateDigest) {
 }
 
 export async function release(root, reportPath, { contained = {} } = {}) {
-  assertNotStopped(root);
+  return withReleaseLock(root, assertLocked => performRelease(root, reportPath, contained, assertLocked));
+}
+
+async function performRelease(root, reportPath, contained, assertLocked) {
   const control = await loadControl(root);
   runGates('release', { root, control });
   const report = readReport(isAbsolute(reportPath) ? reportPath : resolve(reportPath), control);
@@ -189,6 +283,11 @@ export async function release(root, reportPath, { contained = {} } = {}) {
   }
 
   assertNotStopped(root);
+  assertLocked();
+  if (!isDeepStrictEqual(assertPermitted(root, control, candidate.digest), permission)) {
+    throw new Refusal('PERMISSION_INVALID', 'the release permission changed during the check');
+  }
+  assertPlainFolder(folder);
   const number = interrupted?.number ?? records.length + 1;
   const record = {
     schema: 1, requirement: control.policy.requirement, requirementVersion: versionOf(found), controlDigest: control.controlDigest,
@@ -197,10 +296,13 @@ export async function release(root, reportPath, { contained = {} } = {}) {
     allowedBy: permission.allowedBy, startedAt: interrupted?.record.startedAt ?? new Date().toISOString(), releasedAt: null,
     stages: found.stages
   };
+  const recordPath = `release-${number}.json`;
+  const staged = releaseStage(root, number, record, interrupted, folder, [recordPath, ...candidate.files.keys()]);
   if (!interrupted) startRecord(folder, 'release', number, record);
-  writeReleased(folder, candidate.files, control.policy.editablePaths);
+  writeReleased(folder, candidate.files, control.policy.editablePaths, staged);
   record.releasedAt = new Date().toISOString();
   record.stages = [...found.stages, stageRecord(recheck.report.runId, 'release', 'controller', 'passed', record.startedAt, record.releasedAt)];
-  finishRecord(folder, 'release', number, record);
-  return { number, record: { ...record, state: 'FINISHED' } };
+  const finished = { ...record, state: 'FINISHED' };
+  publishFile(staged, join(folder, recordPath), `${JSON.stringify(finished, null, 2)}\n`);
+  return { number, record: finished };
 }

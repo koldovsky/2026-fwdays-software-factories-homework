@@ -2,10 +2,12 @@
 // refusal leaves released/ as it was. Then resume, and the qualification it depends on.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { describe, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { controlDigest, factoryDigest } from '../lib/control.mjs';
 import { rehearse } from '../lib/executor.mjs';
+import { releasedDiffers } from '../lib/page.mjs';
 import { qualify } from '../lib/qualify.mjs';
 import { allowRelease } from '../lib/release.mjs';
 import {
@@ -262,6 +264,10 @@ describe('resume', () => {
     rmSync(released(world.root), { recursive: true });
     return world;
   }
+  const stageOf = root => {
+    const { candidateDigest, controlDigest } = json(record(root));
+    return join(root, 'runs', 'release-staging', `release-1.${controlDigest}.${candidateDigest}.tmp`);
+  };
 
   test('finishes the same record, once', async () => {
     const { root, reportPath } = await interrupted();
@@ -272,6 +278,71 @@ describe('resume', () => {
     assert.equal(json(record(root)).startedAt, startedAt);
     assert.ok(!existsSync(record(root, 2)));
     await refused(root, reportPath, 'ALREADY_RELEASED');
+  });
+
+  test('factory recovery: an interrupted release reuses only its own staged file', async () => {
+    const { root, reportPath } = await interrupted();
+    const { candidateDigest, startedAt } = json(record(root));
+    const stage = stageOf(root);
+    assert.ok(existsSync(stage), 'the interrupted write is staged outside released/');
+    const unknown = join(root, 'runs', 'release-staging', 'other.tmp');
+    const legacy = released(root, 'booking.mjs.12345678-1234-4234-8234-123456789abc.tmp');
+    put(stage, 'partial write');
+    put(unknown, 'another operation');
+    put(legacy, 'legacy orphan');
+    assert.equal((await releaseHost(root, reportPath)).number, 1);
+    assert.deepEqual([json(record(root)).state, json(record(root)).startedAt], ['FINISHED', startedAt]);
+    assert.equal(read(released(root)), FIXED);
+    assert.equal(existsSync(stage), false);
+    assert.equal(read(unknown), 'another operation');
+    assert.equal(read(legacy), 'legacy orphan');
+    assert.equal(releasedDiffers(root, candidateDigest, ['booking.mjs']), true);
+    rmSync(legacy);
+    assert.equal(releasedDiffers(root, candidateDigest, ['booking.mjs']), false);
+  });
+
+  test('factory recovery: a staging symlink is refused and left untouched', async () => {
+    const { root, reportPath } = await interrupted();
+    const stage = stageOf(root);
+    const unrelated = join(tempDir(), 'unrelated.txt');
+    put(unrelated, 'keep');
+    if (existsSync(stage)) rmSync(stage);
+    mkdirSync(join(root, 'runs', 'release-staging'), { recursive: true });
+    symlinkSync(unrelated, stage);
+    await refused(root, reportPath, 'RECORD_INVALID');
+    assert.equal(json(record(root)).state, 'STARTED');
+    assert.equal(read(stage), 'keep');
+    assert.equal(read(unrelated), 'keep');
+  });
+
+  test('factory recovery: an existing release lock stays in place until the operator removes it', async () => {
+    const { root, report, reportPath } = await allowed();
+    const lock = join(root, 'runs', 'release.lock');
+    const before = read(permit(root));
+    mkdirSync(lock, { recursive: true });
+    await refused(root, reportPath, 'RELEASE_INCOMPLETE');
+    await assert.rejects(allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Other operator' }),
+      { reason: 'RELEASE_INCOMPLETE' });
+    assert.equal(read(permit(root)), before);
+    assert.deepEqual(readdirSync(lock), []);
+    rmSync(lock, { recursive: true });
+    assert.equal((await releaseHost(root, reportPath)).number, 1);
+  });
+
+  test('release staging refuses a different device before opening a ledger entry', async () => {
+    const root = await copyFactory('bare');
+    const module = join(root, 'lib', 'release.mjs');
+    replaceOnce(module, 'assertReleaseDevice(directory.dev, destination, paths);',
+      'assertReleaseDevice(directory.dev + 1, destination, paths);');
+    await renew(root);
+    const { report, reportPath } = await check(root, FIXED);
+    await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
+    const { release } = await import(pathToFileURL(module).href);
+    await assert.rejects(release(root, reportPath, { contained: null }),
+      error => error.reason === 'RECORD_INVALID' && /must share a filesystem/.test(error.message));
+    assert.equal(existsSync(record(root)), false);
+    assert.equal(existsSync(released(root)), false);
+    assert.equal(existsSync(join(root, 'runs', 'release.lock')), false);
   });
 
   test('allow of another candidate while one is unfinished: RELEASE_INCOMPLETE, the permission stays', async () => {
@@ -334,6 +405,67 @@ describe('resume', () => {
       assert.ok(!existsSync(released(root)));
     });
   }
+});
+
+test('factory recovery: the release recheck holds its permit and detects a changed permit before writing', async () => {
+  const root = await copyFactory('bare');
+  const scratch = tempDir('factory-release-overlap-');
+  const trigger = join(scratch, 'trigger.json');
+  const resultFile = join(scratch, 'result.json');
+  const child = join(scratch, 'allow.mjs');
+  const fromCopy = name => JSON.stringify(pathToFileURL(join(root, 'lib', name)).href);
+  put(child, `
+import { writeFileSync } from 'node:fs';
+import { writePage } from ${fromCopy('page.mjs')};
+import { allowRelease } from ${fromCopy('release.mjs')};
+const [root, digest, resultFile] = process.argv.slice(2);
+await writePage(root);
+try {
+  await allowRelease(root, { candidateDigest: digest, by: 'Other operator', waived: ${JSON.stringify(WAIVED)} }, { contained: null });
+  writeFileSync(resultFile, JSON.stringify({ changed: true }));
+} catch (error) {
+  writeFileSync(resultFile, JSON.stringify({ changed: false, reason: error.reason, detail: error.message }));
+}
+`);
+  // The controller starts the second process while the first is inside the recheck. No timing
+  // delay is needed, and the checker still runs the full original judgment afterward.
+  replaceOnce(join(root, 'pack', 'checker.mjs'), 'export function judge(options) {', `export function judge(options) {
+  const fs = process.getBuiltinModule('node:fs');
+  const trigger = ${JSON.stringify(trigger)};
+  if (options.candidateDir.startsWith(${JSON.stringify(join(root, 'runs', 'release') + sep)}) && fs.existsSync(trigger)) {
+    const change = JSON.parse(fs.readFileSync(trigger, 'utf8'));
+    fs.unlinkSync(trigger);
+    if (change.digest) {
+      const run = process.getBuiltinModule('node:child_process').spawnSync(process.execPath, [
+        ${JSON.stringify(child)}, ${JSON.stringify(root)}, change.digest, ${JSON.stringify(resultFile)}
+      ], { encoding: 'utf8', timeout: 15000 });
+      if (run.status !== 0) throw new Error(run.stderr || String(run.error));
+    } else {
+      const file = ${JSON.stringify(permit(root))};
+      const approval = JSON.parse(fs.readFileSync(file, 'utf8'));
+      fs.writeFileSync(file, JSON.stringify({ ...approval, allowedBy: change.allowedBy }));
+    }
+  }`);
+  await renew(root);
+  const first = await check(root, FIXED);
+  const second = await check(root, SECOND);
+  assert.equal(first.report.verdict, 'ACCEPTED');
+  assert.equal(second.report.verdict, 'ACCEPTED');
+  await allowPaged(root, { candidateDigest: first.report.candidateDigest, by: 'Owner' });
+  putJson(trigger, { digest: second.report.candidateDigest });
+  assert.equal((await releaseHost(root, first.reportPath)).number, 1);
+  const result = json(resultFile);
+  assert.equal(result.changed, false, JSON.stringify(result));
+  assert.equal(result.reason, 'RELEASE_INCOMPLETE');
+  assert.equal(json(permit(root)).candidateDigest, first.report.candidateDigest);
+  assert.equal(json(record(root)).candidateDigest, first.report.candidateDigest);
+  await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Other operator' });
+  putJson(trigger, { allowedBy: 'Replacement operator' });
+  await refused(root, second.reportPath, 'PERMISSION_INVALID');
+  assert.equal(read(released(root)), FIXED);
+  assert.equal(json(permit(root)).allowedBy, 'Replacement operator');
+  await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Other operator' });
+  assert.equal((await releaseHost(root, second.reportPath)).number, 2);
 });
 
 describe('qualification', () => {

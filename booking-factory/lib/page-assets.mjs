@@ -97,6 +97,7 @@ details[name] > summary { padding: .45rem 0; font-weight: 650; }
 details[open][name] { padding-bottom: .5rem; }
 .controls { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: .5rem 0; }
 .controls[hidden] { display: none; }
+.step-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: .3rem .9rem; cursor: pointer; }
 button:hover { border-color: var(--link); }
 .steps { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
@@ -183,17 +184,26 @@ export const SCRIPT = `
 for (const player of document.querySelectorAll('.player')) {
   const steps = Array.from(player.querySelectorAll('.step'));
   const controls = player.querySelector('.controls');
-  if (!steps.length || !controls) continue;
+  const status = player.querySelector('.step-status');
+  if (!steps.length || !controls || !status) continue;
   let at = -1;
   let timer = null;
   const last = steps.length - 1;
   const halted = () => at >= 0 && steps[at].classList.contains('failed');
   const show = index => {
-    at = Math.max(0, Math.min(last, index));
+    const next = Math.max(0, Math.min(last, index));
+    if (next === at) return;
+    at = next;
     steps.forEach((step, position) => {
       step.classList.toggle('current', position === at);
       step.classList.toggle('later', position > at);
+      if (position === at) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
     });
+    const step = steps[at];
+    const name = step.querySelector('.gloss').textContent || step.querySelector('strong').textContent;
+    const outcome = halted() ? ' Не пройдено.' : step.classList.contains('skipped') ? ' Не запускався.' : '';
+    status.textContent = 'Крок ' + (at + 1) + ' із ' + steps.length + '. ' + name + '.' + outcome;
   };
   const pause = () => { clearInterval(timer); timer = null; };
   const forward = () => { show(at + 1); if (halted() || at === last) pause(); };

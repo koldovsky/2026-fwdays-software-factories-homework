@@ -849,7 +849,8 @@ function playerOf(view, records, run, expected, caseIndex, open) {
     isolationLine(record),
     '<div class="controls" hidden><button type="button" data-do="back">Крок назад</button>'
     + '<button type="button" data-do="play">Відтворити</button><button type="button" data-do="pause">Пауза</button>'
-    + '<button type="button" data-do="next">Крок уперед</button> <span class="note">клавіші: стрілки та пробіл</span></div>', '<ol class="steps">'];
+    + '<button type="button" data-do="next">Крок уперед</button> <span class="note">клавіші: стрілки та пробіл</span></div>',
+    '<span class="step-status" role="status" aria-live="polite"></span>', '<ol class="steps">'];
   data.stages.forEach((stage, index) => {
     out.push(...step(view, record, index, index === key));
     if (stage.stage === 'launch' && data.executor) out.push(...launchNotes(record));

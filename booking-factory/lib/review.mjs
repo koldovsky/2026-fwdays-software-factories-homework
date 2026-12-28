@@ -5,7 +5,7 @@
 // version. It must first find the known defect of the prepared defective version. A release
 // needs a valid review of its candidate, or a recorded decision to do without one.
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -179,6 +179,27 @@ function snapshotOf(root, control, digest) {
 const markFolder = root => join(root, 'runs', 'review');
 const markOf = (root, number) => join(markFolder(root), `call-${number}.${process.pid}.live`);
 
+// Reserve the ledger entry and publish its live marker without a free rewrite in between.
+// The lock is only held for synchronous record operations. After an abrupt stop, leave its
+// removal to the operator once they know no review command is using the checkout.
+function withRecordLock(root, number, operation) {
+  const folder = markFolder(root);
+  const name = `call-${number}.lock`;
+  const lock = join(folder, name);
+  mkdirSync(folder, { recursive: true });
+  try {
+    mkdirSync(lock);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw new Refusal('RECORD_INVALID', `call-${number}.json is locked (runs/review/${name}); repeat after the other command ends`);
+  }
+  try {
+    return operation();
+  } finally {
+    rmdirSync(lock);
+  }
+}
+
 function isAlive(pid) {
   try {
     process.kill(pid, 0);
@@ -203,13 +224,15 @@ function assertNotBeingPaid(root, number) {
 // Writes a record of a review again, unless a paid call still owns it or it changed since it was
 // read: a call may have finished meanwhile, in another terminal, and its record is not replaced.
 function rewrite(root, record, changes) {
-  assertNotBeingPaid(root, record.call);
-  const [folder, name] = reviewLedger(root);
-  if (!isDeepStrictEqual(readJson(join(folder, `${name}-${record.call}.json`)), record)) {
-    throw new Refusal('RECORD_INVALID', `call-${record.call}.json changed meanwhile and was left as it is; repeat the command`);
-  }
-  const write = record.state === 'FINISHED' ? finishRecord : keepStarted;
-  write(folder, name, record.call, { ...record, ...changes });
+  withRecordLock(root, record.call, () => {
+    assertNotBeingPaid(root, record.call);
+    const [folder, name] = reviewLedger(root);
+    if (!isDeepStrictEqual(readJson(join(folder, `${name}-${record.call}.json`)), record)) {
+      throw new Refusal('RECORD_INVALID', `call-${record.call}.json changed meanwhile and was left as it is; repeat the command`);
+    }
+    const write = record.state === 'FINISHED' ? finishRecord : keepStarted;
+    write(folder, name, record.call, { ...record, ...changes });
+  });
 }
 
 // Findings that were written and never repeated get their first outcome, so that every reader of
@@ -531,76 +554,93 @@ export async function runReview({ root, report, knownDefect = false, command = D
     },
     findings: [], risks: [], dropped: 0, result: null, reason: null, stages: []
   };
-  writeBytes(markOf(root, number), '');
-  startRecord(...reviewLedger(root), number, record);
-  let open = { stage: 'review', role: 'reviewer', startedAt: record.startedAt };
-  const end = (status = 'passed') => {
-    record.stages.push(stageRecord(runId, open.stage, open.role, status, open.startedAt));
-    open = null;
-  };
+  const marker = markOf(root, number);
+  let ownsMarker = false;
   let folder = null;
-  let stderr = '';
-  let problem = null;
   try {
-    folder = mkdtempSync(join(realpathSync(tmpdir()), 'factory-review-'));
-    const raw = launch({ command, args, input: packet, cwd: folder, env, timeoutMs: limits.timeoutMs });
-    stderr = cleanText(raw.stderr.slice(-500));
-    const events = eventsOf(raw.stdout);
-    const { reason, costUsd, exit, modelsUsed } = readResult(raw, { maxUsdPerAttempt: limits.maxUsdPerCall });
-    Object.assign(record.reviewer, { costUsd, exit, modelsUsed });
-    // A cost that cannot be read is never zero: the call counts at its sealed maximum.
-    if (!(costUsd > 0)) Object.assign(record.reviewer, { costReadable: false, countedUsd: limits.maxUsdPerCall });
-    const answer = readAnswer(events, limits.maxFindings);
-    record.findings = answer.findings.map(finding => ({ ...finding, outcome: 'NOT_REPEATED' }));
-    record.risks = answer.risks;
-    record.dropped = answer.dropped;
-    // Why the call cannot be a valid review. What the reviewer found is kept and repeated anyway.
-    problem = reason ? new Refusal(['COST_UNKNOWN', 'BUDGET_EXCEEDED'].includes(reason) ? reason : 'REVIEW_FAILED',
-      ['COST_UNKNOWN', 'BUDGET_EXCEEDED'].includes(reason) ? '' : reason)
-      // It was given no tool, so it can have used none and written nothing.
-      : walk(folder).length ? new Refusal('REVIEW_FAILED', 'the folder of the reviewer is not empty')
-        : usedTool(events) ? new Refusal('REVIEW_FAILED', 'the reviewer used a tool')
-          : answer.problem ? new Refusal('REVIEW_INVALID', answer.problem) : null;
-    // Written before anything is repeated: a stop, a lost container or a kill must not lose it.
-    keepStarted(...reviewLedger(root), number, record);
-    if (problem && answer.text) {
-      const kept = `runs/review/${runId}-answer.txt`;
-      writeBytes(join(root, kept), answer.text, { flag: 'wx' });
-      record.answerFile = kept;
+    withRecordLock(root, number, () => {
+      assertNotBeingPaid(root, number);
+      try {
+        startRecord(...reviewLedger(root), number, record);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        throw new Refusal('RECORD_INVALID', `call-${number}.json was reserved by another review; repeat the command`);
+      }
+      writeBytes(marker, '', { flag: 'wx' });
+      ownsMarker = true;
+    });
+    let open = { stage: 'review', role: 'reviewer', startedAt: record.startedAt };
+    const end = (status = 'passed') => {
+      record.stages.push(stageRecord(runId, open.stage, open.role, status, open.startedAt));
+      open = null;
+    };
+    let stderr = '';
+    let problem = null;
+    try {
+      folder = mkdtempSync(join(realpathSync(tmpdir()), 'factory-review-'));
+      const raw = launch({ command, args, input: packet, cwd: folder, env, timeoutMs: limits.timeoutMs });
+      stderr = cleanText(raw.stderr.slice(-500));
+      const events = eventsOf(raw.stdout);
+      const { reason, costUsd, exit, modelsUsed } = readResult(raw, { maxUsdPerAttempt: limits.maxUsdPerCall });
+      Object.assign(record.reviewer, { costUsd, exit, modelsUsed });
+      // A cost that cannot be read is never zero: the call counts at its sealed maximum.
+      if (!(costUsd > 0)) Object.assign(record.reviewer, { costReadable: false, countedUsd: limits.maxUsdPerCall });
+      const answer = readAnswer(events, limits.maxFindings);
+      record.findings = answer.findings.map(finding => ({ ...finding, outcome: 'NOT_REPEATED' }));
+      record.risks = answer.risks;
+      record.dropped = answer.dropped;
+      // Why the call cannot be a valid review. What the reviewer found is kept and repeated anyway.
+      problem = reason ? new Refusal(['COST_UNKNOWN', 'BUDGET_EXCEEDED'].includes(reason) ? reason : 'REVIEW_FAILED',
+        ['COST_UNKNOWN', 'BUDGET_EXCEEDED'].includes(reason) ? '' : reason)
+        // It was given no tool, so it can have used none and written nothing.
+        : walk(folder).length ? new Refusal('REVIEW_FAILED', 'the folder of the reviewer is not empty')
+          : usedTool(events) ? new Refusal('REVIEW_FAILED', 'the reviewer used a tool')
+            : answer.problem ? new Refusal('REVIEW_INVALID', answer.problem) : null;
+      // Written before anything is repeated: a stop, a lost container or a kill must not lose it.
+      keepStarted(...reviewLedger(root), number, record);
+      if (problem && answer.text) {
+        const kept = `runs/review/${runId}-answer.txt`;
+        writeBytes(join(root, kept), answer.text, { flag: 'wx' });
+        record.answerFile = kept;
+      }
+      if (!problem) end();
+      else end('failed');
+      open = { stage: 'reproduction', role: 'controller', startedAt: new Date().toISOString() };
+      if (answer.findings.length) {
+        record.findings = reproduceAll(control, answer.findings, { candidate: run.folder, reference }, contained);
+      }
+      if (problem) {
+        end('failed');
+        throw problem;
+      }
+      record.result = resultOf(kind, record.findings);
+      record.reason = PASSED.includes(record.result) ? null : record.result;
+      if (record.result === 'FINDING_NOT_REPRODUCED' && record.findings.some(finding => finding.outcome === 'CONFIRMED')) {
+        record.detail = 'reproduced, but the expected answer or the rule is wrong';
+      }
+      end(record.reason ? 'failed' : 'passed');
+    } catch (error) {
+      const refused = toRefusal(error);
+      // What was wrong with the call itself, an exceeded limit above all, is not replaced by what
+      // went wrong after it.
+      record.reason = (problem ?? refused).reason;
+      record.detail = problem && problem !== refused ? `${refused.reason} ${refused.detail}` : refused.detail;
+      if (open) end('failed');
     }
-    if (!problem) end();
-    else end('failed');
-    open = { stage: 'reproduction', role: 'controller', startedAt: new Date().toISOString() };
-    if (answer.findings.length) {
-      record.findings = reproduceAll(control, answer.findings, { candidate: run.folder, reference }, contained);
+    record.finishedAt = new Date().toISOString();
+    finishRecord(...reviewLedger(root), number, record);
+    return { number, record: { ...record, state: 'FINISHED' }, stderr };
+  } finally {
+    try {
+      if (ownsMarker) rmSync(marker, { force: true });
+    } finally {
+      try {
+        if (folder) rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+      } catch {
+        console.warn('warning: the folder of the reviewer could not be removed from the temporary folder');
+      }
     }
-    if (problem) {
-      end('failed');
-      throw problem;
-    }
-    record.result = resultOf(kind, record.findings);
-    record.reason = PASSED.includes(record.result) ? null : record.result;
-    if (record.result === 'FINDING_NOT_REPRODUCED' && record.findings.some(finding => finding.outcome === 'CONFIRMED')) {
-      record.detail = 'reproduced, but the expected answer or the rule is wrong';
-    }
-    end(record.reason ? 'failed' : 'passed');
-  } catch (error) {
-    const refused = toRefusal(error);
-    // What was wrong with the call itself, an exceeded limit above all, is not replaced by what
-    // went wrong after it.
-    record.reason = (problem ?? refused).reason;
-    record.detail = problem && problem !== refused ? `${refused.reason} ${refused.detail}` : refused.detail;
-    if (open) end('failed');
   }
-  record.finishedAt = new Date().toISOString();
-  finishRecord(...reviewLedger(root), number, record);
-  rmSync(markOf(root, number), { force: true });
-  try {
-    if (folder) rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
-  } catch {
-    console.warn('warning: the folder of the reviewer could not be removed from the temporary folder');
-  }
-  return { number, record: { ...record, state: 'FINISHED' }, stderr };
 }
 
 // --- without a model ---------------------------------------------------------------------------

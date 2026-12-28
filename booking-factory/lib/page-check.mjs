@@ -180,9 +180,11 @@ function totals(root, reviewer) {
   // Money: every attempt and review call of the real CLI, and every unfinished one, whose cost
   // nobody knows.
   const reviews = reviewRecords(root);
-  const refuted = new Set(reviews.filter(({ data }) => data.state === 'FINISHED' && data.kind === 'candidate' &&
-    data.findings?.some(finding => finding?.outcome === 'CONFIRMED')).map(({ data }) => data.candidateDigest));
-  for (const { data } of reviews) for (const one of data.refutes ?? []) refuted.add(one.candidateDigest);
+  const refuted = (candidateDigest, controlDigest) => reviews.some(({ data }) =>
+    (data.refutes ?? []).some(one => one.candidateDigest === candidateDigest && one.controlDigest === controlDigest) ||
+    (data.state === 'FINISHED' && data.kind === 'candidate' && data.candidateDigest === candidateDigest &&
+      (data.settledUnder ?? data.controlDigest) === controlDigest &&
+      data.findings?.some(finding => finding?.outcome === 'CONFIRMED')));
   let spent = 0;
   let reviewSpent = 0;
   const changes = new Set();
@@ -191,7 +193,7 @@ function totals(root, reviewer) {
     const open = data.state !== 'FINISHED';
     if (!open && data.executor?.kind !== 'claude-code') continue;
     spent = add(spent, open ? null : data.executor.costUsd);
-    if (!open && data.verdict === 'ACCEPTED' && !refuted.has(data.candidateDigest)) {
+    if (!open && data.verdict === 'ACCEPTED' && !refuted(data.candidateDigest, data.controlDigest)) {
       changes.add(`${data.requirement} ${data.requirementVersion ?? 1}`);
     }
   }

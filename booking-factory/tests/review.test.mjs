@@ -14,6 +14,7 @@ import { runGates } from '../lib/gates.mjs';
 import { allowRelease, release } from '../lib/release.mjs';
 import { replay, reviewState, runReview, trace } from '../lib/review.mjs';
 import { assertPageCurrent, renderPage, writePage } from '../lib/page.mjs';
+import { assertPageCounts } from '../lib/page-check.mjs';
 import { defectFinding, passesButWrong, wrongFinding } from '../pack/drills.mjs';
 import {
   DEFECTIVE, FIRST_RELEASE, FIXED, HOLDOUT, WAIVE, WAIVED, allowPaged, changeJson, check, cli, copyFactory, failedBy,
@@ -1337,6 +1338,38 @@ const BAD_ONE = DEFECTIVE;
 const BAD_TWO = `${DEFECTIVE}\n`;
 
 describe('the released code under version 2', () => {
+  test('factory recovery: findings only remove an acceptance confirmed under their control package', async () => {
+    const root = await released();
+    changeJson(attemptFile(root), r => { r.executor.kind = 'claude-code'; });
+    const historical = json(attemptFile(root));
+    const current = controlDigest(root);
+    assert.notEqual(historical.controlDigest, current);
+    await known(root);
+    const review = json(callFile(root, 1));
+    assert.equal(review.findings[0].outcome, 'CONFIRMED');
+
+    const verify = async accepted => {
+      const reason = accepted ? null : 'NO_ACCEPTED_CHANGES';
+      assert.deepEqual(price(root), {
+        accepted, reason, usd: accepted ? 0.0484867 : null, totalUsd: 0.0484867, calls: 1, reviews: 0
+      });
+      await writePage(root);
+      assert.match(read(join(root, 'summary.html')),
+        new RegExp('data-field="acceptedChanges"[^>]*>' + accepted + '</a>'));
+      assertPageCounts(root);
+    };
+
+    for (const digest of [current, historical.controlDigest]) {
+      putJson(callFile(root, 1), { ...review, refutes: [{ candidateDigest: historical.candidateDigest, controlDigest: digest }] });
+      await verify(digest === current ? 1 : 0);
+    }
+    const direct = { ...review, kind: 'candidate', result: 'REVIEW_FOUND_DEFECT', candidateDigest: historical.candidateDigest };
+    putJson(callFile(root, 1), direct);
+    await verify(1);
+    putJson(callFile(root, 1), { ...direct, settledUnder: historical.controlDigest });
+    await verify(0);
+  });
+
   test('is REJECTED on the new cases, first H25, as a free record', async () => {
     const root = await released();
     assert.equal(releasedCode(root), FIRST_RELEASE);
@@ -1697,6 +1730,43 @@ describe('a candidate refused for a defect of another one counts as refuted', ()
 // --- a record that a paid call still owns ----------------------------------------------------
 
 describe('a record of a paid call that still runs is left to it', () => {
+  test('factory recovery: a competing review launches nothing and leaves no false live marker', async () => {
+    const root = await copyFactory('ready');
+    const launches = [answered(answerText([defectFinding]))];
+    const contenders = [standIn(root, { launches }), standIn(root, { launches })];
+    const results = await Promise.allSettled(contenders.map(({ command }) =>
+      runReview({ root, knownDefect: true, command, contained: null })));
+    assert.deepEqual(calls(root), ['call-1.json']);
+    assert.deepEqual(contenders.map(one => one.log().length).sort(), [0, 1]);
+    assert.equal(readReviews(root)[0].state, 'FINISHED');
+    assert.equal(readReviews(root)[0].result, 'QUALIFIED');
+    assert.deepEqual(readdirSync(join(root, 'runs', 'review')).filter(name => /\.(?:live|lock)$/.test(name)), []);
+    assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+    const loser = results.find(result => result.status === 'rejected');
+    assert.equal(loser.reason.reason, 'RECORD_INVALID');
+  });
+
+  test('factory recovery: a failed final review write leaves the call counted without a live marker', async () => {
+    const root = await copyFactory('bare');
+    const module = join(root, 'lib', 'evidence.mjs');
+    replaceOnce(module, '  writeJson(recordFile(folder, name, number), { ...record, state: \'FINISHED\' });',
+      `  name === 'call' ? (() => { throw new Error('interrupted final review write'); })()
+    : writeJson(recordFile(folder, name, number), { ...record, state: 'FINISHED' });`);
+    await renew(root);
+    const { runReview, replay } = await import(pathToFileURL(join(root, 'lib', 'review.mjs')).href);
+    const reviewer = standIn(root, { launches: [answered(answerText([defectFinding]))] });
+    await assert.rejects(runReview({ root, knownDefect: true, command: reviewer.command, contained: null }),
+      /interrupted final review write/);
+    assert.equal(reviewer.log().length, 1);
+    assert.equal(readReviews(root)[0].state, 'STARTED');
+    assert.equal(readReviews(root)[0].findings[0].outcome, 'NOT_REPEATED');
+    assert.deepEqual([price(root).calls, price(root).reason], [1, 'COST_UNKNOWN']);
+    assert.deepEqual(readdirSync(join(root, 'runs', 'review')).filter(name => /\.(?:live|lock)$/.test(name)), []);
+    await replay(root);
+    assert.equal(readReviews(root)[0].state, 'STARTED');
+    assert.equal(readReviews(root)[0].findings[0].outcome, 'CONFIRMED');
+  });
+
   async function stopped() {
     const root = await qualified();
     const reviewer = recorder(`writeFileSync(${JSON.stringify(join(root, 'STOP'))}, '');`);

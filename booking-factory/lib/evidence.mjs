@@ -134,11 +134,12 @@ export function price(root) {
     .map(([record, holder]) => record.state === 'FINISHED' && Number.isFinite(record[holder].costUsd) && record[holder].costUsd > 0
       ? record[holder].costUsd : null);
   const known = costs.every(cost => cost !== null);
+  const verdictKey = (candidateDigest, controlDigest) => `${candidateDigest} ${controlDigest}`;
   const refuted = new Set(reviews.filter(record => record.state === 'FINISHED' && record.kind === 'candidate' && confirmedIn(record))
-    .map(record => record.candidateDigest)
-    .concat(reviews.flatMap(record => (record.refutes ?? []).map(one => one.candidateDigest))));
+    .map(record => verdictKey(record.candidateDigest, record.settledUnder ?? record.controlDigest))
+    .concat(reviews.flatMap(record => (record.refutes ?? []).map(one => verdictKey(one.candidateDigest, one.controlDigest)))));
   const accepted = new Set(attempts.filter(record => record.state === 'FINISHED' && record.verdict === 'ACCEPTED' &&
-    !refuted.has(record.candidateDigest)).map(record => `${record.requirement} ${versionOf(record)}`)).size;
+    !refuted.has(verdictKey(record.candidateDigest, record.controlDigest))).map(record => `${record.requirement} ${versionOf(record)}`)).size;
   const totalUsd = known ? costs.reduce((total, cost) => total + cost, 0) : null;
   const reason = !known ? 'COST_UNKNOWN' : accepted === 0 ? 'NO_ACCEPTED_CHANGES' : null;
   return { usd: reason ? null : totalUsd / accepted, reason, totalUsd, accepted, calls: attempts.length + calls.length, reviews: calls.length };
