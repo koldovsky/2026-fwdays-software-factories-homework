@@ -942,3 +942,104 @@ test('справжній промпт рев\'юера не натякає на 
   const prompt = readFileSync(join(here, 'prompts/reviewer.md'), 'utf8');
   assert.doesNotMatch(prompt, /дефект|еталон|прихован|калібр|control|holdout|reference|кілька натискань|розворот|попередн/i);
 });
+
+// Трасування. Справжній ланцюжок у тимчасовому репозиторії: калібрування, рев'ю, докази й коміти.
+const IDS = [1, 2, 3, 4, 5, 6, 7, 8].map(number => `SNAKE-01/R${number}`);
+function chain(t) {
+  const place = court(t);
+  const task = IDS.map(id => `- **${id.split('/')[1]} · Правило.** текст\n`).join('');
+  place.put('snake/task.md', task);
+  place.put('snake/approval.json', json({ task_id: 'SNAKE-01', version: 1, sha256: { 'task.md': sha(task), 'card.md': sha('картка\n') } }));
+  place.remove('snake/control/manifest.json');
+  place.frozen();
+  const calibration = place.run('calibrate');
+  expectStatus(calibration, 'CHECKS_PASSED');
+  place.reply(verdictOf());
+  const review = place.run('review');
+  expectStatus(review, 'ACCEPTED');
+  place.put('snake/evidence/calibrate.json', calibration.text);
+  place.put('snake/evidence/review.json', review.text);
+  place.put('.gitignore', 'runs/\nsnake/control/private/\ncalls.jsonl\nclaude\n');
+  const git = (...args) => {
+    const child = spawnSync('git', ['-C', place.root, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { encoding: 'utf8' });
+    assert.equal(child.status, 0, child.stderr);
+    return child.stdout.trim();
+  };
+  const trailers = { requirement: IDS.join(', '), candidate: review.report.candidate_sha256, run: review.report.id };
+  const commit = (changes = {}) => {
+    const { requirement, candidate, run } = { ...trailers, ...changes };
+    git('add', '-A');
+    git('commit', '-q', '--allow-empty', '-m', ['зміна', '', requirement && `Requirement: ${requirement}`, candidate && `Candidate-SHA256: ${candidate}`, run && `Run-ID: ${run}`, 'Note: x'].filter(line => line !== undefined && line !== null).join('\n'));
+  };
+  git('init', '-q');
+  commit();
+  return { ...place, git, commit, problems: () => { const result = place.run('trace'); expectStatus(result, 'REJECTED', /розірвано/); return result.report.trace.problems.join('\n'); } };
+}
+
+test('trace: цілий ланцюжок дає таблицю, приватні файли й runs/ не потрібні', t => {
+  const place = chain(t);
+  place.remove('snake/control/private');
+  place.remove('runs');
+  const result = place.run('trace');
+  expectStatus(result, 'CHECKS_PASSED');
+  const { rows } = result.report.trace;
+  assert.deepEqual(rows.map(row => row.requirement), IDS);
+  assert.deepEqual(rows[1].code, ['snake.mjs:2']);
+  assert.match(rows[1].tests, /^public 1\/1, holdout 3\/3$/);
+  assert.match(rows[1].review, /дефекті підтверджено 1/);
+  assert.deepEqual(rows[7].code, ['index.html:1']);
+  for (const row of rows) assert.equal(row.commits.length, 1);
+  assert.match(result.output, /\| SNAKE-01\/R1 \|/);
+  assert.doesNotMatch(visibleText(result.text), /secret/);
+});
+
+test('trace ловить кожен вид розриву', t => {
+  const place = chain(t);
+  const head = place.git('rev-parse', 'HEAD');
+  const zero = '0'.repeat(64);
+  const edit = path => place.put(path, `${place.read(path)}\n`);
+  const report = change => place.put('snake/evidence/review.json', json(change(JSON.parse(place.read('snake/evidence/review.json')))));
+  const note = () => place.put('snake/note.txt', 'x');
+  for (const [prepare, ...expected] of [
+    [() => edit('snake/game/snake.mjs'), /не має звіту ACCEPTED/, /на диску .* відрізняються/],
+    [() => { edit('snake/game/snake.mjs'); place.commit(); }, /не збігається з файлами гри/, /не має звіту ACCEPTED/],
+    [() => { note(); place.commit({ candidate: zero }); }, /Candidate-SHA256 00000000 не збігається/, /інший SHA/],
+    [() => { note(); place.commit({ requirement: null, candidate: null, run: null }); }, /немає рядка Requirement/],
+    [() => { note(); place.commit({ requirement: 'SNAKE-01/R9', candidate: null, run: null }); }, /невідомі вимоги SNAKE-01\/R9/],
+    [() => { edit('snake/game/index.html'); place.commit({ run: null }); }, /потрібні Candidate-SHA256 і Run-ID/],
+    [() => { note(); place.commit({ run: 'nowhere' }); }, /немає звіту запуску nowhere/],
+    [() => report(item => ({ ...item, status: 'NOT_EARNED' })), /має статус NOT_EARNED/],
+    [() => report(item => ({ ...item, results: { ...item.results, 'SNAKE-01/R3': { public: { passed: 1, total: 1 } } } })), /SNAKE-01\/R3: немає повного набору/],
+    [() => report(item => ({ ...item, contract: { ...item.contract, 'task.md': zero } })), /іншої версії task\.md/],
+    [() => report(item => ({ ...item, sets: { ...item.sets, holdout: zero } })), /набір holdout/],
+    [() => place.remove('snake/evidence/calibrate.json'), /калібрування/]
+  ]) {
+    prepare();
+    const problems = place.problems();
+    for (const pattern of expected) assert.match(problems, pattern);
+    place.git('reset', '-q', '--hard', head);
+    place.git('clean', '-fdq');
+  }
+  expectStatus(place.run('trace'), 'CHECKS_PASSED');
+});
+
+test('trace без Git або з обрізаною історією нічого не доводить', t => {
+  const place = chain(t);
+  place.git('commit', '-q', '--allow-empty', '-m', 'ще один');
+  const head = place.git('rev-parse', 'HEAD');
+  place.put('.git/shallow', `${head}\n`);
+  expectStatus(place.run('trace'), 'NOT_EARNED', /повною історією/);
+  place.remove('.git');
+  expectStatus(place.run('trace'), 'NOT_EARNED', /Git/);
+});
+
+test('trace-demo показує цілий ланцюжок і три розриви, не змінюючи робочої теки', t => {
+  const place = chain(t);
+  place.put('snake/trace-demo.mjs', readFileSync(join(here, 'trace-demo.mjs')));
+  place.commit();
+  const before = place.git('rev-parse', 'HEAD');
+  const child = spawnSync(process.execPath, [join(place.root, 'snake/trace-demo.mjs'), join(place.root, 'runs/demo.json')], { encoding: 'utf8' });
+  assert.equal(child.status, 0, child.stdout + child.stderr);
+  assert.deepEqual(JSON.parse(place.read('runs/demo.json')).results.map(item => item.status), ['CHECKS_PASSED', 'REJECTED', 'REJECTED', 'REJECTED']);
+  assert.equal(place.git('rev-parse', 'HEAD') + place.git('status', '--porcelain'), before);
+});

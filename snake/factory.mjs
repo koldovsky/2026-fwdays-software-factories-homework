@@ -9,6 +9,7 @@ import { play } from './lib/play.mjs';
 import { purityProblem } from './lib/purity.mjs';
 import { reproduce, reviewProblem } from './lib/review.mjs';
 import { runCases } from './lib/run.mjs';
+import { table, trace } from './lib/trace.mjs';
 
 const USAGE = `node snake/factory.mjs author
 node snake/factory.mjs recover <ID запуску>
@@ -18,6 +19,7 @@ node snake/factory.mjs make
 node snake/factory.mjs check <тека> [--open]
 node snake/factory.mjs calibrate
 node snake/factory.mjs review [тека]
+node snake/factory.mjs trace
 node snake/factory.mjs play [тека]`;
 
 const snake = fileURLToPath(new URL('.', import.meta.url));
@@ -419,6 +421,17 @@ function review(folder) {
   return 'ACCEPTED';
 }
 
+function traceChain() {
+  stage('integrity', () => integrity([PUBLIC]) ?? notEarned('спершу потрібен freeze: немає manifest.json'));
+  stage('trace', () => {
+    const { failure, ...result } = trace(root, snake);
+    if (failure) notEarned(failure);
+    report.trace = result;
+    report.candidate_sha256 = result.sha;
+    if (result.problems.length) rejected(`ланцюжок розірвано, проблем: ${result.problems.length}`);
+  });
+}
+
 function openGame(folder) {
   let candidate;
   try { candidate = readCandidate(folder); } catch { candidate = { problem: 'не вдалося прочитати теку з грою' }; }
@@ -435,6 +448,7 @@ const commands = {
   make: target === undefined && make,
   calibrate: target === undefined && calibrate,
   review: flag === undefined && (() => review(target ? resolve(target) : join(snake, GAME))),
+  trace: target === undefined && traceChain,
   check: target && !target.startsWith('--') && [undefined, '--open'].includes(flag) && !rest.length && (() => check(target, flag === '--open'))
 };
 const action = Object.hasOwn(commands, command ?? '') && commands[command];
@@ -458,5 +472,7 @@ if (command === 'play' && flag === undefined) {
   if (report.reason) console.log(report.reason);
   console.log(path);
   for (const { verdict, requirement, why } of report.review?.findings ?? []) console.log(`${verdict ?? '?'} ${requirement}: ${why}`);
+  if (report.trace) console.log(`\n${table(report.trace.rows)}\n`);
+  for (const problem of report.trace?.problems ?? []) console.log(`РОЗРИВ ${problem}`);
   if (!['CHECKS_PASSED', 'ACCEPTED'].includes(report.status)) process.exitCode = 1;
 }
