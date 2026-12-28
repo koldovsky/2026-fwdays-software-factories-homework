@@ -1,0 +1,101 @@
+// Запуск агентів: окремий процес claude, ліміти й журнал. Відповідь моделі в журнал і звіт не потрапляє.
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
+import { RULES } from './cases.mjs';
+import { digest } from './candidate.mjs';
+
+export const MODEL = 'claude-sonnet-5-6';
+const LIMITS = { author: 1 };
+const TOTAL_LIMIT = 6;
+const BUDGET_USD = 1;
+const MAX_TIMEOUT = 10 * 60 * 1000;
+// HOME і CLAUDE_CONFIG_DIR вказують на збережений вхід, решта — вхід через змінні.
+const LOGIN_ENV = ['HOME', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'];
+
+const strict = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+const cell = { type: 'array', items: { type: 'integer', minimum: 0 }, minItems: 2, maxItems: 2 };
+const direction = { type: 'string', enum: ['up', 'down', 'left', 'right'] };
+const state = strict({
+  width: { type: 'integer', minimum: 1 }, height: { type: 'integer', minimum: 1 },
+  snake: { type: 'array', items: cell, minItems: 2 }, dir: direction,
+  food: { anyOf: [cell, { type: 'null' }] }, score: { type: 'integer', minimum: 0 },
+  status: { type: 'string', enum: ['playing', 'over', 'won'] }
+});
+export const CASES_SCHEMA = strict({ cases: { type: 'array', items: strict({
+  id: { type: 'string', minLength: 1 }, requirement: { type: 'string', enum: RULES }, state,
+  keys: { type: 'array', items: direction }, rand: { type: 'number', minimum: 0, exclusiveMaximum: 1 }, expected: state
+}) } });
+
+/** Рахує розпочаті запуски за журналом. Непридатний журнал — теж проблема: рахунок з нього не доведено. */
+export function limitProblem(journal, role) {
+  if (!existsSync(journal)) return null;
+  let entries;
+  try {
+    entries = readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+  } catch {
+    return 'журнал агентів непридатний, ліміт перевірити неможливо';
+  }
+  if (!entries.every(entry => typeof entry?.role === 'string' && typeof entry.status === 'string')) return 'журнал агентів непридатний, ліміт перевірити неможливо';
+  const started = entries.filter(entry => entry.status === 'started');
+  const own = started.filter(entry => entry.role === role).length;
+  if (own >= LIMITS[role]) return `ліміт запусків для ролі ${role} вичерпано: ${own} з ${LIMITS[role]}`;
+  if (started.length >= TOTAL_LIMIT) return `спільний ліміт запусків агентів вичерпано: ${started.length} з ${TOTAL_LIMIT}`;
+  return null;
+}
+
+function findClaude() {
+  if (process.env.SNAKE_CLAUDE_BIN) return process.env.SNAKE_CLAUDE_BIN;
+  return (process.env.PATH ?? '').split(delimiter).filter(Boolean).map(folder => join(folder, 'claude')).find(existsSync) ?? 'claude';
+}
+
+// Скоротити тайм-аут можна (потрібно тестам), подовжити — ні.
+function timeLimit() {
+  const wanted = Number(process.env.SNAKE_AGENT_TIMEOUT_MS);
+  return wanted > 0 ? Math.min(wanted, MAX_TIMEOUT) : MAX_TIMEOUT;
+}
+
+/** Розбирає вивід claude. Повертає { status, reason, cost, value }; тексту агента в reason немає. */
+function interpret(child) {
+  let reply = null;
+  try { reply = JSON.parse(child.stdout); } catch { /* непридатний вивід розглядаємо нижче */ }
+  const cost = typeof reply?.total_cost_usd === 'number' ? reply.total_cost_usd : null;
+  if (child.error?.code === 'ETIMEDOUT') return { status: 'timeout', reason: 'тайм-аут агента', cost };
+  if (child.error || child.status !== 0 || reply?.is_error || (reply?.subtype && reply.subtype !== 'success')) {
+    const details = [/^error_\w+$/.test(reply?.subtype) && reply.subtype, Number.isInteger(reply?.api_error_status) && `HTTP ${reply.api_error_status}`,
+      child.error ? child.error.code : child.status !== 0 && `код ${child.status ?? child.signal}`].filter(Boolean);
+    return { status: 'error', reason: `помилка агента${details.length ? `: ${details.join(', ')}` : ''}`, cost };
+  }
+  if (!Array.isArray(reply?.structured_output?.cases)) return { status: 'invalid', reason: 'непридатна відповідь агента: немає масиву cases', cost };
+  return { status: 'ok', reason: null, cost, value: reply.structured_output };
+}
+
+/**
+ * Один запуск агента. Старт пишемо в журнал до запуску процесу, тож обірваний запуск теж витрачає ліміт.
+ * Повертає { status, reason, value, raw, info }: raw — повний вивід для людини, info — метадані для звіту.
+ */
+export function runAgent({ role, runId, prompt, schema, journal }) {
+  const bin = findClaude();
+  const env = Object.fromEntries(LOGIN_ENV.filter(name => process.env[name]).map(name => [name, process.env[name]]));
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'snake-agent-')));
+  try {
+    const options = { cwd, env, encoding: 'utf8', killSignal: 'SIGKILL', windowsHide: true };
+    const probe = spawnSync(bin, ['--version'], { ...options, timeout: 30000 });
+    if (probe.error || probe.status !== 0) return { status: 'missing', reason: 'не вдалося запустити claude --version', raw: '', info: null };
+    const info = { role, model: MODEL, claude_version: probe.stdout.trim(), prompt_sha256: digest(prompt) };
+    const log = fields => appendFileSync(journal, `${JSON.stringify({ run_id: runId, at: new Date().toISOString(), ...info, ...fields })}\n`);
+    mkdirSync(dirname(journal), { recursive: true });
+    log({ status: 'started' });
+    const start = performance.now();
+    const child = spawnSync(bin, ['-p', '--model', MODEL, '--tools', '', '--safe-mode', '--strict-mcp-config', '--no-session-persistence',
+      '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--max-budget-usd', String(BUDGET_USD)],
+    { ...options, input: prompt, timeout: timeLimit(), maxBuffer: 16 * 1024 * 1024 });
+    const { status, reason, cost, value } = interpret(child);
+    const outcome = { status, ms: Math.round(performance.now() - start), cost_usd: cost };
+    log(outcome);
+    return { status, reason, value, raw: `${child.stdout ?? ''}\n${child.stderr ?? ''}`, info: { ...info, ...outcome } };
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}

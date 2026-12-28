@@ -1,12 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RULES, TASK, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
+import { CASES_SCHEMA, limitProblem, runAgent } from './lib/agent.mjs';
+import { RULES, TASK, authorProblem, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
 import { digest, filesDigest, idsProblem, pageProblem, readCandidate } from './lib/candidate.mjs';
+import { purityProblem } from './lib/purity.mjs';
 import { runCases } from './lib/run.mjs';
 
-const USAGE = `node snake/factory.mjs freeze <cases.json>
+const USAGE = `node snake/factory.mjs author
+node snake/factory.mjs freeze <cases.json>
 node snake/factory.mjs red
 node snake/factory.mjs check <тека> [--open]`;
 
@@ -18,6 +21,9 @@ const REFERENCE = 'control/private/reference.mjs';
 const CONTROL = 'control/private/control-case.json';
 const OPEN = 'control/open-cases.json';
 const MANIFEST = 'control/manifest.json';
+const AUTHOR_PROMPT = 'prompts/author.md';
+const AUTHOR_CASES = 'control/private/author-cases.json';
+const JOURNAL = join(root, 'runs/snake/agents.jsonl');
 const CONTRACT = ['task.md', 'card.md'];
 
 /** Очікувана зупинка: статус і причина потрапляють у звіт. */
@@ -39,8 +45,15 @@ function readJson(path, name = path) {
   try { return JSON.parse(bytes); } catch { return notEarned(`${name}: непридатний JSON`); }
 }
 
+/** Хеш самого контролера: звіт показує, яким кодом його отримано. */
+function checkerDigest() {
+  const lib = readdirSync(join(snake, 'lib'), { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
+    .map(entry => relative(snake, join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
+  return filesDigest(Object.fromEntries(['factory.mjs', ...lib].map(name => [name, readFileSync(join(snake, name))])));
+}
+
 const report = { id: randomUUID(), started: new Date().toISOString(), task: TASK, command: process.argv.slice(2),
-  status: 'NOT_EARNED', reason: null, contract: {}, sets: {}, candidate_sha256: null, stages: [], results: {} };
+  status: 'NOT_EARNED', reason: null, checker_sha256: checkerDigest(), contract: {}, sets: {}, candidate_sha256: null, stages: [], results: {} };
 
 function stage(name, action) {
   if (existsSync(join(root, 'STOP'))) notEarned(`STOP: етап ${name} не розпочато`);
@@ -95,6 +108,40 @@ function execute(bytes, suite, set) {
   return outcomes;
 }
 const requirements = outcomes => RULES.filter(rule => outcomes.some(({ item }) => item.requirement === rule)).join(', ');
+
+function author() {
+  stage('integrity', () => {
+    if (integrity([])) notEarned('manifest.json уже існує, приклади зафіксовано');
+    if (existsSync(join(snake, AUTHOR_CASES))) notEarned('author-cases.json уже існує, не перезаписуємо');
+  });
+  stage('limits', () => {
+    const problem = limitProblem(JOURNAL, 'author');
+    if (problem) notEarned(problem);
+  });
+  const cases = stage('agent', () => {
+    const prompt = Buffer.concat([read(AUTHOR_PROMPT), read('task.md')]);
+    const { reason, value, raw, info } = runAgent({ role: 'author', runId: report.id, prompt, schema: CASES_SCHEMA, journal: JOURNAL });
+    if (info) report.agent = info;
+    const keep = (path, text) => {
+      mkdirSync(join(snake, 'control/private'), { recursive: true });
+      writeFileSync(join(snake, path), text, { flag: 'wx' });
+    };
+    if (reason) {
+      // Повторного запуску не буде, тож вивід лишаємо людині. Він може містити приклади, тому лише в private/.
+      if (raw.trim()) keep(`control/private/author-${report.id}.log`, raw);
+      notEarned(reason);
+    }
+    // Зберігаємо в тому самому етапі, щоб STOP не згубив оплачену відповідь.
+    keep(AUTHOR_CASES, `${JSON.stringify(value.cases, null, 2)}\n`);
+    report.sets.author = digest(read(AUTHOR_CASES));
+    return value.cases;
+  });
+  stage('schema', () => {
+    const problem = suiteProblem(cases) ?? authorProblem(cases);
+    if (problem) notEarned(`відповідь збережено, але вона непридатна: ${problem}`);
+    for (const rule of RULES) report.results[rule] = { author: { total: cases.filter(item => item.requirement === rule).length } };
+  });
+}
 
 function freeze(source) {
   stage('integrity', () => {
@@ -162,6 +209,7 @@ function check(folder, open) {
   });
   const formal = problem => { if (problem) rejected(problem); };
   stage('ids', () => formal(idsProblem(files)));
+  stage('purity', () => formal(purityProblem(files)));
   stage('page', () => formal(pageProblem(files)));
   const suite = (set, path) => stage(set, entry => {
     // До freeze публічного набору немає. Відмову на відкритому прикладі це не заважає показати, а успіх — заважає.
@@ -179,6 +227,7 @@ function check(folder, open) {
 
 const [command, target, flag, ...rest] = process.argv.slice(2);
 const commands = {
+  author: target === undefined && author,
   freeze: target && flag === undefined && (() => freeze(target)),
   red: target === undefined && red,
   check: target && !target.startsWith('--') && [undefined, '--open'].includes(flag) && !rest.length && (() => check(target, flag === '--open'))

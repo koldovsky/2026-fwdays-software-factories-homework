@@ -49,6 +49,18 @@ export function suiteProblem(suite) {
   return null;
 }
 
+/** Чи виконав автор тестів завдання щодо кількості прикладів. Формат перевіряє suiteProblem. */
+export function authorProblem(suite) {
+  for (const rule of RULES) {
+    const own = suite.filter(item => item.requirement === rule);
+    if (own.length < 3) return `${rule}: потрібно щонайменше 3 приклади, є ${own.length}`;
+    const single = own.filter(item => item.keys.length < 2).length;
+    if (single < 2) return `${rule}: потрібно щонайменше 2 приклади з не більш ніж одним натисканням, є ${single}`;
+  }
+  const sequences = new Set(suite.filter(item => item.requirement === RULES[1] && item.keys.length > 1).map(item => item.keys.join()));
+  return sequences.size < 2 ? `${RULES[1]}: потрібно щонайменше 2 різні послідовності з кількох натискань, є ${sequences.size}` : null;
+}
+
 /** Ділить приклади. Кілька натискань за крок завжди приховані, решта чергується, починаючи з публічного. */
 export function splitCases(suite) {
   const visible = [];

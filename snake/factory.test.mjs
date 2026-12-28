@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { purityProblem } from './lib/purity.mjs';
 
 // Кожен тест працює у власній тимчасовій теці з копією контролера, власною вимогою,
 // власними прикладами й табличним «еталоном». Справжні приватні файли не потрібні.
@@ -66,22 +67,24 @@ function world(t) {
   put('snake/control/private/reference.mjs', tableModule(everything));
   put('snake/control/private/control-case.json', json(control));
   put('cases.json', json(cases));
+  put('snake/prompts/author.md', 'роль автора\n');
   const candidate = (code = tableModule(everything), html = page) => {
     put('candidate/snake.mjs', code);
     put('candidate/index.html', html);
   };
   candidate();
-  const reports = () => existsSync(join(root, 'runs/snake')) ? readdirSync(join(root, 'runs/snake')) : [];
+  const reports = () => existsSync(join(root, 'runs/snake')) ? readdirSync(join(root, 'runs/snake')).filter(name => name.endsWith('.json')) : [];
+  const env = {};
   const run = (...args) => {
     const before = new Set(reports());
-    const child = spawnSync(process.execPath, [join(root, 'snake/factory.mjs'), ...args], { cwd: root, encoding: 'utf8' });
+    const child = spawnSync(process.execPath, [join(root, 'snake/factory.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...env } });
     const fresh = reports().filter(name => !before.has(name));
     assert.equal(fresh.length, 1, `має з'явитися рівно один звіт; вивід: ${child.stdout}${child.stderr}`);
     const text = readFileSync(join(root, 'runs/snake', fresh[0]), 'utf8');
     return { code: child.status, output: child.stdout + child.stderr, text, report: JSON.parse(text) };
   };
   return {
-    root, put, candidate, run,
+    root, put, candidate, run, env,
     read: path => readFileSync(join(root, path), 'utf8'),
     has: path => existsSync(join(root, path)),
     remove: path => rmSync(join(root, path), { recursive: true, force: true }),
@@ -93,6 +96,8 @@ function expectStatus(result, status, reason) {
   assert.equal(result.code, status === 'CHECKS_PASSED' ? 0 : 1);
   if (reason) assert.match(result.report.reason, reason);
 }
+// Хеш або UUID може випадково містити цифри з маркерів прихованих прикладів.
+const visibleText = text => text.replace(/[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '#');
 const nothingFrozen = place => {
   for (const path of ['snake/public', 'snake/control/private/holdout.json', 'snake/control/manifest.json']) assert.equal(place.has(path), false, path);
 };
@@ -232,7 +237,7 @@ test('справний кандидат проходить усі етапи п�
   const place = world(t).frozen();
   const result = place.run('check', 'candidate');
   expectStatus(result, 'CHECKS_PASSED');
-  assert.deepEqual(result.report.stages.map(stage => stage.name), ['integrity', 'bounds', 'ids', 'page', 'public', 'holdout']);
+  assert.deepEqual(result.report.stages.map(stage => stage.name), ['integrity', 'bounds', 'ids', 'purity', 'page', 'public', 'holdout']);
   assert.match(result.report.candidate_sha256, /^[0-9a-f]{64}$/);
   assert.equal(result.report.contract['task.md'], sha('вимога\n'));
   assert.equal(result.report.sets.public, sha(place.read('snake/public/cases.json')));
@@ -321,15 +326,19 @@ test('збій, тайм-аут, сторонній вивід і заборон
   for (const [code, reason] of [
     ['export const step = () => { throw new Error("boom"); };', /збій/],
     ['export const other = 1;', /збій/],
-    ['process.exit(0);', /збій/],
     ['console.log("hi"); export const step = state => state;', /збій/],
-    [`import { readFileSync } from 'node:fs'; readFileSync(${JSON.stringify(join(place.root, 'snake/task.md'))}); export const step = state => state;`, /збій/],
     ['export const step = () => { for (;;); };', /тайм-аут/]
   ]) {
     place.candidate(`${allIds}\n${code}`);
     const result = place.run('check', 'candidate');
     expectStatus(result, 'NOT_EARNED', reason);
     assert.equal(lastStage(result), 'public');
+  }
+  // import і process у кандидата відхиляє вже purity, тож ізоляцію процесу перевіряємо на заготовці.
+  for (const code of ['process.exit(0);',
+    `import { readFileSync } from 'node:fs'; readFileSync(${JSON.stringify(join(place.root, 'snake/task.md'))}); export const step = state => state;`]) {
+    place.put('snake/stub/snake.mjs', code);
+    expectStatus(place.run('red'), 'NOT_EARNED', /збій/);
   }
 });
 
@@ -347,7 +356,7 @@ test('звіт і вивід не містять прихованих прикл
   assert.equal(lastStage(crash), 'holdout');
   place.put('snake/stub/snake.mjs', tableModule(cases.filter(item => item.id === 'r5-secret')));
   const red = place.run('red');
-  for (const result of [check, crash, red]) assert.doesNotMatch(result.text + result.output, /secret|79\d\d/);
+  for (const result of [check, crash, red]) assert.doesNotMatch(visibleText(result.text + result.output), /secret|79\d\d/);
 });
 
 test('--open відхиляє справжній контрольний дефект за R2 без приватних файлів', t => {
@@ -372,4 +381,242 @@ test('--open без freeze не видає CHECKS_PASSED, а після freeze �
   place.remove('snake/control/private');
   expectStatus(place.run('check', 'candidate', '--open'), 'CHECKS_PASSED');
   expectStatus(place.run('check', 'candidate'), 'NOT_EARNED');
+});
+
+test('purity відхиляє мережу, час, випадковість і DOM до запуску коду', t => {
+  const place = world(t).frozen();
+  place.candidate(`${tableModule(everything)}\nfetch('data:,');`);
+  const result = place.run('check', 'candidate');
+  expectStatus(result, 'REJECTED', /fetch/);
+  assert.equal(lastStage(result), 'purity');
+  // Ті самі слова в коментарі кандидату не шкодять.
+  place.candidate(`${tableModule(everything)}\n// без fetch, Date і Math.random\n/* import process */`);
+  expectStatus(place.run('check', 'candidate'), 'CHECKS_PASSED');
+});
+
+test('purityProblem: заборонене знаходить, дозволене пропускає', () => {
+  const problem = code => purityProblem({ 'snake.mjs': Buffer.from(code) });
+  for (const code of [
+    "import fs from 'node:fs';", "await import('node:fs');", "export * from 'node:fs';", "export { a } from './a.mjs';", "require('fs');",
+    "fetch('x');", 'new WebSocket(a);', 'new XMLHttpRequest();', 'process.exit();', "globalThis['fe' + 'tch'];", "eval('1');", "new Function('1');",
+    "(() => 1).constructor('return 1')();", 'Date.now();', 'new Date;', 'Math.random();', 'Math . random();', "Math['random']();", 'Math?.random();',
+    'const { random } = Math;', 'const { random: r } = Math;', 'setTimeout(f);', 'setInterval(f);', 'setImmediate(f);', 'requestAnimationFrame(f);',
+    'performance.now();', 'crypto.randomUUID();', 'document.title;', 'window.name;', 'localStorage.a;', String.raw`f\u0065tch('x');`, String.raw`f\u{65}tch('x');`,
+    // Спроби сховати код у тому, що лише схоже на коментар.
+    "const a = '/*'; fetch(a); const b = '*/';", 'const a = `/*`; fetch(a); const b = `*/`;', "const a = '//'; fetch(a);",
+    'const a = `${`/*`}`; fetch(a); const b = `${`*/`}`;', 'const a = /[/*]/; fetch(a); const b = /[*/]/;', "const a = /'/, b = '/*'; fetch(a); const c = '*/';",
+    '// коментар\u2028fetch(1);', '/* a */ fetch(1); /* b */', '`${fetch(1)}`;'
+  ]) assert.ok(problem(code), code);
+  for (const code of ['// fetch\nlet a = 1;', '/* Date\n import */ let a = 1;', 'let a = 6 / 2; // process', 'const f = (a, b) => (a + 1) / b / 2; // eval',
+    'function update(random) { return Math.floor(random * 3); }', 'const { floor } = Math;', 'let a = `${1 /* fetch */}`;', 'export const step = state => state;', "let a = 'it\\'s'; // Date"
+  ]) assert.equal(problem(code), null, code);
+});
+
+test('кожен звіт містить хеш контролера, що залежить від factory.mjs і lib/', t => {
+  const place = world(t);
+  const sum = () => {
+    const results = [place.run('freeze', 'nowhere.json'), place.run('red'), place.run('check', 'nowhere')];
+    const values = new Set(results.map(({ report }) => report.checker_sha256));
+    assert.equal(values.size, 1);
+    return [...values][0];
+  };
+  const seen = [sum()];
+  assert.match(seen[0], /^[0-9a-f]{64}$/);
+  for (const path of ['snake/factory.mjs', 'snake/lib/run.mjs']) {
+    place.put(path, `${place.read(path)}\n`);
+    seen.push(sum());
+  }
+  place.put('snake/lib/extra.mjs', '');
+  seen.push(sum());
+  assert.equal(new Set(seen).size, 4);
+});
+
+// Автор тестів. Замість claude — підставна програма: записує, як її викликали, і відповідає заданим чином.
+const authored = [...cases,
+  example('r1-extra-secret', 1, { score: 7921 }, ['right'], 0, { snake: [[3, 2], [2, 2]] }),
+  example('r2-extra-secret', 2, { score: 7922 }, ['up', 'left'], 0, { snake: [[2, 1], [2, 2]], dir: 'up' }),
+  example('r2-single-secret', 2, { score: 7923 }, [], 0, { snake: [[3, 2], [2, 2]] }),
+  ...[3, 4, 5, 6, 7].map(number => {
+    const source = cases.find(item => item.id === `r${number}-open`);
+    return { ...source, id: `r${number}-extra-secret` };
+  })
+];
+const AUTHOR_CASES = 'snake/control/private/author-cases.json';
+const JOURNAL = 'runs/snake/agents.jsonl';
+const answer = (suite = authored, extra = {}) => JSON.stringify({ type: 'result', subtype: 'success', is_error: false, total_cost_usd: 0.25, structured_output: { cases: suite }, ...extra });
+
+function studio(t, stdout = answer(), tail = '') {
+  const place = world(t);
+  const calls = join(place.root, 'calls.jsonl');
+  const reply = (text, after = '') => {
+    place.put('claude', `#!${process.execPath}
+const fs = require('node:fs');
+if (process.argv.includes('--version')) { console.log('9.9.9 (Fake)'); process.exit(0); }
+const journal = ${JSON.stringify(join(place.root, JOURNAL))};
+fs.appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ args: process.argv.slice(2), stdin: fs.readFileSync(0, 'utf8'), env: Object.keys(process.env),
+  cwd: process.cwd(), files: fs.readdirSync('.'), journal: fs.existsSync(journal) ? fs.readFileSync(journal, 'utf8') : '' }) + '\\n');
+fs.writeSync(1, ${JSON.stringify(text)});
+${after}`);
+    chmodSync(join(place.root, 'claude'), 0o755);
+  };
+  reply(stdout, tail);
+  place.env.SNAKE_CLAUDE_BIN = join(place.root, 'claude');
+  const lines = path => place.has(path) ? place.read(path).trim().split('\n').map(line => JSON.parse(line)) : [];
+  return { ...place, reply, calls: () => lines('calls.jsonl'), journal: () => lines(JOURNAL) };
+}
+
+test('author запускає агента без інструментів у порожній теці й зберігає приклади', t => {
+  const place = studio(t);
+  Object.assign(place.env, { SNAKE_TEST_SECRET: 'x', CLAUDE_CODE_SESSION_ID: 'x' });
+  const result = place.run('author');
+  expectStatus(result, 'CHECKS_PASSED');
+  assert.deepEqual(JSON.parse(place.read(AUTHOR_CASES)), authored);
+  const [call, ...more] = place.calls();
+  assert.equal(more.length, 0);
+  assert.equal(call.stdin, 'роль автора\nвимога\n');
+  assert.deepEqual(call.files, []);
+  assert.ok(!call.cwd.startsWith(place.root));
+  assert.equal(existsSync(call.cwd), false);
+  const value = flag => { assert.equal(call.args.filter(item => item === flag).length, 1, flag); return call.args[call.args.indexOf(flag) + 1]; };
+  assert.equal(value('--tools'), '');
+  assert.equal(value('--model'), 'claude-sonnet-5-6');
+  assert.equal(value('--output-format'), 'json');
+  assert.equal(value('--max-budget-usd'), '1');
+  assert.deepEqual(JSON.parse(value('--json-schema')).required, ['cases']);
+  for (const flag of ['-p', '--safe-mode', '--strict-mcp-config', '--no-session-persistence']) value(flag);
+  for (const flag of call.args) assert.doesNotMatch(flag, /allowed-?tools|mcp-config=|--add-dir|dangerously|permission/i);
+  assert.ok(call.env.includes('HOME'));
+  const allowed = ['HOME', 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'];
+  // __CF_USER_TEXT_ENCODING macOS додає сама.
+  assert.deepEqual(call.env.filter(name => !allowed.includes(name) && !name.startsWith('__CF')), []);
+});
+
+test('журнал author: старт до запуску процесу, потім підсумок, без прикладів', t => {
+  const place = studio(t);
+  const result = place.run('author');
+  const [started, finished, ...more] = place.journal();
+  assert.equal(more.length, 0);
+  assert.deepEqual(place.calls()[0].journal.trim().split('\n').map(line => JSON.parse(line)), [started]);
+  assert.equal(started.status, 'started');
+  assert.equal(finished.status, 'ok');
+  for (const entry of [started, finished]) {
+    assert.equal(entry.run_id, result.report.id);
+    assert.equal(entry.role, 'author');
+    assert.equal(entry.model, 'claude-sonnet-5-6');
+    assert.equal(entry.claude_version, '9.9.9 (Fake)');
+    assert.equal(entry.prompt_sha256, sha('роль автора\nвимога\n'));
+    assert.ok(!Number.isNaN(Date.parse(entry.at)));
+  }
+  assert.equal(finished.cost_usd, 0.25);
+  assert.ok(finished.ms >= 0);
+  assert.doesNotMatch(visibleText(place.read(JOURNAL) + result.text + result.output), /secret|79\d\d|r\d-open|"keys"/);
+});
+
+test('author не стартує за STOP, чужого погодження, наявного manifest або файла прикладів', t => {
+  const attempts = [
+    [place => place.put('STOP', ''), /STOP/],
+    [place => place.put('snake/task.md', 'інша\n'), /task\.md/],
+    [place => place.frozen(), /manifest/],
+    [place => place.put(AUTHOR_CASES, 'моє'), /author-cases/]
+  ];
+  for (const [prepare, reason] of attempts) {
+    const place = studio(t);
+    prepare(place);
+    expectStatus(place.run('author'), 'NOT_EARNED', reason);
+    assert.deepEqual(place.calls(), []);
+    assert.deepEqual(place.journal(), []);
+  }
+  const place = studio(t);
+  place.put(AUTHOR_CASES, 'моє');
+  place.run('author');
+  assert.equal(place.read(AUTHOR_CASES), 'моє');
+});
+
+test('ліміти: один запуск автора, шість разом, пошкоджений журнал не обнуляє рахунок', t => {
+  const line = (role, status = 'started') => `${JSON.stringify({ role, status })}\n`;
+  for (const [journal, reason] of [
+    [line('author'), /автор|author/],
+    [line('executor').repeat(6), /6/],
+    ['{пошкоджено\n', /журнал/],
+    ['{}\n', /журнал/]
+  ]) {
+    const place = studio(t);
+    place.put(JOURNAL, journal);
+    expectStatus(place.run('author'), 'NOT_EARNED', reason);
+    assert.deepEqual(place.calls(), []);
+    assert.equal(place.read(JOURNAL), journal);
+  }
+  // Рахуємо старти, а не рядки: п'ять завершених запусків інших ролей лишають місце для автора.
+  const place = studio(t);
+  place.put(JOURNAL, (line('executor') + line('executor', 'ok')).repeat(5));
+  expectStatus(place.run('author'), 'CHECKS_PASSED');
+  // Невдалий запуск теж витрачає ліміт.
+  const failed = studio(t, '', 'process.exit(1);');
+  failed.run('author');
+  expectStatus(failed.run('author'), 'NOT_EARNED', /ліміт/);
+  assert.equal(failed.calls().length, 1);
+});
+
+test('тайм-аут і помилка агента дають NOT_EARNED із записом у журналі', t => {
+  const slow = studio(t, '', 'setTimeout(() => {}, 60000);');
+  slow.env.SNAKE_AGENT_TIMEOUT_MS = '700';
+  expectStatus(slow.run('author'), 'NOT_EARNED', /тайм-аут/);
+  assert.deepEqual(slow.journal().map(entry => entry.status), ['started', 'timeout']);
+  assert.equal(slow.has(AUTHOR_CASES), false);
+
+  for (const [stdout, tail, reason] of [
+    ['', 'process.exit(3);', /код 3/],
+    [answer(undefined, { is_error: true, subtype: 'error_max_budget_usd', total_cost_usd: 1.01 }), 'process.exitCode = 1;', /error_max_budget_usd/],
+    [answer(undefined, { is_error: true }), '', /помилка агента/]
+  ]) {
+    const place = studio(t, stdout, tail);
+    const result = place.run('author');
+    expectStatus(result, 'NOT_EARNED', reason);
+    assert.deepEqual(place.journal().map(entry => entry.status), ['started', 'error']);
+    if (stdout.includes('1.01')) assert.equal(place.journal()[1].cost_usd, 1.01);
+    assert.equal(place.has(AUTHOR_CASES), false);
+    assert.doesNotMatch(visibleText(result.text + result.output + place.read(JOURNAL)), /secret|79\d\d/);
+  }
+  const missing = studio(t);
+  missing.env.SNAKE_CLAUDE_BIN = join(missing.root, 'nowhere');
+  expectStatus(missing.run('author'), 'NOT_EARNED', /claude/);
+  assert.deepEqual(missing.journal(), []);
+});
+
+test('непридатна відповідь: без cases не зберігається, з помилками зберігається для людини', t => {
+  for (const stdout of ['не JSON secret', 'null', answer(undefined, { structured_output: undefined }), answer(undefined, { structured_output: { cases: 'secret' } })]) {
+    const place = studio(t, stdout);
+    const result = place.run('author');
+    expectStatus(result, 'NOT_EARNED', /непридатна відповідь/);
+    assert.equal(place.journal()[1].status, 'invalid');
+    assert.equal(place.has(AUTHOR_CASES), false);
+    assert.doesNotMatch(visibleText(result.text + result.output), /secret/);
+  }
+  for (const [suite, reason] of [
+    [[{ ...authored[0], rand: 1 }, ...authored.slice(1)], /приклад 1/],
+    [authored.filter(item => item.id !== 'r4-extra-secret'), /SNAKE-01\/R4.*3/],
+    [authored.map(item => item.id.startsWith('r2-') && item.keys.length === 1 ? { ...item, keys: ['up', 'up'] } : item), /SNAKE-01\/R2.*натискан/],
+    [authored.map(item => item.id === 'r2-extra-secret' ? { ...item, keys: ['up'] } : item), /SNAKE-01\/R2.*послідовн/]
+  ]) {
+    const place = studio(t, answer(suite));
+    const result = place.run('author');
+    expectStatus(result, 'NOT_EARNED', reason);
+    assert.equal(lastStage(result), 'schema');
+    assert.deepEqual(JSON.parse(place.read(AUTHOR_CASES)), suite);
+    assert.doesNotMatch(visibleText(result.text + result.output + place.read(JOURNAL)), /secret|79\d\d/);
+  }
+});
+
+test('STOP під час роботи агента не губить оплачену відповідь, але зупиняє далі', t => {
+  const place = studio(t);
+  place.reply(answer(), `fs.writeFileSync(${JSON.stringify(join(place.root, 'STOP'))}, '');`);
+  expectStatus(place.run('author'), 'NOT_EARNED', /STOP/);
+  assert.equal(place.has(AUTHOR_CASES), true);
+  assert.equal(place.journal()[1].status, 'ok');
+});
+
+test('справжній промпт автора не розкриває перевірку', () => {
+  const prompt = readFileSync(join(here, 'prompts/author.md'), 'utf8');
+  assert.doesNotMatch(prompt, /дефект|еталон|прихован|публічн|control|holdout|reference/i);
+  assert.match(prompt, /від `SNAKE-01\/R1` до `SNAKE-01\/R7`/);
 });
