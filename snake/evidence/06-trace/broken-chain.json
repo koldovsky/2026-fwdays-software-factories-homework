@@ -1,0 +1,49 @@
+{
+  "base_commit": "5aa673e9d8ae6fb4f8570e86f50b35ec1358aef1",
+  "results": [
+    {
+      "scenario": "Ланцюжок цілий",
+      "expected": "CHECKS_PASSED",
+      "status": "CHECKS_PASSED",
+      "exit_code": 0,
+      "problems": []
+    },
+    {
+      "scenario": "Гру змінено після рев'ю, у коміті лишився старий SHA",
+      "expected": "REJECTED",
+      "status": "REJECTED",
+      "exit_code": 1,
+      "problems": [
+        "SHA гри 43db7ad6 не має звіту ACCEPTED",
+        "коміт 235b5800: Candidate-SHA256 97c13879 не збігається з файлами гри 43db7ad6",
+        "SNAKE-01/R1: немає повного набору пройдених тестів",
+        "SNAKE-01/R2: немає повного набору пройдених тестів",
+        "SNAKE-01/R3: немає повного набору пройдених тестів",
+        "SNAKE-01/R4: немає повного набору пройдених тестів",
+        "SNAKE-01/R5: немає повного набору пройдених тестів",
+        "SNAKE-01/R6: немає повного набору пройдених тестів",
+        "SNAKE-01/R7: немає повного набору пройдених тестів",
+        "SNAKE-01/R8: немає перевірки сторінки"
+      ]
+    },
+    {
+      "scenario": "У коміті чужий SHA",
+      "expected": "REJECTED",
+      "status": "REJECTED",
+      "exit_code": 1,
+      "problems": [
+        "коміт 375a27e9: Candidate-SHA256 00000000 не збігається з файлами гри 97c13879",
+        "коміт 375a27e9: у звіті evidence/05-review/review.json інший SHA: 97c13879"
+      ]
+    },
+    {
+      "scenario": "Коміт у snake/ без Requirement",
+      "expected": "REJECTED",
+      "status": "REJECTED",
+      "exit_code": 1,
+      "problems": [
+        "коміт 38a03ab5: немає рядка Requirement"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "eaa4eafb-ae49-472c-8875-a2a8123d7cc5",
+  "started": "2026-12-28T13:21:00.400Z",
+  "task": "SNAKE-01",
+  "command": [
+    "trace"
+  ],
+  "status": "CHECKS_PASSED",
+  "reason": null,
+  "violated": [],
+  "checker_sha256": "b6058d539492e6508f4507080f76e6a40e7b04c989d7ee3569c149fa38574ad6",
+  "contract": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922"
+  },
+  "sets": {},
+  "candidate_sha256": "97c13879b8ab879bb3bd638133003d927d4e85b4bd172450d215abd6cf95415d",
+  "stages": [
+    {
+      "name": "integrity",
+      "status": "passed",
+      "ms": 0
+    },
+    {
+      "name": "trace",
+      "status": "passed",
+      "ms": 95
+    }
+  ],
+  "results": {},
+  "trace": {
+    "sha": "97c13879b8ab879bb3bd638133003d927d4e85b4bd172450d215abd6cf95415d",
+    "accepted": "evidence/05-review/review.json",
+    "rows": [
+      {
+        "requirement": "SNAKE-01/R1",
+        "code": [
+          "snake.mjs:27",
+          "snake.mjs:39"
+        ],
+        "tests": "public 2/2, holdout 2/2",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R2",
+        "code": [
+          "snake.mjs:24"
+        ],
+        "tests": "public 2/2, holdout 7/7",
+        "review": "знахідок 0, зауважень 0, на контрольному дефекті підтверджено 3",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R3",
+        "code": [
+          "snake.mjs:39",
+          "snake.mjs:43"
+        ],
+        "tests": "public 2/2, holdout 1/1",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R4",
+        "code": [
+          "snake.mjs:9",
+          "snake.mjs:52"
+        ],
+        "tests": "public 2/2, holdout 2/2",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R5",
+        "code": [
+          "snake.mjs:47"
+        ],
+        "tests": "public 2/2, holdout 1/1",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R6",
+        "code": [
+          "snake.mjs:31",
+          "snake.mjs:34"
+        ],
+        "tests": "public 2/2, holdout 2/2",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R7",
+        "code": [
+          "snake.mjs:19"
+        ],
+        "tests": "public 2/2, holdout 1/1",
+        "review": "знахідок 0, зауважень 0",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      },
+      {
+        "requirement": "SNAKE-01/R8",
+        "code": [
+          "index.html:32",
+          "index.html:76",
+          "index.html:81",
+          "index.html:100",
+          "index.html:125"
+        ],
+        "tests": "формальна перевірка сторінки; гру дивиться людина",
+        "review": "знахідок 0, зауважень 1",
+        "verdict": "ACCEPTED 97c13879",
+        "commits": [
+          "e02fec1b"
+        ]
+      }
+    ],
+    "problems": [],
+    "commits": [
+      {
+        "commit": "5aa673e9",
+        "subject": "feat(snake): трасування від вимоги до коміту",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "8872cfd7",
+        "subject": "test(snake): відмова на дефекті, калібрування та рев'ю гри",
+        "candidate": "97c13879",
+        "run": "3a4b8832"
+      },
+      {
+        "commit": "103dd851",
+        "subject": "feat(snake): адверсарний рев'юер і його калібрування",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "e02fec1b",
+        "subject": "feat(snake): гра, що пройшла перевірки контролера",
+        "candidate": "97c13879",
+        "run": "6a06445c"
+      },
+      {
+        "commit": "b5c1b07a",
+        "subject": "feat(snake): виконавець в ізоляції та перегляд гри",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "d4ef5799",
+        "subject": "test(snake): зафіксовано приклади й червоний запуск",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "82162112",
+        "subject": "fix(snake): розбір відповіді агента з verbose і команда recover",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "3eef1396",
+        "subject": "feat(snake): автор тестів, етап purity та хеш контролера",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "b4f1b09b",
+        "subject": "feat(snake): контролер приймання та контрольний дефект",
+        "candidate": "",
+        "run": ""
+      },
+      {
+        "commit": "bdf07758",
+        "subject": "docs(snake): погоджено вимогу SNAKE-01 версії 1",
+        "candidate": "",
+        "run": ""
+      }
+    ]
+  }
+}
