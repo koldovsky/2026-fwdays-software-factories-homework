@@ -69,6 +69,7 @@ function world(t) {
   put('cases.json', json(cases));
   put('snake/prompts/author.md', 'роль автора\n');
   put('snake/prompts/maker.md', 'роль виконавця\n');
+  put('snake/prompts/reviewer.md', 'роль рев\'юера\n');
   put('snake/public/run.mjs', readFileSync(join(here, 'public/run.mjs')));
   const candidate = (code = tableModule(everything), html = page) => {
     put('candidate/snake.mjs', code);
@@ -95,7 +96,7 @@ function world(t) {
 }
 function expectStatus(result, status, reason) {
   assert.equal(result.report.status, status, result.output);
-  assert.equal(result.code, status === 'CHECKS_PASSED' ? 0 : 1);
+  assert.equal(result.code, ['CHECKS_PASSED', 'ACCEPTED'].includes(status) ? 0 : 1);
   if (reason) assert.match(result.report.reason, reason);
 }
 // Хеш або UUID може випадково містити цифри з маркерів прихованих прикладів.
@@ -832,4 +833,112 @@ test('play віддає лише два файли із суворим CSP', asy
   for (const path of ['task.md', 'control/private/holdout.json', '..%2fcases.json', '__proto__']) assert.equal((await fetch(url + path)).status, 404);
   place.put('candidate/extra.txt', '');
   assert.equal(spawnSync(process.execPath, [join(place.root, 'snake/factory.mjs'), 'play', 'candidate'], { cwd: place.root }).status, 1);
+});
+
+// Рев'юер. Дефект у тимчасовій теці — табличний модуль, хибний лише на прикладі з кількома натисканнями.
+const DEFECTIVE = tableModule(wrong('r2-multi-secret'));
+const finding = (id, extra = {}) => {
+  const { requirement, state, keys, rand, expected } = everything.find(item => item.id === id);
+  return { requirement, state, keys, rand, expected, why: 'пояснення', ...extra };
+};
+const verdictOf = (findings = [], notes = []) => JSON.stringify({ type: 'result', subtype: 'success', is_error: false, total_cost_usd: 0.1, structured_output: { findings, notes } });
+const HIT = finding('r2-multi-secret');
+
+function court(t, control = [HIT]) {
+  const place = studio(t, verdictOf(control)).frozen();
+  place.put('snake/control/defect/snake.mjs', DEFECTIVE);
+  place.put('snake/control/defect/index.html', page);
+  place.put('snake/game/snake.mjs', tableModule(everything));
+  place.put('snake/game/index.html', page);
+  return place;
+}
+
+test('calibrate: контролер відхиляє дефект за R2, рев\'юер знаходить його без попередження', t => {
+  const place = court(t);
+  const result = place.run('calibrate');
+  expectStatus(result, 'CHECKS_PASSED');
+  assert.deepEqual(result.report.stages.map(item => item.name), ['integrity', 'bounds', 'ids', 'purity', 'page', 'public', 'holdout', 'limits', 'agent', 'reproduce']);
+  assert.deepEqual([result.report.stages[6].status, result.report.control_violated], ['rejected as expected', ['SNAKE-01/R2']]);
+  assert.equal(result.report.review.findings[0].verdict, 'confirmed');
+  const [call] = place.calls();
+  assert.deepEqual(call.files, []);
+  assert.equal(call.args[call.args.indexOf('--tools') + 1], '');
+  assert.deepEqual(JSON.parse(call.args[call.args.indexOf('--json-schema') + 1]).required, ['findings', 'notes']);
+  assert.ok(call.stdin.includes(DEFECTIVE) && call.stdin.includes(page) && call.stdin.includes('вимога\n') && call.stdin.includes(place.read('snake/public/cases.json')));
+  assert.doesNotMatch(call.stdin + call.args.join(), /-secret"|картка|дефект|calibrat|control|holdout/);
+  assert.equal(place.journal()[0].role, 'reviewer-control');
+  expectStatus(place.run('calibrate'), 'NOT_EARNED', /ліміт/);
+  assert.equal(place.calls().length, 1);
+});
+
+test('calibrate: пропущений дефект не робить рев\'ю доказом', t => {
+  for (const control of [[], [finding('r1-open')], [{ ...HIT, expected: { ...HIT.expected, score: 1 } }]]) {
+    const place = court(t, control);
+    expectStatus(place.run('calibrate'), 'NOT_EARNED', /не знайшов/);
+    place.reply(verdictOf());
+    const result = place.run('review');
+    expectStatus(result, 'NOT_EARNED', /калібрування, рішення за людиною/);
+    assert.equal(result.report.calibration.status, 'NOT_EARNED');
+  }
+});
+
+test('calibrate не викликає модель, якщо дефект проходить приховані приклади або порушує інше', t => {
+  for (const code of [tableModule(everything), tableModule(wrong('r2-multi-secret', 'r1-secret'))]) {
+    const place = court(t);
+    place.put('snake/control/defect/snake.mjs', code);
+    expectStatus(place.run('calibrate'), 'NOT_EARNED', /саме R2/);
+    assert.deepEqual(place.calls(), []);
+  }
+});
+
+test('review: без знахідок або з відхиленими — ACCEPTED, решту контролер відтворює сам', t => {
+  const note = [{ requirement: 'SNAKE-01/R8', text: 'зауваження' }];
+  const right = tableModule(everything);
+  for (const [code, findings, status, reason, verdicts] of [
+    [right, [], 'ACCEPTED', null, []],
+    [right, [finding('r1-secret'), finding('r2-open', { expected: finding('r1-open').expected })], 'ACCEPTED', null, ['dismissed', 'dismissed']],
+    // Кандидат, який псує стан лише поза наборами: приклад open-r2 не входить ні до публічних, ні до прихованих.
+    [tableModule(wrong('open-r2')), [finding('r1-open'), finding('open-r2')], 'REJECTED', /порушення SNAKE-01\/R2$/, ['dismissed', 'confirmed']],
+    [tableModule(wrong('open-r2')), [finding('open-r2', { expected: finding('r1-open').expected })], 'NOT_EARNED', /спірних знахідок 1/, ['disputed']],
+    [right, [finding('r1-open', { rand: 2 })], 'NOT_EARNED', /спірних знахідок 1/, ['invalid']]
+  ]) {
+    const place = court(t);
+    expectStatus(place.run('calibrate'), 'CHECKS_PASSED');
+    place.put('snake/game/snake.mjs', code);
+    place.reply(verdictOf(findings, note));
+    const result = place.run('review');
+    expectStatus(result, status, reason);
+    assert.deepEqual(result.report.review.findings.map(item => item.verdict), verdicts);
+    assert.deepEqual(result.report.review.notes, note);
+    assert.equal(result.report.calibration?.status, status === 'ACCEPTED' ? 'CHECKS_PASSED' : undefined);
+  }
+});
+
+test('review не стартує без калібрування або для кандидата, що не пройшов дешевих перевірок', t => {
+  const place = court(t);
+  expectStatus(place.run('review'), 'NOT_EARNED', /calibrate/);
+  assert.deepEqual(place.calls(), []);
+  place.run('calibrate');
+  expectStatus(place.run('review', 'snake/control/defect'), 'REJECTED', /holdout/);
+  assert.equal(place.calls().length, 1);
+});
+
+test('review: пошкоджена відповідь, збій агента, змінений промпт і друга спроба не дають ACCEPTED', t => {
+  for (const [reply, tail, reason] of [['не JSON', '', /findings/], [verdictOf([finding('r1-open', { why: '' })]), '', /пошкоджене/], [verdictOf(), 'process.exit(2);', /код 2/]]) {
+    const place = court(t);
+    place.run('calibrate');
+    place.reply(reply, tail);
+    expectStatus(place.run('review'), 'NOT_EARNED', reason);
+    expectStatus(place.run('review'), 'NOT_EARNED', /ліміт/);
+  }
+  const place = court(t);
+  place.run('calibrate');
+  place.put('snake/prompts/reviewer.md', 'інша роль\n');
+  place.reply(verdictOf());
+  expectStatus(place.run('review'), 'NOT_EARNED', /іншого промпту/);
+});
+
+test('справжній промпт рев\'юера не натякає на контрольний дефект', () => {
+  const prompt = readFileSync(join(here, 'prompts/reviewer.md'), 'utf8');
+  assert.doesNotMatch(prompt, /дефект|еталон|прихован|калібр|control|holdout|reference|кілька натискань|розворот|попередн/i);
 });

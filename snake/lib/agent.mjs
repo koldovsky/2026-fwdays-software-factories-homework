@@ -3,12 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
-import { RULES } from './cases.mjs';
+import { RULES, SCREEN } from './cases.mjs';
 import { digest } from './candidate.mjs';
 import { loginProblem, sandboxArgs } from './sandbox.mjs';
 
 export const MODEL = 'claude-sonnet-5-6';
-const LIMITS = { author: 1, maker: 2 };
+const LIMITS = { author: 1, maker: 2, reviewer: 1, 'reviewer-control': 1 };
 const TOTAL_LIMIT = 6;
 const BUDGET_USD = 1;
 const MAX_TIMEOUT = 10 * 60 * 1000;
@@ -30,6 +30,13 @@ export const CASES_SCHEMA = strict({ cases: { type: 'array', items: strict({
 }) } });
 
 const journalEntries = journal => readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+
+const text = { type: 'string', minLength: 1 };
+export const REVIEW_SCHEMA = strict({
+  findings: { type: 'array', maxItems: 10, items: strict({ requirement: { type: 'string', enum: RULES }, state,
+    keys: { type: 'array', items: direction }, rand: { type: 'number', minimum: 0, exclusiveMaximum: 1 }, expected: state, why: text }) },
+  notes: { type: 'array', maxItems: 10, items: strict({ requirement: { type: 'string', enum: [...RULES, SCREEN] }, text }) }
+});
 
 /** ID останнього розпочатого запуску ролі або null. Викликати після limitProblem, який перевіряє журнал. */
 export const lastRun = (journal, role) => existsSync(journal)
@@ -64,7 +71,7 @@ function timeLimit() {
 }
 
 /** Розбирає вивід claude. Повертає { status, reason, cost, value }; тексту агента в reason немає. */
-function interpret(child, wantsCases = true) {
+function interpret(child, field = 'cases') {
   let reply = null;
   try {
     reply = JSON.parse(child.stdout);
@@ -79,8 +86,8 @@ function interpret(child, wantsCases = true) {
     return { status: 'error', reason: `помилка агента${details.length ? `: ${details.join(', ')}` : ''}`, cost };
   }
   const denied = Array.isArray(reply?.permission_denials) ? reply.permission_denials.length : null;
-  if (!wantsCases) return reply?.type === 'result' ? { status: 'ok', reason: null, cost, denied } : { status: 'invalid', reason: 'непридатна відповідь агента: немає підсумку', cost };
-  if (!Array.isArray(reply?.structured_output?.cases)) return { status: 'invalid', reason: 'непридатна відповідь агента: немає масиву cases', cost };
+  if (!field) return reply?.type === 'result' ? { status: 'ok', reason: null, cost, denied } : { status: 'invalid', reason: 'непридатна відповідь агента: немає підсумку', cost };
+  if (!Array.isArray(reply?.structured_output?.[field])) return { status: 'invalid', reason: `непридатна відповідь агента: немає масиву ${field}`, cost };
   return { status: 'ok', reason: null, cost, value: reply.structured_output };
 }
 
@@ -141,7 +148,7 @@ export function runAgent({ role, runId, prompt, schema, workspace, journal }) {
     const child = spawnSync(program, [...prefix, '-p', '--model', MODEL, '--safe-mode', '--strict-mcp-config', '--no-session-persistence',
       ...(workspace ? WORKSPACE : JSON_ONLY(schema)), '--max-budget-usd', String(BUDGET_USD)],
     { ...options, input: prompt, timeout: timeLimit(), maxBuffer: 16 * 1024 * 1024 });
-    const { status, reason, cost, denied, value } = interpret(child, !workspace);
+    const { status, reason, cost, denied, value } = interpret(child, workspace ? null : schema.required[0]);
     const outcome = { status, ms: Math.round(performance.now() - start), cost_usd: cost, ...(workspace && { denied_actions: denied ?? null }) };
     log(outcome);
     if (workspace) cpSync(cwd, workspace.keep, { recursive: true, verbatimSymlinks: true });

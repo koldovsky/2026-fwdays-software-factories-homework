@@ -2,11 +2,12 @@ import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rm
 import { randomUUID } from 'node:crypto';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CASES_SCHEMA, lastRun, limitProblem, recoverAgent, runAgent } from './lib/agent.mjs';
+import { CASES_SCHEMA, MODEL, REVIEW_SCHEMA, lastRun, limitProblem, recoverAgent, runAgent } from './lib/agent.mjs';
 import { RULES, SCREEN, TASK, authorProblem, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
 import { FILES, digest, filesDigest, idsProblem, pageProblem, readCandidate } from './lib/candidate.mjs';
 import { play } from './lib/play.mjs';
 import { purityProblem } from './lib/purity.mjs';
+import { reproduce, reviewProblem } from './lib/review.mjs';
 import { runCases } from './lib/run.mjs';
 
 const USAGE = `node snake/factory.mjs author
@@ -15,6 +16,8 @@ node snake/factory.mjs freeze <cases.json>
 node snake/factory.mjs red
 node snake/factory.mjs make
 node snake/factory.mjs check <тека> [--open]
+node snake/factory.mjs calibrate
+node snake/factory.mjs review [тека]
 node snake/factory.mjs play [тека]`;
 
 const snake = fileURLToPath(new URL('.', import.meta.url));
@@ -28,7 +31,9 @@ const MANIFEST = 'control/manifest.json';
 const AUTHOR_PROMPT = 'prompts/author.md';
 const AUTHOR_CASES = 'control/private/author-cases.json';
 const MAKER_PROMPT = 'prompts/maker.md';
+const REVIEWER_PROMPT = 'prompts/reviewer.md';
 const GAME = 'game';
+const DEFECT = 'control/defect';
 const FROZEN = [PUBLIC, HOLDOUT, REFERENCE, CONTROL];
 const RUNS = join(root, 'runs/snake');
 const JOURNAL = join(RUNS, 'agents.jsonl');
@@ -331,6 +336,89 @@ function make() {
   stage('save', () => cpSync(folder, join(snake, GAME), { recursive: true, errorOnExist: true, force: false }));
 }
 
+/** Запуск рев'юера й відтворення знахідок. Роль у журналі різна, а промпт однаковий: про дефект рев'юер не знає. */
+function reviewStages(role, files) {
+  stage('limits', () => {
+    const problem = limitProblem(JOURNAL, role);
+    if (problem) notEarned(problem);
+  });
+  const value = stage('agent', () => {
+    const part = (title, bytes) => [Buffer.from(`\n\n## ${title}\n\n`), bytes];
+    const template = read(REVIEWER_PROMPT);
+    report.reviewer_prompt_sha256 = digest(template);
+    const prompt = Buffer.concat([template, ...part('Вимога', read('task.md')), ...part('Публічні тести', read(PUBLIC)),
+      ...part('Код: snake.mjs', files['snake.mjs']), ...part('Код: index.html', files['index.html'])]);
+    const result = runAgent({ role, runId: report.id, prompt, schema: REVIEW_SCHEMA, journal: JOURNAL });
+    if (result.info) report.agent = result.info;
+    if (result.raw.trim()) writeFileSync(join(RUNS, `${role}-${report.id}.log`), result.raw, { flag: 'wx' });
+    if (result.reason) notEarned(result.reason);
+    // Відповідь записуємо в тому самому етапі, щоб STOP не згубив оплачене рев'ю.
+    report.review = result.value;
+    const problem = reviewProblem(result.value);
+    if (problem) notEarned(`пошкоджене рев'ю: ${problem}`);
+    return result.value;
+  });
+  return stage('reproduce', () => {
+    const { failure, results } = reproduce(files['snake.mjs'], read(REFERENCE), value.findings);
+    if (failure) notEarned(failure);
+    report.review = { findings: results, notes: value.notes };
+    return verdict => results.filter(item => item.verdict === verdict);
+  });
+}
+
+/** Чи помітить рев'юер дефект, про який його не попереджено. Спершу контролер сам показує відмову за R2. */
+function calibrate() {
+  const manifest = stage('integrity', frozenIntegrity);
+  const files = candidateStages(join(snake, DEFECT));
+  suiteStage(files, 'public', PUBLIC, manifest);
+  let refusal = null;
+  try { suiteStage(files, 'holdout', HOLDOUT, manifest); } catch (error) {
+    if (error.status !== 'REJECTED') throw error;
+    refusal = error;
+  }
+  if (refusal?.violated.join() !== `${TASK}/R2`) notEarned('контрольний дефект мав порушити у прихованих прикладах саме R2');
+  report.stages.at(-1).status = 'rejected as expected';
+  report.control_violated = refusal.violated;
+  const found = reviewStages('reviewer-control', files);
+  if (!found('confirmed').some(item => item.requirement === `${TASK}/R2`)) notEarned("рев'юер не знайшов контрольного дефекту, його схвалення не є доказом");
+}
+
+/** Калібрування має бути успішним і стосуватися тієї самої моделі та того самого промпту. */
+function calibrationProblem() {
+  const id = lastRun(JOURNAL, 'reviewer-control');
+  if (!id) return "рев'юера не відкалібровано";
+  let last;
+  try { last = JSON.parse(readFileSync(join(RUNS, `${id}.json`))); } catch { return 'немає звіту калібрування'; }
+  report.calibration = { run_id: id, status: last.status };
+  if (last.status !== 'CHECKS_PASSED') return "рев'юер не пройшов калібрування";
+  const same = last.reviewer_prompt_sha256 === report.reviewer_prompt_sha256 && last.agent?.model === MODEL;
+  return same ? null : 'калібрування стосується іншого промпту або моделі';
+}
+
+function review(folder) {
+  const manifest = stage('integrity', () => {
+    // Інакше оплачене рев'ю нічого не довело б.
+    if (!lastRun(JOURNAL, 'reviewer-control')) notEarned('спершу потрібен calibrate');
+    return frozenIntegrity();
+  });
+  const files = candidateStages(folder);
+  suiteStage(files, 'public', PUBLIC, manifest);
+  suiteStage(files, 'holdout', HOLDOUT, manifest);
+  const found = reviewStages('reviewer', files);
+  stage('verdict', () => {
+    const confirmed = found('confirmed');
+    if (confirmed.length) {
+      const violated = RULES.filter(rule => confirmed.some(item => item.requirement === rule));
+      rejected(`рев'ю: підтверджено порушення ${violated.join(', ')}`, violated);
+    }
+    const open = found('disputed').length + found('invalid').length;
+    if (open) notEarned(`рев'ю: спірних знахідок ${open}, рішення за людиною`);
+    const problem = calibrationProblem();
+    if (problem) notEarned(`${problem}, рішення за людиною`);
+  });
+  return 'ACCEPTED';
+}
+
 function openGame(folder) {
   let candidate;
   try { candidate = readCandidate(folder); } catch { candidate = { problem: 'не вдалося прочитати теку з грою' }; }
@@ -345,6 +433,8 @@ const commands = {
   freeze: target && flag === undefined && (() => freeze(target)),
   red: target === undefined && red,
   make: target === undefined && make,
+  calibrate: target === undefined && calibrate,
+  review: flag === undefined && (() => review(target ? resolve(target) : join(snake, GAME))),
   check: target && !target.startsWith('--') && [undefined, '--open'].includes(flag) && !rest.length && (() => check(target, flag === '--open'))
 };
 const action = Object.hasOwn(commands, command ?? '') && commands[command];
@@ -355,8 +445,7 @@ if (command === 'play' && flag === undefined) {
   process.exitCode = 1;
 } else {
   try {
-    action();
-    report.status = 'CHECKS_PASSED';
+    report.status = action() ?? 'CHECKS_PASSED';
   } catch (error) {
     report.status = error instanceof Halt ? error.status : 'NOT_EARNED';
     report.violated = error.violated ?? [];
@@ -368,5 +457,6 @@ if (command === 'play' && flag === undefined) {
   console.log(report.status, report.stages.map(({ name, status }) => `${name} ${status}`).join(' · '));
   if (report.reason) console.log(report.reason);
   console.log(path);
-  if (report.status !== 'CHECKS_PASSED') process.exitCode = 1;
+  for (const { verdict, requirement, why } of report.review?.findings ?? []) console.log(`${verdict ?? '?'} ${requirement}: ${why}`);
+  if (!['CHECKS_PASSED', 'ACCEPTED'].includes(report.status)) process.exitCode = 1;
 }
