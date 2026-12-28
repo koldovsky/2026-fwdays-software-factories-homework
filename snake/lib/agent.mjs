@@ -59,7 +59,11 @@ function timeLimit() {
 /** Розбирає вивід claude. Повертає { status, reason, cost, value }; тексту агента в reason немає. */
 function interpret(child) {
   let reply = null;
-  try { reply = JSON.parse(child.stdout); } catch { /* непридатний вивід розглядаємо нижче */ }
+  try {
+    reply = JSON.parse(child.stdout);
+    // З verbose у налаштуваннях користувача це масив усіх подій, підсумок — подія result.
+    if (Array.isArray(reply)) reply = reply.findLast(event => event?.type === 'result') ?? null;
+  } catch { /* непридатний вивід розглядаємо нижче */ }
   const cost = typeof reply?.total_cost_usd === 'number' ? reply.total_cost_usd : null;
   if (child.error?.code === 'ETIMEDOUT') return { status: 'timeout', reason: 'тайм-аут агента', cost };
   if (child.error || child.status !== 0 || reply?.is_error || (reply?.subtype && reply.subtype !== 'success')) {
@@ -69,6 +73,26 @@ function interpret(child) {
   }
   if (!Array.isArray(reply?.structured_output?.cases)) return { status: 'invalid', reason: 'непридатна відповідь агента: немає масиву cases', cost };
   return { status: 'ok', reason: null, cost, value: reply.structured_output };
+}
+
+const append = (journal, entry) => appendFileSync(journal, `${JSON.stringify(entry)}\n`);
+
+/**
+ * Повторно розбирає збережений вивід запуску, який контролер визнав непридатним. Модель не викликає.
+ * raw читаємо лише після звірки з журналом. Повертає те саме, що runAgent.
+ */
+export function recoverAgent({ role, runId, from, prompt, journal, raw }) {
+  let entries = [];
+  try { entries = readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line)); } catch { /* запису не знайдемо */ }
+  const source = entries.find(entry => entry?.run_id === from && entry.role === role && entry.status === 'invalid');
+  if (!source) return { status: 'missing', reason: `у журналі немає запуску ${role} зі статусом invalid і таким ID`, info: null };
+  if (source.prompt_sha256 !== digest(prompt)) return { status: 'missing', reason: 'промпт змінився після того запуску', info: null };
+  // Вивід — один рядок JSON, після нього може йти stderr.
+  const { status, reason, cost, value } = interpret({ status: 0, stdout: raw().toString('utf8').split('\n')[0] });
+  const info = { role, model: source.model, claude_version: source.claude_version, prompt_sha256: source.prompt_sha256,
+    status: status === 'ok' ? 'recovered' : status, recovered_from: from, ms: source.ms, cost_usd: cost };
+  if (status === 'ok') append(journal, { run_id: runId, at: new Date().toISOString(), ...info });
+  return { status, reason, value, info };
 }
 
 /**
@@ -84,7 +108,7 @@ export function runAgent({ role, runId, prompt, schema, journal }) {
     const probe = spawnSync(bin, ['--version'], { ...options, timeout: 30000 });
     if (probe.error || probe.status !== 0) return { status: 'missing', reason: 'не вдалося запустити claude --version', raw: '', info: null };
     const info = { role, model: MODEL, claude_version: probe.stdout.trim(), prompt_sha256: digest(prompt) };
-    const log = fields => appendFileSync(journal, `${JSON.stringify({ run_id: runId, at: new Date().toISOString(), ...info, ...fields })}\n`);
+    const log = fields => append(journal, { run_id: runId, at: new Date().toISOString(), ...info, ...fields });
     mkdirSync(dirname(journal), { recursive: true });
     log({ status: 'started' });
     const start = performance.now();

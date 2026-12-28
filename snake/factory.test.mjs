@@ -620,3 +620,61 @@ test('справжній промпт автора не розкриває пе�
   assert.doesNotMatch(prompt, /дефект|еталон|прихован|публічн|control|holdout|reference/i);
   assert.match(prompt, /від `SNAKE-01\/R1` до `SNAKE-01\/R7`/);
 });
+
+// З verbose у налаштуваннях користувача claude повертає масив подій, а не один об'єкт.
+const events = (...args) => JSON.stringify([{ type: 'system', subtype: 'init' }, { type: 'assistant' }, JSON.parse(answer(...args))]);
+
+test('author розуміє відповідь у вигляді масиву подій', t => {
+  const place = studio(t, events());
+  expectStatus(place.run('author'), 'CHECKS_PASSED');
+  assert.deepEqual(JSON.parse(place.read(AUTHOR_CASES)), authored);
+  assert.equal(place.journal()[1].cost_usd, 0.25);
+  const failed = studio(t, events(undefined, { is_error: true, subtype: 'error_max_budget_usd' }));
+  expectStatus(failed.run('author'), 'NOT_EARNED', /error_max_budget_usd/);
+  const cut = studio(t, JSON.stringify([{ type: 'system' }]));
+  expectStatus(cut.run('author'), 'NOT_EARNED', /непридатна відповідь/);
+});
+
+/** Стан після запуску, відповідь якого контролер не розібрав: журнал є, вивід збережено, прикладів немає. */
+function unparsed(t, stdout = events()) {
+  const place = studio(t, 'не JSON');
+  const id = place.run('author').report.id;
+  place.put(`snake/control/private/author-${id}.log`, `${stdout}\n`);
+  return { ...place, id };
+}
+
+test('recover бере приклади зі збереженої відповіді без виклику моделі', t => {
+  const place = unparsed(t);
+  const before = place.read(JOURNAL);
+  const result = place.run('recover', place.id);
+  expectStatus(result, 'CHECKS_PASSED');
+  assert.equal(place.calls().length, 1);
+  assert.deepEqual(JSON.parse(place.read(AUTHOR_CASES)), authored);
+  assert.equal(result.report.recovered_from, place.id);
+  assert.ok(place.read(JOURNAL).startsWith(before));
+  const entry = place.journal()[2];
+  assert.deepEqual([entry.status, entry.run_id, entry.recovered_from, entry.cost_usd], ['recovered', result.report.id, place.id, 0.25]);
+  assert.doesNotMatch(visibleText(result.text + result.output + place.read(JOURNAL)), /secret|79\d\d/);
+  expectStatus(place.run('recover', place.id), 'NOT_EARNED', /author-cases/);
+  place.remove(AUTHOR_CASES);
+  expectStatus(place.run('author'), 'NOT_EARNED', /ліміт/);
+});
+
+test('recover відмовляє без непридатного запуску автора, за зміни промпту, STOP або помилки агента', t => {
+  const cases = [
+    [place => place.put(JOURNAL, ''), /журнал/],
+    [place => place.put(JOURNAL, place.read(JOURNAL).replaceAll('"invalid"', '"timeout"')), /журнал/],
+    [place => place.put('snake/prompts/author.md', 'інший\n'), /промпт/],
+    [place => place.put('STOP', ''), /STOP/],
+    [place => place.remove(`snake/control/private/author-${place.id}.log`), /прочитати/],
+    [place => place.put(`snake/control/private/author-${place.id}.log`, events(undefined, { is_error: true })), /помилка агента/]
+  ];
+  for (const [prepare, reason] of cases) {
+    const place = unparsed(t);
+    prepare(place);
+    expectStatus(place.run('recover', place.id), 'NOT_EARNED', reason);
+    assert.equal(place.has(AUTHOR_CASES), false);
+  }
+  const place = unparsed(t);
+  expectStatus(place.run('recover', '../../x'), 'NOT_EARNED', /журнал/);
+});

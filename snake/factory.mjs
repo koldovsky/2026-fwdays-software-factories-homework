@@ -2,13 +2,14 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { randomUUID } from 'node:crypto';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CASES_SCHEMA, limitProblem, runAgent } from './lib/agent.mjs';
+import { CASES_SCHEMA, limitProblem, recoverAgent, runAgent } from './lib/agent.mjs';
 import { RULES, TASK, authorProblem, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
 import { digest, filesDigest, idsProblem, pageProblem, readCandidate } from './lib/candidate.mjs';
 import { purityProblem } from './lib/purity.mjs';
 import { runCases } from './lib/run.mjs';
 
 const USAGE = `node snake/factory.mjs author
+node snake/factory.mjs recover <ID запуску>
 node snake/factory.mjs freeze <cases.json>
 node snake/factory.mjs red
 node snake/factory.mjs check <тека> [--open]`;
@@ -109,30 +110,18 @@ function execute(bytes, suite, set) {
 }
 const requirements = outcomes => RULES.filter(rule => outcomes.some(({ item }) => item.requirement === rule)).join(', ');
 
-function author() {
-  stage('integrity', () => {
-    if (integrity([])) notEarned('manifest.json уже існує, приклади зафіксовано');
-    if (existsSync(join(snake, AUTHOR_CASES))) notEarned('author-cases.json уже існує, не перезаписуємо');
-  });
-  stage('limits', () => {
-    const problem = limitProblem(JOURNAL, 'author');
-    if (problem) notEarned(problem);
-  });
+const keepPrivate = (path, text) => {
+  mkdirSync(join(snake, 'control/private'), { recursive: true });
+  writeFileSync(join(snake, path), text, { flag: 'wx' });
+};
+const agentLog = id => `control/private/author-${id}.log`;
+
+/** Спільні етапи author і recover. obtain повертає відповідь агента або зупиняє запуск. */
+function authorStages(obtain) {
   const cases = stage('agent', () => {
-    const prompt = Buffer.concat([read(AUTHOR_PROMPT), read('task.md')]);
-    const { reason, value, raw, info } = runAgent({ role: 'author', runId: report.id, prompt, schema: CASES_SCHEMA, journal: JOURNAL });
-    if (info) report.agent = info;
-    const keep = (path, text) => {
-      mkdirSync(join(snake, 'control/private'), { recursive: true });
-      writeFileSync(join(snake, path), text, { flag: 'wx' });
-    };
-    if (reason) {
-      // Повторного запуску не буде, тож вивід лишаємо людині. Він може містити приклади, тому лише в private/.
-      if (raw.trim()) keep(`control/private/author-${report.id}.log`, raw);
-      notEarned(reason);
-    }
+    const { value } = obtain(Buffer.concat([read(AUTHOR_PROMPT), read('task.md')]));
     // Зберігаємо в тому самому етапі, щоб STOP не згубив оплачену відповідь.
-    keep(AUTHOR_CASES, `${JSON.stringify(value.cases, null, 2)}\n`);
+    keepPrivate(AUTHOR_CASES, `${JSON.stringify(value.cases, null, 2)}\n`);
     report.sets.author = digest(read(AUTHOR_CASES));
     return value.cases;
   });
@@ -140,6 +129,41 @@ function author() {
     const problem = suiteProblem(cases) ?? authorProblem(cases);
     if (problem) notEarned(`відповідь збережено, але вона непридатна: ${problem}`);
     for (const rule of RULES) report.results[rule] = { author: { total: cases.filter(item => item.requirement === rule).length } };
+  });
+}
+const authorIntegrity = () => stage('integrity', () => {
+  if (integrity([])) notEarned('manifest.json уже існує, приклади зафіксовано');
+  if (existsSync(join(snake, AUTHOR_CASES))) notEarned('author-cases.json уже існує, не перезаписуємо');
+});
+
+function author() {
+  authorIntegrity();
+  stage('limits', () => {
+    const problem = limitProblem(JOURNAL, 'author');
+    if (problem) notEarned(problem);
+  });
+  authorStages(prompt => {
+    const result = runAgent({ role: 'author', runId: report.id, prompt, schema: CASES_SCHEMA, journal: JOURNAL });
+    if (result.info) report.agent = result.info;
+    if (result.reason) {
+      // Повторного запуску не буде, тож вивід лишаємо людині. Він може містити приклади, тому лише в private/.
+      if (result.raw.trim()) keepPrivate(agentLog(report.id), result.raw);
+      notEarned(result.reason);
+    }
+    return result;
+  });
+}
+
+/** Бере приклади зі збереженого виводу запуску from. Модель не викликає й ліміт не витрачає. */
+function recover(from) {
+  authorIntegrity();
+  report.recovered_from = from;
+  authorStages(prompt => {
+    const result = recoverAgent({ role: 'author', runId: report.id, from, prompt, journal: JOURNAL,
+      raw: () => read(agentLog(from), 'збережений вивід агента') });
+    if (result.info) report.agent = result.info;
+    if (result.reason) notEarned(result.reason);
+    return result;
   });
 }
 
@@ -228,6 +252,7 @@ function check(folder, open) {
 const [command, target, flag, ...rest] = process.argv.slice(2);
 const commands = {
   author: target === undefined && author,
+  recover: target && flag === undefined && (() => recover(target)),
   freeze: target && flag === undefined && (() => freeze(target)),
   red: target === undefined && red,
   check: target && !target.startsWith('--') && [undefined, '--open'].includes(flag) && !rest.length && (() => check(target, flag === '--open'))
