@@ -1,0 +1,50 @@
+{
+  "id": "1cdf5163-7108-474a-b4c0-dd60a42f3cef",
+  "started": "2026-12-28T13:21:10.849Z",
+  "task": "WH-01",
+  "maker": "baseline:naive",
+  "contract": "d6611de2edb1135b630c39df9703e760f5a3d7aa23ee061d03641282baf68daf",
+  "publicTests": "1b5103acb487aedfc0816df2ab93cd632e0c31cf946d80aa054cfee8c50d30c5",
+  "oracle": "bf82875394637047d7fcafb5c029a1122df42058883b782412927a0baa3723bb",
+  "sha256": "95cb10cd96632d9b78113afcb1ac055378bc7654b43c47b9d92ad20581a3a1df",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "release": "BLOCKED",
+  "gates": [
+    {
+      "name": "integrity",
+      "passed": 3,
+      "total": 3,
+      "ms": 1,
+      "reason": null,
+      "hashes": {
+        "contract": "d6611de2edb1135b630c39df9703e760f5a3d7aa23ee061d03641282baf68daf",
+        "publicTests": "1b5103acb487aedfc0816df2ab93cd632e0c31cf946d80aa054cfee8c50d30c5",
+        "oracle": "bf82875394637047d7fcafb5c029a1122df42058883b782412927a0baa3723bb"
+      }
+    },
+    {
+      "name": "public",
+      "passed": 1,
+      "total": 1,
+      "ms": 129,
+      "reason": null
+    },
+    {
+      "name": "holdout",
+      "passed": 1,
+      "total": 8,
+      "ms": 51,
+      "reason": "holdout_failed:7",
+      "failedCategories": [
+        "idempotency_exact_duplicate",
+        "idempotency_trimmed_event_id",
+        "payload_conflict_same_event_id",
+        "validation_non_positive_or_float_amount",
+        "validation_currency_and_shape",
+        "state_immutability",
+        "mixed_stream_regression"
+      ]
+    }
+  ]
+}
