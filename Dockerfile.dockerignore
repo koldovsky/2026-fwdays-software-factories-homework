@@ -1,0 +1,10 @@
+**
+!global.json
+!Factory.slnx
+!src/**
+**/bin
+**/obj
+**/node_modules
+# Local settings hold a database login, and the panel is built inside the image.
+src/Factory.Api/appsettings*.json
+src/Factory.Api/wwwroot/main.*

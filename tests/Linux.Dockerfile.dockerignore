@@ -1,0 +1,12 @@
+**
+!global.json
+!Factory.slnx
+!src/**/*.cs
+!src/**/*.csproj
+# Sets AllowedHosts, which the API tests rely on.
+!src/Factory.Api/appsettings.json
+!tests/**/*.cs
+!tests/**/*.csproj
+!tests/Test-Migrations.ps1
+**/bin
+**/obj

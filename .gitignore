@@ -1,2 +1,33 @@
+# Course example
 runs/
 STOP
+
+# .NET and IDE output
+bin/
+obj/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local settings, credentials and logs
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+*.pfx
+*.p12
+*.key
+*.log
+logs/
+
+# Control panel
+node_modules/
+src/Factory.Api/wwwroot/main.*
+.playwright-cli/
+
+# Project repositories mounted into the container, and nothing of them belongs here.
+repositories/

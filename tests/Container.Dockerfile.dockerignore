@@ -1,0 +1,5 @@
+**
+!global.json
+!tests/Factory.ClaudeStandIn/**
+**/bin
+**/obj

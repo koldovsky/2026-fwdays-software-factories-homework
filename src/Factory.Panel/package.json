@@ -1,0 +1,18 @@
+{
+  "name": "factory-panel",
+  "private": true,
+  "scripts": {
+    "build": "tsc && esbuild main.tsx --bundle --minify --legal-comments=linked --outdir=../Factory.Api/wwwroot"
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "lucide-react": "0.577.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
