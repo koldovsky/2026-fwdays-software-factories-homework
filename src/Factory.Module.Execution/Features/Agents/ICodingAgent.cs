@@ -14,6 +14,9 @@ internal interface ICodingAgent
 
     Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token);
 
+    // What the installed CLI offers. No model is called.
+    Task<IReadOnlyList<AgentModel>> ListModelsAsync(CancellationToken token);
+
     // One line of the agent's output. Null when it says nothing the factory uses, including when it cannot be read.
     AgentRecord? Read(ReadOnlyMemory<byte> line);
 }

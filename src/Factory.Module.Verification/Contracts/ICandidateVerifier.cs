@@ -73,13 +73,14 @@ public sealed record CheckVersions(string RequirementsVersion, string CheckerVer
     // The commands themselves belong to the project settings version recorded beside this label.
     public static CheckVersions ProjectCommandsV1 { get; } = new("project-settings/v1", "exit-code/v1");
     public static CheckVersions SpecificationV1 { get; } = new("project-brief/v1", "specification/v1");
-    public static CheckVersions TaskListV1 { get; } = new("approved-specification/v1", "task-list/v1");
+    public static CheckVersions TaskListV2 { get; } = new("approved-specification/v1", "task-list/v2");
     public static CheckVersions ProjectCommands(string? holdoutVersion) => holdoutVersion == null
         ? ProjectCommandsV1 : new("project-settings/v1", $"exit-code/v1+holdout/v1/{holdoutVersion}");
 }
 
 // BaseSha tracks the integration base. The approved specification stays fixed across later merges.
-public sealed record PlanningInputs(string BaseSha, string? SpecificationSha = null);
+// ModelVerdicts requires every listed task to accept or reject the project's default development model.
+public sealed record PlanningInputs(string BaseSha, string? SpecificationSha = null, bool ModelVerdicts = false);
 
 public sealed record ApprovedPlan(ApprovedPlan.Specification Spec, ApprovedPlan.TaskList List)
 {
@@ -88,7 +89,7 @@ public sealed record ApprovedPlan(ApprovedPlan.Specification Spec, ApprovedPlan.
     public sealed record Criterion(string Id, string Text);
     public sealed record TaskList(Item[] Tasks);
     public sealed record Item(string Id, string Title, string Instructions, string[] DependsOn,
-        string[] Criteria, string Complexity, string Risk);
+        string[] Criteria, string Complexity, string Risk, string? DefaultModel = null, string? ModelReason = null);
 }
 
 public sealed record VerificationRequest(Guid ProjectId, Guid TaskId, Guid AttemptId,

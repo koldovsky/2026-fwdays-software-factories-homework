@@ -248,7 +248,7 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
             TaskKind.Holdout => TaskMessages.HoldoutBrief(task.Text) + (task.Plan == null ? "" :
                 "\nFor each check copy a complete criterion line including its ID and · separator as requirement. " +
                 "Cover every automatable criterion. The skeleton has not been built yet."),
-            TaskKind.Specification or TaskKind.TaskList => Planning.Assignment(task),
+            TaskKind.Specification or TaskKind.TaskList => Planning.Assignment(task, agent),
             TaskKind.Code when task.Plan != null => "Implement only the assigned task and criteria below. " +
                 "Do not read other tasks or change the planning documents. Commit your changes.\n\n" + task.Text,
             _ => task.Text
@@ -297,7 +297,8 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
         if (review?.Outcome != ReviewOutcome.Pending || review.VersionId != current.VersionId)
         {
             var selected = review?.Outcome == ReviewOutcome.QuotaExhausted ? task.Quota?.ResumeWith : null;
-            var fallback = selected == agent.Name;
+            // With one provider the selected name is the reviewer itself, not a stand-in for it.
+            var fallback = selected == agent.Name && agent.Review.Agent != agent.Name;
             if (fallback && (agent.Review.FallbackModel == null || agent.Review.FallbackModel == author.Model) ||
                 !fallback && selected != null && selected != agent.Review.Agent)
             {
@@ -367,7 +368,7 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
             TaskKind.Specification => new(task.BaseSha!),
             TaskKind.TaskList => new(task.BaseSha!, await db.FactoryTasks
                 .Where(t => t.ProjectId == task.ProjectId && t.Kind == TaskKind.Specification && t.Stage == TaskStage.Done)
-                .Select(t => t.MergedSha).SingleAsync(token)),
+                .Select(t => t.MergedSha).SingleAsync(token), await AskedForVerdictsAsync(task, run.Agent, token)),
             _ => null
         };
         await verifier.VerifyCommitAsync(run.CandidateRepository, task.DataDirectory,
@@ -377,6 +378,14 @@ internal sealed partial class TaskAdvance(WorkflowDbContext db, IProjectRegistry
                 Commands = plan == null ? commands : null, HoldoutVersion = task.HoldoutVersion, Plan = plan,
                 ApprovedListSha = task.Plan?.ListSha
             }, token);
+    }
+
+    // By the settings the author was briefed with. A backup author gets no default model and is not asked.
+    private async Task<bool> AskedForVerdictsAsync(FactoryTask task, string author, CancellationToken token)
+    {
+        var briefed = await projects.GetVersionAsync(task.ProjectId,
+            task.AuthorAttempt!.ConfigurationVersionId!.Value, token);
+        return briefed?.Settings.Agent is { } agent && agent.Name == author && Planning.JudgedModel(agent) != null;
     }
 
     // Only a commit that passed everything gets here. The branch moves to it, or what the branch would hold is

@@ -36,9 +36,12 @@ public sealed record ProjectSettings(
     AgentSettings? Agent = null);
 
 // Which coding agent works on the project's tasks. Model and time limit are passed to it as they are.
-// A null model leaves the agent's own default.
+// A null model leaves the agent's own default. DevelopmentModel writes the code of a task whatever its rating,
+// unless the architect rejected it for that task. The providers that may see the project's code are the ones
+// named here: the author, the reviewer and the backup.
 public sealed record AgentSettings(string Name = "claude-code", string? Model = null, int TimeLimitMinutes = 30,
-    ReviewSettings? Review = null, ModelTable? Models = null, BackupSubscription? Backup = null);
+    ReviewSettings? Review = null, ModelTable? Models = null, BackupSubscription? Backup = null,
+    string? DevelopmentModel = null);
 
 // Author permission is separate from sharing checked commits with a reviewer.
 public sealed record BackupSubscription(string Name, string? Model = null, int TimeLimitMinutes = 30);
@@ -48,6 +51,7 @@ public sealed record ModelTable(ModelChoice Low, ModelChoice Medium, ModelChoice
 public sealed record ModelChoice(string Model, string Effort);
 
 // Only an explicitly named reviewer may receive a project's commits. Fallback runs on the author's provider.
+// A reviewer on the author's own provider needs both models: FallbackModel reviews what Model wrote.
 public sealed record ReviewSettings(string Agent, string? Model = null, string? FallbackModel = null,
     int RoundLimit = 3);
 

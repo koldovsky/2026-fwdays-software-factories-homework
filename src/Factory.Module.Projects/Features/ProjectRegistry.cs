@@ -127,12 +127,13 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
             ArgumentException.ThrowIfNullOrWhiteSpace(brief.StatementOfWork);
             ArgumentException.ThrowIfNullOrWhiteSpace(brief.Stack);
             if (settings.Agent?.Review == null)
-                throw new ArgumentException("Planning requires a reviewer from another provider.");
+                throw new ArgumentException("Planning requires a reviewer.");
         }
         if (settings.Agent is { } agent)
         {
             // Both become command-line values, so neither may look like an option or hold a space.
-            if (!IsName(agent.Name) || agent.Model != null && !IsName(agent.Model))
+            if (!IsName(agent.Name) || agent.Model != null && !IsName(agent.Model) ||
+                agent.DevelopmentModel != null && !IsName(agent.DevelopmentModel))
                 throw new ArgumentException("An agent and a model are single words.", nameof(settings));
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(agent.TimeLimitMinutes);
             if (agent.Backup is { } backup && (settings.Billing != BillingMode.Subscription ||
@@ -145,17 +146,25 @@ internal sealed class ProjectRegistry(ProjectsDbContext db) : IProjectRegistry
                 {
                     if (choice == null || !IsName(choice.Model) || choice.Effort is not ("low" or "medium" or "high"))
                         throw new ArgumentException("Each rating needs a model and low, medium or high effort.");
-                    if (choice.Model == agent.Review?.FallbackModel)
+                    if (agent.Review?.Agent != agent.Name && choice.Model == agent.Review?.FallbackModel)
                         throw new ArgumentException("The fallback reviewer must differ from every author model.");
                 }
             }
             if (agent.Review is { } review)
             {
-                if (!IsName(review.Agent) || review.Agent == agent.Name ||
-                    review.Model != null && !IsName(review.Model))
-                    throw new ArgumentException("Select a different agent for review.", nameof(settings));
-                if (review.FallbackModel is { } fallback &&
-                    (!IsName(fallback) || agent.Model == null && agent.Models == null || fallback == agent.Model))
+                if (!IsName(review.Agent) || review.Model != null && !IsName(review.Model))
+                    throw new ArgumentException("A review agent and model are single words.", nameof(settings));
+                if (review.Agent == agent.Name)
+                {
+                    // Two models, so that one is always left that did not write the commit. That takes knowing
+                    // which one wrote it, so the CLI's own default will not do for the author.
+                    if (review.Model == null || !IsName(review.FallbackModel) || review.Model == review.FallbackModel ||
+                        agent.Model == null && agent.Models == null)
+                        throw new ArgumentException("Review by the author's own provider needs a named author model " +
+                            "and two different reviewer models.", nameof(settings));
+                }
+                else if (review.FallbackModel is { } fallback && (!IsName(fallback) ||
+                    agent.Model == null && agent.Models == null || fallback == agent.Model))
                     throw new ArgumentException("Fallback needs distinct, explicit author and fallback models.");
                 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(review.RoundLimit);
             }

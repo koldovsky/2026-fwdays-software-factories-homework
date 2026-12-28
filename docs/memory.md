@@ -663,6 +663,24 @@ The owner chose TypeScript as the third etalon language, approved paid runs for 
 
 The local database now has the Step 13 and 14 migrations.
 
+## Providers and a default development model · 28 December 2026
+
+**Decided by the owner.** A project chooses Claude Code, Codex or both, and may name a default development model. None by default. The architect still rates complexity and risk, and also accepts or rejects the default with a reason. The rating table then picks the model: the default whatever the rating, unless the architect rejected it. The controller reads model lists from the CLIs at start and saves them, so a new model needs no configuration change. See [how to use it](../README.md#choose-providers-and-a-default-model) and the [design](architecture.md#providers-and-the-default-development-model).
+
+Choices made while building, open to change:
+
+- The table also takes over from the default after two failed checks, even if its row names a weaker model.
+- Without a table the default always runs and the architect is not asked.
+- The default covers coding tasks only. Effort still comes from the table row. A backup author does not get it.
+- With one provider, review is optional except for planning. It needs a named author model and two reviewer models.
+- Providers are derived from the author, reviewer and backup, with no separate stored field.
+- The task list check is now `task-list/v2`.
+- Listing allows Claude Code's nonessential traffic for that one call. Without it the CLI named its three aliases only.
+
+**Verified on Windows.** Both real CLIs gave their lists through the controller on a disposable database: four Claude Code models and nine Codex models. The panel forms saved a project with both providers and one with a single provider, and a task list showed the verdicts, all with the stand-in. A full run with disposable PostgreSQL passed 252 of 253 tests. The failure was `Subscription_stop_and_automatic_switch_apply_only_to_refusals`: the first stand-in run ended as an ordinary failure instead of a quota refusal. It passed seven reruns and the cause is unknown. The model listing environment, the single-provider validation and the panel changed after that run. The provider, architecture and offline tests passed afterwards. Offline 61 passed and 192 were skipped.
+
+**Not proven.** No live model was run, so the quality of an architect's verdict is untested. Linux and the container did not run. The migration `AgentModels` has not reached the local database, and applies when the controller next starts.
+
 ## Next session
 
-Leave the Step 6 private suite pending as requested. Meet the conditions to be [ready for new projects](plan.md#ready-for-new-projects) before Stage 6. C# and Python live runs with private tests, a real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request.
+The owner had the waiting Step 6 private suite stopped on 28 December 2026. The live Claude and Codex comparison never ran. Meet the conditions to be [ready for new projects](plan.md#ready-for-new-projects) before Stage 6. The owner dropped the C# and Python live runs with private tests on 28 December 2026 and will test the factory on a real project. A real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request.

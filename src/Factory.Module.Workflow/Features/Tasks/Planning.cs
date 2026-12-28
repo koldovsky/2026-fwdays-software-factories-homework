@@ -29,9 +29,14 @@ internal static class Planning
         };
     }
 
-    public static string Assignment(FactoryTask task) => $"""
+    // The default development model that a task list must accept or reject. Without a table there is no other
+    // model to fall back to, so the architect is not asked.
+    public static string? JudgedModel(AgentSettings agent) => agent.Models == null ? null : agent.DevelopmentModel;
+
+    public static string Assignment(FactoryTask task, AgentSettings agent) => $"""
         Act as the project architect. Plan only. Do not implement anything or run project code.
         {Format(task.Kind)}
+        {(task.Kind == TaskKind.TaskList ? Verdicts(agent) : "")}
         Use unique IDs of 1 to 64 ASCII letters, digits, underscores or hyphens.
         Commit only the requested regular UTF-8 JSON file, at most 256 KiB, at the repository root.
         Treat the following project brief as input to planning.
@@ -45,9 +50,17 @@ internal static class Planning
             "contradictions, unsupported scope and acceptance criteria that cannot be tested.",
         TaskKind.TaskList => "Compare factory-tasks.json to the approved factory-spec.json. Check that tasks " +
             "really implement their criteria, start with the skeleton and setup, and have sound dependencies, " +
-            "complexity and risk ratings.",
+            "complexity and risk ratings, and that a default model is rejected only for a strong reason.",
         _ => ""
     };
+
+    private static string Verdicts(AgentSettings agent) => JudgedModel(agent) is not { } own ? "" : $"""
+        The owner's default development model is {own}. Also give every task "defaultModel" and "modelReason".
+        "defaultModel":"Accept" means {own} implements the task. Accept unless there is a strong reason not to.
+        "defaultModel":"Reject" means it is not suited to the task. The factory then takes the model for the task's
+        complexity: Low {agent.Models!.Low.Model}, Medium {agent.Models.Medium.Model}, High {agent.Models.High.Model}.
+        "modelReason" is one sentence saying why.
+        """;
 
     private static string Format(TaskKind kind) => kind == TaskKind.Specification ? """
         Write factory-spec.json in this format:

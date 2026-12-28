@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Factory.Module.Execution.Contracts;
 using Factory.Module.Projects.Contracts;
 using Factory.Module.Workflow.Contracts;
 
@@ -21,6 +22,10 @@ internal static class TaskApi
         ModelTable? Models = null);
     private sealed record ChangeQuota(Guid VersionId, QuotaPolicy OnQuotaExhaustion, BackupSubscription? Backup = null);
     private sealed record ChangeModels(Guid VersionId, ModelTable? Models);
+    // Everything about who works on a project and with which models. What is left out is cleared.
+    private sealed record ChangeProviders(Guid VersionId, string Agent, string? Model = null,
+        string? DevelopmentModel = null, ModelTable? Models = null, ReviewSettings? Review = null,
+        BackupSubscription? Backup = null);
 
     public static void Map(WebApplication app, string dataDirectory, string? password)
     {
@@ -73,6 +78,8 @@ internal static class TaskApi
             {
                 Name = change.Agent, Model = change.Model, Review = change.Review ?? agent.Review,
                 Backup = agent.Name == change.Agent ? agent.Backup : null,
+                // A model belongs to one provider.
+                DevelopmentModel = agent.Name == change.Agent ? agent.DevelopmentModel : null,
                 Models = change.Models ?? (agent.Name == change.Agent ? agent.Models : null)
             };
             var settings = current.Settings with { Agent = updatedAgent };
@@ -106,6 +113,25 @@ internal static class TaskApi
             var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId, settings, token);
             return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
         }));
+
+        api.MapPost("/projects/{projectId:guid}/providers", async (Guid projectId, HttpRequest request,
+            IProjectRegistry projects, CancellationToken token) => await HandleAsync(async () =>
+        {
+            var change = await ReadAsync<ChangeProviders>(request, token);
+            var current = await projects.GetCurrentAsync(projectId, token)
+                ?? throw new KeyNotFoundException($"No active project with ID {projectId}.");
+            var agent = (current.Settings.Agent ?? new AgentSettings()) with
+            {
+                Name = change.Agent, Model = change.Model, DevelopmentModel = change.DevelopmentModel,
+                Models = change.Models, Review = change.Review, Backup = change.Backup
+            };
+            var updated = await projects.UpdateSettingsAsync(projectId, change.VersionId,
+                current.Settings with { Agent = agent }, token);
+            return Results.Json(new { updated.ProjectId, updated.VersionId }, Json);
+        }));
+
+        api.MapGet("/models", async (IAgentModels models, CancellationToken token) =>
+            Results.Json(await models.ListAsync(token), Json));
 
         api.MapPost("/tasks", async (HttpRequest request, IFactoryTasks tasks, CancellationToken token) =>
             await HandleAsync(async () =>

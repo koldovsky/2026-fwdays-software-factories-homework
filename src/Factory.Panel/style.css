@@ -176,3 +176,5 @@ footer { margin-top:22px; justify-content:end }
   .empty { min-height:260px }
   .bar small { font-size:11px }
 }
+.providers { border:0; padding:0; margin:0; display:flex; gap:22px; flex-wrap:wrap }
+.providers legend { padding:0; margin-bottom:6px }

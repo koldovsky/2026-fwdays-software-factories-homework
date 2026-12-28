@@ -2,8 +2,8 @@ import { createRoot } from "react-dom/client"
 import { useEffect, useRef, useState } from "react"
 import { Activity, CheckCircle2, Circle, CircleHelp, CircleSlash, FolderGit2, Inbox, ListTodo,
   Plus, Search, GitMerge, GitBranch, CodeXml, ShieldCheck, Wrench, ChevronRight, FileText } from "lucide-react"
-import { agentName, date, levels, Project, stages, Summary, useRead, words } from "./api"
-import { ModelForm, ProjectForm, QuotaForm, TaskForm } from "./forms"
+import { agentName, providersOf, date, levels, Project, stages, Summary, useRead, words } from "./api"
+import { ProvidersForm, ProjectForm, QuotaForm, TaskForm } from "./forms"
 import { onGitHub, Publication, PublicationCard } from "./publications"
 import { Workspace } from "./workspace"
 import "./style.css"
@@ -126,9 +126,11 @@ function Room() {
             {p.source.brief && <details><summary>Project brief · {p.source.brief.stack}</summary>
               <p>{p.source.brief.description}</p><p>{p.source.brief.statementOfWork}</p></details>}
             <p>{agentName(p.agent.name)} {!p.agent.models && p.agent.model} · {p.billing} · {p.attemptLimit} attempts · {p.agent.timeLimitMinutes} min per run</p>
+            <p>AI providers · {providersOf(p.agent).map(agentName).join(", ")}
+              {p.agent.developmentModel && " · Default development model " + p.agent.developmentModel}</p>
             {p.agent.models && <p>{levels.map(level => level + " → " + p.agent.models![level].model +
               " (" + p.agent.models![level].effort + ")").join(" · ")}</p>}
-            <div className="actions"><button onClick={() => setEditing(p)}>Edit models</button>
+            <div className="actions"><button onClick={() => setEditing(p)}>Providers and models</button>
               {p.billing === "Subscription" && <button onClick={() => setQuota(p)}>Subscription settings</button>}
             </div>
             <p>{p.agent.review ? "Review by " + agentName(p.agent.review.agent) : "AI review off"}</p>
@@ -179,7 +181,7 @@ function Room() {
         </>}
     </main>
     {quota && <QuotaForm project={quota} close={() => setQuota(undefined)} saved={() => { setQuota(undefined); updated() }}/>}
-    {editing && <ModelForm project={editing} close={() => setEditing(undefined)}
+    {editing && <ProvidersForm project={editing} close={() => setEditing(undefined)}
       saved={() => { setEditing(undefined); setRefresh(v => v + 1) }}/>}
     {form === "project" && <ProjectForm close={() => setForm("")} saved={id => showTasks(id)}/>}
     {form === "task" && <TaskForm close={() => setForm("")} list={list} tasks={all} initial={project}

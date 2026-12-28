@@ -684,9 +684,19 @@ Run the [browser rehearsal](../README.md#open-factory-control-room) or the [cont
 
 The rules are conservative hints for common English requests and code conventions. They cannot establish semantic test coverage. Missing coverage can be called out in a request, by a classifier or through explicit owner review.
 
+### Providers and the default development model
+
+Added on 28 December 2026. A project's providers are the ones its existing settings name as author, reviewer and backup, so there is no second list that could disagree with them. The [panel](../src/Factory.Panel/forms.tsx) writes all three from two checkboxes.
+
+The default development model is one optional value beside the rating table. For each listed task the architect returns `defaultModel` (Accept or Reject) and `modelReason`. The [document check](../src/Factory.Module.Verification/Features/PlanCheck.cs) requires both when the architect was asked, under the version `task-list/v2`, and the owner approves them with the list. A rejection is stored on the created task. The [selection](../src/Factory.Module.Workflow/Features/Tasks/ClassificationRules.cs) then takes the table's model for that task, and also after two failed checks. The attempt records which rule chose the model. The architect never names a model, so it cannot invent one or reach a provider the project did not allow.
+
+Model names come from the CLIs. Each adapter asks its own at controller start: Claude Code through the control request that opens an Agent SDK conversation, Codex through `codex debug models`. With `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` set, Claude Code named only its built-in aliases, so the listing call runs without it and keeps error reporting off. Agent runs still set it. [Execution](../src/Factory.Module.Execution/Features/Agents/AgentModels.cs) keeps the last answer in `execution.agent_models`. The list feeds the panel's choices and does not restrict what the API accepts, since a CLI also takes full model names it does not list.
+
+With one provider, review needs a named author model and two reviewer models. The first reviews unless it wrote the commit, and then the second does. A run that reports the author's model is rejected as invalid. There is no other provider to switch to when this one runs out, so the review waits or stops.
+
 ## Step 10 of the plan · Planning
 
-[Registration](../src/Factory.Module.Projects/Features/ProjectRegistry.cs) stores an optional fixed brief inside the existing versioned source JSON. A project with a brief requires review by another provider. Its first explicit planning request starts a single specification. A transaction-scoped PostgreSQL advisory lock serializes competing requests for the same project. Cancelled drafts stay in history. An existing active or completed document prevents a second start. No new tables are needed.
+[Registration](../src/Factory.Module.Projects/Features/ProjectRegistry.cs) stores an optional fixed brief inside the existing versioned source JSON. A project with a brief requires a review. Its first explicit planning request starts a single specification. A transaction-scoped PostgreSQL advisory lock serializes competing requests for the same project. Cancelled drafts stay in history. An existing active or completed document prevents a second start. No new tables are needed.
 
 The [architect](../src/Factory.Module.Workflow/Features/Tasks/Planning.cs) is the High author of an ordinary task with a specific kind and instructions. Planning needs a readable base and skips application setup. The controller checks Git objects directly through [Verification](../src/Factory.Module.Verification/Features/PlanCheck.cs). It compares the complete candidate tree with the current task base, allowing changes to just one regular JSON file up to 256 KiB. For a list it also checks that the specification matches the owner's approved commit, even if another change advanced the integration base.
 

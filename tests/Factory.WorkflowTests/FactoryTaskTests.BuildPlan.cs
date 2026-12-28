@@ -15,7 +15,8 @@ public partial class FactoryTaskTests
             TaskAnswer.Approve)).StatusCode);
     }
 
-    private async Task<TaskDetails> CounterPlanAsync(bool shared = false, bool gitHub = false)
+    private async Task<TaskDetails> CounterPlanAsync(bool shared = false, bool gitHub = false,
+        string? developmentModel = null)
     {
         Directory.CreateDirectory(Replay);
         if (gitHub)
@@ -24,7 +25,7 @@ public partial class FactoryTaskTests
         {
             name = "Counter", repository = gitHub ? Remote : Source, github = gitHub ? "test/counter" : null,
             @base = "main", checks = Array.Empty<string>(),
-            models = Models(askModel: true), review = new { agent = "codex" },
+            models = Models(askModel: true), review = new { agent = "codex" }, developmentModel,
             brief = new { description = "A tally counter web app", statementOfWork =
                 "Start at zero. Add one with a button and clear the count with Reset.", stack = "HTML and JavaScript" }
         });

@@ -2,6 +2,7 @@ using System.Text.Json;
 using Factory.Infrastructure.Persistence;
 using Factory.Module.Execution.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Factory.Module.Execution.Persistence;
 
@@ -11,6 +12,7 @@ internal sealed class ExecutionDbContext(DbContextOptions<ExecutionDbContext> op
     internal DbSet<CliRun> CliRuns => Set<CliRun>();
     internal DbSet<Attempt> Attempts => Set<Attempt>();
     internal DbSet<AgentRun> AgentRuns => Set<AgentRun>();
+    internal DbSet<AgentCatalog> AgentCatalogs => Set<AgentCatalog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -88,6 +90,16 @@ internal sealed class ExecutionDbContext(DbContextOptions<ExecutionDbContext> op
         agent.Property(x => x.ExitCode).HasColumnName("exit_code");
         agent.Property(x => x.CommitSha).HasColumnName("commit_sha");
         agent.Property(x => x.Problems).HasColumnName("problems");
+
+        var catalog = modelBuilder.Entity<AgentCatalog>();
+        catalog.ToTable("agent_models");
+        catalog.HasKey(x => x.Agent);
+        catalog.Property(x => x.Agent).HasColumnName("agent");
+        catalog.Property(x => x.Models).HasColumnName("models").HasColumnType("jsonb").HasConversion(
+            value => JsonSerializer.Serialize(value, JsonSerializerOptions.Web),
+            json => JsonSerializer.Deserialize<AgentModel[]>(json, JsonSerializerOptions.Web)!,
+            new ValueComparer<AgentModel[]>((a, b) => a!.SequenceEqual(b!), v => v.Length, v => v.ToArray()));
+        catalog.Property(x => x.RefreshedAt).HasColumnName("refreshed_at");
 
         var attempt = modelBuilder.Entity<Attempt>();
         attempt.ToTable("attempts");

@@ -1,6 +1,8 @@
 # Implementation handoff
 
-**Next · [Ready for new projects](plan.md#ready-for-new-projects).** [TypeScript](KBD-01-TypeScript.md) passed as the third etalon language on 28 December 2026. The remaining milestones are live C# and Python runs judged by private tests, a real application from a plan and an internal tool built in production. Step 15 needs the owner's go-ahead after new projects are ready. Keep the live Step 6 private suite pending. Every push, pull request and paid call needs a same-day go-ahead.
+**Next · [Ready for new projects](plan.md#ready-for-new-projects).** [TypeScript](KBD-01-TypeScript.md) passed as the third etalon language on 28 December 2026. The owner dropped the remaining C# and Python runs and will test the factory on a real project. The remaining milestones are a real application from a plan and an internal tool built in production. Step 15 needs the owner's go-ahead after new projects are ready. Every push, pull request and paid call needs a same-day go-ahead.
+
+A project [chooses its providers and a default development model](memory.md#providers-and-a-default-development-model--28-december-2026), and the architect accepts or rejects that default for each task. Model lists come from the CLIs at controller start. It is proven with the stand-in, apart from the lists. The first live planning run will show whether the verdicts are useful.
 
 [Step 14](memory.md#plan-step-14--several-at-once--27-december-2026) runs [independent tasks in parallel](../README.md#run-independent-tasks-in-parallel) and serializes merges per project. The default limit of three and opt-in browser alerts are implementation choices. Project subscriptions default to AskHuman. A reviewer needs separate permission to take over writing. Keep the plan dependencies and shared criterion ordering intact. It is proven offline on Windows. A live quota refusal and parallel work in the container are untested.
 

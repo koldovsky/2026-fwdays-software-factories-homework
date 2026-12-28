@@ -11,15 +11,14 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
     // Its runs are ephemeral, so no conversation is saved.
     public bool CanResume => false;
 
+    private const string store = "cli_auth_credentials_store=\"file\"";
+
     public async Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token)
     {
-        var executable = executables.Codex ?? FindExecutable();
-        if (executable == null || !Path.IsPathFullyQualified(executable) || !File.Exists(executable))
-            throw new FileNotFoundException("Set Factory__CodexExecutable to the absolute path of the Codex binary.");
+        var executable = Executable();
 
         // Check the same credential store the clean exec configuration uses. Never log the status text
         // (it can identify the account), or enforce a login method by signing the owner out.
-        const string store = "cli_auth_credentials_store=\"file\"";
         var status = await ProjectCommand.ExecuteAsync(AppContext.BaseDirectory, executable,
             TimeSpan.FromSeconds(15), token, "login", "status", "-c", store);
         var environment = ProjectCommand.ToolEnvironment();
@@ -40,6 +39,28 @@ internal sealed class CodexAgent(AgentExecutables executables) : ICodingAgent
             arguments.AddRange(["--effort", assignment.Effort]);
         arguments.Add("-");
         return new(executable, arguments, environment, assignment.Task);
+    }
+
+    // The catalog the CLI itself chooses from. Models it hides from its own picker are left out.
+    public async Task<IReadOnlyList<AgentModel>> ListModelsAsync(CancellationToken token)
+    {
+        var answer = await AgentQuery.RunAsync(new AgentLaunch(Executable(), ["debug", "models", "-c", store],
+            ProjectCommand.ToolEnvironment(), ""), token);
+        using var document = JsonDocument.Parse(answer);
+        var models = Field(document.RootElement, "models");
+        if (models.ValueKind != JsonValueKind.Array)
+            throw new InvalidOperationException("Codex did not list its models.");
+        return models.EnumerateArray()
+            .Where(m => Text(m, "visibility") == "list" && Text(m, "slug") is { Length: > 0 })
+            .Select(m => new AgentModel(Text(m, "slug")!, Text(m, "display_name") ?? Text(m, "slug")!))
+            .ToArray();
+    }
+
+    private string Executable()
+    {
+        var executable = executables.Codex ?? FindExecutable();
+        return executable != null && Path.IsPathFullyQualified(executable) && File.Exists(executable) ? executable
+            : throw new FileNotFoundException("Set Factory__CodexExecutable to the absolute path of the Codex binary.");
     }
 
     private static string? FindExecutable()

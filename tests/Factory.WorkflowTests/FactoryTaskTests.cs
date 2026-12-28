@@ -267,14 +267,14 @@ public partial class FactoryTaskTests : PostgresScenario
         Assert.Empty(await ListAsync());
     }
 
-    private async Task StartControllerAsync(int limit = 3)
+    private async Task StartControllerAsync(int limit = 3, string? codex = null)
     {
         var standIn = Path.Combine(AppContext.BaseDirectory,
             OperatingSystem.IsWindows() ? "Factory.ClaudeStandIn.exe" : "Factory.ClaudeStandIn");
         controller = FactoryHost.Build([
             "--urls=http://127.0.0.1:0", $"--ConnectionStrings:Factory={ConnectionString}",
             $"--Factory:DataDirectory={Data}", $"--Factory:ClaudeCodeExecutable={standIn}",
-            $"--Factory:CodexExecutable={standIn}", $"--Factory:GitHubExecutable={standIn}",
+            $"--Factory:CodexExecutable={codex ?? standIn}", $"--Factory:GitHubExecutable={standIn}",
             $"--Factory:MaxParallelTasks={limit}", "--Logging:LogLevel:Default=Warning"
         ]);
         await controller.StartAsync();

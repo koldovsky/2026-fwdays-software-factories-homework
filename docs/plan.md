@@ -135,11 +135,11 @@ Until Step 4, we write each project's setup and check commands by hand.
 
 **New projects are ready when** the etalon passes in three languages, Step 11's application is built, and the production factory has built one real internal tool for your team without anyone touching its code or database by hand.
 
-This is a gate after Step 14, not a numbered step. None of the three conditions is met. Status on 28 December 2026:
+This is a gate after Step 14, not a numbered step. On 28 December 2026 the owner closed the first condition as it stands and chose to test the factory on a real project next. The other two are not met.
 
 | Condition | What exists | What is missing |
 | --- | --- | --- |
-| [The etalon](#the-etalon) passes in three languages | [TypeScript](KBD-01-TypeScript.md) passed live with private tests and review on 28 December. [One command](../README.md#replay-kbd-01) builds any of the three | C# and Python live runs judged by private tests. Their earlier live passes used only the tests the author wrote and the build |
+| [The etalon](#the-etalon) passes in three languages | [TypeScript](KBD-01-TypeScript.md) passed live with private tests and review on 28 December. C# and Python passed live earlier, judged only by the author's tests and the build. [One command](../README.md#replay-kbd-01) builds any of the three | Nothing. The owner dropped the C# and Python runs with private tests |
 | Step 11's application is built | A scripted tally counter | A real brief planned, reviewed and built by live models. Needs your choice of application and a go-ahead |
 | The production factory builds one internal tool | The container, proven with the stand-in | A live model in the container and the tool itself. Needs your choice of tool and a go-ahead |
 
@@ -198,6 +198,7 @@ Three protections are not rare cases, so they stay: limits on time and attempts,
 | Whether Jira calls the factory or the factory asks Jira | 16 | The factory asks every minute or so. A webhook needs an address that Jira can reach from outside |
 | How the agent signs in inside the container | 12 | **Decided on 27 December 2026:** a subscription token from `claude setup-token`. Subscription or API key stays a setting of each project |
 | How tasks merge | 7.5 | **Decided:** automatic local integration on a branch in [the factory's own repository](#task-merges-and-delivery), and one external PR per top-level request in Step 13 |
+| Whether the default development model replaces the rating table | after 14 | **Decided on 28 December 2026:** no. Both stay, and the architect's verdict chooses between them |
 | Who pushes and opens the external PR | 13 | **Implemented:** the controller. Agents get no remote |
 | What the permission to publish covers | 13 | **Decided on 27 December 2026:** one pull request. Later accepted work goes to it without asking, and the target branch moves only after you approve the exact commit |
 
@@ -267,6 +268,8 @@ The owner chose local rules by default for tasks written by hand, with an option
 | High | Write the specification, design a data model | Largest model, high reasoning |
 
 If a task fails its checks twice, the next attempt moves up one level. The factory records cost and attempts per rating, so we can correct the table from real results.
+
+**Providers and a default model · decided by the owner on 28 December 2026.** A project [chooses its providers](../README.md#choose-providers-and-a-default-model), Claude Code, Codex or both, and may name a default development model. The architect rates each task as before and also says whether the default suits it, with a reason. The default then writes the code whatever the rating, unless the architect rejected it, in which case the table turns the rating into a model. None by default, which leaves the table in charge. The controller asks each CLI for its models at start and saves the lists.
 
 ## When a person must review
 

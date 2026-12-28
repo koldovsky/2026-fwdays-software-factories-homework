@@ -49,7 +49,7 @@ internal sealed class FactoryTask
     public CheckVersions Versions() => Kind switch
     {
         TaskKind.Specification => CheckVersions.SpecificationV1,
-        TaskKind.TaskList => CheckVersions.TaskListV1,
+        TaskKind.TaskList => CheckVersions.TaskListV2,
         _ => CheckVersions.ProjectCommands(HoldoutVersion)
     };
 

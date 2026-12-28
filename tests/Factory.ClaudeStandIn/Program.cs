@@ -13,6 +13,28 @@ if (args is ["login", "status", ..])
     Console.Error.WriteLine("Logged in using ChatGPT");
     return 0;
 }
+// The model lists the factory asks each CLI for at start.
+if (args is ["-p", "--input-format", ..])
+{
+    await Console.In.ReadLineAsync();
+    var models = new[] { "default", "small", "middle", "large", "own", "second" }
+        .Select(id => new { value = id, displayName = "Offline " + id });
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        type = "control_response",
+        response = new { subtype = "success", request_id = "models", response = new { models } }
+    }));
+    return 0;
+}
+if (args is ["debug", "models", ..])
+{
+    var models = new[] { "gpt-offline", "gpt-hidden" }.Select(id => new
+    {
+        slug = id, display_name = "Offline " + id, visibility = id == "gpt-hidden" ? "hide" : "list"
+    });
+    Console.WriteLine(JsonSerializer.Serialize(new { models }));
+    return 0;
+}
 if (args is ["pr", ..])
     return GitHubStandIn.Run(args);
 // One fixture speaks either provider's wire format.

@@ -49,7 +49,7 @@ internal sealed class CandidateVerifier(VerificationDbContext db, IEnumerable<IS
             RequireCommitId(plan.BaseSha);
             if (plan.SpecificationSha != null)
                 RequireCommitId(plan.SpecificationSha);
-            var expected = plan.SpecificationSha == null ? CheckVersions.SpecificationV1 : CheckVersions.TaskListV1;
+            var expected = plan.SpecificationSha == null ? CheckVersions.SpecificationV1 : CheckVersions.TaskListV2;
             if (request.Commands != null || request.Versions != expected)
                 throw new InvalidOperationException("Unknown planning check.");
         }

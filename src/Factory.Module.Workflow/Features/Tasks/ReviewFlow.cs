@@ -45,8 +45,10 @@ internal static class ReviewFlow
         var policy = author.Review!;
         var round = 1 + task.Attempts.Count(a => a.ReviewHistory?.Runs.Any(
             r => r.Outcome == ReviewOutcome.ChangesRequested) == true);
+        // With one provider the second reviewer model takes over where the first one wrote the commit.
+        var wroteIt = policy.Agent == author.Name && policy.Model == task.AuthorAttempt!.Selection?.Model;
         var review = new ReviewDetails(Guid.CreateVersion7(), project.VersionId, round, attempt.CommitSha!,
-            fallback ? author.Name : policy.Agent, fallback ? policy.FallbackModel : policy.Model,
+            fallback ? author.Name : policy.Agent, fallback || wroteIt ? policy.FallbackModel : policy.Model,
             fallback, ReviewOutcome.Pending);
         attempt.ReviewHistory = new([.. attempt.ReviewHistory?.Runs ?? [], review]);
         return review;
@@ -73,7 +75,7 @@ internal static class ReviewFlow
             review = review with { Outcome = report?.State == AgentRunState.Stopped
                 ? ReviewOutcome.Stopped : ReviewOutcome.Unavailable };
         else if (report.StartingSha != pending.CommitSha || report.Agent != pending.Agent ||
-            pending.Fallback && report.Model == author.Model || Parse(report.Message) is not { } reply)
+            (pending.Fallback || pending.Agent == author.Agent) && report.Model == author.Model || Parse(report.Message) is not { } reply)
             review = review with { Outcome = ReviewOutcome.Invalid };
         else
             review = review with
@@ -94,7 +96,8 @@ internal static class ReviewFlow
         }
         var agent = project == null ? null : SubscriptionQuota.Author(task, project.Settings);
         if (review.Outcome == ReviewOutcome.Unavailable && !review.Fallback &&
-            agent?.Name == author.Agent && agent.Review?.FallbackModel is { } model && model != author.Model)
+            agent?.Name == author.Agent && agent.Review?.Agent != author.Agent &&
+            agent.Review?.FallbackModel is { } model && model != author.Model)
         {
             Schedule(task, project!, fallback: true);
             return;

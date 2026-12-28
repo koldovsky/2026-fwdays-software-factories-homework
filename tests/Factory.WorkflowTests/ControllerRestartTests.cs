@@ -18,6 +18,8 @@ public class ControllerRestartTests : PostgresScenario
 
     private static WebApplication BuildController(string connection, bool mock = false) =>
         FactoryHost.Build(["--Logging:LogLevel:Default=Warning", $"--Factory:EnableMockExecution={mock}",
+            // No agent is asked for its models: these tests must not reach the CLIs installed here.
+            "--Factory:ClaudeCodeExecutable=none", "--Factory:CodexExecutable=none",
             "--urls=http://127.0.0.1:0", $"--ConnectionStrings:Factory={connection}"]);
 
     // Entry point of the test executable only. No test routes or startup commands in the API.

@@ -15,11 +15,7 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers us
 
     public Task<AgentLaunch> PrepareAsync(AgentAssignment assignment, CancellationToken token)
     {
-        var executable = executables.ClaudeCode ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin",
-            OperatingSystem.IsWindows() ? "claude.exe" : "claude");
-        if (!Path.IsPathFullyQualified(executable) || !File.Exists(executable))
-            throw new FileNotFoundException($"Claude Code was not found at '{executable}'.");
+        var executable = Executable();
 
         // The task goes to standard input, so its text needs no quoting and may be long.
         List<string> arguments =
@@ -39,12 +35,7 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers us
         if (assignment.Effort != null)
             arguments.AddRange(["--effort", assignment.Effort]);
 
-        var environment = ProjectCommand.ToolEnvironment();
-        environment["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false";
-        environment["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1";
-        environment["CLAUDE_CODE_DISABLE_ARTIFACT"] = "1";
-        environment["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
-        environment["DISABLE_AUTOUPDATER"] = "1";
+        var environment = BaseEnvironment();
         // The controller may hold both credentials, because each project chooses its billing. An agent gets the
         // one its project chose. Claude Code bills an API key whenever it sees one.
         if (assignment.Billing == AgentBilling.ApiKey)
@@ -59,6 +50,65 @@ internal sealed class ClaudeCodeAgent(AgentExecutables executables, TaskUsers us
                 "controller. Run `claude setup-token` and give the controller the token.");
 
         return Task.FromResult(new AgentLaunch(executable, arguments, environment, assignment.Task));
+    }
+
+    // The control request that the Agent SDK opens a conversation with. Its reply names the account's models,
+    // and no prompt follows it. The reply also describes the account, which is not kept.
+    public async Task<IReadOnlyList<AgentModel>> ListModelsAsync(CancellationToken token)
+    {
+        var environment = BaseEnvironment();
+        // With nonessential traffic off, the CLI names only its built-in aliases and none of the models the
+        // service adds, so this one call allows it.
+        environment.Remove("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC");
+        environment["DISABLE_ERROR_REPORTING"] = "1";
+        // Either credential can list. The saved login serves where the controller holds neither.
+        foreach (var name in new[] { SubscriptionToken, "ANTHROPIC_API_KEY" })
+            if (Environment.GetEnvironmentVariable(name) is { } secret && !string.IsNullOrWhiteSpace(secret))
+            {
+                environment[name] = secret;
+                break;
+            }
+        var answer = await AgentQuery.RunAsync(new AgentLaunch(Executable(),
+            ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+                "--setting-sources", "project", "--strict-mcp-config"], environment,
+            "{\"type\":\"control_request\",\"request_id\":\"models\",\"request\":{\"subtype\":\"initialize\"}}\n"),
+            token);
+
+        foreach (var line in answer.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            using var document = JsonDocument.Parse(line);
+            var record = document.RootElement;
+            if (Text(record, "type") != "control_response" ||
+                !record.TryGetProperty("response", out var outer) || !outer.TryGetProperty("response", out var inner) ||
+                !inner.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array)
+                continue;
+            // "default" is the CLI's own choice, which a project gets by naming no model.
+            return models.EnumerateArray()
+                .Where(m => Text(m, "value") is { Length: > 0 } id && id != "default")
+                .Select(m => new AgentModel(Text(m, "value")!, Text(m, "displayName") ?? Text(m, "value")!))
+                .ToArray();
+        }
+        throw new InvalidOperationException("Claude Code did not list its models.");
+    }
+
+    private string Executable()
+    {
+        var executable = executables.ClaudeCode ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin",
+            OperatingSystem.IsWindows() ? "claude.exe" : "claude");
+        return Path.IsPathFullyQualified(executable) && File.Exists(executable) ? executable
+            : throw new FileNotFoundException($"Claude Code was not found at '{executable}'.");
+    }
+
+    private static Dictionary<string, string> BaseEnvironment()
+    {
+        var environment = ProjectCommand.ToolEnvironment();
+        environment["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false";
+        environment["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1";
+        environment["CLAUDE_CODE_DISABLE_ARTIFACT"] = "1";
+        environment["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
+        environment["DISABLE_AUTOUPDATER"] = "1";
+        return environment;
     }
 
     public AgentRecord? Read(ReadOnlyMemory<byte> line)

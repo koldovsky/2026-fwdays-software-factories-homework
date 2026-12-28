@@ -44,7 +44,9 @@ public sealed record TaskClassification(TaskRating Rating, string Source, string
     ClassifierRun? Classifier = null);
 public sealed record ClassifierRun(Guid RunId, Guid VersionId, string Agent, string Model, string Effort,
     string Outcome = "Pending", decimal? CostUsd = null, long? InputTokens = null, long? OutputTokens = null);
-public sealed record AuthorSelection(TaskRating Rating, string? Model, string? Effort, int FailedChecks);
+// Source says why this model, where the project has a default development model. Null elsewhere.
+public sealed record AuthorSelection(TaskRating Rating, string? Model, string? Effort, int FailedChecks,
+    string? Source = null);
 
 public enum TaskState { Active, WaitingForHuman, Cancelled, WaitingForReset }
 
@@ -65,8 +67,9 @@ public sealed record SubscriptionCheckpoint(string Agent, DateTimeOffset? Resets
     string? Author = null);
 
 // Keys refer to the approved list. Reserved controller keys start with '$', outside the architect's ID alphabet.
+// ModelObjection is why the architect rejected the default development model for this task.
 public sealed record PlanStep(string ListSha, string[] DependsOn, string[] Criteria, TaskRating? Risk = null,
-    bool Skeleton = false);
+    bool Skeleton = false, string? ModelObjection = null);
 
 public sealed record TaskSummary(Guid TaskId, Guid ProjectId, TaskKind Kind, string Title, TaskStage Stage,
     TaskState State, DateTimeOffset CreatedAt, string? PlanKey = null, Guid? QuestionId = null, bool Admitted = false);

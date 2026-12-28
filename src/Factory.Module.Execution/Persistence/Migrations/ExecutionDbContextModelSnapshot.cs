@@ -184,6 +184,26 @@ namespace Factory.Module.Execution.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Factory.Module.Execution.Persistence.AgentCatalog", b =>
+                {
+                    b.Property<string>("Agent")
+                        .HasColumnType("text")
+                        .HasColumnName("agent");
+
+                    b.Property<string>("Models")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("models");
+
+                    b.Property<DateTimeOffset>("RefreshedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refreshed_at");
+
+                    b.HasKey("Agent");
+
+                    b.ToTable("agent_models", "execution");
+                });
+
             modelBuilder.Entity("Factory.Module.Execution.Persistence.AgentRun", b =>
                 {
                     b.Property<Guid>("Id")

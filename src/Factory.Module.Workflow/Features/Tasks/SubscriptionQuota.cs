@@ -37,8 +37,9 @@ internal static class SubscriptionQuota
         var exhausted = task.Quota!.Agent;
         if (task.Stage == TaskStage.AiReview)
         {
-            // Only a separately configured, different model may review on the author's own provider.
-            if (author.Review is not { } review)
+            // Only a separately configured, different model may review on the author's own provider. A project
+            // with one provider has nowhere else to go.
+            if (author.Review is not { } review || review.Agent == author.Name)
                 return null;
             if (exhausted == author.Name)
                 return review.Agent;

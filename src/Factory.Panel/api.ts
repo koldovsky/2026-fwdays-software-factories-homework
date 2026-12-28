@@ -6,9 +6,14 @@ export type Project = {
   projectId: string, versionId: string, name: string, billing: string, attemptLimit: number, onQuotaExhaustion: string,
   source: { base: string, repository: string, gitHub?: string, setup?: string, checks: string[],
     brief?: { description: string, statementOfWork: string, stack: string } },
-  agent: { name: string, model?: string, models?: Models, timeLimitMinutes: number,
-    backup?: { name: string, model?: string, timeLimitMinutes: number }, review?: { agent: string, model?: string } }
+  agent: { name: string, model?: string, developmentModel?: string, models?: Models, timeLimitMinutes: number,
+    backup?: { name: string, model?: string, timeLimitMinutes: number },
+    review?: { agent: string, model?: string, fallbackModel?: string, roundLimit?: number } }
 }
+export type AgentModels = { agent: string, models: { id: string, name: string }[], refreshedAt: string }
+export const providerIds = ["claude-code", "codex"]
+export const providersOf = (agent: Project["agent"]) =>
+  providerIds.filter(id => id === agent.name || id === agent.review?.agent || id === agent.backup?.name)
 
 export const stages = { ToDo: "To do", Classify: "Classify", InProgress: "In progress", Checks: "Checks", AiReview: "AI review",
   HumanReview: "Human review", Merge: "Merge", Done: "Done" }
@@ -27,7 +32,8 @@ export type Review = Usage & {
   comments?: { blocking: boolean, text: string }[]
 }
 export type Attempt = Usage & {
-  selection?: { rating: string, model?: string, effort?: string, failedChecks: number }, reviewReasons?: string[],
+  selection?: { rating: string, model?: string, effort?: string, failedChecks: number, source?: string },
+  reviewReasons?: string[],
   number: number, problems: string[], reviews: Review[], commitSha?: string, mergeOf?: string,
   runState?: string, evidencePath?: string, verdict?: string, verdictReason?: string
 }

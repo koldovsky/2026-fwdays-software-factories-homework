@@ -102,6 +102,9 @@ namespace Factory.Api
                 }
                 if (mock)
                     builder.Services.AddHostedService<MockExecutionWorker>();
+                // The rehearsals run without any agent installed.
+                if (!mock && !recover)
+                    builder.Services.AddHostedService<ModelCatalogWorker>();
             }
 
             var app = builder.Build();

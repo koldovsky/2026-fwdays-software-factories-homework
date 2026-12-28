@@ -15,7 +15,7 @@ type Plan = {
   commitSha: string,
   specification: { requirements: { id: string, text: string, criteria: { id: string, text: string }[] }[] },
   list?: { tasks: { id: string, title: string, instructions: string, dependsOn: string[], criteria: string[],
-    complexity: string, risk: string }[] }
+    complexity: string, risk: string, defaultModel?: "Accept" | "Reject", modelReason?: string }[] }
 }
 
 function DocumentPreview({ path }: { path: string }) {
@@ -31,6 +31,8 @@ function DocumentPreview({ path }: { path: string }) {
       <small>{item.complexity} complexity · {item.risk} risk · {item.dependsOn.length ?
         "After " + item.dependsOn.join(", ") : "No dependencies"}</small>
       <small>Criteria · {item.criteria.join(", ") || "None"}</small>
+      {item.defaultModel && <small className={item.defaultModel === "Reject" ? "waiting" : ""}>
+        Default model {item.defaultModel === "Accept" ? "accepted" : "rejected"} · {item.modelReason}</small>}
     </article>)}
     <details open={!entries}>
       <summary>{entries ? "Approved specification" : "Requirements and acceptance criteria"}</summary>
@@ -219,6 +221,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
           live ? "Waiting for the project baseline…" : "No agent started."}</p>}
         {attempt?.selection && <p>{attempt.selection.rating} rating · {attempt.selection.effort ?? "Default"} effort
           {attempt.selection.failedChecks >= 2 && " · " + attempt.selection.failedChecks + " failed checks before this attempt"}</p>}
+        {attempt?.selection?.source && <p>{attempt.selection.source}</p>}
         {classification?.classifier && <p>Classifier · {classification.classifier.model} · {classification.classifier.outcome}</p>}
         {!task.question && [...classification?.reviewReasons ?? [], ...attempt?.reviewReasons ?? []]
           .map(reason => <p key={reason}>{reason}</p>)}
@@ -238,7 +241,7 @@ export function Workspace({ id, project, refresh, update }: Props) {
       </>}
       {tab === "Review" && (attempt?.reviews.length ? attempt.reviews.map(r =>
         <article key={r.runId}><h3>Round {r.round} · {words(r.outcome)}</h3>
-          <small>{agentName(r.agent)} {r.model} {r.fallback && "· Same-provider fallback"} · {short(r.commitSha)}</small>
+          <small>{agentName(r.agent)} {r.model} {(r.fallback || r.agent === attempt?.agent) && "· Same provider"} · {short(r.commitSha)}</small>
           <p>{r.summary}</p>
           {r.comments?.map((c,i) => <p key={i}><strong className={c.blocking ? "stop" : ""}>{c.blocking ? "Blocking" : "Optional"}</strong> · {c.text}</p>)}
         </article>) : <p>No AI review recorded for this attempt.</p>)}

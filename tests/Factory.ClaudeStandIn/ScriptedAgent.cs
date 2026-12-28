@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 // Behaves like Claude Code or Codex, without a model. The task on standard input is a script with one
@@ -83,6 +84,9 @@ internal static class ScriptedAgent
             else if (retry)
                 content = content.Replace("Convert each word separately.", "Convert each word and test mixed input.")
                     .Replace("Keep correctly typed words unchanged.", "Keep correctly typed words and spaces unchanged.");
+            // Where the brief names a default model, a scripted architect rejects it for the risky tasks.
+            if (list && assignment.Contains("default development model") && !content.Contains("defaultModel"))
+                content = Verdicts(content);
             await File.WriteAllTextAsync(file, content);
             if (File.Exists(Path.Combine(replay, "extra-code")) && !retry)
                 await File.WriteAllTextAsync("extra.txt", "out of scope");
@@ -273,6 +277,18 @@ internal static class ScriptedAgent
                 Emit(new { type = "turn.completed", usage = new { input_tokens = 60, cached_input_tokens = 30, output_tokens = 40 } });
             }
         }
+    }
+
+    private static string Verdicts(string content)
+    {
+        var list = JsonNode.Parse(content)!;
+        foreach (var task in list["tasks"]!.AsArray())
+        {
+            var risky = (string?)task!["risk"] == "High";
+            task["defaultModel"] = risky ? "Reject" : "Accept";
+            task["modelReason"] = risky ? "A mistake here is costly." : "A routine change.";
+        }
+        return list.ToJsonString();
     }
 
     private static async Task<string> ProbeAsync(string target)

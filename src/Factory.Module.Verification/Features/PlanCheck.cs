@@ -43,7 +43,7 @@ internal static class PlanCheck
 
     public static async Task<CheckResult> RunAsync(string repository, VerificationRequest request, CancellationToken token)
     {
-        var list = request.Versions == CheckVersions.TaskListV1;
+        var list = request.Versions == CheckVersions.TaskListV2;
         var file = list ? ListFile : SpecificationFile;
         var sha = request.CandidateSha;
         var baseline = request.Plan!.BaseSha;
@@ -91,6 +91,11 @@ internal static class PlanCheck
                     return new(Verdict.Failed, "Each task needs a title and instructions.");
                 if (!Rating(item.Complexity) || !Rating(item.Risk))
                     return new(Verdict.Failed, "Rate complexity and risk separately as Low, Medium or High.");
+                if (item.DefaultModel is not (null or "Accept" or "Reject") ||
+                    request.Plan.ModelVerdicts && item.DefaultModel == null ||
+                    item.DefaultModel != null && string.IsNullOrWhiteSpace(item.ModelReason))
+                    return new(Verdict.Failed, "Each task must Accept or Reject the default model in defaultModel " +
+                        "and say why in modelReason.");
                 // Each edge points backwards. This excludes cycles, including self-dependencies.
                 if (!References(item.DependsOn, earlier))
                     return new(Verdict.Failed, "Each dependency must name a distinct earlier task.");

@@ -111,7 +111,8 @@ internal static class BuildPlan
             {
                 ProjectId = project.ProjectId, CreatedVersionId = project.VersionId, DataDirectory = directory,
                 Kind = TaskKind.Code, PlanKey = item.Id, HoldoutTaskId = suite.Id,
-                Plan = new(sha, dependencies, item.Criteria.Select(id => lines[id]).ToArray(), risk, first),
+                Plan = new(sha, dependencies, item.Criteria.Select(id => lines[id]).ToArray(), risk, first,
+                    item.DefaultModel == "Reject" ? item.ModelReason : null),
                 Classification = new(complexity, "Architect", [.. reasons]), Text = text.TrimEnd()
             });
         }

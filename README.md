@@ -603,7 +603,7 @@ For an **offline rehearsal**, use the [replay prerequisites](#replay-kbd-01), in
 pwsh -NoProfile -File ./scripts/Invoke-Kbd01.ps1 -Panel
 ```
 
-1. Open the temporary loopback URL printed by the script. Choose **Add project**, name it KBD-01 and paste the printed repository path. Use `main`, the two printed Python checks on separate lines, Claude Code and review by Codex.
+1. Open the temporary loopback URL printed by the script. Choose **Add project**, name it KBD-01 and paste the printed repository path. Use `main` and the two printed Python checks on separate lines. Tick both **AI providers** and keep Claude Code under **Writes plans and code**.
 2. Choose **New task** and **Draft private tests**. Paste the [public request](docs/KBD-01-Python.md#task-sent-to-the-factory). Start the task. Inspect the synthetic test in the pending question and approve the fixture.
 3. Start a **Code** task. Select that approved suite under **Private tests**. It supplies the exact request. Check **Always require my approval** to stop before integration.
 4. Inspect the diff, both project commands, the private check result, reviewer comments and costs. The offline provider responses are scripted and usage figures are synthetic. Approve the checked commit. Verify that **Done** shows its SHA on `factory/work-in-progress`. Return to the script and press Enter to discard the rehearsal.
@@ -629,9 +629,50 @@ Run the [panel tests](tests/Factory.WorkflowTests/FactoryTaskTests.Panel.cs) wit
 pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Panel_"
 ```
 
+## Choose providers and a default model
+
+Open **Add project**, or **Projects → Providers and models** in the [panel](#open-factory-control-room).
+
+| Setting | What it does |
+| --- | --- |
+| **AI providers** | Claude Code, Codex or both. Only ticked providers see the project's code |
+| **Writes plans and code** | With both ticked. The other one reviews everything and, on subscription billing, may take over when a subscription runs out |
+| **Default development model** | Writes the code of every task, whatever its rating. **None** by default |
+| **Reviewer model** | With one provider, review is optional. It needs a named author model and two reviewer models. The second reviews what the first one wrote |
+
+With a default model and a [rating table](#choose-models-by-task-rating), the architect accepts or rejects the default for each task it lists, and says why. You read both in the task list before approving it. The table's model is used instead of the default in two cases:
+
+1. The architect rejected the default for that task.
+2. The task failed its checks twice.
+
+The reasoning effort comes from the table's row for the task's rating either way. Without a table the default always runs and the architect is not asked. Planning, setup and private test drafts are not development, so they use the table or the provider's default.
+
+**Model lists.** At each start the controller asks every installed CLI for its models, which calls no model, and saves the answer in PostgreSQL. Claude Code is allowed its nonessential traffic for this call, or it would name only its three aliases. A CLI that cannot answer keeps its last list, with a warning in the log. Restart the controller to see a new model. `GET /models` shows the lists.
+
+For the API, `developmentModel` sits beside `models` in the [project settings](#take-a-task-to-a-verified-commit), and `agent`, `review` and `backup` name the providers. `POST /projects/{projectId}/providers` replaces all of these with the current `versionId`, and clears what you leave out. The names below are placeholders.
+
+```json
+{
+  "versionId": "<current>",
+  "agent": "claude-code",
+  "developmentModel": "sonnet",
+  "models": {
+    "low":    { "model": "haiku",  "effort": "low" },
+    "medium": { "model": "sonnet", "effort": "medium" },
+    "high":   { "model": "opus",   "effort": "high" }
+  },
+  "review": { "agent": "codex" },
+  "backup": { "name": "codex" }
+}
+```
+
+```powershell
+pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedName~FactoryTaskTests.Default_model|FullyQualifiedName~FactoryTaskTests.Providers_|FullyQualifiedName~FactoryTaskTests.One_provider"
+```
+
 ## Choose models by task rating
 
-Open **Projects → Edit models** in the [panel](#open-factory-control-room). Each project can name three models and set reasoning effort independently. Use identifiers and effort levels supported by your installed CLI and account. Without a table, the project keeps its configured model and the CLI's default effort. The factory still records the rating and applies review rules.
+The **Select model and effort by task rating** table is part of [providers and models](#choose-providers-and-a-default-model). Each project can name three models and set reasoning effort independently. Use effort levels supported by your installed CLI and account. Without a table, the project keeps its configured model and the CLI's default effort. The factory still records the rating and applies review rules.
 
 For the API, add a `models` object to the [project settings](#take-a-task-to-a-verified-commit). These names are placeholders for the offline stand-in.
 
@@ -662,7 +703,7 @@ pwsh -NoProfile -File ./tests/Test-Migrations.ps1 -TestFilter "FullyQualifiedNam
 
 ## Plan a new project
 
-Start with a Git repository containing at least one commit. No application, setup script or project checks are needed for planning. In **Add project** select **Plan a new project before coding**. Supply the description, statement of work and stack. Choose the architect's provider under **Author**. The other provider reviews the plan. Projects without a brief keep the existing manual workflow.
+Start with a Git repository containing at least one commit. No application, setup script or project checks are needed for planning. In **Add project** select **Plan a new project before coding**. Supply the description, statement of work and stack. With both **AI providers** ticked, choose the architect's one under **Writes plans and code**. The other reviews the plan. With one provider, name the author model and two reviewer models. Projects without a brief keep the existing manual workflow.
 
 Registration saves the brief without starting agents. Use **New task → Write the specification** when ready to share it. The architect uses the High model when configured. On a live controller, starting the specification, approving it and requesting changes can all trigger paid runs with your permissions.
 

@@ -28,9 +28,9 @@ public partial class FactoryTaskTests
     }
 
     private static async Task AssertLaunchAsync(TaskAttemptDetails attempt, TaskRating rating, string model,
-        string effort, int failures = 0)
+        string effort, int failures = 0, string? source = null)
     {
-        Assert.Equal(new AuthorSelection(rating, model, effort, failures), attempt.Selection);
+        Assert.Equal(new AuthorSelection(rating, model, effort, failures, source), attempt.Selection);
         var record = (await File.ReadAllLinesAsync(Path.Combine(attempt.RunDirectory!, "stderr")))
             .Single(l => l.StartsWith("args ", StringComparison.Ordinal));
         var args = JsonSerializer.Deserialize<string[]>(record[5..])!;

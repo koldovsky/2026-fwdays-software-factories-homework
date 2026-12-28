@@ -73,7 +73,17 @@ internal static class ClassificationRules
             TaskRating.High => agent.Models?.High,
             _ => agent.Models?.Medium
         };
-        return new(rating, choice?.Model ?? agent.Model, choice?.Effort, failed);
+        // The default does a project's development whatever its difficulty. The table takes over where the
+        // architect rejected it, and after it has failed twice. Without a table there is nothing to take over.
+        var own = task.Kind == TaskKind.Code ? agent.DevelopmentModel : null;
+        var (model, source) =
+            own == null ? (choice?.Model ?? agent.Model, (string?)null) :
+            choice == null ? (own, "Default model") :
+            task.Plan?.ModelObjection is { } objection ?
+                (choice.Model, "Table · The architect rejected the default: " + objection) :
+            failed >= 2 ? (choice.Model, "Table · The default failed twice") :
+            (own, "Default model");
+        return new(rating, model, choice?.Effort, failed, source);
     }
 
     public static async Task<string[]> InspectAsync(string repository, string start, string sha, CancellationToken token)
