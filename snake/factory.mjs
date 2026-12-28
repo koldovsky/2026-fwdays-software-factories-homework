@@ -1,10 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CASES_SCHEMA, limitProblem, recoverAgent, runAgent } from './lib/agent.mjs';
-import { RULES, TASK, authorProblem, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
-import { digest, filesDigest, idsProblem, pageProblem, readCandidate } from './lib/candidate.mjs';
+import { CASES_SCHEMA, lastRun, limitProblem, recoverAgent, runAgent } from './lib/agent.mjs';
+import { RULES, SCREEN, TASK, authorProblem, caseProblem, splitCases, suiteProblem } from './lib/cases.mjs';
+import { FILES, digest, filesDigest, idsProblem, pageProblem, readCandidate } from './lib/candidate.mjs';
+import { play } from './lib/play.mjs';
 import { purityProblem } from './lib/purity.mjs';
 import { runCases } from './lib/run.mjs';
 
@@ -12,7 +13,9 @@ const USAGE = `node snake/factory.mjs author
 node snake/factory.mjs recover <ID запуску>
 node snake/factory.mjs freeze <cases.json>
 node snake/factory.mjs red
-node snake/factory.mjs check <тека> [--open]`;
+node snake/factory.mjs make
+node snake/factory.mjs check <тека> [--open]
+node snake/factory.mjs play [тека]`;
 
 const snake = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(snake, '..');
@@ -24,18 +27,23 @@ const OPEN = 'control/open-cases.json';
 const MANIFEST = 'control/manifest.json';
 const AUTHOR_PROMPT = 'prompts/author.md';
 const AUTHOR_CASES = 'control/private/author-cases.json';
-const JOURNAL = join(root, 'runs/snake/agents.jsonl');
+const MAKER_PROMPT = 'prompts/maker.md';
+const GAME = 'game';
+const FROZEN = [PUBLIC, HOLDOUT, REFERENCE, CONTROL];
+const RUNS = join(root, 'runs/snake');
+const JOURNAL = join(RUNS, 'agents.jsonl');
 const CONTRACT = ['task.md', 'card.md'];
 
 /** Очікувана зупинка: статус і причина потрапляють у звіт. */
 class Halt extends Error {
-  constructor(status, reason) {
+  constructor(status, reason, violated = []) {
     super(reason);
     this.status = status;
+    this.violated = violated;
   }
 }
 const notEarned = reason => { throw new Halt('NOT_EARNED', reason); };
-const rejected = reason => { throw new Halt('REJECTED', reason); };
+const rejected = (reason, violated) => { throw new Halt('REJECTED', reason, violated); };
 
 function read(path, name = path) {
   try { return readFileSync(resolve(snake, path)); } catch { return notEarned(`не вдалося прочитати ${name}`); }
@@ -54,7 +62,7 @@ function checkerDigest() {
 }
 
 const report = { id: randomUUID(), started: new Date().toISOString(), task: TASK, command: process.argv.slice(2),
-  status: 'NOT_EARNED', reason: null, checker_sha256: checkerDigest(), contract: {}, sets: {}, candidate_sha256: null, stages: [], results: {} };
+  status: 'NOT_EARNED', reason: null, violated: [], checker_sha256: checkerDigest(), contract: {}, sets: {}, candidate_sha256: null, stages: [], results: {} };
 
 function stage(name, action) {
   if (existsSync(join(root, 'STOP'))) notEarned(`STOP: етап ${name} не розпочато`);
@@ -108,7 +116,7 @@ function execute(bytes, suite, set) {
   }
   return outcomes;
 }
-const requirements = outcomes => RULES.filter(rule => outcomes.some(({ item }) => item.requirement === rule)).join(', ');
+const requirements = outcomes => RULES.filter(rule => outcomes.some(({ item }) => item.requirement === rule));
 
 const keepPrivate = (path, text) => {
   mkdirSync(join(snake, 'control/private'), { recursive: true });
@@ -208,45 +216,126 @@ function freeze(source) {
   });
 }
 
+const frozenIntegrity = () => integrity(FROZEN) ?? notEarned('спершу потрібен freeze: немає manifest.json');
+
 function red() {
-  stage('integrity', () => integrity([PUBLIC, HOLDOUT, REFERENCE, CONTROL]) ?? notEarned('спершу потрібен freeze: немає manifest.json'));
+  stage('integrity', frozenIntegrity);
+  redStages();
+}
+
+/** Заготовка має не пройти R1–R6 саме через різницю значень, а R7 пройти. */
+function redStages() {
   const stub = read('stub/snake.mjs');
   report.candidate_sha256 = filesDigest({ 'snake.mjs': stub });
   for (const [set, path] of [['public', PUBLIC], ['holdout', HOLDOUT]]) {
-    stage(set, () => {
+    stage(command === 'make' ? `red-${set}` : set, () => {
       const unexpected = execute(stub, loadSuite(path, set), set)
         .filter(({ item, equal, mutated }) => mutated || equal !== (item.requirement === `${TASK}/R7`));
-      if (unexpected.length) notEarned(`${set}: заготовка дала неочікуваний результат для ${requirements(unexpected)}`);
+      if (unexpected.length) notEarned(`${set}: заготовка дала неочікуваний результат для ${requirements(unexpected).join(', ')}`);
     });
   }
 }
 
-function check(folder, open) {
-  const manifest = stage('integrity', () => integrity(open ? [PUBLIC] : [PUBLIC, HOLDOUT, REFERENCE, CONTROL]));
-  if (!manifest && !open) notEarned('спершу потрібен freeze: немає manifest.json');
+/** Етапи, спільні для check і make: межі та формальні перевірки. Повертає байти двох файлів кандидата. */
+function candidateStages(folder) {
   const files = stage('bounds', () => {
     let candidate;
-    try { candidate = readCandidate(resolve(folder)); } catch { notEarned('не вдалося прочитати теку кандидата'); }
+    try { candidate = readCandidate(folder); } catch { notEarned('не вдалося прочитати теку кандидата'); }
     if (candidate.problem) rejected(candidate.problem);
     report.candidate_sha256 = filesDigest(candidate.files);
     return candidate.files;
   });
-  const formal = problem => { if (problem) rejected(problem); };
-  stage('ids', () => formal(idsProblem(files)));
+  const formal = (problem, violated) => { if (problem) rejected(problem, violated); };
+  stage('ids', () => formal(idsProblem(files), RULES.filter(id => !files['snake.mjs'].includes(id))));
   stage('purity', () => formal(purityProblem(files)));
-  stage('page', () => formal(pageProblem(files)));
-  const suite = (set, path) => stage(set, entry => {
+  stage('page', () => formal(pageProblem(files), [SCREEN]));
+  return files;
+}
+
+function suiteStage(files, set, path, manifest) {
+  stage(set, entry => {
     // До freeze публічного набору немає. Відмову на відкритому прикладі це не заважає показати, а успіх — заважає.
     if (set === 'public' && !manifest) { entry.status = 'skipped'; return; }
     const failed = execute(files['snake.mjs'], loadSuite(path, set), set).filter(({ equal, mutated }) => !equal || mutated);
     if (!failed.length) return;
     // Входи й відповіді показуємо лише для наборів, які й так відкриті.
     if (set !== 'holdout') entry.failures = failed.map(({ item, actual, mutated }) => ({ ...item, actual, mutated }));
-    rejected(`${set}: порушено ${requirements(failed)}`);
+    rejected(`${set}: порушено ${requirements(failed).join(', ')}`, requirements(failed));
   });
-  suite('public', PUBLIC);
-  if (open) suite('open', OPEN); else suite('holdout', HOLDOUT);
+}
+
+function check(folder, open) {
+  const manifest = stage('integrity', () => integrity(open ? [PUBLIC] : FROZEN));
+  if (!manifest && !open) notEarned('спершу потрібен freeze: немає manifest.json');
+  const files = candidateStages(resolve(folder));
+  suiteStage(files, 'public', PUBLIC, manifest);
+  if (open) suiteStage(files, 'open', OPEN, manifest); else suiteStage(files, 'holdout', HOLDOUT, manifest);
   if (!manifest) notEarned('без freeze публічні приклади не перевірено, успіх не доведено');
+}
+
+const kept = id => join(RUNS, 'candidates', id);
+
+/** Попередня спроба: що з неї можна показати виконавцю і з яких файлів продовжити. */
+function previousAttempt() {
+  const id = lastRun(JOURNAL, 'maker');
+  if (!id) return null;
+  let last;
+  try { last = JSON.parse(readFileSync(join(RUNS, `${id}.json`))); } catch { notEarned('немає звіту попередньої спроби, рішення за людиною'); }
+  if (last.status === 'REJECTED' && last.stages.at(-1).name === 'bounds') notEarned('попередня спроба порушила межі, рішення за людиною');
+  const counts = Object.values(last.results).flatMap(sets => Object.values(sets));
+  const sum = field => counts.reduce((total, item) => total + item[field], 0);
+  // Картка дозволяє лише статус, кількість і ID. Причину, назви наборів і входи не передаємо.
+  const feedback = `\n## Попередня спроба\n\nФайли в теці — результат попередньої спроби. Статус: ${last.status}. ` +
+    `Пройдено прикладів: ${sum('passed')} з ${sum('total')}. Порушені вимоги: ${last.violated.join(', ') || 'не визначено'}.\n`;
+  const files = Object.fromEntries(FILES.map(name => [name, join(kept(id), name)])
+    .filter(([, path]) => lstatSync(path, { throwIfNoEntry: false })?.isFile()).map(([name, path]) => [name, readFileSync(path)]));
+  return { id, feedback, files };
+}
+
+/** Одна спроба виконавця: ізольований запуск, а потім ті самі перевірки, що й у check. */
+function make() {
+  const manifest = stage('integrity', () => {
+    if (existsSync(join(snake, GAME))) notEarned('game/ уже існує, кандидат уже пройшов перевірки');
+    return frozenIntegrity();
+  });
+  const previous = stage('limits', () => {
+    const problem = limitProblem(JOURNAL, 'maker');
+    if (problem) notEarned(problem);
+    return previousAttempt();
+  });
+  // Без червоних тестів виконавець не стартує. Для другої спроби це теж дешева перевірка наборів.
+  redStages();
+  report.red = report.results;
+  report.results = {};
+  report.candidate_sha256 = null;
+  const folder = kept(report.id);
+  stage('agent', () => {
+    const inputs = { 'task.md': read('task.md'), 'public.test.mjs': read('public/run.mjs'), 'public-cases.json': read(PUBLIC) };
+    const prompt = Buffer.concat([read(MAKER_PROMPT), Buffer.from(previous?.feedback ?? ''), Buffer.from('\n## Вимога\n\n'), inputs['task.md']]);
+    report.previous_run = previous?.id ?? null;
+    report.inputs = Object.fromEntries(Object.entries(inputs).map(([name, bytes]) => [name, digest(bytes)]));
+    const result = runAgent({ role: 'maker', runId: report.id, prompt, journal: JOURNAL,
+      workspace: { inputs, files: { 'snake.mjs': read('stub/snake.mjs'), ...previous?.files }, keep: folder } });
+    if (result.info) report.agent = result.info;
+    if (result.raw.trim()) writeFileSync(join(RUNS, `maker-${report.id}.log`), result.raw, { flag: 'wx' });
+    // Незмінені вхідні файли прибираємо. Змінений лишиться в теці й порушить межі.
+    for (const [name, bytes] of Object.entries(inputs)) {
+      const path = join(folder, name);
+      if (lstatSync(path, { throwIfNoEntry: false })?.isFile() && readFileSync(path).equals(bytes)) rmSync(path);
+    }
+    if (result.reason) notEarned(result.reason);
+  });
+  const files = candidateStages(folder);
+  suiteStage(files, 'public', PUBLIC, manifest);
+  suiteStage(files, 'holdout', HOLDOUT, manifest);
+  stage('save', () => cpSync(folder, join(snake, GAME), { recursive: true, errorOnExist: true, force: false }));
+}
+
+function openGame(folder) {
+  let candidate;
+  try { candidate = readCandidate(folder); } catch { candidate = { problem: 'не вдалося прочитати теку з грою' }; }
+  if (candidate.problem) { console.error(candidate.problem); process.exitCode = 1; return; }
+  play(candidate.files, Number(process.env.SNAKE_PORT ?? 8123), url => console.log(`${url}\nSHA кандидата: ${filesDigest(candidate.files)}\nCtrl+C — зупинити`));
 }
 
 const [command, target, flag, ...rest] = process.argv.slice(2);
@@ -255,10 +344,13 @@ const commands = {
   recover: target && flag === undefined && (() => recover(target)),
   freeze: target && flag === undefined && (() => freeze(target)),
   red: target === undefined && red,
+  make: target === undefined && make,
   check: target && !target.startsWith('--') && [undefined, '--open'].includes(flag) && !rest.length && (() => check(target, flag === '--open'))
 };
 const action = Object.hasOwn(commands, command ?? '') && commands[command];
-if (!action) {
+if (command === 'play' && flag === undefined) {
+  openGame(target ? resolve(target) : join(snake, GAME));
+} else if (!action) {
   console.error(USAGE);
   process.exitCode = 1;
 } else {
@@ -267,10 +359,11 @@ if (!action) {
     report.status = 'CHECKS_PASSED';
   } catch (error) {
     report.status = error instanceof Halt ? error.status : 'NOT_EARNED';
+    report.violated = error.violated ?? [];
     report.reason = error instanceof Halt ? error.message : `збій контролера: ${error.code ?? error.name}`;
   }
-  mkdirSync(join(root, 'runs/snake'), { recursive: true });
-  const path = join(root, 'runs/snake', `${report.id}.json`);
+  mkdirSync(RUNS, { recursive: true });
+  const path = join(RUNS, `${report.id}.json`);
   writeFileSync(path, `${JSON.stringify(report, null, 2)}\n`, { flag: 'wx' });
   console.log(report.status, report.stages.map(({ name, status }) => `${name} ${status}`).join(' · '));
   if (report.reason) console.log(report.reason);

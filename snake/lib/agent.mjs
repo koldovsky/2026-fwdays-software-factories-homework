@@ -1,13 +1,14 @@
 // Запуск агентів: окремий процес claude, ліміти й журнал. Відповідь моделі в журнал і звіт не потрапляє.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { RULES } from './cases.mjs';
 import { digest } from './candidate.mjs';
+import { loginProblem, sandboxArgs } from './sandbox.mjs';
 
 export const MODEL = 'claude-sonnet-5-6';
-const LIMITS = { author: 1 };
+const LIMITS = { author: 1, maker: 2 };
 const TOTAL_LIMIT = 6;
 const BUDGET_USD = 1;
 const MAX_TIMEOUT = 10 * 60 * 1000;
@@ -28,12 +29,18 @@ export const CASES_SCHEMA = strict({ cases: { type: 'array', items: strict({
   keys: { type: 'array', items: direction }, rand: { type: 'number', minimum: 0, exclusiveMaximum: 1 }, expected: state
 }) } });
 
+const journalEntries = journal => readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+
+/** ID останнього розпочатого запуску ролі або null. Викликати після limitProblem, який перевіряє журнал. */
+export const lastRun = (journal, role) => existsSync(journal)
+  ? journalEntries(journal).findLast(entry => entry.role === role && entry.status === 'started')?.run_id ?? null : null;
+
 /** Рахує розпочаті запуски за журналом. Непридатний журнал — теж проблема: рахунок з нього не доведено. */
 export function limitProblem(journal, role) {
   if (!existsSync(journal)) return null;
   let entries;
   try {
-    entries = readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line));
+    entries = journalEntries(journal);
   } catch {
     return 'журнал агентів непридатний, ліміт перевірити неможливо';
   }
@@ -57,7 +64,7 @@ function timeLimit() {
 }
 
 /** Розбирає вивід claude. Повертає { status, reason, cost, value }; тексту агента в reason немає. */
-function interpret(child) {
+function interpret(child, wantsCases = true) {
   let reply = null;
   try {
     reply = JSON.parse(child.stdout);
@@ -71,6 +78,8 @@ function interpret(child) {
       child.error ? child.error.code : child.status !== 0 && `код ${child.status ?? child.signal}`].filter(Boolean);
     return { status: 'error', reason: `помилка агента${details.length ? `: ${details.join(', ')}` : ''}`, cost };
   }
+  const denied = Array.isArray(reply?.permission_denials) ? reply.permission_denials.length : null;
+  if (!wantsCases) return reply?.type === 'result' ? { status: 'ok', reason: null, cost, denied } : { status: 'invalid', reason: 'непридатна відповідь агента: немає підсумку', cost };
   if (!Array.isArray(reply?.structured_output?.cases)) return { status: 'invalid', reason: 'непридатна відповідь агента: немає масиву cases', cost };
   return { status: 'ok', reason: null, cost, value: reply.structured_output };
 }
@@ -83,7 +92,7 @@ const append = (journal, entry) => appendFileSync(journal, `${JSON.stringify(ent
  */
 export function recoverAgent({ role, runId, from, prompt, journal, raw }) {
   let entries = [];
-  try { entries = readFileSync(journal, 'utf8').split('\n').filter(line => line.trim()).map(line => JSON.parse(line)); } catch { /* запису не знайдемо */ }
+  try { entries = journalEntries(journal); } catch { /* запису не знайдемо */ }
   const source = entries.find(entry => entry?.run_id === from && entry.role === role && entry.status === 'invalid');
   if (!source) return { status: 'missing', reason: `у журналі немає запуску ${role} зі статусом invalid і таким ID`, info: null };
   if (source.prompt_sha256 !== digest(prompt)) return { status: 'missing', reason: 'промпт змінився після того запуску', info: null };
@@ -95,29 +104,47 @@ export function recoverAgent({ role, runId, from, prompt, journal, raw }) {
   return { status, reason, value, info };
 }
 
+// Автор відповідає лише JSON. Виконавець редагує файли робочої теки й може запустити тільки публічні тести.
+const JSON_ONLY = schema => ['--tools', '', '--output-format', 'json', '--json-schema', JSON.stringify(schema)];
+const WORKSPACE = ['--tools', 'Read,Write,Edit,Bash', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash(node public.test.mjs)',
+  '--output-format', 'json', '--verbose'];
+
 /**
  * Один запуск агента. Старт пишемо в журнал до запуску процесу, тож обірваний запуск теж витрачає ліміт.
+ * Зі schema агент не має інструментів і відповідає JSON. З workspace { inputs, files, keep } він працює в ізольованій теці:
+ * inputs лише для читання, files можна змінювати, а вміст теки після запуску, навіть невдалого, лишається в keep.
  * Повертає { status, reason, value, raw, info }: raw — повний вивід для людини, info — метадані для звіту.
  */
-export function runAgent({ role, runId, prompt, schema, journal }) {
+export function runAgent({ role, runId, prompt, schema, workspace, journal }) {
+  const missing = reason => ({ status: 'missing', reason, raw: '', info: null });
   const bin = findClaude();
   const env = Object.fromEntries(LOGIN_ENV.filter(name => process.env[name]).map(name => [name, process.env[name]]));
   const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'snake-agent-')));
   try {
     const options = { cwd, env, encoding: 'utf8', killSignal: 'SIGKILL', windowsHide: true };
-    const probe = spawnSync(bin, ['--version'], { ...options, timeout: 30000 });
-    if (probe.error || probe.status !== 0) return { status: 'missing', reason: 'не вдалося запустити claude --version', raw: '', info: null };
+    let [program, prefix] = [bin, []];
+    if (workspace) {
+      const problem = loginProblem();
+      if (problem) return missing(problem);
+      for (const [name, bytes] of Object.entries({ ...workspace.files, ...workspace.inputs })) writeFileSync(join(cwd, name), bytes);
+      try { [program, prefix] = ['bwrap', sandboxArgs(bin, cwd, Object.keys(workspace.inputs))]; } catch { return missing('не знайдено програму claude'); }
+      // bwrap шукаємо у звичайному PATH; усередині ізоляції PATH інший.
+      env.PATH = process.env.PATH ?? '';
+    }
+    const probe = spawnSync(program, [...prefix, '--version'], { ...options, timeout: 30000 });
+    if (probe.error || probe.status !== 0) return missing(`не вдалося запустити claude --version${workspace ? ' в ізоляції bwrap' : ''}`);
     const info = { role, model: MODEL, claude_version: probe.stdout.trim(), prompt_sha256: digest(prompt) };
     const log = fields => append(journal, { run_id: runId, at: new Date().toISOString(), ...info, ...fields });
     mkdirSync(dirname(journal), { recursive: true });
     log({ status: 'started' });
     const start = performance.now();
-    const child = spawnSync(bin, ['-p', '--model', MODEL, '--tools', '', '--safe-mode', '--strict-mcp-config', '--no-session-persistence',
-      '--output-format', 'json', '--json-schema', JSON.stringify(schema), '--max-budget-usd', String(BUDGET_USD)],
+    const child = spawnSync(program, [...prefix, '-p', '--model', MODEL, '--safe-mode', '--strict-mcp-config', '--no-session-persistence',
+      ...(workspace ? WORKSPACE : JSON_ONLY(schema)), '--max-budget-usd', String(BUDGET_USD)],
     { ...options, input: prompt, timeout: timeLimit(), maxBuffer: 16 * 1024 * 1024 });
-    const { status, reason, cost, value } = interpret(child);
-    const outcome = { status, ms: Math.round(performance.now() - start), cost_usd: cost };
+    const { status, reason, cost, denied, value } = interpret(child, !workspace);
+    const outcome = { status, ms: Math.round(performance.now() - start), cost_usd: cost, ...(workspace && { denied_actions: denied ?? null }) };
     log(outcome);
+    if (workspace) cpSync(cwd, workspace.keep, { recursive: true, verbatimSymlinks: true });
     return { status, reason, value, raw: `${child.stdout ?? ''}\n${child.stderr ?? ''}`, info: { ...info, ...outcome } };
   } finally {
     rmSync(cwd, { recursive: true, force: true });

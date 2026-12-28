@@ -68,6 +68,8 @@ function world(t) {
   put('snake/control/private/control-case.json', json(control));
   put('cases.json', json(cases));
   put('snake/prompts/author.md', 'роль автора\n');
+  put('snake/prompts/maker.md', 'роль виконавця\n');
+  put('snake/public/run.mjs', readFileSync(join(here, 'public/run.mjs')));
   const candidate = (code = tableModule(everything), html = page) => {
     put('candidate/snake.mjs', code);
     put('candidate/index.html', html);
@@ -99,7 +101,7 @@ function expectStatus(result, status, reason) {
 // Хеш або UUID може випадково містити цифри з маркерів прихованих прикладів.
 const visibleText = text => text.replace(/[0-9a-f]{64}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '#');
 const nothingFrozen = place => {
-  for (const path of ['snake/public', 'snake/control/private/holdout.json', 'snake/control/manifest.json']) assert.equal(place.has(path), false, path);
+  for (const path of ['snake/public/cases.json', 'snake/control/private/holdout.json', 'snake/control/manifest.json']) assert.equal(place.has(path), false, path);
 };
 const lastStage = result => result.report.stages.at(-1).name;
 
@@ -677,4 +679,157 @@ test('recover відмовляє без непридатного запуску 
   }
   const place = unparsed(t);
   expectStatus(place.run('recover', '../../x'), 'NOT_EARNED', /журнал/);
+});
+
+// Виконавець. Ізоляція справжня (bwrap), а замість claude — підставна програма, що пише файли й повертає побачене.
+const hasBwrap = spawnSync('bwrap', ['--ro-bind', '/', '/', 'true']).status === 0;
+const isolated = { skip: hasBwrap ? false : 'немає bwrap' };
+const GOOD = { 'snake.mjs': tableModule(everything), 'index.html': page };
+const partly = (...ids) => ({ ...GOOD, 'snake.mjs': tableModule(wrong(...ids)) });
+
+function workshop(t, files = GOOD, tail = '') {
+  const place = world(t).frozen();
+  const act = (wanted, after = '') => {
+    place.put('claude', `#!/opt/agent/node
+const fs = require('node:fs');
+if (process.argv.includes('--version')) { console.log('9.9.9 (Fake)'); process.exit(0); }
+const can = action => { try { action(); return true; } catch { return false; } };
+const seen = { args: process.argv.slice(2), stdin: fs.readFileSync(0, 'utf8'), cwd: process.cwd(),
+  files: Object.fromEntries(fs.readdirSync('.').map(name => [name, fs.readFileSync(name, 'utf8')])),
+  home: fs.readdirSync('/home'), repo: fs.existsSync(${JSON.stringify(place.root)}), env: Object.keys(process.env),
+  writable: ['task.md', 'public.test.mjs', 'public-cases.json'].filter(name => can(() => fs.writeFileSync(name, 'x')) || can(() => fs.rmSync(name))) };
+for (const [name, text] of Object.entries(${JSON.stringify(wanted)})) fs.writeFileSync(name, text);
+${after}
+fs.writeSync(1, JSON.stringify([{ type: 'system' }, { type: 'result', subtype: 'success', is_error: false, total_cost_usd: 0.5, permission_denials: [{}], seen }]));`);
+    chmodSync(join(place.root, 'claude'), 0o755);
+  };
+  act(files, tail);
+  Object.assign(place.env, { SNAKE_CLAUDE_BIN: join(place.root, 'claude'), CLAUDE_CODE_OAUTH_TOKEN: 'test' });
+  const journal = () => place.has(JOURNAL) ? place.read(JOURNAL).trim().split('\n').map(line => JSON.parse(line)) : [];
+  const seen = result => JSON.parse(place.read(`runs/snake/maker-${result.report.id}.log`).split('\n')[0]).at(-1).seen;
+  return { ...place, act, journal, seen, starts: () => journal().filter(entry => entry.status === 'started').length };
+}
+
+test('make: ізольований виконавець, усі перевірки, гра в game/', isolated, t => {
+  const place = workshop(t);
+  const result = place.run('make');
+  expectStatus(result, 'CHECKS_PASSED');
+  assert.deepEqual(result.report.stages.map(item => `${item.name} ${item.status}`), ['integrity', 'limits', 'red-public', 'red-holdout', 'agent',
+    'bounds', 'ids', 'purity', 'page', 'public', 'holdout', 'save'].map(name => `${name} passed`));
+  assert.deepEqual(readdirSync(join(place.root, 'snake/game')).sort(), ['index.html', 'snake.mjs']);
+  for (const [name, text] of Object.entries(GOOD)) assert.equal(place.read(`snake/game/${name}`), text);
+  // Той самий SHA дає і звичайний check збереженої гри.
+  assert.equal(place.run('check', 'snake/game').report.candidate_sha256, result.report.candidate_sha256);
+  const seen = place.seen(result);
+  assert.deepEqual(Object.keys(seen.files).sort(), ['public-cases.json', 'public.test.mjs', 'snake.mjs', 'task.md']);
+  assert.equal(seen.files['public-cases.json'], place.read('snake/public/cases.json'));
+  assert.equal(seen.files['snake.mjs'], place.read('snake/stub/snake.mjs'));
+  assert.deepEqual([seen.cwd, seen.home, seen.repo, seen.writable], ['/work', ['agent'], false, []]);
+  assert.equal(seen.stdin, 'роль виконавця\n\n## Вимога\n\nвимога\n');
+  assert.doesNotMatch(JSON.stringify(seen), /secret|картка/);
+  const value = flag => seen.args[seen.args.indexOf(flag) + 1];
+  assert.equal(value('--tools'), 'Read,Write,Edit,Bash');
+  assert.equal(value('--allowedTools'), 'Bash(node public.test.mjs)');
+  assert.equal(value('--permission-mode'), 'acceptEdits');
+  assert.equal(value('--max-budget-usd'), '1');
+  for (const flag of ['--safe-mode', '--strict-mcp-config', '--no-session-persistence']) assert.ok(seen.args.includes(flag), flag);
+  assert.deepEqual(place.journal().map(({ role, status }) => `${role} ${status}`), ['maker started', 'maker ok']);
+  assert.equal(place.journal()[1].denied_actions, 1);
+  // Готову гру повторний запуск не чіпає.
+  expectStatus(place.run('make'), 'NOT_EARNED', /game/);
+  assert.equal(place.starts(), 1);
+});
+
+test('make: друга спроба отримує лише статус, кількість і ID, третьої немає', isolated, t => {
+  const place = workshop(t, partly('r2-multi-secret'));
+  const first = place.run('make');
+  expectStatus(first, 'REJECTED', /^holdout: порушено SNAKE-01\/R2$/);
+  assert.equal(place.has('snake/game'), false);
+  const second = place.run('make');
+  expectStatus(second, 'REJECTED');
+  assert.equal(second.report.previous_run, first.report.id);
+  const { stdin, files } = place.seen(second);
+  const total = cases.length + 1;
+  assert.ok(stdin.includes(`Статус: REJECTED. Пройдено прикладів: ${total - 1} з ${total}. Порушені вимоги: SNAKE-01/R2.`), stdin);
+  assert.doesNotMatch(stdin, /secret|holdout|прихован|79\d\d/);
+  assert.equal(files['snake.mjs'], partly('r2-multi-secret')['snake.mjs']);
+  expectStatus(place.run('make'), 'NOT_EARNED', /ліміт.*2 з 2/);
+  assert.equal(place.starts(), 2);
+});
+
+test('make: порушення меж іде до людини без другої спроби', isolated, t => {
+  for (const tail of ["fs.writeFileSync('notes.txt', '');", "fs.rmSync('index.html'); fs.symlinkSync('/etc/passwd', 'index.html');"]) {
+    const place = workshop(t, GOOD, tail);
+    const result = place.run('make');
+    expectStatus(result, 'REJECTED');
+    assert.equal(lastStage(result), 'bounds');
+    expectStatus(place.run('make'), 'NOT_EARNED', /межі/);
+    assert.equal(place.starts(), 1);
+  }
+});
+
+test('make: збій, тайм-аут і STOP не дають успіху, але файли лишаються', isolated, t => {
+  for (const [tail, reason, env] of [['process.exit(3);', /код 3/, {}], ['for (;;);', /тайм-аут/, { SNAKE_AGENT_TIMEOUT_MS: '700' }]]) {
+    const place = workshop(t, GOOD, tail);
+    Object.assign(place.env, env);
+    const result = place.run('make');
+    expectStatus(result, 'NOT_EARNED', reason);
+    assert.equal(place.read(`runs/snake/candidates/${result.report.id}/snake.mjs`), GOOD['snake.mjs']);
+    assert.equal(place.has('snake/game'), false);
+    assert.equal(place.starts(), 1);
+  }
+});
+
+test('make не стартує без freeze, за STOP, підміненого набору або зелених тестів на заготовці', isolated, t => {
+  for (const [prepare, reason] of [
+    [place => place.remove('snake/control/manifest.json'), /freeze/],
+    [place => place.put('STOP', ''), /STOP/],
+    [place => place.put('snake/public/cases.json', '[]'), /manifest/],
+    [place => place.put('snake/stub/snake.mjs', tableModule(everything)), /заготовка/],
+    [place => { Object.assign(place.env, { CLAUDE_CODE_OAUTH_TOKEN: '', ANTHROPIC_API_KEY: '', CLAUDE_CONFIG_DIR: place.root }); }, /вход/],
+    [place => { Object.assign(place.env, { CLAUDE_CODE_OAUTH_TOKEN: '', ANTHROPIC_API_KEY: '', CLAUDE_CONFIG_DIR: place.root });
+      place.put('.credentials.json', json({ claudeAiOauth: { expiresAt: Date.now() + 60000 } })); }, /спливе/]
+  ]) {
+    const place = workshop(t);
+    prepare(place);
+    expectStatus(place.run('make'), 'NOT_EARNED', reason);
+    assert.equal(place.starts(), 0);
+  }
+});
+
+test('справжній промпт виконавця не розкриває прихованої перевірки', () => {
+  const prompt = readFileSync(join(here, 'prompts/maker.md'), 'utf8');
+  assert.doesNotMatch(prompt, /дефект|еталон|прихован|control|holdout|reference|рев'ю|кілька натискань/i);
+});
+
+test('публічні тести: справний код 0, помилка, зміна входу, збій і читання чужих файлів — 1', t => {
+  const place = world(t);
+  place.put('work/public.test.mjs', readFileSync(join(here, 'public/run.mjs')));
+  place.put('work/public-cases.json', json(cases));
+  const run = code => { place.put('work/snake.mjs', code); return spawnSync(process.execPath, ['public.test.mjs'], { cwd: join(place.root, 'work'), encoding: 'utf8' }); };
+  const good = run(tableModule(everything));
+  assert.equal(good.status, 0, good.stderr);
+  assert.match(good.stdout, new RegExp(`Пройдено ${cases.length} з ${cases.length}`));
+  const bad = run(tableModule(wrong('r1-open')));
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /FAIL SNAKE-01\/R1 r1-open/);
+  assert.match(run('export const step = (state, keys) => { keys.push("up"); return state; };').stdout, /змінено вхідні/);
+  for (const code of ['syntax error', 'for (;;);', "import { readFileSync } from 'node:fs'; readFileSync('public-cases.json'); export const step = s => s;"]) assert.equal(run(code).status, 1);
+});
+
+test('play віддає лише два файли із суворим CSP', async t => {
+  const place = world(t);
+  place.put('candidate/index.html', page);
+  const child = spawn(process.execPath, [join(place.root, 'snake/factory.mjs'), 'play', 'candidate'], { cwd: place.root, env: { ...process.env, SNAKE_PORT: '0' } });
+  t.after(() => child.kill());
+  const text = await new Promise(done => child.stdout.once('data', data => done(String(data))));
+  const url = text.split('\n')[0];
+  const reply = await fetch(url);
+  assert.equal(await reply.text(), page);
+  assert.match(reply.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.doesNotMatch(reply.headers.get('content-security-policy'), /connect-src|https?:|\*/);
+  assert.match((await fetch(`${url}snake.mjs`)).headers.get('content-type'), /javascript/);
+  for (const path of ['task.md', 'control/private/holdout.json', '..%2fcases.json', '__proto__']) assert.equal((await fetch(url + path)).status, 404);
+  place.put('candidate/extra.txt', '');
+  assert.equal(spawnSync(process.execPath, [join(place.root, 'snake/factory.mjs'), 'play', 'candidate'], { cwd: place.root }).status, 1);
 });
