@@ -59,10 +59,16 @@ function run(source, maker, usd) {
   const bytes = readFileSync(source);
   const candidate = resolve(series, `${id}.mjs`);
   writeFileSync(candidate, bytes, { flag: 'wx' });
+  const result = evaluate(candidate, { stopped, approval, source: bytes.toString('utf8') });
   const report = {
-    id, started: new Date().toISOString(), maker, task: 'COUPON-01',
-    contract: hashes.task, oracle: hashes.holdout, sha256: digest(bytes), usd,
-    ...evaluate(candidate, { stopped, approval, source: bytes.toString('utf8') }),
+    id, started: new Date().toISOString(), maker, sha256: digest(bytes), usd,
+    verdict: result.verdict, gates: result.gates, release: result.release,
+    review: result.review && {
+      reproduced: result.review.reproduced,
+      confirmed: result.review.confirmed,
+      expected: result.review.counterexample?.expected?.payable ?? null,
+      observed: result.review.counterexample?.observed?.payable ?? null,
+    },
   };
   writeFileSync(`${series}/${id}.json`, JSON.stringify(report, null, 2), { flag: 'wx' });
   console.log(report.verdict, report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total}`).join(' · '), report.release);
@@ -77,14 +83,36 @@ if (mode === 'demo') {
   process.exitCode = 1;
 }
 
-const reports = readdirSync(series).filter(name => name.endsWith('.json')).map(name => JSON.parse(readFileSync(`${series}/${name}`))).sort((left, right) => left.started.localeCompare(right.started));
+const reports = readdirSync(series).filter(name => name.endsWith('.json')).map(name => JSON.parse(readFileSync(`${series}/${name}`))).sort((left, right) => right.started.localeCompare(left.started));
 const accepted = new Set(reports.filter(report => report.verdict === 'ACCEPTED').map(report => report.sha256)).size;
 const total = reports.every(report => report.usd !== null) ? reports.reduce((sum, report) => sum + report.usd, 0) : null;
 const money = amount => amount === null ? 'н/д' : '$' + amount.toFixed(4);
-const rows = reports.map(report => `<tr><td>${report.started.slice(0, 19)} UTC<br>${report.maker}</td><td><a href="${report.id}.json">${report.sha256.slice(0, 12)}</a></td><td>${report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total} · ${gate.ms} ms`).join('<br>') || '—'}</td><td class="${report.verdict}">${report.verdict}</td><td>${money(report.usd)}</td></tr>`).join('');
-writeFileSync(`${series}/index.html`, `<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>COUPON-01 · Factory</title>
-<style>body{background:#0a111a;color:#eef5ff;font:17px/1.5 system-ui;margin:5% auto;width:min(1080px,92%)}h1{font-size:clamp(26px,4vw,48px);letter-spacing:-.04em}a,.ACCEPTED{color:#50e5ab}.REJECTED{color:#ff8292}small,.NOT_EARNED{color:#ffca73}div{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:15px 10px;border-bottom:1px solid #304050;white-space:nowrap}th{color:#94b3ce}p{color:#aec5d7}</style>
+const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const reportsJson = JSON.stringify(Object.fromEntries(reports.map(report => [report.id, report]))).replace(/</g, '\\u003c');
+const rows = reports.map(report => `<tr><td>${escapeHtml(report.started.slice(0, 19))} UTC<br>${escapeHtml(report.maker)}</td><td><button type="button" class="sha" data-id="${escapeHtml(report.id)}">${escapeHtml(report.sha256.slice(0, 12))}</button></td><td>${report.gates.map(gate => `${escapeHtml(gate.name)} ${gate.passed ?? '?'}/${gate.total} · ${gate.ms} ms`).join('<br>') || '—'}</td><td class="${escapeHtml(report.verdict)}">${escapeHtml(report.verdict)}</td><td>${money(report.usd)}</td></tr>`).join('');
+writeFileSync(`${series}/index.html`, `<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>COUPON-01 · Factory</title>
+<style>body{background:#0a111a;color:#eef5ff;font:17px/1.5 system-ui;margin:5% auto;width:min(1080px,92%)}h1{font-size:clamp(26px,4vw,48px);letter-spacing:-.04em}button.sha,.ACCEPTED{color:#50e5ab}button.sha{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}.REJECTED{color:#ff8292}small,.NOT_EARNED{color:#ffca73}div.table{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:15px 10px;border-bottom:1px solid #304050;white-space:nowrap}th{color:#94b3ce}p{color:#aec5d7}#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px}#modal[hidden]{display:none}#dialog{background:#122033;border:1px solid #304050;width:min(860px,100%);max-height:86vh;display:flex;flex-direction:column}#dialog header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #304050}#dialog pre{margin:0;padding:16px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:#d7e6f5}#close{background:#1c3148;color:#eef5ff;border:1px solid #304050;padding:8px 12px;cursor:pointer}</style>
 <small>FWDAYS / COUPON-01 / ${mode === 'demo' ? 'СЦЕНАРНИЙ ЗАПУСК' : 'ЗОВНІШНІЙ ВИКОНАВЕЦЬ'}</small><h1>${accepted} унікальних прийнятих версій · ${reports.length} запусків</h1>
 <p>Витрати на модель: ${money(total)} · На прийняту версію: ${money(accepted && total !== null ? total / accepted : null)} · Реліз очікує рішення людини</p>
-<div><table><tr><th>Запуск</th><th>SHA → звіт</th><th>Перевірки</th><th>Вердикт</th><th>Модель</th></tr>${rows}</table></div><p>Сума включає невдалі спроби. Повтор того самого коду не збільшує кількість прийнятих версій. Час стосується лише перевірок. Holdout на панель не потрапляє.</p></html>`);
+<div class="table"><table><tr><th>Запуск</th><th>SHA → звіт</th><th>Перевірки</th><th>Вердикт</th><th>Модель</th></tr>${rows}</table></div><p>Натисніть SHA, щоб відкрити JSON-звіт. Сума включає невдалі спроби. Повтор того самого коду не збільшує кількість прийнятих версій. Час стосується лише перевірок. Holdout на панель не потрапляє.</p>
+<div id="modal" hidden><div id="dialog"><header><strong id="title">Звіт</strong><button type="button" id="close">Закрити</button></header><pre id="report"></pre></div></div>
+<script type="application/json" id="reports">${reportsJson}</script>
+<script>
+const reports = JSON.parse(document.getElementById('reports').textContent);
+const modal = document.getElementById('modal');
+const reportBox = document.getElementById('report');
+const title = document.getElementById('title');
+function openReport(id) {
+  const report = reports[id];
+  if (!report) return;
+  title.textContent = report.sha256.slice(0, 12) + ' · ' + report.verdict;
+  reportBox.textContent = JSON.stringify(report, null, 2);
+  modal.hidden = false;
+}
+function closeReport() { modal.hidden = true; }
+document.querySelectorAll('button.sha').forEach(button => button.addEventListener('click', () => openReport(button.dataset.id)));
+document.getElementById('close').addEventListener('click', closeReport);
+modal.addEventListener('click', event => { if (event.target === modal) closeReport(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeReport(); });
+</script></html>`);
 console.log(resolve(series, 'index.html'));

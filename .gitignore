@@ -2,3 +2,5 @@ runs/
 STOP
 coupon-factory/runs/
 coupon-factory/STOP
+coupon-factory/release.json
+.DS_Store
