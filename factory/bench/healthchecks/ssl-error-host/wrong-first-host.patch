@@ -1,0 +1,14 @@
+diff --git a/src/HealthChecks.Network/SslHealthCheck.cs b/src/HealthChecks.Network/SslHealthCheck.cs
+index 3cd80e3..01957d9 100644
+--- a/src/HealthChecks.Network/SslHealthCheck.cs
++++ b/src/HealthChecks.Network/SslHealthCheck.cs
+@@ -67,7 +67,8 @@ public class SslHealthCheck : IHealthCheck
+         }
+         catch (Exception ex)
+         {
+-            return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
++            var first = _options.ConfiguredHosts[0];
++            return new HealthCheckResult(context.Registration.FailureStatus, $"Ssl health check failed for {first.host}:{first.port}: {ex.Message}", ex);
+         }
+     }
+ 

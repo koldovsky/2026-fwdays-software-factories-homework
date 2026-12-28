@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Factory</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Default agent and pipeline configs ship with the orchestrator. -->
+    <None Include="defaults\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The risk rating parses C# to tell a change of text (comments, string contents) from a change of code. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Factory.Tests" />
+  </ItemGroup>
+
+</Project>

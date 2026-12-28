@@ -1,0 +1,7 @@
+{
+  "title": "New OpenTelemetry publisher package",
+  "why": "Large: a new project, tests, workflows and central packages, within an accepted ADR (setup.patch adds it).",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Publisher.OpenTelemetry/HealthChecks.Publisher.OpenTelemetry.csproj",
+  "frameworks": ["net8.0"]
+}

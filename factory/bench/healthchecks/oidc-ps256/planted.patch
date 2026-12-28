@@ -1,0 +1,13 @@
+diff --git a/test/HealthChecks.OpenIdConnectServer.Tests/Functional/DiscoveryEndpointResponseTests.cs b/test/HealthChecks.OpenIdConnectServer.Tests/Functional/DiscoveryEndpointResponseTests.cs
+index 17f806d..34ced51 100644
+--- a/test/HealthChecks.OpenIdConnectServer.Tests/Functional/DiscoveryEndpointResponseTests.cs
++++ b/test/HealthChecks.OpenIdConnectServer.Tests/Functional/DiscoveryEndpointResponseTests.cs
+@@ -127,7 +127,7 @@ public class discovery_endpoint_response_should
+ 
+         validate
+             .ShouldThrow<ArgumentException>()
+-            .Message.ShouldBe("Invalid discovery response - 'id_token_signing_alg_values_supported' must contain the following values: RS256!");
++            .Message.ShouldBe("Invalid discovery response - 'id_token_signing_alg_values_supported' must be one of the following values: RS256,PS256!");
+     }
+ 
+     [Fact]

@@ -1,0 +1,7 @@
+{
+  "title": "RavenDB check keeps the caller's certificate alive",
+  "why": "Ownership and disposal: the order of the calls matters.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+  "frameworks": ["net8.0"]
+}

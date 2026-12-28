@@ -1,0 +1,32 @@
+{
+  // The spec writer turns the request into a spec, and the run waits at the spec gate until a human approves it
+  // (factory approve). With "submit --spec <file>" the human's own spec skips the spec writer.
+  // The test writer writes the spec's tests, and only those; the red check ("red") requires them to fail on the code
+  // as it is. The holdout writer ("holdout") then writes a second set from the spec, in new files on a branch of its
+  // own; no later agent sees them. The checks run them on each work commit, and a failure tells the fixer only the
+  // criterion and the message. Then the implementer makes them pass, and the orchestrator runs the deterministic checks, which also
+  // hold the change to the test writer's tests. When the checks fail, the fixer gets the findings as a new attempt
+  // of the implement step, and the checks run again, at most "attempts" times.
+  // After the checks pass, the reviewer reads the change in a fresh context, read-only ("review" names the checks
+  // step). Blocking findings go to the fixer, then the checks and the review run again, at most "attempts" rounds;
+  // after that the run waits for the human at the review gate.
+  // The risk (risk/rules.json): after the spec gate the static rules rate the spec, and the planner plans the change
+  // and can raise the level, never lower it. A high-risk plan waits for the human. After every passing checks run
+  // the rules rate the change itself. On a high-risk run a second reviewer ("secondOpinion") reads the change after
+  // the first one approves. At the end, a medium- or high-risk change waits until the human approves its exact commit
+  // (the "change" gate); a low-risk change goes on.
+  // "maxWaiting" is the limit of the review queue: with this many runs waiting for the human, submit starts no new one.
+  "name": "default",
+  "version": 10,
+  "maxWaiting": 3,
+  "steps": [
+    { "name": "spec", "agent": "spec-writer", "gate": "spec" },
+    { "name": "plan", "agent": "planner", "plan": true },
+    { "name": "tests", "agent": "test-writer", "red": "dotnet" },
+    { "name": "holdout", "agent": "holdout-writer", "red": "dotnet", "holdout": true },
+    { "name": "implement", "agent": "implementer" },
+    { "name": "checks", "checks": "dotnet", "fix": { "agent": "fixer", "attempts": 2 } },
+    { "name": "review", "agent": "reviewer", "review": "checks", "fix": { "agent": "fixer", "attempts": 2 }, "secondOpinion": "claude-sonnet-5-6" },
+    { "name": "approve", "gate": "change" }
+  ]
+}

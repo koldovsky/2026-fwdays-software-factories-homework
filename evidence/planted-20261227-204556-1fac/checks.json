@@ -1,0 +1,479 @@
+{
+  "schema": 1,
+  "stack": "dotnet",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "headCommit": "63256ac5a24046eb7b9b6298615ac4121b8c2bf3",
+  "state": "passed",
+  "outcome": "all checks passed (2 of 3 affected projects checked to the end)",
+  "changedFiles": [
+    "src/HealthChecks.RavenDB/RavenDBHealthCheck.cs"
+  ],
+  "affectedProjects": [
+    "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+    "test/FunctionalTests/FunctionalTests.csproj",
+    "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj"
+  ],
+  "baselineUsed": true,
+  "warnings": [],
+  "audit": {
+    "state": "measured",
+    "found": [
+      {
+        "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2024.1.0",
+        "advisory": "https://github.com/advisories/GHSA-q939-rpr3-3284",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-q939-rpr3-3284"
+      },
+      {
+        "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2024.1.0",
+        "advisory": "https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-mggc-4xg6-vcxf"
+      }
+    ],
+    "new": [],
+    "fixed": [],
+    "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new"
+  },
+  "coverage": {
+    "state": "measured",
+    "lines": 1,
+    "covered": 0,
+    "percent": 0,
+    "files": [
+      {
+        "path": "src/HealthChecks.RavenDB/RavenDBHealthCheck.cs",
+        "lines": 1,
+        "covered": 0,
+        "uncovered": [
+          "55"
+        ]
+      }
+    ],
+    "noData": [],
+    "evidence": [
+      "checks/09-test/test_HealthChecks.RavenDb.Tests_HealthChecks.RavenDb.Tests.1.cobertura.xml"
+    ],
+    "unmeasured": [],
+    "summary": "changed-line coverage 0 of 1 (0%)"
+  },
+  "proof": {
+    "state": "not_proved",
+    "tests": [],
+    "needTheChange": [],
+    "compared": 9,
+    "summary": "not proved: all 9 tests that pass with the change also pass without it"
+  },
+  "criteria": [
+    {
+      "id": "AC-1",
+      "text": "`RavenDBHealthCheck.CheckHealthAsync` is called with `RavenDBOptions { Urls = [], Certificate = <a self-signed X509Certi…",
+      "state": "untested",
+      "tests": []
+    },
+    {
+      "id": "AC-2",
+      "text": "After the call in AC-1, the test reads the certificate",
+      "state": "untested",
+      "tests": []
+    },
+    {
+      "id": "AC-3",
+      "text": "After the call in AC-1, the test checks the certificate handle and the private key",
+      "state": "untested",
+      "tests": []
+    },
+    {
+      "id": "AC-4",
+      "text": "`RavenDBHealthCheck.CheckHealthAsync` is called with `RavenDBOptions { Urls = [\"http://localhost:9999\"], Database = \"Dem…",
+      "state": "untested",
+      "tests": []
+    },
+    {
+      "id": "AC-5",
+      "text": "Existing behavior and public API stay the same",
+      "state": "tested",
+      "tests": [
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_health_check_when_properly_configured_single_connection [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_named_health_check_when_properly_configured [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_named_health_check_when_properly_configured_single_connection [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_health_check_when_properly_configured [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "ApiApprovalTests.public_api_should_not_change_unintentionally [net8.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_named_health_check_when_properly_configured [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_named_health_check_when_properly_configured_single_connection [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_health_check_when_properly_configured [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "test": "HealthChecks.RavenDb.Tests.DependencyInjection.ravendb_registration_should.add_health_check_when_properly_configured_single_connection [net9.0]",
+          "outcome": "Passed",
+          "proves": false,
+          "link": "named",
+          "noBuild": false
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "conformance",
+      "state": "passed",
+      "summary": "66 test projects follow the test policy",
+      "durationMs": 144,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "guard",
+      "state": "passed",
+      "summary": "no change weakens the checks (1 files read)",
+      "durationMs": 69,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "restore",
+      "state": "passed",
+      "summary": "2 passed, 1 broken at base",
+      "durationMs": 18380,
+      "projects": [
+        {
+          "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/src_HealthChecks.RavenDB_HealthChecks.RavenDB.log"
+        },
+        {
+          "project": "test/FunctionalTests/FunctionalTests.csproj",
+          "state": "broken_at_base",
+          "exitCode": 1,
+          "detail": "fails on the base commit too; not checked further",
+          "log": "checks/03-restore/test_FunctionalTests_FunctionalTests.log",
+          "baseLog": "checks/03-restore/test_FunctionalTests_FunctionalTests.base.log"
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/test_HealthChecks.RavenDb.Tests_HealthChecks.RavenDb.Tests.log"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "NU1504",
+          "message": "Warning As Error: Duplicate 'PackageReference' items found. Remove the duplicate items or use the Update functionality to ensure a consistent restore behavior. The duplicate 'PackageReference' items are: Microsoft.AspNetCore.TestHost , Microsoft.AspNetCore.TestHost ; Microsoft.Extensions.Configuration.Json , Microsoft.Extensions.Configuration.Json ; NSubstitute , NSubstitute ; Microsoft.NET.Test.Sdk , Microsoft.NET.Test.Sdk ; xunit , xunit ; xunit.runner.visualstudio , xunit.runner.visualstudio .",
+          "file": "test/FunctionalTests/FunctionalTests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "state": "passed",
+      "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new",
+      "durationMs": 36548,
+      "projects": [],
+      "findings": [
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2024.1.0 (transitive): High vulnerability GHSA-q939-rpr3-3284, https://github.com/advisories/GHSA-q939-rpr3-3284",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2024.1.0 (transitive): High vulnerability GHSA-mggc-4xg6-vcxf, https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "format",
+      "state": "passed",
+      "summary": "0 problems on changed lines in 1 files",
+      "durationMs": 4866,
+      "projects": [
+        {
+          "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/src_HealthChecks.RavenDB_HealthChecks.RavenDB.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "secrets",
+      "state": "passed",
+      "summary": "0 possible secrets in f4cf4b1..63256ac",
+      "durationMs": 771,
+      "projects": [],
+      "findings": [],
+      "log": "checks/06-secrets/gitleaks.log"
+    },
+    {
+      "name": "build",
+      "state": "passed",
+      "summary": "2 passed",
+      "durationMs": 8207,
+      "projects": [
+        {
+          "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/src_HealthChecks.RavenDB_HealthChecks.RavenDB.log"
+        },
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/test_HealthChecks.RavenDb.Tests_HealthChecks.RavenDb.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "analyzers",
+      "state": "passed",
+      "summary": "0 failing findings and 0 reported on changed lines in 1 project (NetAnalyzers and Sonar), 10 on other lines (ignored)",
+      "durationMs": 3591,
+      "projects": [
+        {
+          "project": "src/HealthChecks.RavenDB/HealthChecks.RavenDB.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/08-analyzers/src_HealthChecks.RavenDB_HealthChecks.RavenDB.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "test",
+      "state": "passed",
+      "summary": "9 passed, 18 failed before the change too, 0 new failures in 1 test projects; changed-line coverage 0 of 1 (0%)",
+      "durationMs": 16539,
+      "projects": [
+        {
+          "project": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "state": "passed",
+          "exitCode": 1,
+          "detail": "9 passed, 18 failed before the change too, 0 new failures",
+          "log": "checks/09-test/test_HealthChecks.RavenDb.Tests_HealthChecks.RavenDb.Tests.log",
+          "baseLog": "checks/09-test/test_HealthChecks.RavenDb.Tests_HealthChecks.RavenDb.Tests.base.log",
+          "results": "trx-logger"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_unhealthy_if_ravendb_is_available_but_database_doesnot_exist [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_healthy_if_ravendb_is_available_and_contains_specific_database [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_healthy_if_ravendb_is_available [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_available_but_timeout_is_too_low [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_healthy_if_ravendb_is_available [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_not_available [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_available_but_database_doesnot_exist [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_healthy_if_ravendb_is_available_and_contains_specific_database [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_unhealthy_if_ravendb_is_not_available [net8.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_unhealthy_if_ravendb_is_available_but_database_doesnot_exist [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_available_but_timeout_is_too_low [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_unhealthy_if_ravendb_is_not_available [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_healthy_if_ravendb_is_available_and_contains_specific_database [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_healthy_if_ravendb_is_available [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_available_but_database_doesnot_exist [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_healthy_if_ravendb_is_available_and_contains_specific_database [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should.be_unhealthy_if_ravendb_is_not_available [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "test",
+          "message": "HealthChecks.RavenDb.Tests.Functional.ravendb_healthcheck_should_single_connection_string.be_healthy_if_ravendb_is_available [net9.0]: System.ArgumentException : Docker is either not running or misconfigured. Please ensure that Docker is running and that the endpoint is properly configured. You can customize your configuration using either the environment variables or the ~/.testcontainers.properties file. For more information, vis…",
+          "file": "test/HealthChecks.RavenDb.Tests/HealthChecks.RavenDb.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "proof",
+      "state": "passed",
+      "summary": "not proved: all 9 tests that pass with the change also pass without it",
+      "durationMs": 16050,
+      "projects": [],
+      "findings": []
+    }
+  ]
+}

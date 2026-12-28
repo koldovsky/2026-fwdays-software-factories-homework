@@ -1,0 +1,14 @@
+diff --git a/src/HealthChecks.RavenDB/RavenDBHealthCheck.cs b/src/HealthChecks.RavenDB/RavenDBHealthCheck.cs
+index 2116b5c..f2376f4 100644
+--- a/src/HealthChecks.RavenDB/RavenDBHealthCheck.cs
++++ b/src/HealthChecks.RavenDB/RavenDBHealthCheck.cs
+@@ -49,6 +49,9 @@ public class RavenDBHealthCheck : IHealthCheck
+                     Certificate = o.Certificate
+                 };
+ 
++                // The certificate belongs to the caller. Disposing the store must not dispose it.
++                store.Conventions.DisposeCertificate = false;
++
+                 try
+                 {
+                     store.Initialize();

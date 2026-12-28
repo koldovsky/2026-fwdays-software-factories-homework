@@ -1,0 +1,7 @@
+{
+  "title": "OpenID Connect check accepts PS256",
+  "why": "Easy: it should always pass.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.OpenIdConnectServer/HealthChecks.OpenIdConnectServer.csproj",
+  "frameworks": ["net8.0"]
+}

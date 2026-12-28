@@ -1,0 +1,35 @@
+diff --git a/src/HealthChecks.Network/SslHealthCheck.cs b/src/HealthChecks.Network/SslHealthCheck.cs
+index 3cd80e3..7f96ed1 100644
+--- a/src/HealthChecks.Network/SslHealthCheck.cs
++++ b/src/HealthChecks.Network/SslHealthCheck.cs
+@@ -20,11 +20,17 @@ public class SslHealthCheck : IHealthCheck
+     /// <inheritdoc />
+     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+     {
++        string? currentHost = null;
++        int currentPort = 0;
++
+         try
+         {
+             List<string>? errorList = null;
+             foreach (var (host, port, checkLeftDays) in _options.ConfiguredHosts)
+             {
++                currentHost = host;
++                currentPort = port;
++
+                 using var tcpClient = new TcpClient(_options.AddressFamily);
+ #if NET5_0_OR_GREATER
+                 await tcpClient.ConnectAsync(host, port, cancellationToken).ConfigureAwait(false);
+@@ -67,7 +73,11 @@ public class SslHealthCheck : IHealthCheck
+         }
+         catch (Exception ex)
+         {
+-            return new HealthCheckResult(context.Registration.FailureStatus, exception: ex);
++            string? description = currentHost is null
++                ? null
++                : $"Ssl health check failed for {currentHost}:{currentPort}: {ex.Message}";
++
++            return new HealthCheckResult(context.Registration.FailureStatus, description: description, exception: ex);
+         }
+     }
+ 

@@ -1,0 +1,11 @@
+# Hosts the sandbox may reach over HTTPS, through the egress proxy. Everything else is denied.
+# One Squid dstdomain entry a line: "example.com" is that host only, ".example.com" adds its subdomains.
+# The hash of this file is pinned on every run, so a change shows in run.json.
+
+# Claude Code: the model API (also feature flags and telemetry events).
+api.anthropic.com
+# Claude Code: OAuth token exchange and refresh for subscription sign-in.
+platform.claude.com
+
+# NuGet: the package index and package downloads.
+api.nuget.org

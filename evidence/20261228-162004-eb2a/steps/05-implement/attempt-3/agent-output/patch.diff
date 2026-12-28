@@ -1,0 +1,36 @@
+diff --git a/test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs b/test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs
+index 30ced8b2..92c2cef1 100644
+--- a/test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs
++++ b/test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs
+@@ -126,7 +126,7 @@ public class ssl_healthcheck_handshake_should
+         result.Exception.ShouldBeNull();
+ 
+         // A server that cannot do the handshake gives the same result. Make sure that this server can do it.
+-        (await GetServerCertificateHashAsync(server.Port).WaitAsync(_setupLimit)).ShouldBe(certificate.GetCertHashString());
++        (await GetServerCertificateHashAsync(server.Port, certificate.GetCertHashString()).WaitAsync(_setupLimit)).ShouldBe(certificate.GetCertHashString());
+     }
+ 
+     private static Task<HealthCheckResult> CheckAsync(SslHealthCheckOptions options, HealthStatus failureStatus, CancellationToken cancellationToken)
+@@ -161,11 +161,11 @@ public class ssl_healthcheck_handshake_should
+ #endif
+     }
+ 
+-    private static async Task<string?> GetServerCertificateHashAsync(int port)
++    private static async Task<string?> GetServerCertificateHashAsync(int port, string expectedHash)
+     {
+         using var client = new TcpClient();
+         await client.ConnectAsync(IPAddress.Loopback, port);
+-        await using var ssl = new SslStream(client.GetStream(), leaveInnerStreamOpen: false, (_, _, _, _) => true);
++        await using var ssl = new SslStream(client.GetStream(), leaveInnerStreamOpen: false, (_, certificate, _, _) => certificate?.GetCertHashString() == expectedHash);
+         await ssl.AuthenticateAsClientAsync(HOST);
+ 
+         return ssl.RemoteCertificate?.GetCertHashString();
+@@ -187,7 +187,7 @@ public class ssl_healthcheck_handshake_should
+             _handler = handler;
+             _listener.Start();
+             Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
+-            _acceptLoop = Task.Run(AcceptAsync);
++            _acceptLoop = Task.Run(AcceptAsync, CancellationToken.None);
+         }
+ 
+         public int Port { get; }

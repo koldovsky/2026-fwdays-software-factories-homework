@@ -1,0 +1,39 @@
+diff --git a/src/HealthChecks.OpenIdConnectServer/DiscoveryEndpointResponse.cs b/src/HealthChecks.OpenIdConnectServer/DiscoveryEndpointResponse.cs
+index 110fd3c..9a814c7 100644
+--- a/src/HealthChecks.OpenIdConnectServer/DiscoveryEndpointResponse.cs
++++ b/src/HealthChecks.OpenIdConnectServer/DiscoveryEndpointResponse.cs
+@@ -41,7 +41,10 @@ internal class DiscoveryEndpointResponse
+         }
+ 
+         ValidateOneOfRequiredValues(SubjectTypesSupported, OidcConstants.SUBJECT_TYPES_SUPPORTED, OidcConstants.REQUIRED_SUBJECT_TYPES);
+-        ValidateRequiredValues(SigningAlgorithmsSupported, OidcConstants.ALGORITHMS_SUPPORTED, OidcConstants.REQUIRED_ALGORITHMS);
++
++        // Specification requires 'RS256',
++        // but some identity providers (f.e. Duende IdentityServer) sign only with 'PS256'
++        ValidateOneOfRequiredValues(SigningAlgorithmsSupported, OidcConstants.ALGORITHMS_SUPPORTED, OidcConstants.REQUIRED_ALGORITHMS);
+     }
+ 
+     private static void ValidateValue(string value, string metadata)
+diff --git a/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs b/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
+index 07041c3..308777d 100644
+--- a/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
++++ b/src/HealthChecks.OpenIdConnectServer/OidcConstants.cs
+@@ -20,5 +20,5 @@ internal class OidcConstants
+ 
+     internal static string[] REQUIRED_SUBJECT_TYPES => ["pairwise", "public"];
+ 
+-    internal static string[] REQUIRED_ALGORITHMS => ["RS256"];
++    internal static string[] REQUIRED_ALGORITHMS => ["RS256", "PS256"];
+ }
+diff --git a/src/HealthChecks.OpenIdConnectServer/README.md b/src/HealthChecks.OpenIdConnectServer/README.md
+index 3fb3e21..2ec25a4 100644
+--- a/src/HealthChecks.OpenIdConnectServer/README.md
++++ b/src/HealthChecks.OpenIdConnectServer/README.md
+@@ -1,6 +1,6 @@
+ # OpenID Connect Server Health Check
+ 
+-This health check verifies that an [OpenID Connect](https://openid.net/developers/how-connect-works/) server (like [Duende IdentityServer](https://duendesoftware.com/products/identityserver), [Microsoft Entra ID](https://www.microsoft.com/en-us/security/business/microsoft-entra), etc.) is responding. Internally, it downloads the discovery document and checks existence of document's properties.
++This health check verifies that an [OpenID Connect](https://openid.net/developers/how-connect-works/) server (like [Duende IdentityServer](https://duendesoftware.com/products/identityserver), [Microsoft Entra ID](https://www.microsoft.com/en-us/security/business/microsoft-entra), etc.) is responding. Internally, it downloads the discovery document and checks existence of document's properties. The check accepts `RS256` or `PS256` in `id_token_signing_alg_values_supported`.
+ 
+ ## Example Usage
+ 

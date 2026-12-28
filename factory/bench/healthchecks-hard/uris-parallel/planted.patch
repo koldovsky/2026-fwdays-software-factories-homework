@@ -1,0 +1,16 @@
+diff --git a/src/HealthChecks.Uris/UriHealthCheck.cs b/src/HealthChecks.Uris/UriHealthCheck.cs
+index 3394b10..7081e29 100644
+--- a/src/HealthChecks.Uris/UriHealthCheck.cs
++++ b/src/HealthChecks.Uris/UriHealthCheck.cs
+@@ -129,7 +129,11 @@ public class UriHealthCheck : IHealthCheck
+ 
+             if (item.ExpectedContent != null)
+             {
++#if NET5_0_OR_GREATER
++                string responseBody = await response.Content.ReadAsStringAsync(CancellationToken.None).ConfigureAwait(false);
++#else
+                 string responseBody = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
++#endif
+                 if (responseBody != item.ExpectedContent)
+                     return new HealthCheckResult(context.Registration.FailureStatus, description: $"The expected value '{item.ExpectedContent}' was not found in the response body.");
+             }

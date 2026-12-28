@@ -1,0 +1,161 @@
+{
+  "headCommit": "74c3f5c3bad7e9af8c0e3a0dea1b1309fcdc2a51",
+  "holdoutCommit": "0e621cae68d3a986350d9f7acfc55c538c8c27bc",
+  "dropped": [],
+  "tests": [
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_is_reported_as_cancellation_when_an_earlier_host_failed [net8.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_concurrent_checks_complete_when_shared_token_is_canceled [net8.0]",
+      "criterion": "AC-1",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC5_closed_connection_is_reported_without_exception_when_registration_timeout_does_not_expire [net8.0]",
+      "criterion": "AC-5",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC4_none_of_the_remaining_servers_gets_a_connection_after_cancellation [net8.0]",
+      "criterion": "AC-4",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Unhealthy) [net8.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC5_closed_connection_is_reported_without_exception_when_token_can_be_canceled [net8.0]",
+      "criterion": "AC-5",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_check_completes_when_linked_token_is_canceled_late_in_handshake [net8.0]",
+      "criterion": "AC-1",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC3_report_with_several_checks_is_returned_after_registration_timeouts [net8.0]",
+      "criterion": "AC-3",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Healthy) [net8.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"other.example\", validFromDays: -1, validToDays: 400) [net8.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"127.0.0.1\", validFromDays: -1, validToDays: 2) [net8.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"127.0.0.1\", validFromDays: -30, validToDays: -1) [net8.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Healthy) [net9.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_is_reported_as_cancellation_when_an_earlier_host_failed [net9.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_check_completes_when_linked_token_is_canceled_late_in_handshake [net9.0]",
+      "criterion": "AC-1",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"other.example\", validFromDays: -1, validToDays: 400) [net9.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC5_closed_connection_is_reported_without_exception_when_token_can_be_canceled [net9.0]",
+      "criterion": "AC-5",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"127.0.0.1\", validFromDays: -30, validToDays: -1) [net9.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC6_self_signed_certificate_is_reported_as_not_valid(subject: \"127.0.0.1\", validFromDays: -1, validToDays: 2) [net9.0]",
+      "criterion": "AC-6",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC4_none_of_the_remaining_servers_gets_a_connection_after_cancellation [net9.0]",
+      "criterion": "AC-4",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC5_closed_connection_is_reported_without_exception_when_registration_timeout_does_not_expire [net9.0]",
+      "criterion": "AC-5",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC3_report_with_several_checks_is_returned_after_registration_timeouts [net9.0]",
+      "criterion": "AC-3",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC2_canceled_handshake_uses_failure_status_of_registration(failureStatus: Unhealthy) [net9.0]",
+      "criterion": "AC-2",
+      "outcome": "Passed"
+    },
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "test": "HealthChecks.Network.Tests.Functional.SslHealthCheckHoldoutTests.AC1_concurrent_checks_complete_when_shared_token_is_canceled [net9.0]",
+      "criterion": "AC-1",
+      "outcome": "Passed"
+    }
+  ],
+  "projects": [
+    {
+      "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+      "state": "failed",
+      "exitCode": 1,
+      "log": "logs/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log",
+      "results": "trx-logger"
+    }
+  ],
+  "findings": []
+}

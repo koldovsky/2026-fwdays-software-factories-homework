@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "stack": "dotnet",
+  "baseCommit": "3b6abbd374a5d7bc8d209ff48bc38df947266054",
+  "headCommit": "7ca9ff99157fd566b751a4ce72c980a1d2e772b0",
+  "state": "failed",
+  "outcome": "analyzers failed: test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs:168: CA5359 The ServerCertificateValidationCallback is set to a function that accepts any server certificate, by always returning true. Ensure that server certificates are validated to verify the identity of the server receiving requests. [Security] (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca5359). Fix the cause; do not suppress it.",
+  "changedFiles": [
+    "src/HealthChecks.Network/SslHealthCheck.cs",
+    "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs"
+  ],
+  "affectedProjects": [
+    "src/HealthChecks.Network/HealthChecks.Network.csproj",
+    "test/FunctionalTests/FunctionalTests.csproj",
+    "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj"
+  ],
+  "baselineUsed": true,
+  "warnings": [],
+  "audit": {
+    "state": "measured",
+    "found": [
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-q939-rpr3-3284",
+        "severity": "High",
+        "transitive": false,
+        "id": "GHSA-q939-rpr3-3284"
+      },
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+        "severity": "High",
+        "transitive": false,
+        "id": "GHSA-mggc-4xg6-vcxf"
+      },
+      {
+        "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "Microsoft.Build.Tasks.Git",
+        "version": "8.0.0",
+        "advisory": "https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+        "severity": "Moderate",
+        "transitive": true,
+        "id": "GHSA-23fw-v26w-5fgq"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-q939-rpr3-3284",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-q939-rpr3-3284"
+      },
+      {
+        "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+        "package": "SSH.NET",
+        "version": "2023.0.0",
+        "advisory": "https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+        "severity": "High",
+        "transitive": true,
+        "id": "GHSA-mggc-4xg6-vcxf"
+      }
+    ],
+    "new": [],
+    "fixed": [],
+    "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new"
+  },
+  "coverage": {
+    "state": "not_measured",
+    "reason": "the test check did not run",
+    "lines": 0,
+    "covered": 0,
+    "files": [],
+    "noData": [],
+    "evidence": [],
+    "unmeasured": [],
+    "summary": "changed-line coverage not measured: the test check did not run"
+  },
+  "proof": {
+    "state": "not_measured",
+    "reason": "the proof check did not run",
+    "tests": [],
+    "needTheChange": [],
+    "compared": 0,
+    "summary": "proof not measured: the proof check did not run"
+  },
+  "criteria": [],
+  "checks": [
+    {
+      "name": "conformance",
+      "state": "passed",
+      "summary": "66 test projects follow the test policy",
+      "durationMs": 172,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "guard",
+      "state": "passed",
+      "summary": "no change weakens the checks (2 files read)",
+      "durationMs": 161,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "restore",
+      "state": "passed",
+      "summary": "2 passed, 1 broken at base",
+      "durationMs": 24432,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/FunctionalTests/FunctionalTests.csproj",
+          "state": "broken_at_base",
+          "exitCode": 1,
+          "detail": "fails on the base commit too; not checked further",
+          "log": "checks/03-restore/test_FunctionalTests_FunctionalTests.log",
+          "baseLog": "checks/03-restore/test_FunctionalTests_FunctionalTests.base.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/03-restore/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "NU1504",
+          "message": "Warning As Error: Duplicate 'PackageReference' items found. Remove the duplicate items or use the Update functionality to ensure a consistent restore behavior. The duplicate 'PackageReference' items are: Microsoft.AspNetCore.TestHost , Microsoft.AspNetCore.TestHost ; Microsoft.Extensions.Configuration.Json , Microsoft.Extensions.Configuration.Json ; NSubstitute , NSubstitute ; Microsoft.NET.Test.Sdk , Microsoft.NET.Test.Sdk ; xunit , xunit ; xunit.runner.visualstudio , xunit.runner.visualstudio .",
+          "file": "test/FunctionalTests/FunctionalTests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "state": "passed",
+      "summary": "3 known vulnerabilities in the packages of the checked projects, 0 new",
+      "durationMs": 65520,
+      "projects": [],
+      "findings": [
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0: High vulnerability GHSA-q939-rpr3-3284, https://github.com/advisories/GHSA-q939-rpr3-3284",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0: High vulnerability GHSA-mggc-4xg6-vcxf, https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "Microsoft.Build.Tasks.Git 8.0.0 (transitive): Moderate vulnerability GHSA-23fw-v26w-5fgq, https://github.com/advisories/GHSA-23fw-v26w-5fgq",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0 (transitive): High vulnerability GHSA-q939-rpr3-3284, https://github.com/advisories/GHSA-q939-rpr3-3284",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        },
+        {
+          "rule": "audit",
+          "message": "SSH.NET 2023.0.0 (transitive): High vulnerability GHSA-mggc-4xg6-vcxf, https://github.com/advisories/GHSA-mggc-4xg6-vcxf",
+          "file": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "format",
+      "state": "passed",
+      "summary": "0 problems on changed lines in 2 files",
+      "durationMs": 30771,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "detail": "0 on changed lines, 0 on other lines (ignored)",
+          "log": "checks/05-format/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "secrets",
+      "state": "passed",
+      "summary": "0 possible secrets in 3b6abbd..7ca9ff9",
+      "durationMs": 1416,
+      "projects": [],
+      "findings": [],
+      "log": "checks/06-secrets/gitleaks.log"
+    },
+    {
+      "name": "build",
+      "state": "passed",
+      "summary": "2 passed",
+      "durationMs": 17710,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/07-build/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": []
+    },
+    {
+      "name": "analyzers",
+      "state": "failed",
+      "summary": "2 failing findings and 6 reported on changed lines in 2 projects (NetAnalyzers and Sonar), 61 on other lines (ignored)",
+      "durationMs": 18723,
+      "projects": [
+        {
+          "project": "src/HealthChecks.Network/HealthChecks.Network.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/08-analyzers/src_HealthChecks.Network_HealthChecks.Network.log"
+        },
+        {
+          "project": "test/HealthChecks.Network.Tests/HealthChecks.Network.Tests.csproj",
+          "state": "passed",
+          "exitCode": 0,
+          "log": "checks/08-analyzers/test_HealthChecks.Network.Tests_HealthChecks.Network.Tests.log"
+        }
+      ],
+      "findings": [
+        {
+          "rule": "CA5359",
+          "message": "The ServerCertificateValidationCallback is set to a function that accepts any server certificate, by always returning true. Ensure that server certificates are validated to verify the identity of the server receiving requests. [Security] (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca5359). Fix the cause; do not suppress it.",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 168,
+          "isNew": true
+        },
+        {
+          "rule": "S8949",
+          "message": "Pass the 'this._stopping.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [Major Bug]. Fix the cause; do not suppress it.",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 190,
+          "isNew": true
+        },
+        {
+          "rule": "CA1822",
+          "message": "Member 'GetSslCertificateAsync' does not access instance data and can be marked as static [Performance] (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822) (reported; it does not fail the checks)",
+          "file": "src/HealthChecks.Network/SslHealthCheck.cs",
+          "line": 74,
+          "isNew": false
+        },
+        {
+          "rule": "S2325",
+          "message": "Make 'GetSslCertificateAsync' a static method. [Minor Code Smell] (reported; it does not fail the checks)",
+          "file": "src/HealthChecks.Network/SslHealthCheck.cs",
+          "line": 74,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 31,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 44,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 95,
+          "isNew": false
+        },
+        {
+          "rule": "S6966",
+          "message": "Await CancelAsync instead. [Major Code Smell] (reported; it does not fail the checks)",
+          "file": "test/HealthChecks.Network.Tests/Functional/SslHealthCheckHandshakeTests.cs",
+          "line": 232,
+          "isNew": false
+        }
+      ]
+    },
+    {
+      "name": "test",
+      "state": "skipped",
+      "summary": "not run: analyzers failed",
+      "durationMs": 0,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "kept",
+      "state": "skipped",
+      "summary": "not run: analyzers failed",
+      "durationMs": 0,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "holdout",
+      "state": "skipped",
+      "summary": "not run: analyzers failed",
+      "durationMs": 0,
+      "projects": [],
+      "findings": []
+    },
+    {
+      "name": "proof",
+      "state": "skipped",
+      "summary": "not run: analyzers failed",
+      "durationMs": 0,
+      "projects": [],
+      "findings": []
+    }
+  ]
+}

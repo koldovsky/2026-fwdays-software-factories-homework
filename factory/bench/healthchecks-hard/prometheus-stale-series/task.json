@@ -1,0 +1,8 @@
+{
+  "title": "Prometheus output holds the health checks of its own report only",
+  "why": "Shared state copied into two packages. Removing old series is not enough, because requests run at the same time, and the metrics of the application must stay.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Prometheus.Metrics/HealthChecks.Prometheus.Metrics.csproj",
+  "moreProjects": ["src/HealthChecks.Publisher.Prometheus/HealthChecks.Publisher.Prometheus.csproj"],
+  "frameworks": ["net8.0"]
+}

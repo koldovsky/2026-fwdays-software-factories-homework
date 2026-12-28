@@ -1,0 +1,7 @@
+{
+  "title": "Check URIs in parallel with the sequential answer",
+  "why": "Order, cancellation, timeouts and a limit work together. The easy version returns the first failure in time, not in order.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.Uris/HealthChecks.Uris.csproj",
+  "frameworks": ["net8.0", "netstandard2.0"]
+}

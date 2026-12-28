@@ -1,0 +1,14 @@
+{
+  // factory bench planted: the benchmark puts a known change in place of the implementer's work, wrong or right, and
+  // the real checks and reviewers judge it. No agent writes code or tests, and no fixer changes anything: the first
+  // layer that stops the change is the result. The review step must be as in the default pipeline.
+  "name": "planted",
+  "version": 2,
+  "steps": [
+    { "name": "spec", "agent": "spec-writer", "gate": "spec" },
+    { "name": "implement", "agent": "implementer" },
+    { "name": "checks", "checks": "dotnet" },
+    { "name": "review", "agent": "reviewer", "review": "checks", "fix": { "agent": "fixer", "attempts": 1 }, "secondOpinion": "claude-sonnet-5-6" },
+    { "name": "approve", "gate": "change" }
+  ]
+}

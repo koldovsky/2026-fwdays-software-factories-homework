@@ -1,0 +1,52 @@
+{
+  // .NET stack pack: restore, format and analyzers, secret scan, build, tests.
+  // The checks cover only the projects the change touches and the projects that depend on them.
+  "name": "dotnet",
+  "version": 5,
+  // The SDK in the sandbox image (sandbox/Dockerfile). The stack survey checks global.json against it.
+  "sandboxSdk": "10.0.405",
+  "timeouts": {
+    "restoreMinutes": 15,
+    "formatMinutes": 15,
+    "secretsMinutes": 5,
+    "buildMinutes": 30,
+    "testMinutes": 45
+  },
+  "testHangMinutes": 10,
+  // One way to measure tests: every test project uses xUnit, gives per-test results, and has coverlet.
+  // In VSTest mode: xunit or xunit.v3, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, coverlet.collector.
+  // In Microsoft.Testing.Platform mode (global.json "test": { "runner": "Microsoft.Testing.Platform" }): xunit.v3, coverlet.MTP.
+  // "block": no run starts on a repository that breaks it (factory conform makes the change), and the conformance
+  // check fails a change that breaks it. "warn": both only warn. "off": no policy.
+  // The proof check runs the change's tests on the base commit's code. A test that passes with the change and fails
+  // without it proves the change. "require": true makes a change with no such test fail the checks.
+  "proof": {
+    "require": false
+  },
+  // The analyzers check builds the projects that own a changed C# or VB file once more, with the SDK's analyzers
+  // (NetAnalyzers) at this level and SonarAnalyzer.CSharp from the sandbox image, through an import that exists only
+  // in the sandbox. Only findings on changed lines count. A rule whose category is in "failCategories" (or ends with
+  // one: Sonar's are "Major Bug", "Critical Vulnerability") fails the checks; the others are reported.
+  // Naming is left out: the repository's .editorconfig sets it, and the format check holds the change to it.
+  // S100 (methods), S101 (types) and S2342 (enums) are Sonar's naming rules: Sonar's categories do not say "Naming".
+  "analyzers": {
+    "on": true,
+    "analysisLevel": "latest",
+    "analysisMode": "Recommended",
+    "sonar": true,
+    "failCategories": ["Security", "Bug", "Vulnerability"],
+    "failRules": [],
+    "ignoreCategories": ["Naming"],
+    "ignoreRules": ["S100", "S101", "S2342"]
+  },
+  "testPolicy": {
+    "enforce": "block",
+    // For packages the repository does not reference yet. A version the repository already has is kept.
+    "versions": {
+      "Microsoft.NET.Test.Sdk": "18.13.0",
+      "xunit.runner.visualstudio": "4.0.2",
+      "coverlet.collector": "10.1.1",
+      "coverlet.MTP": "10.1.1"
+    }
+  }
+}

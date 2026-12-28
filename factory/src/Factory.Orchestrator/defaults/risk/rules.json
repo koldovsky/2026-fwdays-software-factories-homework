@@ -1,0 +1,117 @@
+{
+  // The static risk rules. They ship with the factory, and each run pins them by hash: only a commit to the
+  // factory changes them. A repository's .factory/risk.json can add rules (medium or high), never remove or lower one.
+  // A change gets the highest level of the rules it matches. With no match it is medium; it is low only when every
+  // changed file is text (see "low"). The spec is rated with the "spec" patterns before any code is written (its
+  // title, Problem, Scope and Acceptance criteria; the sections that say what does not change are skipped), and the
+  // planner can raise that level, never lower it. The change is rated again after every passing checks run.
+  // Package files (project files, Directory.Packages.props, packages.config) are judged by the dependency rules,
+  // line by line: a new package is high, a version change medium.
+  // What a level does: low needs no approval of the change; medium waits for the human to approve the work commit;
+  // high also waits for the human to approve the plan before coding, raises the implementer's effort one level, and
+  // adds a second review by another model.
+  "version": 1,
+  "testPaths": [
+    "test/**",
+    "tests/**",
+    "**/*.Tests/**",
+    "**/*.UnitTests/**",
+    "**/*.IntegrationTests/**",
+    "**/*Tests.cs",
+    "**/*Test.cs"
+  ],
+  "size": { "lines": 400, "files": 15 },
+  "rules": [
+    {
+      "id": "db-migration",
+      "level": "high",
+      "what": "A database migration or schema change",
+      "paths": ["**/Migrations/**", "*.sql"],
+      "content": ["\\bmigrationBuilder\\.", ":\\s*Migration\\b", "\\bModelSnapshot\\b", "\\bDatabase\\.Migrate(Async)?\\("],
+      "spec": ["\\bmigrations?\\b", "\\bschema change", "\\b(alter|drop|create) table\\b"]
+    },
+    {
+      "id": "raw-sql",
+      "level": "high",
+      "what": "SQL that changes data or schema, or runs raw",
+      "content": ["\\b(ALTER|DROP|TRUNCATE)\\s+TABLE\\b", "\\bDELETE\\s+FROM\\b", "\\bExecuteSqlRaw(Async)?\\b", "\\bFromSqlRaw\\b", "\\bExecuteSqlInterpolated\\b"],
+      "productOnly": true
+    },
+    {
+      "id": "new-dependency",
+      "level": "high",
+      "what": "A new package dependency",
+      "dependency": "added",
+      "spec": ["\\b(new|add(s|ing)?( a)?) (nuget )?(package|dependency)\\b", "\\bPackageReference\\b"]
+    },
+    {
+      "id": "package-version",
+      "level": "medium",
+      "what": "A package version change",
+      "dependency": "changed"
+    },
+    {
+      "id": "build-settings",
+      "level": "high",
+      "what": "CI, build or analyzer settings",
+      "paths": [
+        ".github/**", ".gitlab-ci.yml", "azure-pipelines*.yml", ".azure-pipelines/**", "eng/**", "build/**",
+        "Directory.Build.props", "Directory.Build.targets", "Directory.Build.rsp",
+        "global.json", "nuget.config", ".editorconfig", ".globalconfig", "*.ruleset", "*.sln", "*.slnx"
+      ]
+    },
+    {
+      "id": "hooks-and-tools",
+      "level": "high",
+      "what": "Git hooks, or tools and packages that run code when they are installed",
+      "paths": [
+        ".githooks/**", ".husky/**", "lefthook.yml", ".lefthook.yml", ".pre-commit-config.yaml",
+        "dotnet-tools.json", "package.json", "package-lock.json", "yarn.lock", "pnpm-lock.yaml", ".npmrc"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "level": "high",
+      "what": "Infrastructure and deployment",
+      "paths": [
+        "Dockerfile", "*.Dockerfile", "*.dockerfile", "docker-compose*.yml", "docker-compose*.yaml", "deploy/**",
+        "*.bicep", "*.tf", "*.tfvars", "**/charts/**", "**/helm/**", "**/k8s/**", "**/kubernetes/**"
+      ],
+      "spec": ["\\b(dockerfile|kubernetes|helm chart|terraform|bicep)\\b"]
+    },
+    {
+      "id": "security",
+      "level": "high",
+      "what": "Authentication, authorization, cryptography, certificates or TLS",
+      "content": [
+        "\\[Authorize\\b", "\\[AllowAnonymous\\b", "\\bAdd(Authentication|Authorization)\\b", "\\bJwtBearer", "\\bTokenValidationParameters\\b",
+        "\\bX509", "Certificate", "\\bSslProtocols\\b", "\\bSslStream\\b", "\\bSecurityProtocol\\b",
+        "System\\.Security\\.Cryptography", "\\b(Aes|RSA|ECDsa|HMAC\\w*|SHA(1|256|384|512))\\.Create\\b", "\\bDataProtection", "\\bRandomNumberGenerator\\b"
+      ],
+      "productOnly": true,
+      "spec": ["\\bauthenticat", "\\bauthoriz", "\\bcertificate", "\\bencrypt", "\\bdecrypt", "\\bcryptograph", "\\b(TLS|SSL)\\b", "\\bcredential", "\\bpassword", "\\bsecret"]
+    },
+    {
+      "id": "factory-settings",
+      "level": "high",
+      "what": "The factory's settings in the repository",
+      "paths": [".factory/**", ".claude/**", "CLAUDE.md", "AGENTS.md"]
+    },
+    {
+      "id": "adr",
+      "level": "high",
+      "what": "An architecture decision",
+      "adr": true
+    },
+    {
+      "id": "public-api",
+      "level": "medium",
+      "what": "A public API change",
+      "paths": ["*.approved.txt", "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt"]
+    }
+  ],
+  "low": {
+    "paths": ["*.md", "docs/**", "LICENSE", "LICENSE.txt", "NOTICE", "CHANGELOG*", "*.rst"],
+    "textOnlyCode": [".cs"]
+  }
+}

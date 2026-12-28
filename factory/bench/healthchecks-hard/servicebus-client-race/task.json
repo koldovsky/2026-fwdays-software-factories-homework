@@ -1,0 +1,7 @@
+{
+  "title": "One Service Bus client when checks run at the same time",
+  "why": "A real race in a shared cache. The obvious fix remembers a failed creation for ever, or lets one slow namespace stop the others.",
+  "baseCommit": "f4cf4b14935fe8ab9bf4424eb2b73610952adbef",
+  "project": "src/HealthChecks.AzureServiceBus/HealthChecks.AzureServiceBus.csproj",
+  "frameworks": ["net8.0", "netstandard2.0"]
+}
