@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "haiku-20261228-224323",
+  "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+  "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate-haiku-20261228-224323",
+  "agent": "claude",
+  "executionSpec": {
+    "agent": "claude",
+    "command": "claude",
+    "args": [
+      "--print",
+      "--output-format",
+      "json",
+      "--input-format",
+      "text",
+      "--restricted",
+      "--strict-mcp-config",
+      "--tools",
+      "Read,Edit,Write,Glob,Grep",
+      "--permission-mode",
+      "default",
+      "--permission-prompts",
+      "none",
+      "--allowedTools",
+      "Edit(/merge-intervals.js)",
+      "--disable-slash-commands",
+      "--no-chrome",
+      "--no-session-persistence",
+      "--model",
+      "claude-haiku-5-5"
+    ],
+    "model": "claude-haiku-5-5",
+    "executable": null,
+    "timeoutMs": 180000,
+    "maxOutputBytes": 1048576,
+    "node": "v18.20.1",
+    "platform": "linux",
+    "runtimeDigest": "383894fb868065fea11be5d0bffe76c099c20a68f7569526d356c42a58a6ce84",
+    "allowedFile": "merge-intervals.js"
+  },
+  "executionDigest": "c4a21ae4d403483cca6131561bb2b672c80cfc6b24efe6e5bdf27a1d2d3a15f2",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-28T20:43:23.911Z",
+      "state": "created",
+      "details": {
+        "taskId": "merge-intervals",
+        "profile": "software-change",
+        "id": "haiku-20261228-224323",
+        "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+        "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate-haiku-20261228-224323",
+        "agent": "claude",
+        "executionDigest": "c4a21ae4d403483cca6131561bb2b672c80cfc6b24efe6e5bdf27a1d2d3a15f2"
+      },
+      "attempt": 0,
+      "previous": null,
+      "digest": "c08914df6b5d038b85c69c2fb937347c9d3b91598f1605317701d7b90691b503"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-28T20:43:23.939Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "claude"
+      },
+      "attempt": 1,
+      "previous": "c08914df6b5d038b85c69c2fb937347c9d3b91598f1605317701d7b90691b503",
+      "digest": "cbbca2f61bc727f1e94b31ca4162881fccb5b0b6512c7f613b29cd4d24bff926"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-28T20:43:34.547Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "bb94dec8694866ce0f4b0f464922e0a5664ea355ca4b116f3d2e4498b9ca1ac5"
+      },
+      "attempt": 1,
+      "previous": "cbbca2f61bc727f1e94b31ca4162881fccb5b0b6512c7f613b29cd4d24bff926",
+      "digest": "35f8fd4cf3117704a7225be119b994193c31beb5f77670b5435660dd657d829f"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-28T20:43:34.655Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1,
+        "evidencePath": "attempt-1/evidence.json",
+        "evidenceDigest": "cc19e5300d9e51c9ec4e50c860f1ea271e96408b5bf6454bf7bacf8040f290bb",
+        "attemptManifest": {
+          "files": {
+            "builder.json": "e70511f7f262c3ed88f41d57d94a798eb64b2b4eff00b451cbfebf8466dd5892",
+            "evaluator.json": "6fc00112b2d50a3b64283f4421b9c1eec884e065956713219b005ebfb6f66702",
+            "evidence.json": "cc19e5300d9e51c9ec4e50c860f1ea271e96408b5bf6454bf7bacf8040f290bb",
+            "prompt.json": "38c58b46afa2f77bd376b73e0c865c66997cfddc78884fea8ffffc638a3d5c12",
+            "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout.log": "664eac20708e6d4f0773def9c8bf4ddc4157ea65953ad63daf90c27a1db8899c"
+          },
+          "digest": "3f8bbc52199ce1e9f060258085f0cb99b4d5a12efde18008405398db28d44e49"
+        }
+      },
+      "attempt": 1,
+      "previous": "35f8fd4cf3117704a7225be119b994193c31beb5f77670b5435660dd657d829f",
+      "digest": "e9c91fc616dbb3d8103821f5466a3edd970cd9c8d7ecc4e34778ca606dcfd48c"
+    }
+  ],
+  "releaseAuthorized": false
+}

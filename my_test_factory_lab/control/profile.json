@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "software-change",
+  "description": "Implementation of software according to an independent acceptance contract.",
+  "instructions": [
+    "Implement the task according to its requirements.",
+    "Create or modify only merge-intervals.js in the candidate directory.",
+    "Keep the implementation compatible with Node.js 18.20.1 and ES Modules.",
+    "Do not modify the acceptance contract, evaluator or factory runtime.",
+    "Use previous acceptance failures as diagnostic feedback.",
+    "Do not claim acceptance or release authorization."
+  ],
+  "requiredCheckKinds": [
+    "command"
+  ]
+}

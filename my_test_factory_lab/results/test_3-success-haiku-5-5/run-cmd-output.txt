@@ -1,0 +1,122 @@
+RUN_ID="haiku-$(date +%Y%m%d-%H%M%S)"
+
+node factory/bin/factory.js run \
+  --control control \
+  --candidate "candidate-$RUN_ID" \
+  --store runs \
+  --run-id "$RUN_ID" \
+  --policy-digest "$POLICY_DIGEST" \
+  --agent claude \
+  --model claude-haiku-5-5
+{
+  "schemaVersion": 1,
+  "id": "haiku-20261228-233605",
+  "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+  "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate-haiku-20261228-233605",
+  "agent": "claude",
+  "executionSpec": {
+    "agent": "claude",
+    "command": "claude",
+    "args": [
+      "--print",
+      "--output-format",
+      "json",
+      "--input-format",
+      "text",
+      "--restricted",
+      "--strict-mcp-config",
+      "--tools",
+      "Read,Edit,Write,Glob,Grep",
+      "--permission-mode",
+      "default",
+      "--permission-prompts",
+      "none",
+      "--allowedTools",
+      "Edit(/merge-intervals.js)",
+      "--disable-slash-commands",
+      "--no-chrome",
+      "--no-session-persistence",
+      "--model",
+      "claude-haiku-5-5"
+    ],
+    "model": "claude-haiku-5-5",
+    "executable": null,
+    "timeoutMs": 180000,
+    "maxOutputBytes": 1048576,
+    "node": "v18.20.1",
+    "platform": "linux",
+    "runtimeDigest": "383894fb868065fea11be5d0bffe76c099c20a68f7569526d356c42a58a6ce84",
+    "allowedFile": "merge-intervals.js"
+  },
+  "executionDigest": "c4a21ae4d403483cca6131561bb2b672c80cfc6b24efe6e5bdf27a1d2d3a15f2",
+  "state": "passed",
+  "attempt": 1,
+  "history": [
+    {
+      "sequence": 1,
+      "at": "2026-12-28T21:36:05.386Z",
+      "state": "created",
+      "details": {
+        "taskId": "merge-intervals",
+        "profile": "software-change",
+        "id": "haiku-20261228-233605",
+        "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210",
+        "candidateDir": "/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/candidate-haiku-20261228-233605",
+        "agent": "claude",
+        "executionDigest": "c4a21ae4d403483cca6131561bb2b672c80cfc6b24efe6e5bdf27a1d2d3a15f2"
+      },
+      "attempt": 0,
+      "previous": null,
+      "digest": "aaef712b76a3b89d6674adf2343675d5ef6e42c4f0f41c4b011e0e7bc0576145"
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-28T21:36:05.414Z",
+      "state": "building",
+      "details": {
+        "attempt": 1,
+        "agent": "claude"
+      },
+      "attempt": 1,
+      "previous": "aaef712b76a3b89d6674adf2343675d5ef6e42c4f0f41c4b011e0e7bc0576145",
+      "digest": "0ec22709912d5e0c862f87cd9b9c813b2dc88127af8c017dc078fa84c7736646"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-28T21:36:18.413Z",
+      "state": "evaluating",
+      "details": {
+        "attempt": 1,
+        "candidateDigest": "2f1ae896e082d67e627d262800173d493af59d3daae60b9a30114f6aeb6420bb"
+      },
+      "attempt": 1,
+      "previous": "0ec22709912d5e0c862f87cd9b9c813b2dc88127af8c017dc078fa84c7736646",
+      "digest": "536da53d16883f73268ef128363b87c3f9fad71f5297060e1efe2b8e7c286106"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-28T21:36:18.521Z",
+      "state": "passed",
+      "details": {
+        "attempt": 1,
+        "evidencePath": "attempt-1/evidence.json",
+        "evidenceDigest": "8b9425f6822340b0db417ab42f1ad39cb34120ef6030ca095f20ec2c0ab6bf21",
+        "attemptManifest": {
+          "files": {
+            "builder.json": "f7349f89e00a4ccd791ca5acc4f41595487bdb7d1f9e602f896c04dab30399ce",
+            "evaluator.json": "761d133d361142841fe673ae0165e48cef6cae23338e854dc6a40decd52416b7",
+            "evidence.json": "8b9425f6822340b0db417ab42f1ad39cb34120ef6030ca095f20ec2c0ab6bf21",
+            "prompt.json": "38c58b46afa2f77bd376b73e0c865c66997cfddc78884fea8ffffc638a3d5c12",
+            "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout.log": "664eac20708e6d4f0773def9c8bf4ddc4157ea65953ad63daf90c27a1db8899c"
+          },
+          "digest": "34c79f127c9489507935d527e000e9df5db0f9fea4de41a02d3bdf5b247453e8"
+        }
+      },
+      "attempt": 1,
+      "previous": "536da53d16883f73268ef128363b87c3f9fad71f5297060e1efe2b8e7c286106",
+      "digest": "943c4f50a8c84af70a777a9d6636e25848285437dc5208f9a2b8b754cdb93522"
+    }
+  ],
+  "releaseAuthorized": false
+}

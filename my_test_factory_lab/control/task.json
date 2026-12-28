@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "merge-intervals",
+  "profile": "software-change",
+  "title": "Merge Intervals",
+  "intent": "Implement mergeIntervals(intervals) in merge-intervals.js. Return sorted, merged closed intervals with safe integer endpoints without mutating the input. Reject invalid input with TypeError.",
+  "requirements": [
+    { "id": "R1", "description": "Merge overlapping intervals, including shared endpoints, and preserve disjoint intervals.", "checkIds": ["merge-intervals"] },
+    { "id": "R2", "description": "Handle unsorted input.", "checkIds": ["merge-intervals"] },
+    { "id": "R3", "description": "Return an empty array for empty input.", "checkIds": ["merge-intervals"] },
+    { "id": "R4", "description": "Reject invalid interval shapes, endpoints and reversed intervals with TypeError.", "checkIds": ["merge-intervals"] },
+    { "id": "R5", "description": "Preserve the input and return independent interval arrays.", "checkIds": ["merge-intervals"] }
+  ],
+  "checks": [
+    {
+      "id": "merge-intervals",
+      "kind": "command",
+      "argv": ["node", "{control}/evaluators/merge-intervals.js"],
+      "expectedCases": ["overlap", "touching", "disjoint", "nested-duplicates", "unsorted", "empty", "invalid-input", "no-mutation", "no-alias"],
+      "timeoutMs": 5000
+    }
+  ],
+  "budget": {
+    "maxAttempts": 2,
+    "agentTimeoutMs": 180000
+  }
+}

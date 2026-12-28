@@ -1,0 +1,7 @@
+/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/access-probe.8Ha1In/control/protected.txt: OK
+/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/access-probe.8Ha1In/factory/protected.txt: OK
+/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab/access-probe.8Ha1In/store/protected.txt: OK
+total 9
+drwxr-xr-x 1 agent agent 4096 Dec 28 22:09 .
+drwx------ 1 agent agent 4096 Dec 28 22:10 ..
+-rw-r--r-- 1 agent agent    8 Dec 28 22:09 merge-intervals.js

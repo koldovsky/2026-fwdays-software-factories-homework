@@ -1,0 +1,37 @@
+# Самооцінка фабрики
+
+- 1.1 | 1 | control/task.json; control/seal.json; factory/src/control-bundle-manager.js — оператор затверджує digest до запуску; контрольна зміна не задокументована в цьому пакеті.
+- 1.2 | 1 | control/task.json; factory/src/factory-contracts-validator.js — R1–R5 мають checkIds, валідатор перевіряє посилання.
+- 1.3 | 0 | 
+- 2.1 | 1 | README.md; control/task.json; package.json — інструкція і контракти; запуск із чистого клону ще не підтверджено.
+- 2.2 | 1 | factory/src/runner.js (buildPrompt); control/profile.json — мінімальний промпт задачі без тестів.
+- 2.3 | 1 | runs/haiku-20261228-224323/run.json; factory/src/run-state-manager.js — стан збережено поза чатом; resume не підтримується.
+- 2.4 | 1 | factory/src/runner.js; control/evaluators/merge-intervals.js — детермінований оцінювач не отримує аргументацію Builder.
+- 3.1 | 1 | factory/src/runner.js; runs/haiku-20261228-224323/run.json — рішення приймає контролер за результатом Evaluator.
+- 3.2 | 1 | factory/src/control-bundle-manager.js; factory/src/runner.js — валідація та seal/verify перед викликом Claude; платного рев’юера немає.
+- 3.3 | 1 | control/task.json; factory/src/process-execution-manager.js — 2 спроби, 180 с на агента, 5 с на перевірку; грошовий бюджет не задано.
+- 4.1 | 2 | control/evaluators/merge-intervals.js; evidence/defect-check-haiku-20261228-224323/ — та сама детермінована перевірка: 9/9 vs 8/9, touching.
+- 4.2 | 1 | evidence/access-control/probe-result.json; factory/src/process-execution-manager.js — обмеження file tools, відмова читання поза candidate; retry/логи та ОС-ізоляція не доведені повністю.
+- 4.3 | 1 | factory/src/runner.js (inspectRun); evidence/haiku-inspect-output.txt — перевірка хешів та повноти; вилучення звіту не задокументоване.
+- 4.4 | 2 | evidence/defect-check-haiku-20261228-224323/; control/evaluators/merge-intervals.js — незалежна програмна перевірка виявляє відомий дефект touching (не окремий LLM-рев’юер).
+- 4.5 | 0 | 
+- 4.6 | 1 | factory/src/runner.js — діагностичний feedback для повторної спроби; штатний Haiku пройшов одразу.
+- 4.7 | 0 | 
+- 5.1 | н/з | Навчальна чиста функція, без приватних даних у задачі; ширші сценарії не оцінювалися.
+- 5.2 | 1 | evidence/access-control/probe-result.json — відмови file tools поза candidate і Bash недоступний; egress/ОС-межа не доведені.
+- 5.3 | 1 | runs/haiku-20261228-224323/run.json; factory/src/runner.js — releaseAuthorized=false; механізм релізу відсутній.
+- 5.4 | н/з | У цьому класі змін немає CI, hooks чи зовнішніх npm-залежностей; окреме рев’ю не реалізовано.
+- 6.1 | 1 | runs/haiku-20261228-224323/run.json — run ID, час, тип виконавця, статус та хеші подій.
+- 6.2 | 1 | control/task.json; control/evaluators/merge-intervals.js; evidence/defect-check-haiku-20261228-224323/ — R1, touching, SHA і результати; окремого рев’ю немає.
+- 6.3 | 0 | 
+- 6.4 | 1 | runs/haiku-20261228-224323/run.json; evidence/haiku-inspect-output.txt; evidence/defect-check-haiku-20261228-224323/ — час, приймання і відмова; відкат не реалізовано.
+- 7.1 | н/з | Лише один клас: створення одного JS-файла, змішані diff не підтримуються.
+- 7.2 | н/з | Фабрика не розгортає продукт і не виконує реліз.
+- 7.3 | н/з | CI для цього навчального сценарію відсутній.
+- 8.1 | н/з | Один оператор і один запуск; черга людського рев’ю не використовується.
+- 8.2 | 0 | 
+- 8.3 | 1 | README.md; control/profile.json; factory/src/process-execution-manager.js — ролі, межі та відповідальні.
+- 9.1 | 1 | control/task.json; control/seal.json — одна фіксована задача, версіонування політики; повний набір задач відсутній.
+- 9.2 | 0 | 
+- 9.3 | 0 | 
+- 9.4 | 1 | factory/src/factory-contracts-validator.js; factory/src/process-execution-manager.js — контракт відокремлено від адаптера; лише Claude, друга модель не є другим адаптером.

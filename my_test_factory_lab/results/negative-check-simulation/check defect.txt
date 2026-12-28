@@ -1,0 +1,26 @@
+2f702b0d9e09597da984055e1bb4ff5671abb58e99aeb754ff6b746fe8fc0fd8  candidate-haiku-20261228-224323/merge-intervals.js
+3c04109d0d93718684a1d9548467bfc55c476dfd6bf9d36f6b73fe0c1d4f8f44  candidate-haiku-20261228-224323-defective/merge-intervals.js
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$ node factory/bin/factory.js verify \
+  --control control --policy-digest "$POLICY_DIGEST"
+{
+  "valid": true,
+  "policyDigest": "e5be4f6b8f6e3cad486e392b35c0a7c2a6103c1e92860dd2d7ed57ccaa462210"
+}
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$
+✓ agent@claude-account-pro:/c/!_AI-Playground/projects/claude-account_pro/my_test_factory_lab$ for VERSION in "$GOOD" "$BAD"; do
+  echo "=== $VERSION ==="
+  FACTORY_CANDIDATE_DIR="$PWD/$VERSION" \
+    node control/evaluators/merge-intervals.js \
+    > "$EVIDENCE/$VERSION.json"
+  echo "Exit code: $?" | tee "$EVIDENCE/$VERSION.exit.txt"
+  cat "$EVIDENCE/$VERSION.json"
+done
+=== candidate-haiku-20261228-224323 ===
+Exit code: 0
+{"status":"passed","cases":[{"id":"overlap","status":"passed"},{"id":"touching","status":"passed"},{"id":"disjoint","status":"passed"},{"id":"nested-duplicates","status":"passed"},{"id":"unsorted","status":"passed"},{"id":"empty","status":"passed"},{"id":"invalid-input","status":"passed"},{"id":"no-mutation","status":"passed"},{"id":"no-alias","status":"passed"}]}
+=== candidate-haiku-20261228-224323-defective ===
+Exit code: 1
+{"status":"failed","cases":[{"id":"overlap","status":"passed"},{"id":"touching","status":"failed","details":"Expected values to be strictly deep-equal:\n\u001b[32m+ actual\u001b[39m \u001b[31m- expected\u001b[39m\n\n  [\n    [\n      1,\n\u001b[32m+\u001b[39m     3\n\u001b[32m+\u001b[39m   ],\n\u001b[32m+\u001b[39m   [\n\u001b[32m+\u001b[39m     3,\n      5\n    ]\n  ]"},{"id":"disjoint","status":"passed"},{"id":"nested-duplicates","status":"passed"},{"id":"unsorted","status":"passed"},{"id":"empty","status":"passed"},{"id":"invalid-input","status":"passed"},{"id":"no-mutation","status":"passed"},{"id":"no-alias","status":"passed"}]}

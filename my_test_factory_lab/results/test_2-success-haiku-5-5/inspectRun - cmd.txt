@@ -1,0 +1,14 @@
+node --input-type=module - "$RUN_ID" <<'EOF'
+import { inspectRun } from './factory/src/runner.js';
+
+const run = inspectRun(`runs/${process.argv[2]}`);
+
+console.log(JSON.stringify({
+    runId: run.id,
+    model: run.executionSpec.model,
+    state: run.state,
+    attempt: run.attempt,
+    policyDigest: run.policyDigest,
+    inspection: run.inspection
+}, null, 2));
+EOF
