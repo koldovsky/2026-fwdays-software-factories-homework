@@ -15,9 +15,9 @@ import {
   assertPlainFolder, candidateOf, finishRecord, readAttempts, readLedger, readReport, readReviews, startRecord
 } from './evidence.mjs';
 import { runGates } from './gates.mjs';
-import { assertPageCurrent, releasedDiffers, writePage } from './page.mjs';
+import { assertPageCurrent, refreshPage, releasedDiffers } from './page.mjs';
 import { assertPageCounts } from './page-check.mjs';
-import { assertReviewed, droppedRefusal, reviewState } from './review.mjs';
+import { assertReviewed, droppedRefusal, reviewState, reviewerNow } from './review.mjs';
 
 export { checkReleased } from './evidence.mjs';
 
@@ -49,13 +49,12 @@ export async function allowRelease(root, { candidateDigest, by, waived }, { cont
   const control = await loadControl(root);
   runGates('allow', { root, control });
   // Both before the write: the page on disk and the rendered one show the previous permission.
-  assertPageCounts(root);
+  assertPageCounts(root, reviewerNow(control));
   await assertPageCurrent(root);
   const request = { candidateDigest, by, waived };
   return permit(root, control, request, contained).catch(async error => {
     // The repeat may have completed records of the review before the refusal: the page follows them.
-    await assertPageCurrent(root).catch(() => writePage(root))
-      .catch(() => console.warn('warning: the page could not be rebuilt; run: page'));
+    await refreshPage(root);
     throw error;
   });
 }
@@ -81,7 +80,13 @@ async function permit(root, control, { candidateDigest, by, waived }, contained)
     schema: 1, requirement: control.policy.requirement, controlDigest: control.controlDigest,
     candidateDigest, review, allowedBy: by, allowedAt: new Date().toISOString()
   };
-  const last = readLedger(join(root, 'released'), 'release').filter(record => record.state === 'FINISHED').at(-1);
+  const releases = readLedger(join(root, 'released'), 'release');
+  // Its permission is the only way to finish an interrupted release, so it is not replaced.
+  if (releases.some(record => record.state === 'STARTED' && record.controlDigest === control.controlDigest &&
+    record.candidateDigest !== candidateDigest)) {
+    throw new Refusal('RELEASE_INCOMPLETE', 'the release of another candidate did not finish');
+  }
+  const last = releases.filter(record => record.state === 'FINISHED').at(-1);
   const altered = last !== undefined && releasedDiffers(root, last.candidateDigest, control.policy.editablePaths);
   // The reproductions can take minutes, in which the human may have stopped the factory.
   assertNotStopped(root);
@@ -166,7 +171,9 @@ export async function release(root, reportPath, { contained = {} } = {}) {
   // A refusal may have been recorded after the permission.
   const { refused } = verdictsOf(root, control.controlDigest, candidate.digest);
   if (refused) throw new Refusal('NOT_ACCEPTED', `a record of this candidate under the current rules says ${refused.reason}`);
-  await assertReviewed(root, control, candidate.digest, permission.review, { contained, files: candidate.files });
+  // As in `allow`: the repeat may write a note on a record before it refuses.
+  await assertReviewed(root, control, candidate.digest, permission.review, { contained, files: candidate.files })
+    .catch(async error => { await refreshPage(root); throw error; });
 
   const folder = join(root, 'released');
   assertPlainFolder(folder);

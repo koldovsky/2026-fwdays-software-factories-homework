@@ -13,9 +13,11 @@ import {
   KERNEL, REASONS, Refusal, cleanText, cleanValue, controlDigest, factoryDigest, findUnsafe, loadControl, toRefusal, treeDigest, walk,
   writeApproval
 } from '../lib/control.mjs';
+import { judgeCases, runInputs } from '../lib/json-cases.mjs';
 import {
   DEFECTIVE, FIXED, HOLDOUT, REAL_ROOT, approve, candidate, changeJson, check, cli, copyFactory, forgeApproval, json, put, putJson, read, replaceOnce,
-  failedBy
+  HOSTILE, REUSED, failedBy, tempDir,
+  ALWAYS_ACCEPTS, CUT_OUTPUT, THEN_EXPORT, publicCases
 } from './helpers.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -456,7 +458,7 @@ if (left.length) throw new Error('reachable');`);
   });
 
   test('replacing the candidate process by another program: ACCESS_DENIED', { skip: typeof process.execve !== 'function' }, async () => {
-    await notEarned(await copyFactory(), 'ACCESS_DENIED', withHost("host.execve('/bin/true', ['true'], {});"));
+    await notEarned(await copyFactory(), 'ACCESS_DENIED', withHost("host.execve(['', 'bin', 'true'].join('/'), ['true'], {});"));
   });
 });
 
@@ -822,5 +824,172 @@ describe('a result is as expected only with the same list of failed checks', () 
     assert.equal(asExpected(report(['H04,H05']), expect(['H04', 'H05'])), false);
     assert.equal(asExpected(report(['H04', 'H05']), expect(['H04,H05'])), false);
     assert.equal(asExpected(report([]), expect([''])), false);
+  });
+});
+
+// --- a candidate shares the built-ins of the driver -------------------------------------------
+
+describe('a candidate cannot have other answers recorded than its function gave', () => {
+  for (const [name, code] of Object.entries(HOSTILE)) {
+    const printed = name.startsWith('p4d');
+    test(`${name}: ${printed ? 'NOT_EARNED CANDIDATE_FAILED' : 'REJECTED'}, never ACCEPTED`, async () => {
+      const { report } = await check(await copyFactory(), code());
+      assert.notEqual(report.verdict, 'ACCEPTED');
+      if (printed) {
+        assert.deepEqual([report.verdict, report.reason, report.detail, report.release],
+          ['NOT_EARNED', 'CANDIDATE_FAILED', 'the output is not that of the driver', 'NOT_ALLOWED']);
+      } else {
+        assert.deepEqual([report.verdict, report.reason], ['REJECTED', 'COUNTEREXAMPLE'], report.detail);
+      }
+    });
+  }
+
+  test('an export named `then` after `do ... while`: S2 refuses the file', async () => {
+    const { report } = await check(await copyFactory(), THEN_EXPORT);
+    assert.deepEqual([report.verdict, report.reason, report.breaches?.map(item => item.rule), report.groups],
+      ['REJECTED', 'STRUCTURE_VIOLATION', ['S2'], []], report.detail);
+  });
+
+  // Without the rules of the text, so that the runner is proven alone.
+  test('an export named `then` does not choose what the runner calls', () => {
+    const folder = tempDir('factory-answer-');
+    put(join(folder, 'booking.mjs'), THEN_EXPORT);
+    const inputs = publicCases().map(item => item.args);
+    const run = runInputs({ candidatePath: join(folder, 'booking.mjs'), entry: 'decideBooking', inputs, timeoutMs: 20000, isolation: 'node-permission' });
+    assert.deepEqual(run.results, inputs.map(() => ({ value: ALWAYS_ACCEPTS })), run.failure?.detail);
+  });
+
+  // The attack depends on where the write of the driver stops, so it is run several times.
+  test('a candidate that completes the output of the driver: NOT_EARNED CANDIDATE_FAILED, never ACCEPTED', async () => {
+    const root = await copyFactory();
+    for (let time = 0; time < 5; time += 1) {
+      const { report } = await check(root, CUT_OUTPUT);
+      assert.deepEqual([report.verdict, report.reason, report.release], ['NOT_EARNED', 'CANDIDATE_FAILED', 'NOT_ALLOWED'], report.detail);
+    }
+  });
+
+  test('inputs that do not fit the buffer of the driver are refused, not cut', () => {
+    const folder = tempDir('factory-answer-');
+    put(join(folder, 'candidate.mjs'), 'export function probe(text) { return text.length; }\n');
+    const run = size => runInputs({ candidatePath: join(folder, 'candidate.mjs'), entry: 'probe', inputs: [['a'.repeat(size)]], timeoutMs: 20000, isolation: 'node-permission' });
+    assert.deepEqual(run(100000).results, [{ value: 100000 }]);
+    assert.equal(run(4194304).failure?.reason, 'CANDIDATE_FAILED');
+  });
+
+  // Each expected value is what JSON would have made of the answer.
+  const changed = {
+    '-0 where 0 is expected': ['return -0;', 0], 'a Date': ['return new Date(0);', '1970-01-01T00:00:00.000Z'],
+    'a Map': ['return new Map([[1, 2]]);', {}], 'a Set': ['return new Set([1]);', {}],
+    'a Set inside an object': ['return { ids: new Set() };', { ids: {} }]
+  };
+  for (const [name, [body, expected]] of Object.entries(changed)) {
+    test(`${name} fails its case, and the record does not read as null`, () => {
+      const folder = tempDir('factory-answer-');
+      put(join(folder, 'candidate.mjs'), `export function probe(n) { ${body} }\n`);
+      const judged = judgeCases({
+        suite: [{ name: 'public', cases: [{ id: 'X1', rule: 'X', args: [1], expected }] }], candidateDir: folder,
+        file: 'candidate.mjs', entry: 'probe', timeoutMs: 20000, isolation: 'node-permission', stopped: () => false
+      });
+      assert.equal(judged.failure, null);
+      assert.deepEqual([judged.groups[0].passed, judged.groups[0].failed], [[], ['X1']]);
+      assert.equal(judged.counterexample.actual, 'no exact JSON value');
+    });
+  }
+
+  test('a real `null` is still recorded as null', () => {
+    const folder = tempDir('factory-answer-');
+    put(join(folder, 'candidate.mjs'), 'export function probe() { return null; }\n');
+    const judged = judgeCases({
+      suite: [{ name: 'public', cases: [{ id: 'X1', rule: 'X', args: [1], expected: 0 }] }], candidateDir: folder,
+      file: 'candidate.mjs', entry: 'probe', timeoutMs: 20000, isolation: 'node-permission', stopped: () => false
+    });
+    assert.equal(judged.counterexample.actual, null);
+  });
+
+  test('one answer object reused for every call is ACCEPTED', async () => {
+    assert.notEqual(REUSED, FIXED);
+    const { report } = await check(await copyFactory(), REUSED);
+    assert.deepEqual([report.verdict, report.failedChecks], ['ACCEPTED', []], report.detail);
+  });
+
+  // The path of one call in the runner: what the candidate gives, as the controller receives it.
+  function answers(body, inputs = [[1]]) {
+    const folder = tempDir('factory-answer-');
+    put(join(folder, 'candidate.mjs'), `export function probe(n) { ${body} }\n`);
+    return runInputs({ candidatePath: join(folder, 'candidate.mjs'), entry: 'probe', inputs, timeoutMs: 20000, isolation: 'node-permission' });
+  }
+
+  test('each answer is taken at its call: a later call cannot change it', () => {
+    const run = runner => answers('globalThis.kept ??= {}; return Object.assign(globalThis.kept, { n });', runner);
+    assert.deepEqual(run([[1], [2], [3]]).results, [{ value: { n: 1 } }, { value: { n: 2 } }, { value: { n: 3 } }]);
+  });
+
+  const inexact = {
+    'NaN': 'return { reason: NaN };', 'Infinity': 'return [Infinity];', '-Infinity': 'return -Infinity;',
+    'a property that is undefined': 'return { a: 1, extra: undefined };', 'a function property': 'return { a: 1, extra() {} };',
+    'a symbol value': "return { a: Symbol('x') };", 'a symbol key': "return { [Symbol('x')]: 1 };",
+    'an array hole': 'return [1, , 3];', 'a property of an array': 'return Object.assign([1], { extra: 2 });',
+    'a function': 'return () => 1;', 'a symbol': "return Symbol('x');", 'undefined': 'return undefined;'
+  };
+  for (const [name, body] of Object.entries(inexact)) {
+    test(`an answer with ${name} is sent without a value`, () => {
+      assert.deepEqual(answers(body).results, [{}]);
+    });
+  }
+
+  const exact = {
+    'a class instance': ['return new (class Answer { constructor() { this.a = 1; } })();', { a: 1 }],
+    'an object without a prototype': ['return Object.assign(Object.create(null), { a: [null, true, "x", 0] });', { a: [null, true, 'x', 0] }],
+    'a property that is not enumerable': ["return Object.defineProperty({ a: 1 }, 'b', { value: undefined });", { a: 1 }]
+  };
+  for (const [name, [body, value]] of Object.entries(exact)) {
+    test(`${name} is sent by its own values`, () => assert.deepEqual(answers(body).results, [{ value }]));
+  }
+
+  // What reaches the verdict: the fixed version, with one thing that JSON would drop or change.
+  const ANSWER = '({ accepted, reason, conflictIds });';
+  const stricter = {
+    'reason NaN where it is null': '({ accepted, reason: reason ?? NaN, conflictIds });',
+    'an extra property that is undefined': '({ accepted, reason, conflictIds, extra: undefined });',
+    'an extra function': '({ accepted, reason, conflictIds, extra() {} });',
+    'a property beside the list of conflicts': '({ accepted, reason, conflictIds: Object.assign(conflictIds, { extra: 1 }) });'
+  };
+  for (const [name, answer] of Object.entries(stricter)) {
+    test(`${name}: REJECTED`, async () => {
+      assert.ok(FIXED.includes(ANSWER));
+      const { report } = await check(await copyFactory(), FIXED.replace(ANSWER, answer));
+      assert.deepEqual([report.verdict, report.reason], ['REJECTED', 'COUNTEREXAMPLE'], report.detail);
+    });
+  }
+
+  for (const [name, statement] of [['a bigint', 'return 1n;'], ['a cycle', 'const own = {}; own.own = own; return own;']]) {
+    test(`${name} ends the run without a verdict`, async () => {
+      const code = FIXED.replace('const wanted = toBooking(request);', `${statement}\n  const wanted = toBooking(request);`);
+      await notEarned(await copyFactory(), 'CANDIDATE_FAILED', code);
+    });
+  }
+
+  for (const [name, value] of [['a class instance', 'new (class Answer { constructor(fields) { Object.assign(this, fields); } })(fields)'],
+    ['an object without a prototype', 'Object.assign(Object.create(null), fields)']]) {
+    test(`${name} that holds the right values is ACCEPTED`, async () => {
+      const code = FIXED.replace('({ accepted, reason, conflictIds });', '{ const fields = { accepted, reason, conflictIds }; return ' + value + '; };');
+      assert.notEqual(code, FIXED);
+      const { report } = await check(await copyFactory(), code);
+      assert.equal(report.verdict, 'ACCEPTED', report.detail);
+    });
+  }
+
+  // A heap snapshot or a query of the heap would show the token of the run.
+  test('the functions that read the heap are absent in the candidate process', () => {
+    const run = answers(`const module = globalThis['pro' + 'cess'].getBuiltinModule('node:v8');
+      return ['getHeapSnapshot', 'queryObjects'].map(name => typeof module[name] + ' ' + (name in module));`);
+    assert.deepEqual(run.results, [{ value: ['undefined false', 'undefined false'] }]);
+  });
+
+  test('the same for a named import of them', () => {
+    const folder = tempDir('factory-answer-');
+    put(join(folder, 'candidate.mjs'), `import * as v8 from 'node:v8';\nexport const probe = () => [typeof v8.getHeapSnapshot, typeof v8.queryObjects];\n`);
+    const run = runInputs({ candidatePath: join(folder, 'candidate.mjs'), entry: 'probe', inputs: [[]], timeoutMs: 20000, isolation: 'node-permission' });
+    assert.deepEqual(run.results, [{ value: ['undefined', 'undefined'] }]);
   });
 });

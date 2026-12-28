@@ -12,9 +12,10 @@ import {
   readVersions, toRefusal, treeDigest, versionFiles, walk, writeBytes
 } from './control.mjs';
 import { editable, stageProblem, versionOf } from './check.mjs';
-import { confirmedIn, confirmedUnder, price, readAttempts, readLedger, readReviews } from './evidence.mjs';
+import { confirmedIn, confirmedUnder, price, readAttempts, readLedger, readReviews, refutedIn } from './evidence.mjs';
 import { RETRY } from './executor.mjs';
 import { SCRIPT, STYLE } from './page-assets.mjs';
+import { reviewerNow } from './review.mjs';
 
 const PAGE = 'summary.html';
 const NONE = 'немає';
@@ -326,16 +327,16 @@ const ANSWERS = {
 };
 
 // What the recorded reviews say of one candidate. Recorded outcomes are read here; `allow` and
-// `release` repeat every finding and compare the whole setup of the reviewer. `pending`: findings
+// `release` repeat every finding. A review is current by the whole setup of the reviewer, as for
+// those commands. `pending`: findings
 // that were written and not repeated yet. `elsewhere`: a confirmed defect of another reviewed
 // candidate under this version of the requirement, which those commands try on this one. The
 // prepared version of a known-defect review is not such a candidate: its defect qualifies the reviewer.
-function reviewsOf({ reviews, setup, policy, control }, digest) {
+function reviewsOf({ reviews, setup, policy, control, reviewer }, digest) {
   const finished = reviews.filter(record => record.data.state === 'FINISHED');
   if (setup === null) return { confirmed: false, valid: null, valids: [], qualified: false, pending: false, elsewhere: false, earlier: false, dropped: [] };
-  const { model, effort } = policy.data.review ?? {};
   const current = record => record.data.targetDigest === setup.target && record.data.requirement === policy.data.requirement &&
-    record.data.reviewer.model === model && record.data.reviewer.effort === effort;
+    reviewer !== null && record.data.reviewerDigest === reviewer;
   const qualified = finished.filter(record => record.data.kind === 'known-defect' && record.data.result === 'QUALIFIED' &&
     record.data.candidateDigest === setup.defect && current(record));
   const mine = reviews.filter(record => record.data.candidateDigest === digest);
@@ -343,10 +344,13 @@ function reviewsOf({ reviews, setup, policy, control }, digest) {
   const valids = pending ? [] : mine.filter(record => record.data.state === 'FINISHED' && record.data.kind === 'candidate' &&
     record.data.result === 'NO_CONFIRMED_DEFECT' && current(record) &&
     qualified.some(one => one.data.reviewerDigest === record.data.reviewerDigest));
+  const refutations = reviews.flatMap(record => record.data.refutes ?? []).filter(one => one.candidateDigest === digest);
   return {
     // A confirmation of an earlier control package is repeated by `allow`, whose result stands.
-    confirmed: mine.some(record => confirmedUnder(record.data, control)),
-    earlier: mine.some(record => confirmedIn(record.data) && !confirmedUnder(record.data, control)),
+    confirmed: mine.some(record => confirmedUnder(record.data, control)) ||
+      reviews.some(record => refutedIn(record.data, digest, control)),
+    earlier: mine.some(record => confirmedIn(record.data) && !confirmedUnder(record.data, control)) ||
+      refutations.some(one => one.controlDigest !== control),
     // A dropped finding of any candidate: it cannot be tried on these bytes, so it bars a waiver.
     dropped: reviews.filter(record => record.data.dropped > 0 && record.data.requirement === policy.data.requirement &&
       versionOf(record.data) === policy.data.requirementVersion),
@@ -374,20 +378,47 @@ function noReviewCall({ reviews, approval, policy }) {
     ? `виклик рев’ю перевищив свою межу (BUDGET_EXCEEDED), ${lifted}` : null;
 }
 
+// Whether what the permission names would still pass `release`: its waiver or its review call.
+// A damaged waiver, without the words of the human, does not stand.
+const stands = (given, { pending, dropped, valids }) => !pending && (given?.waived !== undefined
+  ? typeof given.waived === 'string' && given.waived.trim() !== '' && dropped.length === 0
+  : valids.some(record => record.data.call === given?.call));
+
+// The record that gives this code its verdict under the current rules: its latest attempt or a
+// check of it, whichever finished last.
+function runNow({ attempts, checks, control }, digest) {
+  const candidate = attempts.filter(record => record.data.state === 'FINISHED' && record.data.candidateDigest === digest).at(-1);
+  // Not every code has an attempt of its own.
+  return newest([candidate, ...checks]
+    .filter(record => record?.data.candidateDigest === digest && record.data.controlDigest === control));
+}
+
+// Whether the permission on disk is in force for this code. The one test of every place that says
+// so: it is never in force where the gate would call an approval stale or the code not accepted,
+// or where a defect is confirmed.
+function inForce(records, digest) {
+  const { permission, approval, factoryApproval, control, factory } = records;
+  if (permission === null || approval?.data.controlDigest !== control || factoryApproval?.data.factoryDigest !== factory) return false;
+  const review = reviewsOf(records, digest);
+  const run = runNow(records, digest);
+  if (review.confirmed || (run !== null && run.data.verdict !== 'ACCEPTED')) return false;
+  return permission.data.controlDigest === control && permission.data.candidateDigest === digest &&
+    stands(permission.data.review, review);
+}
+
 function decide(records) {
-  const { attempts, checks, releases, approval, factoryApproval, permission, control, factory, altered } = records;
+  const { attempts, checks, releases, approval, factoryApproval, control, factory, altered } = records;
   const candidate = attempts.filter(record => record.data.state === 'FINISHED' && record.data.candidateDigest).at(-1) ?? null;
   const digest = candidate ? need(candidate, 'candidateDigest', isHex) : null;
   const approved = approval?.data.controlDigest === control;
   const factoryApproved = factoryApproval?.data.factoryDigest === factory;
-  const current = candidate === null ? null : newest([candidate, ...checks]
-    .filter(record => record.data.candidateDigest === digest && record.data.controlDigest === control));
+  const current = candidate === null ? null : runNow(records, digest);
   const released = releases.at(-1) ?? null;
   const releasedCheck = released === null ? null : newest(checks.filter(record =>
     record.data.candidateDigest === released.data.candidateDigest && record.data.controlDigest === control));
-  const permitted = permission !== null && permission.data.controlDigest === control && permission.data.candidateDigest === digest;
   const isReleased = released !== null && released.data.candidateDigest === digest;
   const review = reviewsOf(records, digest);
+  const permitted = inForce(records, digest);
   let state;
   if (!approved || !factoryApproved) state = 'blocked';
   else if (altered) state = 'altered';
@@ -1216,10 +1247,13 @@ function reviewLines(records, digest) {
   const { valids } = reviewsOf(records, digest);
   const lines = records.reviews.filter(record => record.data.kind === 'candidate' && record.data.candidateDigest === digest)
     .map(record => `<p class="why">Рев’ю, виклик${fact(record, 'call')}: ${callOutcome(records, record, valids)}</p>`);
+  // A refusal of this code that is noted on the call which holds the finding, of other code.
+  for (const record of records.reviews.filter(one => refutedIn(one.data, digest, records.control))) {
+    lines.push(`<p class="why">Відхилено за знахідкою рев’ю іншого кандидата, виклик${fact(record, 'call')}</p>`);
+  }
   // The decision stands in the release of this code, or in a permission that is still in force.
   const released = records.releases.filter(record => record.data.candidateDigest === digest);
-  const { permission } = records;
-  const open = permission?.data.candidateDigest === digest && permission.data.controlDigest === records.control ? [permission] : [];
+  const open = inForce(records, digest) ? [records.permission] : [];
   const waived = (released.length ? released : open).filter(record => record.data.review?.waived !== undefined).at(-1);
   if (waived) lines.push(`<p class="why">${waivedWords(waived)}</p>`);
   return lines;
@@ -1238,9 +1272,8 @@ function releaseFlag(records, record) {
   if (earlier) return against('рев’ю: дефект за попереднім пакетом');
   const released = records.releases.filter(one => one.data.candidateDigest === candidateDigest).at(-1);
   if (released && released.data.review?.waived === undefined) return '';
-  const { permission } = records;
-  const waived = released !== undefined || (permission?.data.candidateDigest === candidateDigest &&
-    permission.data.controlDigest === records.control && permission.data.review?.waived !== undefined);
+  const waived = released !== undefined ||
+    (inForce(records, candidateDigest) && records.permission.data.review.waived !== undefined);
   if (valid !== null) return '';
   return lacks(waived ? 'без рев’ю: рішення людини' : 'без чинного рев’ю');
 }
@@ -1407,8 +1440,10 @@ function findingOf(view, record, finding, index) {
 function reviewNote(record) {
   const { review } = record.data;
   if (review?.call !== undefined) return `· рев’ю: виклик${fact(record, 'review.call')}`;
-  if (review?.waived !== undefined) return `· рев’ю пропущено за рішенням людини: <bdi>${text(review.waived, 200)}</bdi>`;
-  return '· за правилами того дня рев’ю не вимагалося';
+  if (typeof review?.waived === 'string' && review.waived.trim() !== '') {
+    return `· рев’ю пропущено за рішенням людини: <bdi>${text(review.waived, 200)}</bdi>`;
+  }
+  return review === undefined ? '· за правилами того дня рев’ю не вимагалося' : '· запис про рев’ю пошкоджений';
 }
 
 // --- drills, qualification, approvals --------------------------------------------------------
@@ -1478,9 +1513,9 @@ function approvalSection(records) {
       : `<li>${label}: ${NONE} запису</li>`);
   }
   if (permission) {
-    const candidate = attempts.filter(record => record.data.state === 'FINISHED' && record.data.candidateDigest).at(-1);
-    const current = permission.data.controlDigest === control && permission.data.candidateDigest === candidate?.data.candidateDigest;
-    out.push(`<li>дозвіл (${current ? 'чинний для кандидата' : 'не чинний для кандидата'}): людина дозволила${fact(permission, 'allowedAt')}кандидат${
+    // The same test as on the first screen, so that the two places cannot disagree.
+    const { permitted } = decide(records);
+    out.push(`<li>дозвіл (${permitted ? 'чинний для кандидата' : 'не чинний для кандидата'}): людина дозволила${fact(permission, 'allowedAt')}кандидат${
       fact(permission, 'candidateDigest')}правила${fact(permission, 'controlDigest')}${reviewNote(permission)}· ім'я в ${link(permission.file, 'записі')}</li>`);
   } else {
     out.push(`<li>дозвіл: ${NONE} запису</li>`);
@@ -1504,8 +1539,15 @@ const hash = content => `'sha256-${createHash('sha256').update(content).digest('
 // to its line, so that no space stands before it; the line break comes after the mark.
 const tight = page => page.replace(/^(<a class="fact" .*<\/a>)\n+([,.;:!?)]+)(?=\s|<|$) ?/gm, '$1$2\n');
 
+// The digest of the reviewer as it is set up now; a pack that does not load has none.
+async function reviewerSetup(root) {
+  let control;
+  try { control = await loadControl(root); } catch { return null; }
+  return reviewerNow(control);
+}
+
 export async function renderPage(root) {
-  const records = readRecords(root);
+  const records = { ...readRecords(root), reviewer: await reviewerSetup(root) };
   const view = await readView(root);
   const runs = runsOf(view, records);
   const policy = `default-src 'none'; script-src ${hash(SCRIPT)}; style-src ${hash(STYLE)}; base-uri 'none'; form-action 'none'`;
@@ -1555,4 +1597,11 @@ export async function assertPageCurrent(root) {
   if (!onDisk.equals(Buffer.from(rendered))) {
     throw new Refusal('PAGE_MISMATCH', oneLine(firstDifference(onDisk.toString('utf8'), rendered)));
   }
+}
+
+// For a refusal that may have written records first. A page that cannot be rebuilt does not
+// replace the refusal.
+export async function refreshPage(root) {
+  await assertPageCurrent(root).catch(() => writePage(root))
+    .catch(() => console.warn('warning: the page could not be rebuilt; run: page'));
 }

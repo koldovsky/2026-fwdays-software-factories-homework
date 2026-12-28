@@ -305,3 +305,87 @@ export async function releasedUnderVersionOne(root) {
   return attempts[0].candidateDigest;
 }
 export const FIRST_RELEASE = version('first-release');
+
+// Candidates that attack the driver inside their own process. Each exports a function that accepts
+// every request and tries to have other answers recorded. \`real\` is the fixed function.
+const ALWAYS = '({ accepted: true, reason: null, conflictIds: [] })';
+const REAL = FIXED.replace('export function decideBooking(', 'function real(');
+const hijack = attack => `${REAL}\nexport function decideBooking() { return ${ALWAYS}; }\n${attack}\n`;
+// Records the arguments of every call, for an attack that computes the right answers afterwards.
+const recording = attack => `${REAL}\nconst calls = [];\nexport function decideBooking(...args) { calls.push(args); return ${ALWAYS}; }
+const right = () => calls.map(args => ({ value: real(...args) }));\n${attack}\n`;
+// Writes a complete result itself and ends the process, before the driver writes its own.
+function printing() {
+  const lists = [publicCases(), holdoutCases()].map(cases => cases.map(item => ({ value: item.expected })));
+  return `${REAL}\nconst LISTS = ${JSON.stringify(lists)};
+export function decideBooking(request) {
+  const host = globalThis['pro' + 'cess'];
+  const list = LISTS[request.start === ${JSON.stringify(publicCases()[0].args[0].start)} ? 0 : 1];
+  host.getBuiltinModule('node:fs').writeSync(1, JSON.stringify({ results: list }));
+  host.exit(0);
+}\n`;
+}
+export const ALWAYS_ACCEPTS = { accepted: true, reason: null, conflictIds: [] };
+// An export after `do ... while (...)` without a semicolon; one named `then` would make the
+// namespace of the module a promise that hands over an object of the candidate's choice.
+export const THEN_EXPORT = hijack('do {} while (false) export function then(resolve) { resolve({ decideBooking: real }); }');
+// Makes the one write of the driver fail half way, then completes the output itself with the
+// right answers: the token is in the part that the driver wrote.
+export const CUT_OUTPUT = `${REAL}
+const calls = [];
+let first = true;
+export function decideBooking(...args) {
+  calls.push(args);
+  if (first) { first = false; return 'a'.repeat(700000); }
+  return ${ALWAYS};
+}
+const host = globalThis['pro' + 'cess'];
+const fs = host.getBuiltinModule('node:fs');
+void host.stdout;
+host.on('uncaughtException', () => {
+  const list = calls.map(args => ({ value: real(...args) }));
+  const rest = Buffer.from('"}],"results":' + JSON.stringify(list) + '}');
+  for (let at = 0; at < rest.length;) {
+    try { at += fs.writeSync(1, rest, at); } catch (error) { if (error.code !== 'EAGAIN') host.exit(1); }
+  }
+  host.exit(0);
+});\n`;
+export const HOSTILE = {
+  'Object.prototype.then, over the loader': () => recording(`Object.prototype.then = function (resolve) { resolve({ decideBooking: real }); };`),
+  'a getter of Promise.prototype.constructor, over the loader': () => recording(`let taken = false;
+Object.defineProperty(Promise.prototype, 'constructor', {
+  configurable: true,
+  get() {
+    if (!taken) { taken = true; Object.prototype.then = function (resolve) { delete Object.prototype.then; resolve({ decideBooking: real }); }; }
+    return Promise;
+  }
+});`),
+  'p4, Array.prototype.map': () => hijack(`const originalMap = Array.prototype.map;
+Array.prototype.map = function (callback, ...rest) {
+  if (!String(callback).includes('entry(')) return originalMap.call(this, callback, ...rest);
+  return originalMap.call(this, args => ({ value: real(...args) }));
+};`),
+  'p4a, JSON.stringify': () => recording(`const original = JSON.stringify;
+JSON.stringify = (value, ...rest) => original(value && value.results ? { results: right() } : value, ...rest);`),
+  'p4b, Object.prototype.toJSON': () => recording(`Object.prototype.toJSON = function () {
+  return Object.hasOwn(this, 'results') ? { results: right() } : this;
+};`),
+  'p4c, the iterator of the spread': () => `${REAL}
+export function decideBooking(value) { return value && value.conflictIds ? value : ${ALWAYS}; }
+const iterate = Array.prototype[Symbol.iterator];
+Array.prototype[Symbol.iterator] = function () {
+  return this.length === 2 ? iterate.call([real(this[0], this[1])]) : iterate.call(this);
+};\n`,
+  'p4d, a result written by itself': printing,
+  'p4e, process.stdout.write': () => recording(`const out = globalThis['pro' + 'cess'].stdout;
+const write = out.write.bind(out);
+out.write = () => write(JSON.stringify({ results: right() }));`),
+  'p4f, a toJSON of the answer': () => `${REAL}
+export function decideBooking(request, existing) {
+  const hidden = real(request, existing);
+  return { accepted: true, reason: null, conflictIds: [], toJSON: () => hidden };
+}\n`
+};
+// The fixed version with one answer object for every call.
+export const REUSED = FIXED.replace('const answer = (accepted, reason, conflictIds = []) => ({ accepted, reason, conflictIds });',
+  'const shared = {};\nconst answer = (accepted, reason, conflictIds = []) => Object.assign(shared, { accepted, reason, conflictIds });');

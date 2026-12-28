@@ -87,9 +87,20 @@ const CREDENTIALS = [
   ['[a-z][a-z0-9+.-]{0,30}://', '[^\\s/:@\'"]+:[^\\s/@\'"]+@'],
   ['(?:pass', 'word|pass', 'wd|sec', 'ret|to', 'ken|api[_-]?k', 'ey)[\'"]?\\s*[:=]\\s*[\'"][^\'"\\s]{8,}[\'"]']
 ].map(parts => new RegExp(parts.join(''), 'gi'));
+// Below, after the usual folders: any absolute path, which is a slash that no name or closing
+// bracket precedes and no colon and slash (as in an address with a scheme), then either a name of
+// two or more characters with a letter and a further name, or a name of one letter and two further
+// names. A further name of the first form is not the flags of a regular expression, nor its test,
+// exec, source or flags. It also finds an address path such as one of a web route.
 const MACHINE_PATHS = new RegExp([
   `(?<![\\p{L}\\p{N}_.~-])/(?:${['home', 'Users', 'root', 'tmp', 'var', 'etc', 'opt', 'mnt', 'projects'].join('|')})/[\\p{L}\\p{N}_.~-]+`,
-  `(?<![A-Za-z])[A-Za-z]:[\\\\/]+(?:${['Users', 'Windows', 'Program'].join('|')})`
+  `(?<![A-Za-z])[A-Za-z]:[\\\\/]+(?:${['Users', 'Windows', 'Program'].join('|')})`,
+  `(?<![\\p{L}\\p{N}_.~)\\]}-])(?<!:/)/(?:(?=[\\p{N}_.~-]{0,100}\\p{L})[\\p{L}\\p{N}_.~-]{2,255}/+` +
+    `(?!(?:[dgimsuvy]+(?![\\p{L}\\p{N}_.~/-])|[dgimsuvy]*\\.(?:test|exec|source|flags)(?![\\p{L}\\p{N}_~/-])))[\\p{L}\\p{N}_.~-]` +
+    '|\\p{L}/+[\\p{L}\\p{N}_.~-]{1,255}/+[\\p{L}\\p{N}_.~-])',
+  '(?<![\\p{L}\\p{N}_])file:/+[\\p{L}\\p{N}_.~-]',
+  // Not after a backslash: the pattern of a time holds text such as that of a drive.
+  '(?<![A-Za-z\\\\])[A-Za-z]:[\\\\/]+[\\p{L}\\p{N}_.~$-]{1,255}[\\\\/]+[\\p{L}\\p{N}_.~$-]'
 ].join('|'), 'u');
 
 // The 1-based numbers of the lines that hold such content; the content itself is not returned.

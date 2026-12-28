@@ -9,7 +9,7 @@ import { rehearse } from '../lib/executor.mjs';
 import { qualify } from '../lib/qualify.mjs';
 import { allowRelease } from '../lib/release.mjs';
 import {
-  DEFECTIVE, FIXED, HOLDOUT, WAIVED, failedBy, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged, releaseHost
+  DEFECTIVE, FIXED, HOLDOUT, WAIVED, failedBy, approve, changeJson, check, copyFactory, json, put, putJson, read, renew, replaceOnce, tempDir, forgeApproval, launchOf, series, standIn, allowPaged, releaseHost, checkReleasedHost
 } from './helpers.mjs';
 
 const permit = root => join(root, 'permits', 'release.json');
@@ -274,11 +274,35 @@ describe('resume', () => {
     await refused(root, reportPath, 'ALREADY_RELEASED');
   });
 
-  test('another candidate while one is unfinished: RELEASE_INCOMPLETE', async () => {
+  test('allow of another candidate while one is unfinished: RELEASE_INCOMPLETE, the permission stays', async () => {
+    const { root, reportPath } = await interrupted();
+    const second = await check(root, SECOND);
+    const before = read(permit(root));
+    await assert.rejects(allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' }), { reason: 'RELEASE_INCOMPLETE' });
+    assert.equal(read(permit(root)), before);
+    assert.equal((await releaseHost(root, reportPath)).number, 1);
+  });
+
+  // Also a permission for it, written some other way, releases nothing.
+  test('release of another candidate while one is unfinished: RELEASE_INCOMPLETE', async () => {
     const { root } = await interrupted();
     const second = await check(root, SECOND);
-    await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
+    changeJson(permit(root), p => { p.candidateDigest = second.report.candidateDigest; });
     await refused(root, second.reportPath, 'RELEASE_INCOMPLETE');
+  });
+
+  test('the unfinished candidate itself can be allowed again', async () => {
+    const { root, report, reportPath } = await interrupted();
+    await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
+    assert.equal((await releaseHost(root, reportPath)).number, 1);
+  });
+
+  test('an unfinished release of older rules does not refuse allow', async () => {
+    const { root } = await interrupted();
+    changeJson(record(root), r => { r.controlDigest = '0'.repeat(64); });
+    const second = await check(root, SECOND);
+    await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
+    assert.equal(json(permit(root)).candidateDigest, second.report.candidateDigest);
   });
 
   test('an unfinished record of older rules stays and does not block', async () => {
@@ -458,4 +482,21 @@ describe('the policy takes only untrustedInput: true', () => {
       assert.ok(!existsSync(join(root, 'released')));
     });
   }
+});
+
+describe('one check of the released code for each code and rules', () => {
+  test('releases A, B, A: the third check is the first record, and two records stay', async () => {
+    const { root, report, reportPath } = await allowed();
+    await releaseHost(root, reportPath);
+    const first = await checkReleasedHost(root);
+    const second = await check(root, SECOND);
+    await allowPaged(root, { candidateDigest: second.report.candidateDigest, by: 'Owner' });
+    await releaseHost(root, second.reportPath);
+    assert.equal((await checkReleasedHost(root)).written, true);
+    await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
+    assert.equal((await releaseHost(root, reportPath)).number, 3);
+    const third = await checkReleasedHost(root);
+    assert.deepEqual([third.check, third.runId, third.written], [1, first.runId, undefined]);
+    assert.deepEqual(readdirSync(join(root, 'proof', 'released')).filter(name => name.endsWith('.json')).sort(), ['check-1.json', 'check-2.json']);
+  });
 });

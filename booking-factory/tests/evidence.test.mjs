@@ -40,6 +40,10 @@ const records = (folder, prefix) => existsSync(here(folder))
   : [];
 const releases = () => records('released', 'release').filter(record => record.state === 'FINISHED')
   .sort((left, right) => left.releasedAt.localeCompare(right.releasedAt));
+// The newest check of one code. `evidence` checks only the code that stands released, so the newest
+// record of an earlier release may be one of earlier rules.
+const latestCheck = (digest, checks = records('proof/released', 'check')) => checks
+  .filter(check => check.candidateDigest === digest).sort((left, right) => left.check - right.check).at(-1);
 // The check of the bytes that stand released now, under the rules as they are now.
 const releasedCheck = () => records('proof/released', 'check').find(check =>
   check.controlDigest === controlDigest(REAL_ROOT) && check.candidateDigest === releases().at(-1).candidateDigest);
@@ -378,9 +382,8 @@ function recorded() {
     repair: attempts.find(record => record.runId === release.report),
     release,
     check: load('proof/released/check-1.json'),
-    // The first released code under the rules as they are now: the second run.
-    refused: records('proof/released', 'check').find(check =>
-      check.controlDigest === controlDigest(REAL_ROOT) && check.candidateDigest === first.candidateDigest),
+    // The newest check of the first released code: the second run.
+    refused: latestCheck(first.candidateDigest),
     // The one the texts call current: the released bytes under the rules as they are now.
     current: releasedCheck(),
     drills: load('proof/drills.json').drills,
@@ -614,17 +617,18 @@ describe('the checks of the released code', () => {
     }
   });
 
-  // One record under the current rules for every code that was ever released, and no other; the
-  // released bytes pass, and the first release holds what the sealed list of that code says.
-  const assertCurrentChecks = (checks, released) => {
-    const current = checks.filter(check => check.controlDigest === controlDigest(REAL_ROOT));
-    assert.deepEqual(current.map(check => check.candidateDigest).sort(),
-      [...new Set(released.map(record => record.candidateDigest))].sort());
+  // The newest check of every code that was ever released: that of the code released now is under
+  // the current rules and passes, and the first release holds what the sealed list of that code says.
+  const assertLatestChecks = (checks, released) => {
+    assert.equal(new Set(checks.map(check => `${check.candidateDigest} ${check.controlDigest}`)).size, checks.length);
+    const latest = [...new Set(released.map(record => record.candidateDigest))].map(digest => latestCheck(digest, checks));
+    assert.ok(latest.every(Boolean), 'a released code without a check');
+    assert.equal(latestCheck(released.at(-1).candidateDigest, checks).controlDigest, controlDigest(REAL_ROOT));
     const { expect } = json(here('pack/versions.json')).versions.find(version => version.name === 'first-release');
     const firstDigest = treeDigest(new Map([['booking.mjs', readFileSync(here('pack/versions/first-release/booking.mjs'))]]));
     const open = json(here('pack/target/public-cases.json')).cases;
     const hidden = json(here('pack/holdout-cases.json')).cases;
-    for (const check of current) {
+    for (const check of latest) {
       const bytes = new Map(walk(here(check.candidateDir)).map(({ path }) => [path, readFileSync(here(`${check.candidateDir}/${path}`))]));
       assert.equal(treeDigest(bytes), check.candidateDigest);
       const old = check.candidateDigest === firstDigest;
@@ -641,10 +645,10 @@ describe('the checks of the released code', () => {
     }
   };
 
-  test('the checks under the current rules say what each released code is by them; control: a wrong set is refused', () => {
+  test('the newest check of each released code says what it is by those rules; control: a wrong set is refused', () => {
     const checks = records('proof/released', 'check');
     const released = releases();
-    assertCurrentChecks(checks, released);
+    assertLatestChecks(checks, released);
     const now = releasedCheck();
     const changed = change => checks.map(check => check === now || check.check === now.check ? { ...check, ...change } : check);
     for (const [name, wrong] of [
@@ -654,9 +658,9 @@ describe('the checks of the released code', () => {
       ['a failed case', changed({ failedChecks: ['H01'] })],
       ['other bytes', changed({ candidateDir: 'pack/versions/first-release' })]
     ]) {
-      assert.throws(() => assertCurrentChecks(wrong, released), assert.AssertionError, name);
+      assert.throws(() => assertLatestChecks(wrong, released), assert.AssertionError, name);
     }
-    assert.throws(() => assertCurrentChecks(checks, [...released].reverse()), assert.AssertionError, 'the refused code as the last release');
+    assert.throws(() => assertLatestChecks(checks, [...released].reverse()), assert.AssertionError, 'the refused code as the last release');
   });
 
   test('price does not count a check as an attempt; control: an attempt record changes it', () => {

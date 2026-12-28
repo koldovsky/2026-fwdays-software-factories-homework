@@ -461,7 +461,7 @@ const DRILLS = [
       const built = bench.command(['page']);
       const on = allow();
       const refused = !bench.permitted();
-      bench.changeEngine('lib/release.mjs', 'assertPageCounts(root);', '');
+      bench.changeEngine('lib/release.mjs', 'assertPageCounts(root, reviewerNow(control));', '');
       await bench.approveFactory();
       // The page shows the factory approval, so the same wrong builder builds it once more.
       const rebuilt = bench.command(['page']);

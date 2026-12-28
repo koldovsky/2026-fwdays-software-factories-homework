@@ -5,8 +5,9 @@ import { cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { loadControl } from '../lib/control.mjs';
 import { allowRelease, release } from '../lib/release.mjs';
-import { runReview } from '../lib/review.mjs';
+import { reviewerNow, runReview } from '../lib/review.mjs';
 import { assertPageCounts } from '../lib/page-check.mjs';
 import { writePage } from '../lib/page.mjs';
 import { defectFinding, passesButWrong } from '../pack/drills.mjs';
@@ -23,6 +24,7 @@ const SHOWN = '&lt;b onmouseover=x&gt;no review&lt;/b&gt; &amp; &quot;why&quot;'
 const attemptFile = (root, number) => join(root, 'proof', 'executor', `attempt-${number}.json`);
 const digestOf = (root, number) => json(attemptFile(root, number)).candidateDigest;
 const page = root => join(root, 'summary.html');
+const reviewer = async root => reviewerNow(await loadControl(root));
 const bytes = root => read(page(root));
 
 async function review(root, target, { findings = [], result, cost = 0.05 } = {}) {
@@ -194,7 +196,7 @@ describe('every state: recounted, the same bytes twice, and not allowed from an 
   for (const [name, state] of Object.entries(STATES)) {
     test(name, async () => {
       const { root, older } = await state();
-      assertPageCounts(root);
+      assertPageCounts(root, await reviewer(root));
       const current = bytes(root);
       await writePage(root);
       assert.equal(bytes(root), current);
@@ -525,7 +527,7 @@ describe('the recount refuses a command that the records do not allow', () => {
   for (const [name, state] of Object.entries({ 'a dropped finding': droppedCall, 'findings that wait': pendingFinding })) {
     test(`${name}: allow answers PAGE_MISMATCH`, async () => {
       const { root } = await state();
-      assertPageCounts(root);
+      assertPageCounts(root, await reviewer(root));
       replaceOnce(join(root, 'lib', 'page.mjs'),
         "(found.state === 'review' && !found.review.dropped.length && !found.review.pending)", "found.state === 'review'");
       await approve(root, 'factory');
@@ -537,4 +539,243 @@ describe('the recount refuses a command that the records do not allow', () => {
         { reason: 'PAGE_MISMATCH' });
     });
   }
+});
+
+// --- the page asks of a review and of a permission what the commands ask --------------------------
+
+// The reviewer is set up otherwise (one finding fewer is taken) and the files are approved anew.
+// The model and effort stay. A third attempt gives the same code a current verdict again.
+async function otherReviewer(root) {
+  changeJson(join(root, 'pack', 'policy.json'), policy => { policy.review.maxFindings = 4; });
+  assert.ok((await renew(root)).passed);
+  await series(root, [launchOf(FIXED)]);
+  await writePage(root);
+}
+const builtAlways = async (root, find, replace) => {
+  replaceOnce(join(root, 'lib', 'page.mjs'), find, replace);
+  await approve(root, 'factory');
+  await (await import(pathToFileURL(join(root, 'lib', 'page.mjs')).href)).writePage(root);
+};
+
+describe('a review counts only for the whole setup of the reviewer', () => {
+  test('control: with the setup unchanged the repair is free', async () => {
+    const { root } = await validReview();
+    assert.equal(answer(root), 'Перешкод немає, рішення за людиною');
+  });
+
+  test('another instruction of the reviewer: the page asks for a review, as allow does', async () => {
+    const { root } = await validReview();
+    await otherReviewer(root);
+    assertPageCounts(root, await reviewer(root));
+    assert.equal(answer(root), 'Потрібне рев’ю або записане рішення без нього');
+    assert.match(card(root, repair(2)), /не чинне|без чинного рев’ю/);
+    await assert.rejects(allow(root, 2), { reason: 'REVIEW_MISSING' });
+  });
+
+  test('a permission that names a call which is no valid review is not shown as permitted', async () => {
+    const { root } = await permitted();
+    assert.equal(answer(root), 'Дозволено, чекає release');
+    changeJson(join(root, 'proof', 'review', 'call-2.json'), r => { r.result = null; r.reason = 'REVIEW_INVALID'; });
+    await writePage(root);
+    assertPageCounts(root, await reviewer(root));
+    assert.notEqual(answer(root), 'Дозволено, чекає release');
+  });
+
+  test('the recount refuses a builder that looks at the model and effort only', async () => {
+    const { root } = await validReview();
+    await otherReviewer(root);
+    const digest = await reviewer(root);
+    await builtAlways(root, 'reviewer !== null && record.data.reviewerDigest === reviewer',
+      'record.data.reviewer.model === policy.data.review.model && record.data.reviewer.effort === policy.data.review.effort');
+    assert.throws(() => assertPageCounts(root, digest), { reason: 'PAGE_MISMATCH' });
+  });
+});
+
+// A waiver is recorded, then a review call keeps no finding of what the reviewer wrote.
+const waivedThenDropped = world('waived-then-dropped', repaired, async root => {
+  await permit(root, 2, 'a test does without a review');
+  const [request, existing] = WRONG_FINDING.input;
+  await reviewOf(root, 2, { findings: [{ ...WRONG_FINDING, input: [{ ...request, title: 'R1\u200b' }, existing] }] });
+});
+
+describe('a permission whose ground is gone is not shown as permitted', () => {
+  test('a finding dropped after the waiver: a review is asked for, and release refuses', async () => {
+    const { root } = await waivedThenDropped();
+    assertPageCounts(root, await reviewer(root));
+    assert.equal(answer(root), 'Потрібне рев’ю або записане рішення без нього');
+    assert.equal(commandBlock(root), null);
+    await assert.rejects(releaseOf(root, 2), { reason: 'REVIEW_INVALID' });
+  });
+
+  test('the recount refuses a builder that keeps such a permission', async () => {
+    const { root } = await waivedThenDropped();
+    const digest = await reviewer(root);
+    await builtAlways(root, '&& permission.data.candidateDigest === digest &&\n    stands(permission.data.review, review);',
+      '&& permission.data.candidateDigest === digest;');
+    assert.throws(() => assertPageCounts(root, digest), { reason: 'PAGE_MISMATCH' });
+  });
+});
+
+// The approvals section and the run cards name a permission only as far as it still stands.
+describe('a permission that no longer stands is called valid in no place', () => {
+  const approvals = root => visible(sectionOf(bytes(root), 'approvals'));
+  const VALID = /дозвіл \(чинний для кандидата\)/;
+  const NOT_VALID = /дозвіл \(не чинний для кандидата\)/;
+  const WAIVER = /Рев’ю пропущено за рішенням людини/;
+
+  test('control: a waiver in force is valid in the approvals and shown on the card', async () => {
+    const { root } = await waived();
+    assert.match(approvals(root), VALID);
+    assert.match(card(root, repair(2)), WAIVER);
+  });
+
+  test('a finding dropped after the waiver: not valid, and the card shows no decision in force', async () => {
+    const { root } = await waivedThenDropped();
+    assert.match(approvals(root), NOT_VALID);
+    assert.doesNotMatch(approvals(root), VALID);
+    assert.doesNotMatch(card(root, repair(2)), WAIVER);
+    assert.doesNotMatch(card(root, repair(2)), /без рев’ю: рішення людини/);
+  });
+
+  // The setup of the reviewer changes in the engine alone, so the control digest, which the
+  // permission names, stays: only the reviewer digest says that the call is no longer a review.
+  test('another setup of the reviewer under the same rules: the named call is no valid permission', async () => {
+    const { root } = await permitted();
+    assert.match(approvals(root), VALID);
+    replaceOnce(join(root, 'lib', 'executor.mjs'), "'You review one candidate against a requirement.',",
+      "'You review one candidate against one requirement.',");
+    await approve(root, 'factory');
+    const copy = name => import(pathToFileURL(join(root, 'lib', name)).href);
+    await (await copy('page.mjs')).writePage(root);
+    assert.match(approvals(root), NOT_VALID);
+    assert.doesNotMatch(approvals(root), VALID);
+    assert.notEqual(answer(root), 'Дозволено, чекає release');
+  });
+
+  for (const [name, waiver] of [['null', null], ['an empty text', ''], ['only spaces', '   ']]) {
+    test(`a damaged permission whose waiver is ${name} does not stand, on the page and in the recount`, async () => {
+      const { root } = await waived();
+      changeJson(join(root, 'permits', 'release.json'), p => { p.review = { waived: waiver }; });
+      await writePage(root);
+      assertPageCounts(root, await reviewer(root));
+      assert.notEqual(answer(root), 'Дозволено, чекає release');
+      assert.match(approvals(root), NOT_VALID);
+      assert.match(approvals(root), /запис про рев’ю пошкоджений/);
+      assert.doesNotMatch(card(root, repair(2)), WAIVER);
+      await assert.rejects(releaseOf(root, 2), { reason: 'PERMISSION_INVALID' });
+    });
+  }
+
+  test('the recount refuses a builder that lets an empty waiver stand', async () => {
+    const { root } = await waived();
+    changeJson(join(root, 'permits', 'release.json'), p => { p.review = { waived: '' }; });
+    const digest = await reviewer(root);
+    await builtAlways(root, "? typeof given.waived === 'string' && given.waived.trim() !== '' && dropped.length === 0", '? dropped.length === 0');
+    assert.throws(() => assertPageCounts(root, digest), { reason: 'PAGE_MISMATCH' });
+  });
+});
+
+// The same bytes pass the check before a given time and are refused after it. Only so can the
+// engine's own commands put a refusal under the same rules after a permission: the checker gives
+// steady code the same verdict, and `check` of a candidate writes no record that the page reads.
+// The clock is read in a form that rule S3 does not name. The margin is what attempt 2 and `allow`
+// may take; a slower run fails the assertions below.
+const turning = at => `${FIXED.replace('export function decideBooking(', 'function real(')}
+export function decideBooking(request, existing) {
+  return performance.timeOrigin + performance.now() < ${at} ? real(request, existing) : { accepted: true, reason: null, conflictIds: [] };
+}
+`;
+const refusedAfterPermission = world('refused-after-permission', knownOnly, async root => {
+  const at = Date.now() + 20_000;
+  await series(root, [launchOf(turning(at))]);
+  assert.equal(json(attemptFile(root, 2)).verdict, 'ACCEPTED');
+  await permit(root, 2, 'a test does without a review');
+  assert.ok(Date.now() < at, 'the permission came after the time at which the code turns');
+  await new Promise(done => setTimeout(done, at - Date.now() + 100));
+  // The human approves the same package again, which lifts the stop after an accepted attempt.
+  await approve(root);
+  await series(root, [launchOf(turning(at))]);
+  assert.equal(digestOf(root, 3), digestOf(root, 2));
+  assert.equal(json(attemptFile(root, 3)).verdict, 'REJECTED');
+});
+const refusedAndAltered = world('refused-and-altered', refusedAfterPermission, async root => {
+  const file = join(root, 'released', 'booking.mjs');
+  put(file, `${read(file)}// changed after the release\n`);
+});
+// A sealed engine file changes and nobody approves it; the permission stays on disk.
+const staleEngine = world('stale-engine', waived, async root => {
+  replaceOnce(join(root, 'lib', 'executor.mjs'), "'You review one candidate against a requirement.',",
+    "'You review one candidate against one requirement.',");
+});
+const waivedThenDefect = world('waived-then-defect', waived, root => reviewOf(root, 2, { findings: [WRONG_FINDING] }));
+
+describe('the page calls a permission in force only where the gate would use it', () => {
+  const approvals = root => visible(sectionOf(bytes(root), 'approvals'));
+  const VALID = /дозвіл \(чинний для кандидата\)/;
+  const NOT_VALID = /дозвіл \(не чинний для кандидата\)/;
+  const WAIVER = /Рев’ю пропущено за рішенням людини/;
+  const BY_DECISION = /без рев’ю: рішення людини/;
+  const recountedTwice = async root => {
+    assertPageCounts(root, await reviewer(root));
+    const current = bytes(root);
+    await writePage(root);
+    assert.equal(bytes(root), current);
+  };
+  const notInForce = (root, numbers) => {
+    assert.ok(json(join(root, 'permits', 'release.json')).review.waived, 'the permission is still on disk');
+    assert.match(approvals(root), NOT_VALID);
+    assert.doesNotMatch(approvals(root), VALID);
+    assert.notEqual(answer(root), 'Дозволено, чекає release');
+    for (const number of numbers) {
+      assert.doesNotMatch(card(root, repair(number)), WAIVER, `attempt ${number}`);
+      assert.doesNotMatch(head(root, repair(number)), BY_DECISION, `attempt ${number}`);
+    }
+  };
+
+  test('control: a waiver in force is shown as in force, and release takes it', async () => {
+    const { root } = await waived();
+    await recountedTwice(root);
+    assert.equal(answer(root), 'Дозволено, чекає release');
+    assert.match(approvals(root), VALID);
+    assert.match(card(root, repair(2)), WAIVER);
+    assert.match(head(root, repair(2)), BY_DECISION);
+    assert.equal((await releaseOf(root, 2)).number, 2);
+  });
+
+  for (const [name, state, numbers, expected] of [
+    ['a candidate refused after its permission', refusedAfterPermission, [2, 3],
+      { reason: 'NOT_ACCEPTED', message: /a record of this candidate under the current rules says COUNTEREXAMPLE/ }],
+    ['the same with other files in released/', refusedAndAltered, [2, 3],
+      { reason: 'NOT_ACCEPTED', message: /a record of this candidate under the current rules says COUNTEREXAMPLE/ }],
+    ['a stale engine approval', staleEngine, [2], { reason: 'CONFIG_REVIEW_STALE' }],
+    ['a waiver and a later confirmed defect', waivedThenDefect, [2], { reason: 'REVIEW_FOUND_DEFECT' }]
+  ]) {
+    test(`${name}: neither the approvals nor a card says so, and release refuses`, async () => {
+      const { root } = await state();
+      await recountedTwice(root);
+      notInForce(root, numbers);
+      await assert.rejects(releaseOf(root, 2), expected);
+    });
+  }
+});
+
+// A later candidate with the defect of the reviewed one: it was not reviewed itself.
+const sameDefect = world('same-defect', approvedAnew('before-same', confirmed),
+  root => series(root, [launchOf(`${WRONG}// one more line\n`)]));
+
+describe('a candidate refused through a note on the record of another one', () => {
+  const BY_NOTE = /Відхилено за знахідкою рев’ю іншого кандидата, виклик ?2/;
+
+  test('its card names the review call, and not that no review ran', async () => {
+    const { root } = await sameDefect();
+    assert.match(card(root, repair(3)), NOT_YET);
+    assert.doesNotMatch(card(root, repair(3)), BY_NOTE);
+    await assert.rejects(permit(root, 3, 'a test does without a review'), { reason: 'REVIEW_FOUND_DEFECT' });
+    await writePage(root);
+    assertPageCounts(root, await reviewer(root));
+    assert.match(card(root, repair(3)), BY_NOTE);
+    assert.doesNotMatch(card(root, repair(3)), NOT_YET);
+    // The card of the candidate that holds the finding has its own review line only.
+    assert.doesNotMatch(card(root, repair(2)), BY_NOTE);
+  });
 });

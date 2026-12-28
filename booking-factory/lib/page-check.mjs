@@ -37,11 +37,13 @@ function reviewRecords(root) {
   const fits = (value, check) => value === undefined || check(value);
   const listOf = check => value => Array.isArray(value) && value.every(check);
   const finding = found => isObject(found) && ['CONFIRMED', 'DISPUTED', 'NOT_REPEATED'].includes(found.outcome);
+  const refutation = one => isObject(one) && isHex(one.candidateDigest) && isHex(one.controlDigest);
   const records = list(root, 'proof/review', 'call');
   for (const { file, data } of records) {
     if (!fits(data.findings, listOf(finding)) || !fits(data.risks, listOf(risk => typeof risk === 'string')) ||
-      !fits(data.dropped, count => Number.isInteger(count) && count >= 0) || !fits(data.settledUnder, isHex)) {
-      throw invalid(`${file}: its findings, risks, dropped or settledUnder are not of the recorded form`);
+      !fits(data.dropped, count => Number.isInteger(count) && count >= 0) || !fits(data.settledUnder, isHex) ||
+      !fits(data.refutes, listOf(refutation))) {
+      throw invalid(`${file}: its findings, risks, dropped, settledUnder or refutes are not of the recorded form`);
     }
   }
   return records;
@@ -80,11 +82,15 @@ function altered(root, digest) {
 }
 
 // Whether a recorded review confirmed a defect of the candidate, whether one of them is a review
-// by the current setup of a reviewer that has found the known defect, and whether, without one,
-// something bars the command of the human.
-function reviewed(root, digest) {
-  const all = reviewRecords(root).map(item => item.data);
-  if (all.length === 0) return { confirmed: false, valid: false, barred: false };
+// by the current setup of a reviewer that has found the known defect, whether, without one,
+// something bars the command of the human, and whether what a permission names still stands.
+// `reviewer` is the digest of the current setup, which the caller gives.
+function reviewed(root, digest, reviewer) {
+  const numbered = reviewRecords(root);
+  const all = numbered.map(item => item.data);
+  // A damaged waiver, without the words of the human, does not stand.
+  const waiver = given => typeof given.waived === 'string' && given.waived.trim() !== '';
+  if (all.length === 0) return { confirmed: false, valid: false, barred: false, stands: given => given?.waived !== undefined && waiver(given) };
   const records = all.filter(data => data.state === 'FINISHED' || data.findings?.length);
   const policy = load(root, 'pack/policy.json');
   const files = coveredFiles(root);
@@ -94,29 +100,33 @@ function reviewed(root, digest) {
   const bad = readVersions(root, files).find(version => version.demo && version.expect.verdict === 'REJECTED');
   const defect = treeDigest(new Map([...versionFiles(files, bad)].filter(([path]) => inside(path))));
   const current = data => data.targetDigest === task && data.requirement === policy.requirement &&
-    data.reviewer?.model === policy.review?.model && data.reviewer?.effort === policy.review?.effort;
+    reviewer !== null && data.reviewerDigest === reviewer;
   const found = new Set(records.filter(data => data.kind === 'known-defect' && data.result === 'QUALIFIED' &&
     data.candidateDigest === defect && current(data)).map(data => data.reviewerDigest));
   const mine = records.filter(data => data.candidateDigest === digest);
   // A confirmation of an earlier control package is repeated by `allow`, whose result stands.
   const control = controlDigest(root);
   const pending = mine.some(data => data.findings?.some(finding => finding?.outcome === 'NOT_REPEATED'));
+  const lost = all.some(data => data.dropped > 0 && data.requirement === policy.requirement &&
+    (data.requirementVersion ?? 1) === policy.requirementVersion);
+  // Findings that were written and not repeated yet leave the review open.
+  const calls = pending ? [] : numbered.filter(({ data }) => data.candidateDigest === digest && data.state === 'FINISHED' &&
+    data.kind === 'candidate' && data.result === 'NO_CONFIRMED_DEFECT' && current(data) && found.has(data.reviewerDigest))
+    .map(item => item.number);
   return {
     // No command is printed while findings wait to be repeated, or while a finding of this version
     // of the requirement was not kept and no review is valid.
-    barred: pending || all.some(data => data.dropped > 0 && data.requirement === policy.requirement &&
-      (data.requirementVersion ?? 1) === policy.requirementVersion),
+    barred: pending || lost,
     confirmed: mine.some(data => (data.settledUnder ?? data.controlDigest) === control && Array.isArray(data.findings) &&
-      data.findings.some(finding => finding?.outcome === 'CONFIRMED')),
-    // Findings that were written and not repeated yet leave the review open.
-    valid: !pending &&
-      mine.some(data => data.state === 'FINISHED' && data.kind === 'candidate' && data.result === 'NO_CONFIRMED_DEFECT' &&
-        current(data) && found.has(data.reviewerDigest))
+      data.findings.some(finding => finding?.outcome === 'CONFIRMED')) ||
+      all.some(data => data.refutes?.some(one => one.candidateDigest === digest && one.controlDigest === control)),
+    valid: calls.length > 0,
+    stands: given => !pending && (given?.waived !== undefined ? waiver(given) && !lost : calls.includes(given?.call))
   };
 }
 
 // The answer of the first screen, and the file of the record its verdict is taken from.
-function decision(root, candidate, releases) {
+function decision(root, candidate, releases, reviewer) {
   const control = controlDigest(root);
   const approved = optional(root, 'permits/approval.json')?.controlDigest === control &&
     optional(root, 'permits/factory-approval.json')?.factoryDigest === factoryDigest(root);
@@ -135,14 +145,16 @@ function decision(root, candidate, releases) {
     if (!candidate) return 'none';
     if (!current) return 'outdated';
     if (current.data.verdict !== 'ACCEPTED') return 'refused';
-    const review = reviewed(root, digest);
+    const review = reviewed(root, digest, reviewer);
     if (review.confirmed) return 'defect';
     if (last?.data.candidateDigest === digest) return 'released';
-    if (permission?.controlDigest === control && permission.candidateDigest === digest) return 'permitted';
+    if (permission?.controlDigest === control && permission.candidateDigest === digest && review.stands(permission.review)) {
+      return 'permitted';
+    }
     return review.valid ? 'free' : 'review';
   };
   const name = state();
-  const barred = name === 'review' && reviewed(root, digest).barred;
+  const barred = name === 'review' && reviewed(root, digest, reviewer).barred;
   // These two states show the command of the human, with the whole digest.
   return {
     answer: ANSWERS[name], currentRecord: current?.file ?? 'немає', command: name === 'free' || (name === 'review' && !barred),
@@ -150,7 +162,7 @@ function decision(root, candidate, releases) {
   };
 }
 
-function totals(root) {
+function totals(root, reviewer) {
   const attempts = list(root, 'proof/executor', 'attempt');
   const releases = list(root, 'released', 'release').filter(item => item.data.state === 'FINISHED');
   const finished = attempts.filter(item => item.data.state === 'FINISHED');
@@ -170,6 +182,7 @@ function totals(root) {
   const reviews = reviewRecords(root);
   const refuted = new Set(reviews.filter(({ data }) => data.state === 'FINISHED' && data.kind === 'candidate' &&
     data.findings?.some(finding => finding?.outcome === 'CONFIRMED')).map(({ data }) => data.candidateDigest));
+  for (const { data } of reviews) for (const one of data.refutes ?? []) refuted.add(one.candidateDigest);
   let spent = 0;
   let reviewSpent = 0;
   const changes = new Set();
@@ -192,7 +205,7 @@ function totals(root) {
   const price = spent === null ? 'не визначено COST_UNKNOWN'
     : changes.size === 0 ? 'не визначено NO_ACCEPTED_CHANGES' : (spent / changes.size).toFixed(4);
   const last = releases.at(-1);
-  const { answer, currentRecord, command, verdictFrom } = decision(root, candidate, releases);
+  const { answer, currentRecord, command, verdictFrom } = decision(root, candidate, releases, reviewer);
   const values = {
     attempts: String(attempts.length),
     accepted: String(accepted),
@@ -235,6 +248,12 @@ function factsOf(lines) {
 const DRILL_STATES = { pass: 'пройшов', fail: 'не пройшов', 'not-run-here': 'тут не запускався' };
 const ISOLATIONS = { container: 'контейнер без мережі', 'node-permission': 'процес Node.js з обмеженими правами на цій машині' };
 
+const UNSEEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu;
+
+// A text as the page writes it: cut after 500 characters, hidden characters shown as marks.
+const visible = value => (value.length > 500 ? `${value.slice(0, 500)}…` : value).toWellFormed()
+  .replace(UNSEEN, one => `⟨U+${one.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}⟩`);
+
 // The ways a value of a record may be written on the page.
 function forms(field, value) {
   if (typeof value === 'boolean') return [value ? 'так' : 'ні'];
@@ -244,7 +263,7 @@ function forms(field, value) {
   if ((field === 'isolation' || field.endsWith('.isolation')) && Object.hasOwn(ISOLATIONS, value)) return [ISOLATIONS[value]];
   if (/^[0-9a-f]{64}$/.test(value)) return [value, value.slice(0, 12)];
   if (/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)) return [`${value.slice(0, 10)} ${value.slice(11, 19)} UTC`];
-  return [value];
+  return [visible(value)];
 }
 
 const at = (data, field) => field === '.' ? data
@@ -293,12 +312,13 @@ function checkDecision(facts, { candidate, command, verdictFrom }) {
   }
 }
 
-export function assertPageCounts(root) {
+// Without the digest of the current reviewer setup no recorded review counts as current.
+export function assertPageCounts(root, reviewer = null) {
   const file = join(root, 'summary.html');
   if (!existsSync(file)) throw new Refusal('PAGE_MISSING', 'summary.html');
   const lines = readFileSync(file, 'utf8').split('\n');
   const facts = factsOf(lines);
-  const found = totals(root);
+  const found = totals(root, reviewer);
   const { values, attempts } = found;
   for (const [name, value] of Object.entries(values)) {
     const shown = facts.filter(item => item.rule === 'total' && item.field === name);

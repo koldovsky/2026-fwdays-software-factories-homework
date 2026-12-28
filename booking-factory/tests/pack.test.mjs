@@ -235,19 +235,24 @@ describe('the prepared versions against every case of the pack', () => {
 });
 
 describe('what reaches the candidate process', () => {
-  test('its standard input holds the arguments of the cases and nothing else', async () => {
+  test('its standard input holds a token of the run and the arguments of the cases, and nothing else', async () => {
     const root = await copyFactory('bare');
     const captured = join(root, 'captured.jsonl');
     const helper = join(root, 'lib', 'json-cases.mjs');
     replaceOnce(helper, "import { readFileSync, realpathSync } from 'node:fs';",
       "import { appendFileSync, readFileSync, realpathSync } from 'node:fs';");
-    replaceOnce(helper, 'input: JSON.stringify(inputs),',
-      `input: (appendFileSync(${JSON.stringify(captured)}, JSON.stringify(inputs) + '\\n'), JSON.stringify(inputs)),`);
+    replaceOnce(helper, 'input: token + JSON.stringify(inputs),',
+      `input: (appendFileSync(${JSON.stringify(captured)}, JSON.stringify(token + JSON.stringify(inputs)) + '\\n'), token + JSON.stringify(inputs)),`);
     await approve(root);
     const { report } = await check(root, FIXED);
     assert.equal(report.verdict, 'ACCEPTED');
-    const sent = read(captured).trim().split('\n').map(line => JSON.parse(line));
-    assert.deepEqual(sent, [publicCases().map(item => item.args), holdoutCases().map(item => item.args)]);
+    // The whole standard input of each run: the token, then the list of inputs and nothing after it.
+    const sent = read(captured).trim().split('\n').map(line => JSON.parse(line))
+      .map(text => ({ token: text.slice(0, 36), inputs: JSON.parse(text.slice(36)) }));
+    assert.equal(sent.length, 2);
+    assert.deepEqual(sent.map(one => one.inputs), [publicCases().map(item => item.args), holdoutCases().map(item => item.args)]);
+    for (const { token } of sent) assert.match(token, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+    assert.notEqual(sent[0].token, sent[1].token);
     assert.doesNotMatch(read(captured), /expected|"accepted"|conflictIds|"rule"|"H\d\d"|"P\d\d"/);
   });
 
@@ -562,5 +567,211 @@ export const judge = () => {
     assert.equal(control.checkIds.length, 1 + 4 + 4 + HOLDOUT);
     assert.equal(json(join(root, 'pack', 'policy.json')).contentRule, control.checkIds[0]);
     assert.ok(!relative(root, control.root));
+  });
+});
+
+describe('S2 sees a second export however it is written', () => {
+  const second = {
+    'after a function': 'export const decideBooking = function () { return 1; }, extra = 2;\n',
+    'after an arrow function': 'export const decideBooking = () => null, extra = 1;\n',
+    'after a pattern with a comma': 'export const decideBooking = /a,b/, extra = 1;\n',
+    'on the next line': 'export const decideBooking = () => null\n  , extra = 1;\n',
+    'after a byte order mark': '\uFEFFexport const decideBooking = 1, extra = 2;\n',
+    'as a destructuring': 'const source = {};\nexport const decideBooking = 1, { extra } = source;\n'
+  };
+  for (const [name, text] of Object.entries(second)) {
+    test(`a second name ${name}`, () => assert.deepEqual(breaches(text).map(item => item.rule), ['S2']));
+  }
+
+  for (const space of ['\u00a0', '\u2003', '\ufeff', '\v', '\f']) {
+    test(`an export after the white space U+${space.charCodeAt(0).toString(16)}`, () => {
+      assert.deepEqual(breaches(`${OK}${space}export const extra = 1;\n`), [{ rule: 'S2', line: 2 }]);
+    });
+  }
+
+  const harmless = {
+    'parameters of an arrow function': 'export const decideBooking = (request, existing) => [request, existing];\n',
+    'an object and a list': 'export const decideBooking = () => ({ a: 1, b: [2, 3] });\n',
+    'a ternary and a sequence in brackets': 'export const decideBooking = a => a ? (a, 1) : [a, 2];\n',
+    'a comma inside a pattern': 'export const decideBooking = text => /a{1,3},b/.test(text);\n',
+    'no semicolons': 'export const decideBooking = () => null\nconst other = 1\n',
+    'a comma inside a template text': 'export const decideBooking = a => `${a}, b`\n',
+    'statements after it': 'export const decideBooking = () => null;\nconst a = 1, b = 2;\n'
+  };
+  for (const [name, text] of Object.entries(harmless)) {
+    test(`allows ${name}`, () => assert.deepEqual(breaches(text), []));
+  }
+
+  test('a check of the second name is REJECTED STRUCTURE_VIOLATION, also after other white space', async () => {
+    const root = await copyFactory();
+    for (const line of ['export const decideBooking2 = 1;', '\u00a0export const extra = 1;']) {
+      const { report } = await check(root, `${FIXED}${line}\n`);
+      assert.deepEqual([report.verdict, report.reason, report.breaches.map(item => item.rule)],
+        ['REJECTED', 'STRUCTURE_VIOLATION', ['S2']], line);
+    }
+    const arrow = FIXED.replace('export function decideBooking(request, existing) {', 'export const decideBooking = (request, existing) => {')
+      .replace(/\n$/, ', extra = 1;\n');
+    const { report } = await check(root, arrow);
+    assert.deepEqual([report.verdict, report.reason], ['REJECTED', 'STRUCTURE_VIOLATION'], report.detail);
+  });
+
+  test('without an answer of the parser there is no verdict', () => {
+    const real = process.execPath;
+    process.execPath = join(tempDir(), 'no-such-node');
+    try {
+      assert.throws(() => breaches('export const decideBooking = 1;\n'), /parser/);
+    } finally {
+      process.execPath = real;
+    }
+  });
+});
+
+describe('S1 and S2 are decided by what the parser states, not by the forms of the text', () => {
+  const rules = text => breaches(text).map(item => item.rule);
+  const source = 'data:text/javascript,export default 1';
+  const imports = {
+    'an import with a comment between the words': `import /**/ fs from 'node:fs';\n${OK}`,
+    'a re-export with a comment between the words': `export { decideBooking } /**/ from '${source}';\n`,
+    'a re-export of everything with comments': `${OK}export /**/ * /**/ from '${source}';\n`,
+    'a bare import after a comment': `${OK}import/* a */'${source}';\n`
+  };
+  for (const [name, text] of Object.entries(imports)) {
+    test(`${name}: S1`, () => assert.ok(rules(text).includes('S1'), JSON.stringify(breaches(text))));
+  }
+
+  const exports = {
+    'a name that goes on after a dollar': `${OK}export const decideBooking$ = 1;\n`,
+    'a function whose name goes on': `${OK}export function decideBooking$extra() {}\n`,
+    'a name that goes on with an escape': `${OK}export const decideBooking\\u0078 = 1;\n`,
+    'a name that goes on with a letter outside ASCII': `${OK}export const decideBooking\u00e9 = 1;\n`,
+    'an export after do ... while': `${OK}do {} while (false) export const extra = 1;\n`,
+    'an export named then after do ... while': `${OK}do {} while (false) export function then() {}\n`,
+    'a default export after do ... while': `${OK}do ; while (false) export default 1;\n`
+  };
+  for (const [name, text] of Object.entries(exports)) {
+    test(`${name}: S2`, () => assert.deepEqual(rules(text), ['S2']));
+  }
+
+  test('the three allowed forms pass, also without semicolons', () => {
+    for (const text of ['export function decideBooking() {}\n', 'export const decideBooking = () => null\n',
+      'const decideBooking = () => null\nexport { decideBooking }\n', `\uFEFF${OK}`]) {
+      assert.deepEqual(breaches(text), [], text);
+    }
+  });
+
+  test('a check of the task text in each of the three forms, without semicolons, is ACCEPTED', async () => {
+    const root = await copyFactory();
+    const head = 'export function decideBooking(request, existing) {';
+    const bare = FIXED.replace(/;$/gm, '');
+    assert.notEqual(bare, FIXED);
+    for (const code of [bare, bare.replace(head, 'function decideBooking(request, existing) {') + 'export { decideBooking }\n',
+      bare.replace(head, 'export const decideBooking = (request, existing) => {')]) {
+      const { report } = await check(root, code);
+      assert.equal(report.verdict, 'ACCEPTED', `${report.reason} ${report.detail} ${JSON.stringify(report.breaches)}`);
+    }
+  });
+
+  test('a check of each hidden import is REJECTED STRUCTURE_VIOLATION', async () => {
+    const root = await copyFactory();
+    for (const code of [`import /**/ fs from 'node:fs';\n${FIXED}`, `${FIXED}export { decideBooking as other } /**/ from '${source}';\n`]) {
+      const { report } = await check(root, code);
+      assert.deepEqual([report.verdict, report.reason, report.groups], ['REJECTED', 'STRUCTURE_VIOLATION', []], report.detail);
+      assert.ok(report.breaches.some(item => item.rule === 'S1'), JSON.stringify(report.breaches));
+    }
+  });
+
+  test('each odd name beside the function is REJECTED STRUCTURE_VIOLATION', async () => {
+    const root = await copyFactory();
+    for (const line of ['export const decideBooking$ = 1;', 'export function decideBooking$extra() {}', 'export const decideBooking\\u0078 = 1;']) {
+      const { report } = await check(root, `${FIXED}${line}\n`);
+      assert.deepEqual([report.verdict, report.reason, report.breaches.map(item => item.rule)],
+        ['REJECTED', 'STRUCTURE_VIOLATION', ['S2']], line);
+    }
+  });
+
+  test('a text that does not parse is never ACCEPTED', async () => {
+    const { report } = await check(await copyFactory(), `${FIXED}const = ;\n`);
+    assert.deepEqual([report.verdict, report.reason, report.release], ['NOT_EARNED', 'CANDIDATE_FAILED', 'NOT_ALLOWED'], report.detail);
+  });
+
+  // A copy of the factory whose checker starts or asks something else in place of the parser.
+  async function withParser(...changes) {
+    const root = await copyFactory('bare');
+    for (const [find, value] of changes) replaceOnce(join(root, 'pack', 'checker.mjs'), find, value);
+    await approve(root);
+    return (await check(root, FIXED)).report;
+  }
+  const ANSWER = 'process.stdout.write(JSON.stringify(found));';
+
+  // The image of a container may hold a newer Node.js that loads what the controller cannot parse.
+  test('a text that the parser rejects but the runner can load: NOT_EARNED CANDIDATE_FAILED', async () => {
+    const report = await withParser(['if (module) {', 'if (module && false) {']);
+    assert.deepEqual([report.verdict, report.reason, report.detail, report.release],
+      ['NOT_EARNED', 'CANDIDATE_FAILED', 'the candidate does not parse as a module', 'NOT_ALLOWED']);
+  });
+
+  const silent = {
+    'cannot start': [['spawnSync(process.execPath, PARSER_ARGS,', "spawnSync('factory-no-such-program', PARSER_ARGS,"]],
+    'does not end in its time': [[ANSWER, 'for (;;) {}'], ['timeout: 30000', 'timeout: 500']],
+    'ends with a failure after a good answer': [[ANSWER, `${ANSWER} process.exitCode = 1;`]],
+    'prints no JSON': [[ANSWER, "process.stdout.write('parsed');"]],
+    'prints nothing': [[ANSWER, '']],
+    'prints another form': [[ANSWER, "process.stdout.write('{\"parsed\":\"yes\"}');"]],
+    'leaves the names out': [[ANSWER, "process.stdout.write('{\"parsed\":true,\"imports\":0}');"]],
+    'leaves the imports out': [[ANSWER, "process.stdout.write('{\"parsed\":true,\"names\":[]}');"]]
+  };
+  for (const [name, changes] of Object.entries(silent)) {
+    test(`a parser that ${name}: no verdict`, async () => {
+      const report = await withParser(...changes);
+      assert.deepEqual([report.verdict, report.reason, report.release], ['NOT_EARNED', 'INTERNAL_ERROR', 'NOT_ALLOWED'], report.detail);
+    });
+  }
+});
+
+describe('S5 knows an absolute path by its form, not by a list of folders', () => {
+  // Assembled at run time: this file holds no path of a machine.
+  const path = (...names) => ['', ...names].join('/');
+  const found = [
+    path('srv', 'company', 'private', 'file'), path('data', 'x', 'y'), path('usr', 'local', 'bin'), path('bin', 'true'),
+    path('api', 'rooms'), path('media', 'disk', 'a.txt'), path('srv', 'us', 'file'), path('Volumes', 'Disk', 'x'),
+    path('nix', 'store', 'abc-1'), path('run', 'secrets', 'x'), path('a1', 'b'), `file:${path('', 'share')}`,
+    ['D:', 'work', 'thing'].join('\\'), ['E:', 'work', 'thing'].join('/'),
+    // Two or three slashes without a scheme, and a first folder of one letter.
+    path('', 'srv', 'company', 'file'), path('', '', 'srv', 'company', 'file'), path('c', 'Users', 'name', 'x'), path('d', 'x', 'y')
+  ];
+  for (const sample of found) {
+    test(`finds ${sample.split(/[\\/]/).join(' ')}`, () => {
+      assert.deepEqual(findUnsafe(`ok\n// see ${sample}\n`), [2]);
+      assert.deepEqual(findUnsafe(`const where = '${sample.replaceAll('\\', '\\\\')}';`), [1]);
+    });
+  }
+
+  const harmless = [
+    'text.replace(/-/g, "")', 'const ok = /abc/.test(value);', 'const at = (end - start)/60000/60;', 'const half = total / 2 / 2;',
+    'const pattern = /\\d\\dT\\d\\d:\\d\\d/;', 'https://example.org/a/b', 'and/or', 'YYYY/MM/DD', 'a = b /c/ d', '// half-open [start, end) / gap',
+    'const x = /^ab/i.exec(y);', 'split(/,/).source', 'items.map(a => a)//done', '1/2/3', 'const re = /ab/gm;', 'x /= 2; y //= 3',
+    'http://localhost:8080/a/b', 'file or folder/subfolder/name', '/a/i.test(value)', '/x/g', 'const q = n / m / k;', '// see [1]/[2]'
+  ];
+  for (const sample of harmless) {
+    test(`does not flag ${sample}`, () => assert.deepEqual(findUnsafe(sample), []));
+  }
+
+  // These patterns run in the controller over candidate text, which no time limit covers.
+  test('long lines of slashes and names are judged fast', () => {
+    for (const unit of ['/', '//', '/a', '/ab', '/a/', 'a/', ':/', ' /', '/1', '/ab/gm', '/.', '\\/']) {
+      const line = unit.repeat(Math.ceil(60000 / unit.length));
+      const started = Date.now();
+      findUnsafe(line);
+      findUnsafe(`/${'a'.repeat(60000)}${unit}`);
+      assert.ok(Date.now() - started < 2000, `${JSON.stringify(unit)}: ${Date.now() - started} ms`);
+    }
+  });
+
+  test('a check of such a line is REJECTED UNSAFE_CONTENT and the line is not copied', async () => {
+    const root = await copyFactory();
+    const line = `// ${path('srv', 'company', 'private', 'file')}`;
+    const { report, reportPath } = await check(root, `${FIXED}${line}\n`);
+    assert.deepEqual([report.verdict, report.reason, report.candidateDir], ['REJECTED', 'UNSAFE_CONTENT', null]);
+    assert.ok(!read(reportPath).includes('company'));
   });
 });

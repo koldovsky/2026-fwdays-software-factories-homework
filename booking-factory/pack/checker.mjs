@@ -1,14 +1,26 @@
 // The checks of BOOK-01: structure rules S1 to S4 of the text, then public and holdout JSON
-// cases compared by exact value. S1 to S4 are maintainability rules, not isolation: they match
-// how a form is used, are easy to pass on purpose and count inside comments too.
+// cases compared by exact value. S1 to S4 are maintainability rules, not isolation. In a Node.js
+// candidate, what the parser states about imports and exports decides S1 and S2; the patterns add
+// the forms of the text, which count inside comments too, and S3 is matched by patterns only.
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { judgeCases as runSuite, loadCases, runInputs } from '../lib/json-cases.mjs';
 
+// Texts that did not parse. The image of a container may hold a newer Node.js, which could still
+// load one, and then S1 and S2 were never decided: such a candidate does not pass.
+const unparsed = new Set();
+
 // Another adapter runs its own form of the file against the same cases, through the same judge.
 const FILES = { python: 'booking.py' };
-const judgeCases = options => runSuite({ ...options, file: FILES[options.adapter] ?? options.file });
+const judgeCases = options => {
+  const file = FILES[options.adapter] ?? options.file;
+  const judged = runSuite({ ...options, file });
+  if (judged.failure || unparsed.size === 0 || !unparsed.has(readFileSync(join(options.candidateDir, file), 'utf8'))) return judged;
+  return { ...judged, failure: { reason: 'CANDIDATE_FAILED', detail: 'the candidate does not parse as a module' } };
+};
 
 const folder = fileURLToPath(new URL('.', import.meta.url));
 const REASONS = [null, 'OVERLAP', 'INVALID_REQUEST', 'INVALID_INTERVAL', 'INVALID_EXISTING'];
@@ -34,7 +46,7 @@ const IMPORTS = [
   /\bexport\s*(?:\*(?:\s*as\s+[\w$]+)?|\{[^}]{0,4000}\})\s*from\s*['"]/g
 ];
 // S2: an export statement is one that starts a statement; only these two forms are allowed.
-const EXPORT = /export\b(?<=(?:^|[;}]|\*\/)[ \t]*export)/gm;
+const EXPORT = /export\b(?<=(?:^|[;}]|\*\/)[^\S\n]*export)/gm;
 const ALLOWED_EXPORT = /^export\s+(?:function|const)\s+decideBooking\b|^export\s*\{\s*decideBooking\s*(?:,\s*)?\}(?!\s*from\b)/;
 // S3: the forms listed in the text.
 const FORMS = [
@@ -44,15 +56,61 @@ const FORMS = [
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
+// What the parser of Node.js states about a text as a module, without running it: how many other
+// modules it asks for and, when it asks for none, the names it exports.
+const PARSER = `
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+let found = { parsed: false };
+let module;
+try { module = new vm.SourceTextModule(readFileSync(0, 'utf8')); } catch (error) { if (error.name !== 'SyntaxError') throw error; }
+if (module) {
+  const imports = (module.moduleRequests ?? module.dependencySpecifiers).length;
+  let names = null;
+  if (imports === 0) {
+    await module.link(() => { throw new Error('nothing to link'); });
+    names = Reflect.ownKeys(module.namespace).filter(name => typeof name === 'string');
+  }
+  found = { parsed: true, imports, names };
+}
+process.stdout.write(JSON.stringify(found));
+`;
+const PARSER_ARGS = ['--permission', '--experimental-vm-modules', '--input-type=module', '-e', PARSER];
+
+const isFacts = found => found?.parsed === false || (found?.parsed === true && Number.isInteger(found.imports) &&
+  (found.imports === 0 ? Array.isArray(found.names) && found.names.every(name => typeof name === 'string') : found.names === null));
+
+// The facts, or null for a text that does not parse. Without an answer of the parser there is no
+// verdict. A byte order mark is not part of the module that is loaded.
+function factsOf(text) {
+  const run = spawnSync(process.execPath, PARSER_ARGS,
+    { input: text.replace(/^\uFEFF/, ''), encoding: 'utf8', env: {}, timeout: 30000, windowsHide: true });
+  let found = null;
+  try { if (run.status === 0) found = JSON.parse(run.stdout); } catch { /* refused below */ }
+  if (!isFacts(found)) throw new Error('the parser of Node.js did not answer');
+  return found.parsed ? found : null;
+}
+
 function breachesOf(text) {
   const found = [];
   const add = (rule, patterns) => {
     for (const pattern of patterns) for (const match of text.matchAll(pattern)) found.push({ rule, line: lineOf(text, match.index) });
   };
+  // A fact of the parser has no line: the line of the last such word is named, and only where no
+  // pattern has named a line for the rule.
+  const fact = (rule, word) => {
+    if (found.some(breach => breach.rule === rule)) return;
+    found.push({ rule, line: lineOf(text, Math.max(0, ...[...text.matchAll(word)].map(match => match.index))) });
+  };
+  const facts = factsOf(text);
+  if (!facts) unparsed.add(text);
   add('S1', IMPORTS);
+  if (facts && facts.imports > 0) fact('S1', /\b(?:import|from)\b/g);
   for (const match of text.matchAll(EXPORT)) {
     if (!ALLOWED_EXPORT.test(text.slice(match.index))) found.push({ rule: 'S2', line: lineOf(text, match.index) });
   }
+  // A file without the entry does not load, so what passes exports exactly this one name.
+  if (facts?.names?.some(name => name !== 'decideBooking')) fact('S2', /\bexport\b/g);
   add('S3', FORMS);
   if (text.replace(/\n$/, '').split('\n').length > MAX_LINES) found.push({ rule: 'S4', line: MAX_LINES + 1 });
   return found;

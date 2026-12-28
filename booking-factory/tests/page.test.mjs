@@ -1105,7 +1105,7 @@ describe('allow refuses until the page shows what the records give', () => {
     // `page` with the wrong builder does not help.
     assert.equal(cli(root, ['page']).code, 0);
     await refusedByPage(root, 'PAGE_MISMATCH', /total refused/);
-    replaceOnce(join(root, 'lib', 'release.mjs'), 'assertPageCounts(root);', '');
+    replaceOnce(join(root, 'lib', 'release.mjs'), 'assertPageCounts(root, reviewerNow(control));', '');
     await writeApproval(root, { by: 'test', kind: 'factory' });
     assert.equal(cli(root, ['page']).code, 0);
     assert.equal(cli(root, ['allow', digestOfSecond(root), '--by', 'Owner', ...WAIVE]).code, 0);
@@ -1298,7 +1298,7 @@ describe('the released code checked under the current rules', () => {
     await hostPolicy(root);
     // Right everywhere except where the released copy is checked.
     const slow = FIXED.replace('const wanted = toBooking(request);',
-      "if (new Error().stack.includes('/runs/released/')) for (;;) {}\n  const wanted = toBooking(request);");
+      "if (new Error().stack.includes(['', 'runs', 'released', ''].join('/'))) for (;;) {}\n  const wanted = toBooking(request);");
     const { report, reportPath } = await check(root, slow);
     await allowPaged(root, { candidateDigest: report.candidateDigest, by: 'Owner' });
     await releaseHost(root, reportPath);
@@ -2050,6 +2050,8 @@ export function heap() {
 }
 `;
   const ROUTES = { flags: /turbo|cfg/, imported: /turbo|cfg/, tracing: /node_trace/, heap: /heapsnapshot/ };
+  // For the probes outside the runner of the engine: one of them allocates until the heap is full.
+  const HEAP_LIMIT = '--max-old-space-size=64';
 
   // The process writes into its working folder, so that folder is a throw-away one.
   function probe(runner, entry) {
@@ -2079,7 +2081,7 @@ export function heap() {
     put(join(folder, 'candidate.mjs'), PROBE);
     const script = `try { (await import(${JSON.stringify(pathToFileURL(join(folder, 'candidate.mjs')).href)})).${entry}(${JSON.stringify(folder)}); }
       catch (error) { process.stdout.write(JSON.stringify({ code: error.code, permission: error.permission })); }`;
-    const run = spawnSync(process.execPath, [...flags(folder), '--input-type=module', '-e', script],
+    const run = spawnSync(process.execPath, [...flags(folder), HEAP_LIMIT, '--input-type=module', '-e', script],
       { cwd: folder, encoding: 'utf8', timeout: 60000, env: {} });
     return { out: run.stdout, err: run.stderr, made: readdirSync(folder).filter(name => name !== 'candidate.mjs') };
   }
@@ -2104,9 +2106,10 @@ export function heap() {
   test('control: without the hardening each route writes a file, or Node.js itself refuses it', async t => {
     const root = await copyFactory('bare');
     const file = join(root, 'lib', 'json-cases.mjs');
-    for (const line of ['delete v8.setFlagsFromString;', 'delete v8.setHeapSnapshotNearHeapLimit;', 'delete traceEvents.createTracing;', "'--freeze-flags-after-init', "]) {
+    for (const line of ['delete v8.setFlagsFromString;', 'delete v8.setHeapSnapshotNearHeapLimit;', 'delete traceEvents.createTracing;']) {
       replaceOnce(file, line, '');
     }
+    replaceOnce(file, "'--freeze-flags-after-init', ", `'${HEAP_LIMIT}', `);
     const weakened = await engineModule(root, 'json-cases.mjs');
     for (const [entry, pattern] of Object.entries(ROUTES)) {
       const { run, made } = probe(weakened.runInputs, entry);
@@ -2819,5 +2822,38 @@ describe('what waits after a call that could not end well', () => {
     assert.equal(answerOf(bytes(root))[0] === 'yes', false);
     assert.doesNotMatch(sectionOf(bytes(root), 'decision'), /--waive-review/);
     assertPageCounts(root);
+  });
+});
+
+describe('the recount reads a text of a record as the page writes it', () => {
+  const texts = {
+    'a line break': 'stand-\nin', 'a filler that shows nothing': 'stand-\u115Fin', '600 characters': 'm'.repeat(600),
+    'a cut inside a pair of surrogates': `${'m'.repeat(499)}\u{1F600}${'m'.repeat(20)}`
+  };
+  for (const [name, model] of Object.entries(texts)) {
+    test(`a model name with ${name}: the page passes the recount`, async () => {
+      const root = await copyFactory('ready');
+      const { attempts } = await series(root, [launchOf(FIXED)]);
+      assert.equal(attempts[0].verdict, 'ACCEPTED');
+      // Written into the record itself: the launcher keeps only the start of a long name.
+      changeJson(attemptFile(root, 1), r => { r.executor.modelsUsed = [model]; });
+      await writePage(root);
+      assertPageCounts(root);
+    });
+  }
+
+  test('a name the stand-in CLI itself reports, with a line break', async () => {
+    const root = await copyFactory('ready');
+    await series(root, [launchOf(FIXED, { modelUsage: { 'stand-\nin': {} } })]);
+    await writePage(root);
+    assertPageCounts(root);
+  });
+
+  test('control: another text of the record is still a mismatch', async () => {
+    const root = await copyFactory('ready');
+    await series(root, [launchOf(FIXED, { modelUsage: { 'stand-\nin': {} } })]);
+    await writePage(root);
+    changeJson(attemptFile(root, 1), r => { r.executor.modelsUsed = ['stand in']; });
+    assert.throws(() => assertPageCounts(root), { reason: 'PAGE_MISMATCH' });
   });
 });

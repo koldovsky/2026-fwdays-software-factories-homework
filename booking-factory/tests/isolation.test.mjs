@@ -18,7 +18,7 @@ import { runSeries } from '../lib/executor.mjs';
 import { checkCandidate, stageProblem } from '../lib/check.mjs';
 import { inspect } from '../pack/checker.mjs';
 import {
-  DEFECTIVE, DOCKER_PATH, FIXED, HOLDOUT, failedBy, PLAIN_PATH, REAL_ROOT, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip,
+  ALWAYS_ACCEPTS, CUT_OUTPUT, DEFECTIVE, DOCKER_PATH, FIXED, HOLDOUT, HOSTILE, REUSED, THEN_EXPORT, failedBy, PLAIN_PATH, REAL_ROOT, allowPaged, approve, candidate, changeJson, check, cli, copyFactory, dockerEnv, dockerSkip,
   holdoutCases, json, launchOf, ledger, publicCases, publishAsWithDocker, put, putJson, qualifiedAsWithDocker, read, releaseHost, standIn, tempDir,
   withDocker, withoutAdapterVersions, withoutContainer
 } from './helpers.mjs';
@@ -57,9 +57,37 @@ if (kind === 'probe' && plan.answersFaults) {
 if (kind === 'run' && entry.started !== false) process.stderr.write('factory-started\\n');
 if (entry.stderr) process.stderr.write(entry.stderr);
 let stdout = entry.stdout;
+// Standard input of a driver: the token of the run, 36 characters, then the list of inputs as JSON.
+const raw = kind === 'run' ? readFileSync(0, 'utf8') : null;
+const sent = raw === null ? null : { token: raw.slice(0, 36), inputs: JSON.parse(raw.slice(36)) };
 if (kind === 'run' && stdout === undefined && !entry.status) {
-  const results = JSON.parse(readFileSync(0, 'utf8')).map(input => ({ value: plan.answers[JSON.stringify(input)] }));
+  const results = sent.inputs.map(input => ({ value: plan.answers[JSON.stringify(input)] }));
   stdout = JSON.stringify({ results: entry.drop ? results.slice(entry.drop) : results });
+}
+// The driver prints the token it was given with what it answers. token: false leaves it out and
+// another value replaces it, as output that the driver did not write would.
+if (kind === 'run' && stdout && entry.token !== false) {
+  let body = null;
+  try { body = JSON.parse(stdout); } catch { /* not an object: printed as it is */ }
+  if (body && typeof body === 'object' && !Array.isArray(body)) stdout = JSON.stringify({ token: entry.token ?? sent.token, ...body });
+}
+// An output with the right token that is not the one a driver writes.
+if (kind === 'run' && entry.shape) {
+  const good = JSON.parse(stdout);
+  const each = change => JSON.stringify({ token: good.token, results: good.results.map(change) });
+  stdout = {
+    'as the driver writes it': () => stdout,
+    'results twice, the wrong list first': () => '{"token":' + JSON.stringify(good.token) + ',"results":[],"results":' + JSON.stringify(good.results) + '}',
+    'the token twice': () => '{"token":"x",' + stdout.slice(1),
+    'a line break after the object': () => stdout + '\\n',
+    'another key': () => JSON.stringify({ ...good, more: 1 }),
+    'results and a load error': () => JSON.stringify({ ...good, loadError: '' }),
+    'no results and no load error': () => JSON.stringify({ token: good.token, more: 1 }),
+    'a load error that is not text': () => JSON.stringify({ token: good.token, loadError: 1 }),
+    'a value beside a throw': () => each(result => ({ ...result, threw: '' })),
+    'a throw that is not text': () => each(() => ({ threw: 1 })),
+    'a result with another key': () => each(() => ({ more: 1 }))
+  }[entry.shape]();
 }
 if (entry.sleepMs) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, entry.sleepMs);
 process.stdout.write(stdout ?? '');
@@ -252,7 +280,9 @@ describe('a run that exits 0 without every answer is never a pass', () => {
     'an empty list of results': { stdout: '{"results":[]}' },
     'one answer fewer than the inputs': { drop: 1 },
     'answers that are not objects': { stdout: '{"results":[null,null,null,null]}' },
-    'a load error': { stdout: '{"loadError":""}' }
+    'a load error': { stdout: '{"loadError":""}' },
+    'every answer without the token of the run': { token: false },
+    'every answer with another token': { token: '00000000-0000-0000-0000-000000000000' }
   };
   for (const [name, run] of Object.entries(empty)) {
     test(`${name}: NOT_EARNED CANDIDATE_FAILED`, async () => {
@@ -269,6 +299,39 @@ describe('a run that exits 0 without every answer is never a pass', () => {
     assert.deepEqual([report.verdict, report.reason, report.groups], ['NOT_EARNED', 'ISOLATION_BROKEN', []]);
     assert.ok(!stand.kinds().includes('run'));
   });
+});
+
+describe('an output that is not exactly what the driver writes gives no results', () => {
+  const inputs = [publicCases()[0].args, publicCases()[1].args];
+  function answered(shape, adapter) {
+    const folder = tempDir();
+    const file = adapter === 'python' ? 'booking.py' : 'booking.mjs';
+    put(join(folder, file), adapter === 'python' ? PY('fixed-py') : FIXED);
+    const stand = fake({ run: { shape } });
+    return runInputs({
+      candidatePath: join(folder, file), entry: 'decideBooking', inputs, timeoutMs: 20000, adapter,
+      isolation: { ...boxOf(stand.program, adapter), mode: 'container', snapshot: folder, startupMs: 1000 }
+    });
+  }
+  const foreign = 'the output is not that of the driver';
+  const short = 'the candidate did not load or did not answer every input';
+  const both = {
+    'another key': foreign, 'results and a load error': foreign, 'no results and no load error': foreign,
+    'a load error that is not text': foreign, 'a value beside a throw': short, 'a throw that is not text': short,
+    'a result with another key': short
+  };
+  // Python writes spaces of its own, so the exact text is asked of the Node.js driver only.
+  const exact = { 'results twice, the wrong list first': foreign, 'the token twice': foreign, 'a line break after the object': foreign };
+  for (const adapter of ['node', 'python']) {
+    test(`control, ${adapter}: the form of the driver gives every result`, () => {
+      assert.equal(answered('as the driver writes it', adapter).results?.length, inputs.length);
+    });
+    for (const [shape, detail] of Object.entries(adapter === 'node' ? { ...both, ...exact } : both)) {
+      test(`${adapter}, ${shape}: CANDIDATE_FAILED`, () => {
+        assert.deepEqual(answered(shape, adapter), { failure: { reason: 'CANDIDATE_FAILED', detail } });
+      });
+    }
+  }
 });
 
 // The test process has no `docker` on its PATH: the machine without Docker.
@@ -710,6 +773,55 @@ describe('real containers', { skip: dockerSkip }, () => {
     assert.equal(json(join(root, 'released', 'release-1.json')).recheck.isolation, 'container');
     const found = await withDocker(() => checkReleased(root));
     assert.deepEqual([found.verdict, found.isolation, found.written], ['ACCEPTED', 'container', true]);
+  });
+
+  test('a candidate that replaces Array.prototype.map is REJECTED in the container too', async () => {
+    const root = await copyFactory();
+    const { report } = await withDocker(() => checkCandidate(
+      { root, source: candidate(root, HOSTILE['p4, Array.prototype.map']()), role: 'external', contained: {} }));
+    assert.deepEqual([report.verdict, report.reason, report.isolation], ['REJECTED', 'COUNTEREXAMPLE', 'container'], report.detail);
+  });
+
+  test('an export named `then` does not choose what is called, in the container too', async () => {
+    const folder = tempDir();
+    put(join(folder, 'booking.mjs'), THEN_EXPORT);
+    chmodSync(folder, 0o755);
+    const inputs = publicCases().map(item => item.args);
+    const run = await withDocker(async () => runInputs({
+      candidatePath: join(folder, 'booking.mjs'), entry: 'decideBooking', inputs, timeoutMs: 60000,
+      isolation: { ...containerOf(POLICY, {}), mode: 'container', snapshot: folder }
+    }));
+    assert.deepEqual(run.results, inputs.map(() => ({ value: ALWAYS_ACCEPTS })), run.failure?.detail);
+  });
+
+  test('a candidate that completes the output of the driver is never ACCEPTED, in the container too', async () => {
+    const root = await copyFactory();
+    for (let time = 0; time < 3; time += 1) {
+      const { report } = await withDocker(() => checkCandidate(
+        { root, source: candidate(root, CUT_OUTPUT), role: 'external', contained: {} }));
+      assert.deepEqual([report.verdict, report.reason, report.isolation], ['NOT_EARNED', 'CANDIDATE_FAILED', 'container'], report.detail);
+    }
+  });
+
+  test('one answer object reused for every call is ACCEPTED, Node.js and Python in their containers', async () => {
+    const root = await copyFactory();
+    const reused = PY('fixed-py').replace('def _answer(accepted, reason, conflict_ids=None):\n    return {"accepted": accepted, "reason": reason, "conflictIds": conflict_ids or []}',
+      '_SHARED = {}\n\n\ndef _answer(accepted, reason, conflict_ids=None):\n    _SHARED.update({"accepted": accepted, "reason": reason, "conflictIds": conflict_ids or []})\n    return _SHARED');
+    assert.notEqual(reused, PY('fixed-py'));
+    for (const [adapter, file, code] of [['node', 'booking.mjs', REUSED], ['python', 'booking.py', reused]]) {
+      const { report } = await withDocker(() => checkCandidate(
+        { root, source: candidate(root, { [file]: code }), role: 'external', adapter, contained: {} }));
+      assert.deepEqual([report.verdict, report.failedChecks, report.isolation], ['ACCEPTED', [], 'container'], `${adapter} ${report.detail}`);
+    }
+  });
+
+  test('a Python answer that JSON cannot write ends the run without a verdict', async () => {
+    const root = await copyFactory();
+    const code = PY('fixed-py').replace('"reason": reason,', '"reason": float("nan") if reason is None else reason,');
+    assert.notEqual(code, PY('fixed-py'));
+    const { report } = await withDocker(() => checkCandidate(
+      { root, source: candidate(root, { 'booking.py': code }), role: 'external', adapter: 'python', contained: {} }));
+    assert.deepEqual([report.verdict, report.reason], ['NOT_EARNED', 'CANDIDATE_FAILED']);
   });
 
   test('check --adapter python: both versions, and ISOLATION_UNAVAILABLE without Docker', async () => {

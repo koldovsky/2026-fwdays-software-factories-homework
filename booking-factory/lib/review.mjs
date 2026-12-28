@@ -16,17 +16,29 @@ import {
 import { checkCandidate, editable, readCandidate, stageRecord, versionOf } from './check.mjs';
 import {
   candidateOf, confirmedIn, confirmedUnder, finishRecord, keepStarted, readAttempts, readLedger, readReport, readReviews, releasedFiles,
-  reviewLedger, startRecord
+  refutedIn, reviewLedger, startRecord
 } from './evidence.mjs';
 import { buildReviewArgs, eventsOf, launch, launchEnv, preflight, readResult, resultEvent, usedTool } from './executor.mjs';
 import { runGates } from './gates.mjs';
 import { containerOf } from './isolation.mjs';
+import { refreshPage } from './page.mjs';
 
 const DEFAULT_COMMAND = ['claude'];
 
 // What the reviewer is, apart from money and time: these do not change what it does.
 const reviewerDigestOf = args => sha256(JSON.stringify(['--model', '--effort', '--tools', '--system-prompt']
   .map(option => args[args.indexOf(option) + 1])));
+
+// The digest of the reviewer as it is set up now, or null where the pack gives none: then no
+// recorded review is current.
+export function reviewerNow(control) {
+  try {
+    return reviewerDigestOf(buildReviewArgs(control));
+  } catch (error) {
+    if (error instanceof Refusal) return null;
+    throw error;
+  }
+}
 
 // The files of the task, which the text of the requirement is one of.
 const targetDigestOf = control => treeDigest(control.base);
@@ -162,6 +174,44 @@ function snapshotOf(root, control, digest) {
   return null;
 }
 
+// A paid call leaves a mark with its process id while it may still write its record. The mark is
+// outside proof/, which holds records only.
+const markFolder = root => join(root, 'runs', 'review');
+const markOf = (root, number) => join(markFolder(root), `call-${number}.${process.pid}.live`);
+
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code !== 'ESRCH';
+  }
+}
+
+function assertNotBeingPaid(root, number) {
+  const folder = markFolder(root);
+  for (const name of existsSync(folder) ? readdirSync(folder) : []) {
+    const [, call, pid] = /^call-(\d+)\.(\d+)\.live$/.exec(name) ?? [];
+    if (Number(call) === number && isAlive(Number(pid))) {
+      // The mark is named: a process that reuses the id of a crashed call keeps it alive for ever.
+      throw new Refusal('RECORD_INVALID',
+        `call-${number}.json belongs to a paid call that still runs (mark runs/review/${name}); repeat the command after it`);
+    }
+  }
+}
+
+// Writes a record of a review again, unless a paid call still owns it or it changed since it was
+// read: a call may have finished meanwhile, in another terminal, and its record is not replaced.
+function rewrite(root, record, changes) {
+  assertNotBeingPaid(root, record.call);
+  const [folder, name] = reviewLedger(root);
+  if (!isDeepStrictEqual(readJson(join(folder, `${name}-${record.call}.json`)), record)) {
+    throw new Refusal('RECORD_INVALID', `call-${record.call}.json changed meanwhile and was left as it is; repeat the command`);
+  }
+  const write = record.state === 'FINISHED' ? finishRecord : keepStarted;
+  write(folder, name, record.call, { ...record, ...changes });
+}
+
 // Findings that were written and never repeated get their first outcome, so that every reader of
 // the records answers as the commands do. Returns the numbers of the records written.
 function settle(root, control, records, repeated) {
@@ -169,15 +219,18 @@ function settle(root, control, records, repeated) {
   return records.filter(waiting).map(record => {
     const found = repeated.get(record.call);
     const findings = record.findings.map((finding, index) => finding?.outcome === 'NOT_REPEATED' ? found[index] : finding);
-    // A paid call may have finished meanwhile, in another terminal: its record is not replaced.
-    const [folder, name] = reviewLedger(root);
-    if (!isDeepStrictEqual(readJson(join(folder, `${name}-${record.call}.json`)), record)) {
-      throw new Refusal('RECORD_INVALID', `call-${record.call}.json changed meanwhile and was left as it is; repeat the command`);
-    }
-    const write = record.state === 'FINISHED' ? finishRecord : keepStarted;
-    write(...reviewLedger(root), record.call, { ...record, findings, settledUnder: control.controlDigest });
+    rewrite(root, record, { findings, settledUnder: control.controlDigest });
     return record.call;
   });
+}
+
+// A candidate refused for a defect of another one is noted on the record that holds the finding,
+// so that the price and the page know of the refusal.
+function noteRefuted(root, call, candidateDigest, controlDigest) {
+  assertNotBeingPaid(root, call);
+  const record = readReviews(root)[call - 1];
+  if (refutedIn(record, candidateDigest, controlDigest)) return;
+  rewrite(root, record, { refutes: [...record.refutes ?? [], { candidateDigest, controlDigest }] });
 }
 
 // What the recorded reviews say of one candidate, with every finding repeated now: the confirmed
@@ -200,7 +253,8 @@ export async function reviewState(root, control, candidateDigest, { contained = 
   const known = records.filter(record => record.kind === 'known-defect' && record.candidateDigest === defect);
   const elsewhere = against ? records.filter(record => record.candidateDigest !== candidateDigest && ofNow(record) &&
     Array.isArray(record.findings) && record.findings.some(standing)) : [];
-  if (mine.length === 0 && known.length === 0 && elsewhere.length === 0) {
+  const noted = all.filter(record => refutedIn(record, candidateDigest, control.controlDigest));
+  if (mine.length === 0 && known.length === 0 && elsewhere.length === 0 && noted.length === 0) {
     return { confirmed: [], disputed: [], risks: [], dropped, valid: null, validCalls: [], qualified: false, qualifiedCall: null };
   }
 
@@ -229,8 +283,15 @@ export async function reviewState(root, control, candidateDigest, { contained = 
     const folder = (await checked(root, bytes, contained)).folder;
     for (const record of elsewhere) {
       const found = reproduceAll(control, record.findings.filter(standing), { candidate: folder, reference }, contained);
-      confirmed.push(...found.filter(finding => finding.outcome === 'CONFIRMED')
-        .map(finding => ({ call: record.call, finding, how: 'holds a defect of another candidate that this candidate has too' })));
+      const now = found.filter(finding => finding.outcome === 'CONFIRMED');
+      confirmed.push(...now.map(finding => ({ call: record.call, finding, how: 'holds a defect of another candidate that this candidate has too' })));
+      if (now.length) noteRefuted(root, record.call, candidateDigest, control.controlDigest);
+    }
+  }
+  // A refusal noted under these rules stands, also when the defect did not show this time.
+  for (const { call } of noted) {
+    if (!confirmed.some(found => found.call === call)) {
+      confirmed.push({ call, finding: null, how: 'holds a defect recorded against this candidate, not repeated now' });
     }
   }
   const qualifying = known.filter(current).find(record => record.result === 'QUALIFIED' &&
@@ -421,8 +482,13 @@ export async function runReview({ root, report, knownDefect = false, command = D
     }
     candidate = { ...candidateOf(root, found, control), dir: found.candidateDir };
     // A candidate that `allow` would refuse anyway is not sent to a paid call.
-    const state = await reviewState(root, control, candidate.digest, { contained, against: true, files: candidate.files });
-    if (state.confirmed.length) throw defectRefusal(state.confirmed);
+    // The repeat may note the refusal on a record before it refuses: the page follows.
+    const state = await reviewState(root, control, candidate.digest, { contained, against: true, files: candidate.files })
+      .catch(async error => { await refreshPage(root); throw error; });
+    if (state.confirmed.length) {
+      await refreshPage(root);
+      throw defectRefusal(state.confirmed);
+    }
     if (!state.qualified) {
       throw new Refusal('REVIEWER_NOT_QUALIFIED', 'no review of this setup has found the known defect; run: review --paid --known-defect');
     }
@@ -465,6 +531,7 @@ export async function runReview({ root, report, knownDefect = false, command = D
     },
     findings: [], risks: [], dropped: 0, result: null, reason: null, stages: []
   };
+  writeBytes(markOf(root, number), '');
   startRecord(...reviewLedger(root), number, record);
   let open = { stage: 'review', role: 'reviewer', startedAt: record.startedAt };
   const end = (status = 'passed') => {
@@ -527,6 +594,7 @@ export async function runReview({ root, report, knownDefect = false, command = D
   }
   record.finishedAt = new Date().toISOString();
   finishRecord(...reviewLedger(root), number, record);
+  rmSync(markOf(root, number), { force: true });
   try {
     if (folder) rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
   } catch {
@@ -629,6 +697,14 @@ export async function trace(root, requirement) {
       }
       if (record.findings.some(finding => finding?.outcome === 'NOT_REPEATED')) {
         broken.push(`review call ${shown(record.call)} holds a finding of the released candidate that was not repeated; run: review --replay`);
+      }
+    }
+    // A candidate can be refused through a note on the record of another one.
+    for (const record of reviews) {
+      if (refutedIn(record, digest, released.controlDigest) || refutedIn(record, digest, control.controlDigest)) {
+        broken.push(`review call ${shown(record.call)} records a refusal of the released candidate`);
+      } else if (record.refutes?.some(one => one.candidateDigest === digest)) {
+        lines.push(`note         review call ${shown(record.call)}: refused under another control package`);
       }
     }
     const review = released.review;

@@ -2,6 +2,7 @@
 // a later version of the requirement and `trace`. The reviewer and the executor are always
 // stand-ins, so nothing here reaches a model; candidates run through the factory's runner only.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, test } from 'node:test';
@@ -1045,7 +1046,11 @@ describe('a record of a review that is not whole: RECORD_INVALID, naming the cal
     'dropped as null': record => { record.dropped = null; },
     'settledUnder as a number': record => { record.settledUnder = 5; },
     'asExpected as the string "false"': finding({ asExpected: 'false' }),
-    'a note that is an object': finding({ note: {} })
+    'a note that is an object': finding({ note: {} }),
+    'refutes that are no list': record => { record.refutes = {}; },
+    'a refutation without its digests': record => { record.refutes = [{}]; },
+    'a refutation with another field': record => { record.refutes = [{ candidateDigest: 'a'.repeat(64), controlDigest: 'b'.repeat(64), more: 1 }]; },
+    'a refutation with a short digest': record => { record.refutes = [{ candidateDigest: 'abc', controlDigest: 'b'.repeat(64) }]; }
   };
 
   for (const [reader, [world, run]] of Object.entries(readers)) {
@@ -1093,6 +1098,8 @@ describe('a candidate that is already refuted is not reviewed for money', () => 
     await renew(root);
     await series(root, [launchOf(`${WRONG}// one more line\n`)]);
     await refused(root, 2);
+    // The free check before a paid call notes the refusal too.
+    assert.deepEqual(json(callFile(root, 2)).refutes, [{ candidateDigest: digestOf(root, 2), controlDigest: controlDigest(root) }]);
   });
 });
 
@@ -1569,5 +1576,184 @@ describe('trace', () => {
     put(join(root, 'pack', 'note.txt'), 'x');
     await assert.rejects(trace(root, 'BOOK-01'), { reason: 'APPROVAL_STALE' });
     assert.equal(cli(root, ['trace', 'BOOK-01']).code, 3);
+  });
+});
+
+describe('trace of a released candidate that a review record notes as refused', () => {
+  const released = () => fixture('noted', async root => {
+    await series(root, [launchOf(FIXED)]);
+    await known(root);
+    await reviewAttempt(root);
+    await allowPaged(root, { candidateDigest: digestOf(root), by: 'Owner' });
+    await releaseHost(root, attemptFile(root));
+  });
+  // The note stands on another record than the one of the released candidate: the call of the
+  // known defect.
+  const noted = async controlOfNote => {
+    const root = await released();
+    assert.equal((await trace(root, 'BOOK-01')).status, 'COMPLETE');
+    changeJson(callFile(root, 1), r => { r.refutes = [{ candidateDigest: digestOf(root), controlDigest: controlOfNote ?? controlDigest(root) }]; });
+    return root;
+  };
+
+  test('under the current rules: BROKEN, the call is named, exit code 3', async () => {
+    const root = await noted();
+    const chain = await trace(root, 'BOOK-01');
+    assert.equal(chain.status, 'BROKEN');
+    assert.deepEqual(chain.broken, ['review call 1 records a refusal of the released candidate']);
+    const run = cli(root, ['trace', 'BOOK-01']);
+    assert.equal(run.code, 3, run.out);
+    assert.match(run.out, /TRACE BROKEN/);
+  });
+
+  test('under another control package: a note line only', async () => {
+    const chain = await trace(await noted('e'.repeat(64)), 'BOOK-01');
+    assert.deepEqual([chain.status, chain.broken], ['COMPLETE', []]);
+    assert.ok(chain.lines.some(line => /note .*review call 1: refused under another control package/.test(line)), chain.lines.join('\n'));
+  });
+});
+
+// --- a refusal for a defect of another candidate is on the record --------------------------------
+
+describe('a candidate refused for a defect of another one counts as refuted', () => {
+  // Attempt 1 is wrong and its review confirmed it (call 2); attempt 2 has the same defect.
+  const twice = () => fixture('twice', async root => {
+    await series(root, [launchOf(WRONG)]);
+    await known(root);
+    await reviewAttempt(root, { findings: [WRONG_FINDING] });
+    await new Promise(done => setTimeout(done, 5));
+    await renew(root);
+    await series(root, [launchOf(`${WRONG}// one more line\n`)]);
+    // The money of a stand-in never counts, so the records are read as those of the real CLI.
+    for (const number of [1, 2]) changeJson(attemptFile(root, number), r => { r.executor.kind = 'claude-code'; });
+    await writePage(root);
+  });
+  const note = root => [{ candidateDigest: digestOf(root, 2), controlDigest: controlDigest(root) }];
+  const refuse = root => assert.rejects(allow(root, digestOf(root, 2), { waived: WAIVED }), { reason: 'REVIEW_FOUND_DEFECT' });
+
+  test('price: no accepted change; before the refusal it counted one', async () => {
+    const root = await twice();
+    assert.equal(price(root).accepted, 1);
+    await refuse(root);
+    assert.deepEqual([price(root).accepted, price(root).reason], [0, 'NO_ACCEPTED_CHANGES']);
+    assert.deepEqual(json(callFile(root, 2)).refutes, note(root));
+  });
+
+  test('the page and the recount say so and offer no command; a second allow adds no second note', async () => {
+    const root = await twice();
+    await refuse(root);
+    await writePage(root);
+    const html = read(join(root, 'summary.html'));
+    assert.match(html, /Ні: REVIEW_FOUND_DEFECT/);
+    assert.doesNotMatch(html.slice(html.indexOf('<section id="decision">'), html.indexOf('<section id="defect">')), /<p class="command">/);
+    await refuse(root);
+    assert.deepEqual(json(callFile(root, 2)).refutes, note(root));
+    await assertPageCurrent(root);
+  });
+
+  test('a noted refusal stands also when the defect does not show again', async () => {
+    const root = await twice();
+    await refuse(root);
+    changeJson(callFile(root, 2), r => { r.findings = [{ ...r.findings[0], outcome: 'DISPUTED', input: wrongFinding.input, expected: wrongFinding.expected }]; });
+    await writePage(root);
+    await refuse(root);
+  });
+
+  test('a record without the note reads as before', async () => {
+    const root = await twice();
+    assert.equal(json(callFile(root, 2)).refutes, undefined);
+    assert.equal(readReviews(root)[1].refutes, undefined);
+  });
+
+  test('the free check before a paid call leaves the page rebuilt after its note', async () => {
+    const root = await twice();
+    const before = read(join(root, 'summary.html'));
+    const reviewer = recorder();
+    await assert.rejects(runReview({ root, report: attemptFile(root, 2), command: reviewer.command, contained: null }),
+      { reason: 'REVIEW_FOUND_DEFECT' });
+    assert.equal(reviewer.seen().length, 0);
+    assert.deepEqual(json(callFile(root, 2)).refutes, note(root));
+    assert.notEqual(read(join(root, 'summary.html')), before);
+    await assertPageCurrent(root);
+  });
+
+  test('release notes the refusal too', async () => {
+    const root = await twice();
+    const held = read(callFile(root, 2));
+    rmSync(callFile(root, 2));
+    await allowAfterPage(root, digestOf(root, 2), { waived: WAIVED });
+    put(callFile(root, 2), held);
+    await writePage(root);
+    const before = read(join(root, 'summary.html'));
+    await assert.rejects(releaseAttempt(root, 2), { reason: 'REVIEW_FOUND_DEFECT' });
+    // The note changed what the page shows, and the refusal left the page rebuilt.
+    assert.notEqual(read(join(root, 'summary.html')), before);
+    await assertPageCurrent(root);
+    assert.deepEqual(json(callFile(root, 2)).refutes, note(root));
+    assert.equal(price(root).accepted, 0);
+  });
+});
+
+// --- a record that a paid call still owns ----------------------------------------------------
+
+describe('a record of a paid call that still runs is left to it', () => {
+  async function stopped() {
+    const root = await qualified();
+    const reviewer = recorder(`writeFileSync(${JSON.stringify(join(root, 'STOP'))}, '');`);
+    replaceOnce(reviewer.command[1], JSON.stringify(answered(answerText()).stdout), JSON.stringify(answered(answerText([wrongFinding])).stdout));
+    await runReview({ root, report: attemptFile(root), command: reviewer.command, contained: null });
+    rmSync(join(root, 'STOP'));
+    assert.equal(json(callFile(root, 2)).findings[0].outcome, 'NOT_REPEATED');
+    return root;
+  }
+  const mark = (root, pid) => join(root, 'runs', 'review', `call-2.${pid}.live`);
+
+  test('a live owner: RECORD_INVALID, the record untouched', async () => {
+    const root = await stopped();
+    const before = read(callFile(root, 2));
+    put(mark(root, process.pid), '');
+    await assert.rejects(replay(root), error => error.reason === 'RECORD_INVALID' && /still runs/.test(error.message) &&
+      error.message.includes(`mark runs/review/call-2.${process.pid}.live`));
+    assert.equal(read(callFile(root, 2)), before);
+  });
+
+  test('an owner that is gone: the finding is settled', async () => {
+    const root = await stopped();
+    const gone = spawnSync(process.execPath, ['-e', '']).pid;
+    put(mark(root, gone), '');
+    await replay(root);
+    assert.equal(json(callFile(root, 2)).findings[0].outcome, 'DISPUTED');
+  });
+
+  // The command of another terminal runs while the paid call repeats its finding.
+  test('a replay during the paid call is refused, and the call finishes its own record', async () => {
+    const root = await copyFactory('bare');
+    const folder = tempDir();
+    const flag = join(folder, 'replay-now');
+    const seen = join(folder, 'seen.json');
+    replaceOnce(join(root, 'pack', 'checker.mjs'), 'const { input, rule, expected } = finding;',
+      `const { input, rule, expected } = finding;
+  const fs = process.getBuiltinModule('node:fs');
+  // Only once the paid call has its record on disk.
+  if (fs.existsSync(${JSON.stringify(flag)}) && fs.existsSync(${JSON.stringify(callFile(root, 2))})) {
+    fs.rmSync(${JSON.stringify(flag)});
+    const before = fs.readFileSync(${JSON.stringify(callFile(root, 2))}, 'utf8');
+    const run = process.getBuiltinModule('node:child_process').spawnSync(process.execPath,
+      [${JSON.stringify(join(root, 'factory.mjs'))}, 'review', '--replay'], { encoding: 'utf8', env: { PATH: process.env.PATH }, timeout: 120000 });
+    fs.writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ code: run.status, out: run.stdout + run.stderr, before,
+      after: fs.readFileSync(${JSON.stringify(callFile(root, 2))}, 'utf8') }));
+  }`);
+    await renew(root);
+    await series(root, [launchOf(FIXED)]);
+    await known(root);
+    put(flag, '');
+    const { record } = await reviewAttempt(root, { findings: [wrongFinding] });
+    const child = json(seen);
+    assert.equal(child.code, 3, child.out);
+    assert.match(child.out, /still runs/);
+    assert.equal(child.after, child.before);
+    assert.equal(record.result, 'NO_CONFIRMED_DEFECT');
+    assert.equal(json(callFile(root, 2)).findings[0].outcome, 'DISPUTED');
+    assert.deepEqual(readdirSync(join(root, 'runs', 'review')).filter(name => name.endsWith('.live')), []);
   });
 });

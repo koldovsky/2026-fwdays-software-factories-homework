@@ -5,8 +5,8 @@ import { cpSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
-  Refusal, assertNotStopped, isHex, isObject, isRelativePath, isText, loadControl, readJson, treeDigest, walk, writeBytes,
-  writeJson
+  Refusal, assertNotStopped, isHex, isObject, isRelativePath, isText, loadControl, matches, readJson, treeDigest, walk,
+  writeBytes, writeJson
 } from './control.mjs';
 import { checkCandidate, editable, insideRoot, readCandidate, runDemo, stageProblem, versionOf } from './check.mjs';
 import { qualify } from './qualify.mjs';
@@ -82,17 +82,21 @@ const isFinding = found => isObject(found) && found.input !== undefined && found
   OUTCOMES.includes(found.outcome) && (found.note === undefined || typeof found.note === 'string') &&
   (found.asExpected === undefined || typeof found.asExpected === 'boolean');
 
+// The candidates refused for a finding of this record, each under the control package of then.
+const isRefutation = value => matches(value, { candidateDigest: isHex, controlDigest: isHex });
+
 export function readReviews(root) {
   const records = numbered(wholeLedger(...reviewLedger(root), false), 'call', 'call');
   // Every reader takes a record from here; a damaged field must not reach one, where it would
   // throw, or read as "no finding", "nothing dropped" or another control package.
-  for (const { call, findings, risks, dropped, settledUnder } of records) {
+  for (const { call, findings, risks, dropped, settledUnder, refutes } of records) {
     // A started call may hold none of them.
     if ((findings !== undefined && !(Array.isArray(findings) && findings.every(isFinding))) ||
       (risks !== undefined && !(Array.isArray(risks) && risks.every(risk => typeof risk === 'string'))) ||
       (dropped !== undefined && !(Number.isInteger(dropped) && dropped >= 0)) ||
-      (settledUnder !== undefined && !isHex(settledUnder))) {
-      throw new Refusal('RECORD_INVALID', `call-${call}.json: its findings, risks, dropped or settledUnder are not of the recorded form`);
+      (settledUnder !== undefined && !isHex(settledUnder)) ||
+      (refutes !== undefined && !(Array.isArray(refutes) && refutes.every(isRefutation)))) {
+      throw new Refusal('RECORD_INVALID', `call-${call}.json: its findings, risks, dropped, settledUnder or refutes are not of the recorded form`);
     }
   }
   return records;
@@ -105,6 +109,10 @@ export const confirmedIn = record => Array.isArray(record.findings) && record.fi
 // under which its findings were repeated for the first time.
 export const confirmedUnder = (record, controlDigest) =>
   confirmedIn(record) && (record.settledUnder ?? record.controlDigest) === controlDigest;
+
+// Whether the record notes a refusal of this candidate under this control package.
+export const refutedIn = (record, candidateDigest, controlDigest) => (record.refutes ?? [])
+  .some(one => one.candidateDigest === candidateDigest && one.controlDigest === controlDigest);
 
 // Money spent on all paid attempts and review calls, failed ones included, per accepted change:
 // one change is one version of the requirement with an accepted result of the real CLI in which
@@ -127,7 +135,8 @@ export function price(root) {
       ? record[holder].costUsd : null);
   const known = costs.every(cost => cost !== null);
   const refuted = new Set(reviews.filter(record => record.state === 'FINISHED' && record.kind === 'candidate' && confirmedIn(record))
-    .map(record => record.candidateDigest));
+    .map(record => record.candidateDigest)
+    .concat(reviews.flatMap(record => (record.refutes ?? []).map(one => one.candidateDigest))));
   const accepted = new Set(attempts.filter(record => record.state === 'FINISHED' && record.verdict === 'ACCEPTED' &&
     !refuted.has(record.candidateDigest)).map(record => `${record.requirement} ${versionOf(record)}`)).size;
   const totalUsd = known ? costs.reduce((total, cost) => total + cost, 0) : null;
@@ -197,8 +206,8 @@ export async function checkReleased(root, { contained = {} } = {}) {
     if (found && !found.isDirectory()) throw new Refusal('RECORD_INVALID', 'proof/ or proof/released/ is not a folder');
   }
   const records = readLedger(ledger, 'check');
-  const newest = records.at(-1);
-  if (newest?.candidateDigest === last.candidateDigest && newest.controlDigest === control.controlDigest) return newest;
+  const done = records.findLast(record => record.candidateDigest === last.candidateDigest && record.controlDigest === control.controlDigest);
+  if (done) return done;
 
   // A copy, because released/ also holds the release records and changes with the next release.
   const source = join(root, 'runs', 'released', randomUUID(), 'source');
