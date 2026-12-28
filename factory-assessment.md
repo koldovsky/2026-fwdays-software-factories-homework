@@ -23,7 +23,7 @@
 - 4.2 | 2 | chunk-factory/factory.test.mjs: читання приватного набору дає EPERM, у retry потрапляє лише кількість
 - 4.3 | 2 | chunk-factory/factory.test.mjs: немає результату виконання або рев’ю — NOT_EARNED
 - 4.4 | 2 | chunk-factory/evidence/review-control.json: рев’юер знайшов дефект, контролер відтворив контрприклад
-- 4.5 | 2 | chunk-factory/evidence/session.log: публічні тести 2/2, дефект зловив приватний набір
+- 4.5 | 2 | chunk-factory/evidence/pipeline.log: модульні тести зелені, наскрізний ловить дефект індексатора. Код: chunk-factory/checker/pipeline.mjs, chunk-factory/pipeline.test.mjs
 - 4.6 | 1 | chunk-factory/checker/gates.mjs: після відмови агент бачить деталі лише публічних тестів. Сам запускати код не може
 - 4.7 | 1 | chunk-factory/checker/gates.mjs, format: імпорти й файли понад 8 КБ відхиляються. Інших правил немає
 
