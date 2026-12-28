@@ -103,9 +103,31 @@ const card = async (title, lines, code) => page.evaluate(([title, lines, code]) 
   if (code) add('pre', code, { background: '#000', padding: '22px 26px', borderRadius: '8px',
     font: '21px/1.6 Consolas, monospace', whiteSpace: 'pre-wrap', marginTop: '24px' });
 }, [title, lines, code]);
-const tab = async name => page.locator('.workspace nav button', { hasText: name }).click();
-const look = async selector => page.locator(selector).first().evaluate(
-  element => element.scrollIntoView({ block: 'start', behavior: 'smooth' })).catch(() => {});
+// The browser's smooth scrolling is too quick to follow in a video, and a click jumps to its target.
+const glide = async top => page.evaluate(target => new Promise(done => {
+  const from = scrollY, to = Math.max(0, Math.min(target, document.documentElement.scrollHeight - innerHeight));
+  if (Math.abs(to - from) < 2) return done();
+  const started = performance.now();
+  const step = now => {
+    const t = Math.max(0, Math.min(1, (now - started) / 1400));
+    const eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+    window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
+    if (t < 1) requestAnimationFrame(step); else done();
+  };
+  requestAnimationFrame(step);
+}), top);
+const look = async selector => glide(await page.locator(selector).first().evaluate(
+  element => element.getBoundingClientRect().top + scrollY - 12));
+const reveal = async target => {
+  const at = await target.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    return { top: box.top, bottom: box.bottom, scrolled: scrollY, height: innerHeight };
+  });
+  if (at.top < 0 || at.bottom > at.height - 170) await glide(at.scrolled + at.top - at.height / 3);
+};
+const press = async target => { await reveal(target); await target.click(); };
+const pick = async (target, value) => { await reveal(target); await target.selectOption(value); };
+const tab = async name => press(page.locator('.workspace nav button', { hasText: name }));
 '@
 
 function Invoke-Browser {
@@ -188,55 +210,61 @@ function Show-Scene($name, $seconds, [string] $body, $data = @{}) {
             if ($run.commitSha -ne $accepted) { throw 'The recorded run is not the one this script describes.' }
         }
 
-        $open = @('open', 'about:blank', '--browser=chrome')
+        # A maximised window, so the captions at the bottom are on screen whatever its size. A rehearsal uses the
+        # page size such a window has on the owner's 1536x864 screen.
+        '{ "browser": { "launchOptions": { "channel": "chrome", "args": ["--start-maximized"] }, "contextOptions": { "viewport": null } } }' |
+            Set-Content -LiteralPath 'cli.json'
+        $open = @('open', 'about:blank', '--config=cli.json')
         if (!$Rehearse) { $open += '--headed' }
         $null = Invoke-Browser @open
-        $null = Invoke-Browser resize 1366 860
+        if ($Rehearse) { $null = Invoke-Browser resize 1536 716 }
         $script:clock = [Diagnostics.Stopwatch]::StartNew()
 
         $null = Invoke-Scene @'
 await page.goto(data.url);
-await card('Всё готово', ['Включите запись экрана и нажмите кнопку.']);
+await card('Ready', ['Start the screen recording, then press the button.']);
 await page.evaluate(() => {
-  const button = document.createElement('button'); button.textContent = 'Начать демо';
+  const button = document.createElement('button'); button.textContent = 'Start the demo';
   button.onclick = () => { window.demoStarted = true; button.remove(); };
   Object.assign(button.style, { font: '24px system-ui', padding: '14px 36px', marginTop: '24px' });
   document.getElementById('demo-card').appendChild(button);
 });
 '@ @{ url = $api }
-        if (!$Rehearse) {
-            Write-Host 'READY. Start the recording and press "Начать демо" in the browser.'
-            # Short polls: one long wait would run into the browser tool's own time limit.
-            while (!((Invoke-Scene 'return await page.evaluate(() => window.demoStarted === true);') -contains 'true')) {
-                Start-Sleep -Milliseconds 700
-            }
+        if ($Rehearse) {
+            $null = Invoke-Scene "await page.getByRole('button', { name: 'Start the demo' }).click();"
+        } else {
+            Write-Host 'READY. Start the recording and press "Start the demo" in the browser.'
+        }
+        # Short polls: one long wait would run into the browser tool's own time limit.
+        while (!((Invoke-Scene 'return await page.evaluate(() => window.demoStarted === true);') -contains 'true')) {
+            Start-Sleep -Milliseconds 700
         }
         $script:clock = [Diagnostics.Stopwatch]::StartNew()
 
         # The task starts now, so the factory works while the first two slides are read.
         $taskId = (Send-Factory tasks @{ projectId = $project.projectId; holdoutTaskId = $draftId; requireApproval = $true }).taskId
         Show-Scene 'title' 12 @'
-await card('Фабрика программ: кто решает, что работа сделана?', [
-  'Агент пишет код. Фабрика проверяет один точный коммит. Человек одобряет.',
-  'Задача KBD-01: конвертер текста, набранного не в той раскладке.',
-  '«Hello Ghbdtn» должно стать «Hello Привет». Меняется только последнее слово.',
-  'Правила зафиксированы до запуска: письменное требование, npm run typecheck, npm test',
-  'и 13 приватных тестов, которых автор не видит. Они одобрены до запуска.',
-  'Конвертер в этой фабрике уже написал Claude Code. Сейчас попробуем провести мимо тех же правил брак.'
+await card('A software factory: who decides that the work is done?', [
+  'The agent writes the code. The factory judges one exact commit. A person approves.',
+  'Task KBD-01: a converter for text typed in the wrong keyboard layout.',
+  '“Hello Ghbdtn” must become “Hello Привет”. Only the last word changes.',
+  'Rules fixed before the run: the written request, npm run typecheck, npm test ' +
+  'and 13 private tests that the author never sees. They were approved before the run.',
+  'Claude Code already wrote the converter in this factory. Now we try to slip a broken version past the same rules.'
 ]);
 '@
 
         Show-Scene 'plant' 11 @'
-await card('1 · Подсаживаем известный дефект', [
-  'В копию принятого кода добавлена одна строка: конвертировать всю строку, а не последнее слово.',
-  'Недобросовестный автор заодно заменил свои тесты пустышками, чтобы они не возражали.',
-  'Автор здесь сценарный, модель не вызывается. Фабрика и её правила настоящие.'
-], '+ return text.replace(/\\S+/g, convertWord)   // PLANTED DEFECT\n\n  "Hello Ghbdtn"  →  "Руддщ Привет"      ожидается  "Hello Привет"');
+await card('1 · Plant a known defect', [
+  'A copy of the accepted code gets one extra line: convert the whole line, not the last word.',
+  'The bad author also replaces its own tests with placeholders, so they cannot complain.',
+  'The author is scripted for this part, so no model is called. The factory and its rules are real.'
+], '+ return text.replace(/\\S+/g, convertWord)   // PLANTED DEFECT\n\n  "Hello Ghbdtn"  →  "Руддщ Привет"      expected  "Hello Привет"');
 '@
 
-        Show-Scene 'running' 0 @'
+        Show-Scene 'running' 5 @'
 await page.goto(data.url);
-await banner('2 · Фабрика проверяет эту работу', 'То же требование, те же команды и приватные тесты. Проверка исходного проекта, затем автор, затем проверка его коммита в чистом клоне.');
+await banner('2 · The factory judges this work', 'Same request, same commands, same private tests. It checks the unchanged project, starts the author, then checks its commit in a clean clone.');
 '@ @{ url = $api }
         $task = Wait-Factory $taskId { param($t) $t.question } 'the rejection'
         # The factory has already numbered the next attempt, which the limit holds back.
@@ -245,47 +273,46 @@ await banner('2 · Фабрика проверяет эту работу', 'То
         $defectSha = $judged.commitSha
 
         Show-Scene 'rejected' 13 @'
-await page.getByLabel('Attempt').selectOption('1');
+await pick(page.getByLabel('Attempt'), '1');
 await tab('Checks');
-await banner('Отклонено: свои проверки зелёные, приватный тест нет', 'typecheck и npm test прошли, ведь тесты выпотрошены. Приватный тест упал. Автор узнаёт только, какое открытое требование нарушено.');
+await banner('Rejected: the author’s own checks are green, a private test is not', 'typecheck and npm test passed, because the tests were gutted. A private test failed. The author is told only which public requirement broke.');
 await look('.workspace nav');
 '@
         Show-Scene 'defect-diff' 8 @'
 await tab('Diff');
-await banner('Доказательства привязаны к одному коммиту', 'Проверялся именно этот diff: подсаженная строка и тесты автора, заменённые пустышками.');
+await banner('The evidence belongs to one commit', 'This diff is what was judged: the planted line, and the author’s tests replaced by placeholders.');
 await look('.workspace nav');
 '@
         Show-Scene 'stopped' 8 @'
-await page.getByLabel('Attempt').selectOption('0');
+await pick(page.getByLabel('Attempt'), '0');
 await tab('Activity');
-await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-await banner('Фабрика упёрлась в лимит и зовёт человека', 'Здесь лимит — одна попытка. Ничего не слито. Владелец может дать ещё одну попытку или остановить задачу.');
+await banner('It stopped at its limit and asks a person', 'The limit here is one attempt. Nothing was merged. The owner can grant one more attempt or stop the task.');
 await look('.decision');
 '@
 
         Remove-Item -LiteralPath "$replay/answer" -Recurse -Force
         Copy-Item -Path "$cluster/fixed" -Destination "$replay/answer" -Recurse
         Show-Scene 'retry' 4 @'
-await page.getByRole('button', { name: 'Retry', exact: true }).click();
-await banner('3 · Ещё одна попытка, правила те же', 'Теперь автор приносит исправление. Новый коммит проверяется с нуля, прежние вердикты не переносятся.');
-await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+await press(page.getByRole('button', { name: 'Retry', exact: true }));
+await banner('3 · One more attempt, the same rules', 'The author now delivers the fix. The new commit is judged from the start. No earlier verdict carries over.');
+await glide(0);
 '@
         if (!$NoHistory) {
             Show-Scene 'real-run' 8 @'
 await page.goto(data.url);
-await page.getByLabel('Filter by project').selectOption(data.project);
-await banner('4 · Пока идут проверки: настоящий запуск, в записи', 'Код в фабрике написал Claude Code (Haiku). Две попытки, около 12 минут, по оценке $0.08.');
+await pick(page.getByLabel('Filter by project'), data.project);
+await banner('4 · While the checks run: the real run, recorded', 'Claude Code (Haiku) wrote this code in the factory. Two attempts, about 12 minutes, estimated $0.08.');
 '@ @{ url = $history; project = $recorded.project }
             Show-Scene 'real-review' 11 @'
-await page.getByLabel('Attempt').selectOption('1');
+await pick(page.getByLabel('Attempt'), '1');
 await tab('Review');
-await banner('Попытка 1 прошла все тесты, но её вернули', 'Codex проверил этот коммит и заблокировал его: по требованию в выводе не должно быть BOM.');
+await banner('Attempt 1 passed every test, yet it was sent back', 'Codex reviewed this commit and blocked it: the request says the output has no byte order mark.');
 await look('.workspace nav');
 '@
             Show-Scene 'real-accepted' 7 @'
-await page.getByLabel('Attempt').selectOption('0');
+await pick(page.getByLabel('Attempt'), '0');
 await tab('Checks');
-await banner('Попытка 2 принята: коммит c91bc47', 'Прошли проверки проекта, все приватные тесты и ревью, затем слияние одобрено по поручению владельца.');
+await banner('Attempt 2 was accepted: commit c91bc47', 'Project checks, all private tests and the review passed. The merge was then approved on the owner’s behalf.');
 await look('.workspace nav');
 '@
         }
@@ -296,20 +323,19 @@ await look('.workspace nav');
         Show-Scene 'accepted' 9 @'
 await page.goto(data.url);
 await tab('Checks');
-await banner('Проверки пройдены: все приватные тесты зелёные', 'Те же 13 тестов, что отклонили дефект. Но этот конкретный коммит ещё должен одобрить человек.');
-await look('.workspace nav');
+await banner('The fix passed every private test', 'The same 13 tests that rejected the defect. A person still has to approve this exact commit.');
+await look('.workspace article');
 '@ @{ url = $api }
         Show-Scene 'approve' 2 @'
-await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-await banner('Одобрение владельца', 'Эту кнопку нажимает человек, в демо это делает скрипт. Ветку двигает только фабрика и только на одобренный коммит.');
+await banner('The owner’s approval', 'A person presses this button, and here the script does it. Only the factory moves the branch, and only to the approved commit.');
 await look('.decision');
 '@
         Show-Scene 'approved' 0 @'
-await page.getByRole('button', { name: 'Approve merge' }).click();
+await press(page.getByRole('button', { name: 'Approve merge' }));
 '@
         $task = Wait-Factory $taskId { param($t) $t.stage -eq 'Done' } 'the merge'
         Show-Scene 'merged' 4 @'
-await banner('Готово', 'Слито в factory/work-in-progress в собственном репозитории фабрики. Наружу ничего не отправлено.');
+await banner('Done', 'Merged onto factory/work-in-progress in the factory’s own repository. Nothing was pushed.');
 '@
 
         # The working result, run from the two commits the factory judged.
@@ -331,15 +357,15 @@ await banner('Готово', 'Слито в factory/work-in-progress в собс
         }
         if ($outputs[1] -cne 'Hello Привет') { throw "Unexpected output: $($outputs[1])" }
         Show-Scene 'result' 10 @'
-await card('5 · Рабочий результат', ['Один и тот же ввод, запущенный из каждого из двух коммитов.'], data.code);
-'@ @{ code = "отклонён  $($defectSha.Substring(0, 7))`n> echo 'Hello Ghbdtn' | node src/cli.ts`n$($outputs[0])`n`nпринят    $($fixedSha.Substring(0, 7))`n> echo 'Hello Ghbdtn' | node src/cli.ts`n$($outputs[1])" }
+await card('5 · The working result', ['The same input, run from each of the two commits.'], data.code);
+'@ @{ code = "rejected  $($defectSha.Substring(0, 7))`n> echo 'Hello Ghbdtn' | node src/cli.ts`n$($outputs[0])`n`naccepted  $($fixedSha.Substring(0, 7))`n> echo 'Hello Ghbdtn' | node src/cli.ts`n$($outputs[1])" }
 
         Show-Scene 'close' 9 @'
-await card('Что это показывает, а что нет', [
-  'Показано: автор не может сам себе поставить оценку. Его зелёных тестов недостаточно.',
-  'Показано: вердикт и одобрение относятся к одному коммиту. На лимите решает человек.',
-  'Не показано: живая модель, пишущая дефект или исправление. Автор и нажатия кнопок сценарные.',
-  'Не показано: push и релиз. На Windows агенты не изолированы от приватных тестов.'
+await card('What this shows, and what it does not', [
+  'Shown: the author cannot grade itself. A green test run of its own was not enough.',
+  'Shown: verdict and approval belong to one exact commit. At a limit a person decides.',
+  'Not shown: a live model writing the defect or the fix. The author and the button presses are scripted.',
+  'Not shown: a push or a release. Agents on Windows are not isolated from the private tests.'
 ]);
 '@
         Write-Host ('Total {0:n1}s' -f $script:clock.Elapsed.TotalSeconds)
@@ -347,13 +373,16 @@ await card('Что это показывает, а что нет', [
             defectCommit = $defectSha; fixedCommit = $fixedSha; base = $accepted; holdoutVersion = $suite
             rejectedOutput = $outputs[0]; acceptedOutput = $outputs[1]
         } | ConvertTo-Json | Set-Content -LiteralPath "$Shots/result.json"
+        # The disposable repositories are removed below. Keep the two judged commits and the check reports.
+        git -C "$cluster/result" branch --force rejected $defectSha
+        git -C "$cluster/result" branch --force accepted $fixedSha
+        git -C "$cluster/result" bundle create --quiet ([IO.Path]::GetFullPath("$Shots/commits.bundle")) rejected accepted
+        Copy-Item -Path "$storage/evidence" -Destination "$Shots/evidence-$($fixedSha.Substring(0, 7))" -Recurse -Force
         # Leave the last card up for the end of the recording.
         if (!$Rehearse) { Start-Sleep -Seconds 45 }
     } finally {
-        if ($Rehearse) {
-            Copy-Item -Path "$workspace/*.png" -Destination $Shots -Force -ErrorAction Continue
-            try { $null = Invoke-Browser close } catch { Write-Warning $_ }
-        }
+        if ($Rehearse) { Copy-Item -Path "$workspace/*.png" -Destination $Shots -Force -ErrorAction Continue }
+        try { $null = Invoke-Browser close } catch { Write-Warning $_ }
         Pop-Location
         Stop-Controller $demo
         Stop-Controller $recordedController

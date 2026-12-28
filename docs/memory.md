@@ -681,6 +681,16 @@ Choices made while building, open to change:
 
 **Not proven.** No live model was run, so the quality of an architect's verdict is untested. Linux and the container did not run. The migration `AgentModels` has not reached the local database, and applies when the controller next starts.
 
+## Homework demo · 28 December 2026
+
+The owner chose KBD-01 in TypeScript with a planted defect as the homework scenario, with captions in English (Russian at first, changed after the first recording). [One script](../scripts/Demo-Homework.ps1) performs it and [the storyboard](demo-script.md) lists the scenes. The author of the defect and of the fix is the stand-in, and the script presses the buttons. The defective commit also guts its own tests: without that the project's `npm test` catches the defect before the private tests run.
+
+**Rehearsed on Windows without a window.** 170 seconds with screenshots, after the captions became English and the scripted scrolling slower. The project commands passed on the defect, a private test failed it, the accepted files passed all 13 and were merged. The full database suite passed 243 of 253. Eight failures came with the temporary PostgreSQL going into recovery mode, one with HTTP 500 and one with a Git temporary folder error. All ten passed when rerun alone.
+
+**Found.** The factory keeps [20,000 characters of an agent's reply](../src/Factory.Module.Execution/Features/Agents/AgentRuns.cs). A longer private test draft is cut and fails as `DraftUnusable`. The approved TypeScript suite is longer when indented. Not fixed.
+
+The local database now has the `AgentModels` migration, because the rehearsal started the permanent controller.
+
 ## Next session
 
 The owner had the waiting Step 6 private suite stopped on 28 December 2026. The live Claude and Codex comparison never ran. Meet the conditions to be [ready for new projects](plan.md#ready-for-new-projects) before Stage 6. The owner dropped the C# and Python live runs with private tests on 28 December 2026 and will test the factory on a real project. A real planned application and the first internal tool built in production still need proof. Step 15 needs separate approval. Any live trial needs a same-day go-ahead, and so does every push and pull request.
