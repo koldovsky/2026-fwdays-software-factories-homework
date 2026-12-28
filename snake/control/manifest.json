@@ -1,0 +1,13 @@
+{
+  "task_id": "SNAKE-01",
+  "frozen_at": "2026-12-28T07:17:15.548Z",
+  "run_id": "92ce1839-05bc-48ae-b6d3-c0439de62acf",
+  "sha256": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922",
+    "public/cases.json": "04f2df93c98921d8277cc0809591f94d5f15431456cdcced4c6891d77e124a04",
+    "control/private/holdout.json": "50e0cd394be87cfbb6f05719a9039d232274a2dec8689268c74902597eade5a1",
+    "control/private/reference.mjs": "2007d52cfabeeafb2c635dbbff1d85da00139094f82a90f08ec6662f711ec0b6",
+    "control/private/control-case.json": "163fbf9df4e9fd053ff30bfa1371b71043f6955f860c01522794839e32e10650"
+  }
+}

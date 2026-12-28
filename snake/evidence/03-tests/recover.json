@@ -1,0 +1,85 @@
+{
+  "id": "6d8d2b33-2464-4e17-971a-b21d52e632d6",
+  "started": "2026-12-28T07:17:15.392Z",
+  "task": "SNAKE-01",
+  "command": [
+    "recover",
+    "3d4ffa22-0a3c-45e6-8eb8-fa9bc3b40f7f"
+  ],
+  "status": "CHECKS_PASSED",
+  "reason": null,
+  "checker_sha256": "a3742998decc2aa853afea6a90bac78e9fe09911d98a2fd3f77d456d974c626f",
+  "contract": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922"
+  },
+  "sets": {
+    "author": "4e6349c7a5355ae875906c36ea07c468ce9a39a88bbd3efe6795c44fa45368ce"
+  },
+  "candidate_sha256": null,
+  "stages": [
+    {
+      "name": "integrity",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "agent",
+      "status": "passed",
+      "ms": 4
+    },
+    {
+      "name": "schema",
+      "status": "passed",
+      "ms": 1
+    }
+  ],
+  "results": {
+    "SNAKE-01/R1": {
+      "author": {
+        "total": 4
+      }
+    },
+    "SNAKE-01/R2": {
+      "author": {
+        "total": 8
+      }
+    },
+    "SNAKE-01/R3": {
+      "author": {
+        "total": 3
+      }
+    },
+    "SNAKE-01/R4": {
+      "author": {
+        "total": 4
+      }
+    },
+    "SNAKE-01/R5": {
+      "author": {
+        "total": 3
+      }
+    },
+    "SNAKE-01/R6": {
+      "author": {
+        "total": 4
+      }
+    },
+    "SNAKE-01/R7": {
+      "author": {
+        "total": 3
+      }
+    }
+  },
+  "recovered_from": "3d4ffa22-0a3c-45e6-8eb8-fa9bc3b40f7f",
+  "agent": {
+    "role": "author",
+    "model": "claude-sonnet-5-6",
+    "claude_version": "2.1.355 (Claude Code)",
+    "prompt_sha256": "b439931c094bf0709190a3cecbe533e7f7bed19a6b5728b972d1f2a2708f8c68",
+    "status": "recovered",
+    "recovered_from": "3d4ffa22-0a3c-45e6-8eb8-fa9bc3b40f7f",
+    "ms": 46204,
+    "cost_usd": 0.10551400000000001
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "92ce1839-05bc-48ae-b6d3-c0439de62acf",
+  "started": "2026-12-28T07:17:15.473Z",
+  "task": "SNAKE-01",
+  "command": [
+    "freeze",
+    "snake/control/private/author-cases.json"
+  ],
+  "status": "CHECKS_PASSED",
+  "reason": null,
+  "checker_sha256": "a3742998decc2aa853afea6a90bac78e9fe09911d98a2fd3f77d456d974c626f",
+  "contract": {
+    "task.md": "8fa4e01c17e0681c3c83f3a1716b2bee8b53aa0746179f5df1f1b1d1c17ece4c",
+    "card.md": "abf194a8d26af5f2e0a43ace615aef8a00f88746af1bd6641861714f2fd99922"
+  },
+  "sets": {
+    "public": "04f2df93c98921d8277cc0809591f94d5f15431456cdcced4c6891d77e124a04",
+    "holdout": "50e0cd394be87cfbb6f05719a9039d232274a2dec8689268c74902597eade5a1"
+  },
+  "candidate_sha256": null,
+  "stages": [
+    {
+      "name": "integrity",
+      "status": "passed",
+      "ms": 1
+    },
+    {
+      "name": "schema",
+      "status": "passed",
+      "ms": 3
+    },
+    {
+      "name": "reference",
+      "status": "passed",
+      "ms": 64
+    },
+    {
+      "name": "write",
+      "status": "passed",
+      "ms": 3
+    }
+  ],
+  "results": {}
+}
