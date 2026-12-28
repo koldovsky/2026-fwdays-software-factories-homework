@@ -1,9 +1,10 @@
 {
-  "id": "620fd895-54d7-4de8-9368-e11106a3c26b",
-  "started": "2026-12-28T20:03:55.616Z",
+  "id": "9c18bea3-ebce-41f0-8fde-df35c3226c6f",
+  "started": "2026-12-28T20:25:17.604Z",
   "maker": "external",
   "task": "CSV-02",
   "privateCases": 6,
+  "node": "v24.24.0",
   "contract": "1166f1ff5dacaf2b466ee65d26b3bc650c036f917c677de8bb8ae173215465f3",
   "oracle": "df18caa4530dddd2019ac42b811bc0de5786c01b1b9f7b0649c03b598804b8d2",
   "sha256": "54300170329c021fef1913c644267ef400cb18f800d61f92432b8b01ffa98b89",
@@ -14,7 +15,7 @@
       "name": "public",
       "passed": 2,
       "total": 3,
-      "ms": 82
+      "ms": 83
     }
   ],
   "release": "WAIT_FOR_HUMAN"

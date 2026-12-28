@@ -22,7 +22,7 @@ function run(source, maker, usd) {
   const bytes = readFileSync(source);
   const candidate = resolve(series, `${id}.mjs`);
   writeFileSync(candidate, bytes, { flag: 'wx' });
-  const report = { id, started: new Date().toISOString(), maker, task: 'CSV-02', privateCases: cases.length - known.length, contract, oracle,
+  const report = { id, started: new Date().toISOString(), maker, task: 'CSV-02', privateCases: cases.length - known.length, node: process.version, contract, oracle,
     sha256: digest(bytes), usd, ...evaluate(candidate, cases, stopped) };
   writeFileSync(`${series}/${id}.json`, JSON.stringify(report, null, 2), { flag: 'wx' });
   console.log(report.verdict, report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total}`).join(' · '), report.release);

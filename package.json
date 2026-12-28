@@ -2,7 +2,7 @@
   "name": "fwdays-factory-lab",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": { "node": ">=24" },
   "scripts": {
     "demo": "node factory.mjs demo",
     "check": "node factory.mjs check",
