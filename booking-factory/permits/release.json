@@ -1,8 +1,11 @@
 {
   "schema": 1,
   "requirement": "BOOK-01",
-  "controlDigest": "934189ff156a1c21930765ebf03515f9b2f3d83cda194f8daff8737f4a54b51e",
-  "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268",
-  "allowedBy": "vitalii",
-  "allowedAt": "2026-12-26T13:07:44.647Z"
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "candidateDigest": "35cd1e37f2a205219566ce17c1ece9a7ab37a90661fc59cfe3d5c8e524fced67",
+  "review": {
+    "call": 2
+  },
+  "allowedBy": "visor",
+  "allowedAt": "2026-12-28T06:07:06.386Z"
 }

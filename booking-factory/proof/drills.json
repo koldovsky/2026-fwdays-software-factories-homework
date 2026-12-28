@@ -56,8 +56,8 @@
   "total": 49,
   "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
   "factoryDigest": "eeb89c52a8a649f0bacf1ee1dc0157b139a86da4e32f1e0cc1be386b71177f26",
-  "startedAt": "2026-12-28T05:54:03.620Z",
-  "finishedAt": "2026-12-28T05:54:58.765Z",
+  "startedAt": "2026-12-28T06:08:02.810Z",
+  "finishedAt": "2026-12-28T06:08:58.080Z",
   "node": "v22.23.2",
   "drills": [
     {

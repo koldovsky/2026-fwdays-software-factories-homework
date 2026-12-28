@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+  "requirement": "BOOK-01",
+  "role": "executor",
+  "startedAt": "2026-12-28T06:04:26.573Z",
+  "finishedAt": "2026-12-28T06:04:44.382Z",
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "candidateDigest": "35cd1e37f2a205219566ce17c1ece9a7ab37a90661fc59cfe3d5c8e524fced67",
+  "candidateDir": "proof/executor/attempt-2",
+  "isolation": "container",
+  "groups": [
+    {
+      "name": "public",
+      "passed": 4,
+      "total": 4,
+      "ms": 186
+    },
+    {
+      "name": "holdout",
+      "passed": 86,
+      "total": 86,
+      "ms": 193
+    }
+  ],
+  "failedChecks": [],
+  "counterexample": null,
+  "breaches": [],
+  "stages": [
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "launch",
+      "role": "executor",
+      "startedAt": "2026-12-28T06:04:26.573Z",
+      "finishedAt": "2026-12-28T06:04:43.770Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "control",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:43.776Z",
+      "finishedAt": "2026-12-28T06:04:43.821Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "candidate",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:43.821Z",
+      "finishedAt": "2026-12-28T06:04:43.822Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "structure",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:43.822Z",
+      "finishedAt": "2026-12-28T06:04:43.822Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "isolation",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:43.822Z",
+      "finishedAt": "2026-12-28T06:04:44.001Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "public",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:44.001Z",
+      "finishedAt": "2026-12-28T06:04:44.187Z",
+      "status": "passed"
+    },
+    {
+      "runId": "3b96bace-751e-4011-91af-3e0b52f8a453",
+      "stage": "holdout",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:44.187Z",
+      "finishedAt": "2026-12-28T06:04:44.380Z",
+      "status": "passed"
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "detail": "",
+  "release": "WAIT_FOR_HUMAN",
+  "requirementVersion": 2,
+  "image": "node@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+  "controllerNode": "v22.23.2",
+  "attempt": 2,
+  "executor": {
+    "kind": "claude-code",
+    "version": "2.1.358",
+    "attempt": 2,
+    "startedFrom": {
+      "kind": "released",
+      "candidateDigest": "09906bb5d362a8bb08bfa1d584dc2ec567af393bded85c3070bc75bb51baa268"
+    },
+    "limits": {
+      "maxAttempts": 3,
+      "maxUsdPerAttempt": 0.5,
+      "cliBudgetUsd": 0.4,
+      "timeoutMs": 600000
+    },
+    "tools": {
+      "available": "Read,Edit,Write",
+      "allowed": "Edit(./booking.mjs)"
+    },
+    "costUsd": 0.06620519999999999,
+    "exit": "success",
+    "turns": 5,
+    "permissionDenials": [],
+    "modelsUsed": [
+      "claude-sonnet-5-6"
+    ],
+    "workspaceChanges": [
+      "booking.mjs"
+    ],
+    "claim": "I rewrote `booking.mjs` for version 2 of the requirement. I couldn't run anything with only file tools, so neither the public cases nor your checker has been run against it.\n\n**Cause of the rejection:** the old code predates R10 and ignored `gapMinutes` entirely. That is very likely behind the 26 failed holdout cases, though I can't see them to confirm it.\n\n**Changes:**\n- **Validation (R6, R9):** if `gapMinutes` is present, it must be a whole number of zero or more. Anything else, including `nul",
+    "feedback": "input [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T13:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T10:30Z\",\"end\":\"2026-03-02T11:30Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"OVERLAP\",\"conflictIds\":[\"B-1\"]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T11:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":true,\"reason\":null,\"conflictIds\":[]}\ninput [{\"roomId\":\"R1\",\"start\":\"2026-03-02T12:00Z\",\"end\":\"2026-03-02T12:00Z\"},[{\"id\":\"B-1\",\"roomId\":\"R1\",\"start\":\"2026-03-02T10:00Z\",\"end\":\"2026-03-02T11:00Z\"}]] -> your answer {\"accepted\":false,\"reason\":\"INVALID_INTERVAL\",\"conflictIds\":[]}",
+    "steps": [
+      {
+        "tool": "Read",
+        "file": "task.md"
+      },
+      {
+        "tool": "Read",
+        "file": "booking.mjs"
+      },
+      {
+        "tool": "Read",
+        "file": "public-cases.json"
+      },
+      {
+        "tool": "Write",
+        "file": "booking.mjs"
+      }
+    ],
+    "stepsComplete": true
+  },
+  "state": "FINISHED"
+}

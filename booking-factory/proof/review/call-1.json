@@ -1,0 +1,199 @@
+{
+  "schema": 1,
+  "call": 1,
+  "kind": "known-defect",
+  "requirement": "BOOK-01",
+  "requirementVersion": 2,
+  "controlDigest": "e9e4957ad7615419361884bb302bef3a61ea2a968771a4d6bd31b16ecab7b2ec",
+  "targetDigest": "c3efa0317287725fe1e89f85cedc0dbd92db38254c0ae13a272c5ce58c63078d",
+  "candidateDigest": "838872cf93169eabee31bead29a740547d5ce30796693c9f380532bcc720bcbd",
+  "candidateDir": "pack/versions/defective",
+  "reviewerDigest": "bbd96a1bf0415b7dfe0df959b10554836367768ec5cc01441ed2e2ebff9aeda4",
+  "packetDigest": "3953a692ea4dccff0e8bb69e0ba89cef1a761e1548cc41a8b38d362f1b7d3988",
+  "startedAt": "2026-12-28T06:04:06.684Z",
+  "finishedAt": "2026-12-28T06:04:18.948Z",
+  "reviewer": {
+    "kind": "claude-code",
+    "version": "2.1.358",
+    "model": "opus",
+    "modelsUsed": [
+      "claude-opus-5-6"
+    ],
+    "effort": "medium",
+    "costUsd": 0.059484,
+    "exit": "success"
+  },
+  "findings": [
+    {
+      "input": [
+        {
+          "roomId": "A",
+          "start": "2026-03-10T10:00Z",
+          "end": "2026-03-10T12:00Z"
+        },
+        [
+          {
+            "id": "b1",
+            "roomId": "A",
+            "start": "2026-03-10T10:30Z",
+            "end": "2026-03-10T11:00Z"
+          }
+        ]
+      ],
+      "rule": "R3",
+      "line": 49,
+      "expected": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "b1"
+        ]
+      },
+      "why": "Only the first and last instants of the request are tested against each booking, so a booking lying strictly inside the request is missed and the request is accepted.",
+      "outcome": "CONFIRMED",
+      "note": "the candidate does not answer as the reference version does",
+      "asExpected": true,
+      "reference": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "b1"
+        ]
+      },
+      "candidate": {
+        "accepted": true,
+        "reason": null,
+        "conflictIds": []
+      }
+    },
+    {
+      "input": [
+        {
+          "roomId": "A",
+          "start": "2026-03-10T10:00Z",
+          "end": "2026-03-10T11:00Z",
+          "gapMinutes": 60
+        },
+        [
+          {
+            "id": "b1",
+            "roomId": "A",
+            "start": "2026-03-10T11:15Z",
+            "end": "2026-03-10T11:30Z"
+          }
+        ]
+      ],
+      "rule": "R10",
+      "line": 49,
+      "expected": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "b1"
+        ]
+      },
+      "why": "Only 15 of the 60 required free minutes exist, but the short booking lies entirely within the gap and contains neither tested endpoint, so the request is accepted.",
+      "outcome": "CONFIRMED",
+      "note": "the candidate does not answer as the reference version does",
+      "asExpected": true,
+      "reference": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "b1"
+        ]
+      },
+      "candidate": {
+        "accepted": true,
+        "reason": null,
+        "conflictIds": []
+      }
+    },
+    {
+      "input": [
+        {
+          "roomId": "A",
+          "start": "2026-03-10T09:00Z",
+          "end": "2026-03-10T13:00Z"
+        },
+        [
+          {
+            "id": "a",
+            "roomId": "A",
+            "start": "2026-03-10T08:30Z",
+            "end": "2026-03-10T09:30Z"
+          },
+          {
+            "id": "b",
+            "roomId": "A",
+            "start": "2026-03-10T10:00Z",
+            "end": "2026-03-10T11:00Z"
+          },
+          {
+            "id": "c",
+            "roomId": "A",
+            "start": "2026-03-10T12:30Z",
+            "end": "2026-03-10T13:30Z"
+          }
+        ]
+      ],
+      "rule": "R5",
+      "line": 49,
+      "expected": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "why": "The middle booking contains neither endpoint of the request, so it is left out of conflictIds and only a and c are returned.",
+      "outcome": "CONFIRMED",
+      "note": "the candidate does not answer as the reference version does",
+      "asExpected": true,
+      "reference": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "candidate": {
+        "accepted": false,
+        "reason": "OVERLAP",
+        "conflictIds": [
+          "a",
+          "c"
+        ]
+      }
+    }
+  ],
+  "risks": [
+    "A very large gapMinutes moves both tested instants beyond every booking, so all bookings of the room are missed; a standard interval overlap comparison would fix this together with the reported defects."
+  ],
+  "dropped": 0,
+  "result": "QUALIFIED",
+  "reason": null,
+  "stages": [
+    {
+      "runId": "f1238fdf-cf74-4a4d-989b-2f45ff00b563",
+      "stage": "review",
+      "role": "reviewer",
+      "startedAt": "2026-12-28T06:04:06.684Z",
+      "finishedAt": "2026-12-28T06:04:17.794Z",
+      "status": "passed"
+    },
+    {
+      "runId": "f1238fdf-cf74-4a4d-989b-2f45ff00b563",
+      "stage": "reproduction",
+      "role": "controller",
+      "startedAt": "2026-12-28T06:04:17.794Z",
+      "finishedAt": "2026-12-28T06:04:18.948Z",
+      "status": "passed"
+    }
+  ],
+  "state": "FINISHED"
+}

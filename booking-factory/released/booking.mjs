@@ -34,21 +34,37 @@ function isBooking(value) {
   return isSlot(value) && isId(value.id) && value.end > value.start;
 }
 
+// gapMinutes is optional, but when present it must be a whole number, zero or more.
+function hasValidGap(request) {
+  if (!Object.hasOwn(request, 'gapMinutes')) return true;
+  return Number.isInteger(request.gapMinutes) && request.gapMinutes >= 0;
+}
+
+// Whole minutes since the epoch, for an already validated time.
+function toMinutes(time) {
+  return Date.parse(time) / 60000;
+}
+
 function reject(reason, conflictIds = []) {
   return { accepted: false, reason, conflictIds };
 }
 
 export function decideBooking(request, existing) {
-  if (!isSlot(request)) return reject('INVALID_REQUEST');
+  if (!isSlot(request) || !hasValidGap(request)) return reject('INVALID_REQUEST');
   // Valid times share one fixed-width format, so string order is time order.
   if (request.end <= request.start) return reject('INVALID_INTERVAL');
   if (!Array.isArray(existing) || !existing.every(isBooking)) return reject('INVALID_EXISTING');
 
-  // Intervals are half-open: touching ends do not conflict.
+  const gap = Object.hasOwn(request, 'gapMinutes') ? request.gapMinutes : 0;
+  const start = toMinutes(request.start);
+  const end = toMinutes(request.end);
+
+  // A booking conflicts when fewer than `gap` free minutes separate it from the
+  // request on both sides. With no gap this is a half-open interval overlap.
   const conflictIds = existing
     .filter((booking) => booking.roomId === request.roomId
-      && booking.start < request.end
-      && request.start < booking.end)
+      && toMinutes(booking.start) - end < gap
+      && start - toMinutes(booking.end) < gap)
     .map((booking) => booking.id);
 
   if (conflictIds.length > 0) return reject('OVERLAP', conflictIds);
