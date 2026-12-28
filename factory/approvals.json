@@ -1,0 +1,15 @@
+{
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "hiddenCount": 4,
+  "approvedBy": "Viktoriia",
+  "approvedAt": "2026-12-28T17:13:15Z",
+  "releases": [
+    {
+      "candidateSha": "700ef0e461c61fa6b4c324709ca0ef985eb6c5478652ec464ec634cee7063957",
+      "report": "2026-12-28_17-56-56Z-700ef0e4.json",
+      "releasedBy": "Viktoriia Khoroshun",
+      "releasedAt": "2026-12-28T18:24:41Z"
+    }
+  ]
+}

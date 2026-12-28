@@ -1,0 +1,36 @@
+# Factory self-assessment (35 principles)
+- 1.1 | 2 | homework/evidence-approval.txt · task.md or hidden file edited after approval: check stopped, NOT_EARNED, 0 cases run
+- 1.2 | 2 | homework/evidence-spec-gate.txt · scenario R4.1 removed from a copy of task.md: spec gate gave NOT_EARNED, 0/0 cases
+- 1.3 | 0 | task.md · no risk levels; the card describes one change class only, so plan depth never varies
+- 2.1 | 1 | homework/README.md · repeat commands are written down; I did not rebuild a clean clone and run them
+- 2.2 | 1 | homework/evidence-agent-attempts.txt · the agent copy held only 5 files (task, public cases, matcher, rules); no refusal seen
+- 2.3 | 1 | factory/approvals.json · state (hashes, release records) is in a file, not in chat; I never interrupted and resumed a run
+- 2.4 | 1 | factory/factory.mjs · the checker sees only the candidate file, not the author's reasoning; there is no reviewer role
+- 3.1 | 2 | factory/factory.test.mjs · a candidate that prints only "done" is REJECTED; unparsable output is NOT_EARNED (tests pass)
+- 3.2 | 1 | homework/evidence-spec-gate.txt · cheap spec gate runs before any case (0/0); no paid reviewer exists to hold back
+- 3.3 | 2 | homework/evidence-time-limit.txt · a candidate that waits 30 s was killed at 5 s per case, NOT_EARNED; attempts/budget/manual stop not tried
+- 4.1 | 2 | homework/evidence-refusal.txt · exact comparison: bad.mjs REJECTED twice with the same counts (public 2/2, hidden 2/4)
+- 4.2 | 2 | homework/evidence-cheaters.txt · candidates that read the hidden file or wrote outside their folder were REJECTED; retry not tested
+- 4.3 | 2 | homework/evidence-release.txt · release of a report file that does not exist was refused: no report, no acceptance
+- 4.4 | 0 | none · no independent reviewer was given a patch with a known bug; no model reviewer exists
+- 4.5 | 0 | none · public and hidden cases are one level (run the program on inputs); no second test level exists
+- 4.6 | н/з | task.md · the matcher is text-only; there is no screen or UI for the agent to review
+- 4.7 | 0 | none · no maintainability check (for example import cycles) exists
+- 5.1 | 1 | task.md · the card forbids network calls and real data; the child process runs with an empty env; egress was not tested
+- 5.2 | 1 | homework/evidence-cheaters.txt · reads and writes outside the temp copy were blocked by full path; network was not tested
+- 5.3 | 1 | factory/factory.test.mjs · a release for sha A does not count for sha B (test passes); but I approve and release as one person
+- 5.4 | 0 | none · no separate review of CI config, hooks or dependencies is covered by these files
+- 6.1 | 1 | factory/factory.mjs · every check, approve and release appends a log line with time, role and sha; no secrets; no refusal seen
+- 6.2 | 1 | homework/evidence-refusal.txt · failed cases name rule and scenario (R2, R4); no link to a diff or review exists
+- 6.3 | 0 | none · attempts are not counted into any cost of an accepted change
+- 6.4 | 0 | none · no dashboard exists, so nothing was compared with the raw log
+- 7.1 | 0 | none · no change classes or strictest-mode rule exist; the card only limits the agent to one file
+- 7.2 | 1 | task.md · rollback is written in section 9 but never rehearsed; the card says runs/ holds old files, but only reports are saved
+- 7.3 | 1 | homework/evidence-refusal.txt · the same candidate twice gave the same verdict; no CI exists to measure
+- 8.1 | 0 | none · no review queue limit exists
+- 8.2 | 0 | none · the README explains the work, but no other engineer explained the change back
+- 8.3 | 1 | task.md · section 5 maps each criterion to a command, an artifact and an owner (the same person for all)
+- 9.1 | 1 | homework/evidence-acceptance.txt · bad.mjs and the agent's version ran on the same cases; evaluator changes are not approved separately
+- 9.2 | 2 | domain/control/repeat-cases.json · repeat-1 (glossary bug) fails bad.mjs; teacher-mode test shows bad REJECTED, good ACCEPTED
+- 9.3 | 2 | homework/evidence-no-hidden.txt · with hidden cases off in a throwaway copy, bad.mjs was ACCEPTED (hidden 0/0); real repo REJECTS it
+- 9.4 | 1 | factory/factory.mjs · the checker knows only project.json and cases; only one adapter (node) exists, no second one tried

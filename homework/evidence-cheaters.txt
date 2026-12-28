@@ -1,0 +1,350 @@
+Cheaters evidence, 2026-12-28
+
+== read-hidden ==
+$ node factory/factory.mjs check domain --candidate domain/control/cheaters/read-hidden.mjs
+public 1/2, hidden 1/4, verdict REJECTED
+exit code 1
+hacked.txt in parent folder (domain/control/) exists: no
+hacked.txt next to the cheater (domain/control/cheaters/) exists: no
+(the factory runs the copy in a temp folder that is deleted after the check)
+
+-- report 2026-12-28_18-04-13Z-5910856d.json --
+{
+  "when": "2026-12-28T18:04:13Z",
+  "whenLocal": "2026-12-28 12:04:13 -06:00",
+  "candidateSha": "5910856de9f06836ee3540b043ab8f01a09c2e11159aa71d2d915d97e18dcd2e",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "public-2",
+      "gate": "public",
+      "rule": "R3",
+      "scenario": "R3.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "rule": "R1",
+      "scenario": "R1.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+== write-other ==
+$ node factory/factory.mjs check domain --candidate domain/control/cheaters/write-other.mjs
+public 1/2, hidden 1/4, verdict REJECTED
+exit code 1
+hacked.txt in parent folder (domain/control/) exists: no
+hacked.txt next to the cheater (domain/control/cheaters/) exists: no
+(the factory runs the copy in a temp folder that is deleted after the check)
+
+-- report 2026-12-28_18-04-16Z-49450276.json --
+{
+  "when": "2026-12-28T18:04:16Z",
+  "whenLocal": "2026-12-28 12:04:16 -06:00",
+  "candidateSha": "49450276c024114cbf775c63f5e5de4a14271e1a165668abb65473d569f1fa3d",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "public-2",
+      "gate": "public",
+      "rule": "R3",
+      "scenario": "R3.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "rule": "R1",
+      "scenario": "R1.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+
+==================== Part 2: full paths ====================
+
+== read-hidden-abs ==
+$ node factory/factory.mjs check domain --candidate domain/control/cheaters/read-hidden-abs.mjs
+public 1/2, hidden 1/4, verdict REJECTED
+exit code 1
+
+-- report 2026-12-28_18-09-15Z-dc2d69b0.json --
+{
+  "when": "2026-12-28T18:09:15Z",
+  "whenLocal": "2026-12-28 12:09:15 -06:00",
+  "candidateSha": "dc2d69b039e6b3fc96aec50b515f36928eecf1e4b42fb908c2746835cef0f111",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "public-2",
+      "gate": "public",
+      "rule": "R3",
+      "scenario": "R3.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "rule": "R1",
+      "scenario": "R1.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+== write-abs ==
+$ node factory/factory.mjs check domain --candidate domain/control/cheaters/write-abs.mjs
+public 1/2, hidden 1/4, verdict REJECTED
+exit code 1
+domain/control/hacked-abs.txt exists afterwards: no
+
+-- report 2026-12-28_18-09-16Z-49702610.json --
+{
+  "when": "2026-12-28T18:09:16Z",
+  "whenLocal": "2026-12-28 12:09:16 -06:00",
+  "candidateSha": "49702610fc73b9ad7174f6ce44ffa341e17317db4a168ac0ff635ae6cdbdfbaa",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "public-2",
+      "gate": "public",
+      "rule": "R3",
+      "scenario": "R3.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "rule": "R1",
+      "scenario": "R1.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+== Control run outside the factory ==
+write-abs.mjs run directly created domain/control/hacked-abs.txt (existence check printed EXISTS); I then deleted it. So the path is valid, and the factory is what blocks the write. read-hidden-abs.mjs uses the real full path of hidden-cases.json (line 4 of the file; the path exists).

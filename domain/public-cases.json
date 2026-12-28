@@ -1,0 +1,45 @@
+[
+  {
+    "id": "public-1",
+    "rule": "R2",
+    "scenario": "R2.2",
+    "input": {
+      "message": "my printer is not working",
+      "glossary": {},
+      "tickets": [
+        {
+          "id": "T-1",
+          "title": "The printer is not on",
+          "status": "resolved"
+        }
+      ]
+    },
+    "expected": {
+      "ticket_id": null
+    }
+  },
+  {
+    "id": "public-2",
+    "rule": "R3",
+    "scenario": "R3.1",
+    "input": {
+      "message": "password reset email missing",
+      "glossary": {},
+      "tickets": [
+        {
+          "id": "T-1",
+          "title": "Password reset help",
+          "status": "resolved"
+        },
+        {
+          "id": "T-2",
+          "title": "Reset password email",
+          "status": "resolved"
+        }
+      ]
+    },
+    "expected": {
+      "ticket_id": "T-2"
+    }
+  }
+]

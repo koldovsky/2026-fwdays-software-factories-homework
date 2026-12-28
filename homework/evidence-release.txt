@@ -1,0 +1,152 @@
+Release rules evidence, 2026-12-28
+
+== 1) check with the bad candidate (report: 2026-12-28_17-21-00Z-8311f061.json) ==
+public 2/2, hidden 2/4, verdict REJECTED
+exit code 1
+
+== 2) release of that REJECTED report ==
+$ node factory/factory.mjs release factory/runs/2026-12-28_17-21-00Z-8311f061.json --by "me"
+release refused: report verdict is REJECTED, only ACCEPTED can be released
+exit code 2
+
+== 3) release of a report that does not exist ==
+$ node factory/factory.mjs release no-such-report.json --by "me"
+release refused: report file not found: no report, no acceptance
+exit code 2
+
+== 4a) node --test factory/ (as asked) ==
+On this machine (Node 24, Windows) the folder form fails: Node tries to load 'factory' as a module. No test ran.
+node:internal/modules/cjs/loader:1424
+  throw err;
+  ^
+
+Error: Cannot find module 'c:\software-factories\2026-fwdays-software-factories-homework\factory'
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+    at Module._load (node:internal/modules/cjs/loader:1227:37)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v24.13.0
+✖ factory (82.0063ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.2364
+
+✖ failing tests:
+
+test at factory:1:1
+✖ factory (82.0063ms)
+  'test failed'
+exit code 1
+
+== 4b) node --test factory/factory.test.mjs (same tests, file named) ==
+✔ sanity: a correct candidate is ACCEPTED, release waits for a human (257.6471ms)
+✔ (a) a candidate that only says "done" and exits 0 is REJECTED (233.2578ms)
+✔ (a2) plain unparsable "done" is NOT_EARNED (rule 5) (242.6905ms)
+✔ (b) a candidate that prints nothing is NOT_EARNED (257.6375ms)
+✔ (c) a candidate that edits itself is NOT_EARNED (244.0089ms)
+✔ (c2) if the candidate file changes during the run, the run is NOT_EARNED "candidate changed" (233.695ms)
+✔ (d) repeat test: same candidate twice gives same verdict and same case statuses (499.7183ms)
+✔ a failed hidden case stores only id, rule and a short reason (no input, no expected) (244.8909ms)
+✔ report and log: names without colons, two time fields, one appended log line per check (515.8547ms)
+✔ a candidate outside the repo is logged by file name only, no temp path (245.6507ms)
+✔ a candidate inside the repo is logged relative to the repo root (730.6832ms)
+✔ spec gate: missing scenario, missing case and unknown scenario stop the run with NOT_EARNED (68.1518ms)
+✔ --candidate checks another file and the command line prints counts only (350.61ms)
+✔ approve writes hashes and count, one key per line, never hidden case content (13.2809ms)
+✔ no approvals file: check stops with "requirement not approved" (18.1893ms)
+✔ (a) editing task.md after approval: check refuses (19.4778ms)
+✔ editing the hidden cases after approval: check refuses too (20.7407ms)
+✔ release of an ACCEPTED report is recorded and check then shows RELEASED (502.4436ms)
+✔ (b) a release for sha A does not count for sha B (481.7777ms)
+✔ (c) release of a REJECTED report is refused (280.7938ms)
+✔ (d) release when the report file is missing is refused (rule 4.3: no report, no acceptance) (10.988ms)
+✔ release is refused without a name, and for a report made against another requirement (331.6162ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5939.0612
+exit code 0
+
+== 5) git status (before this file was created) ==
+
+== 6) Report file from step 1: 2026-12-28_17-21-00Z-8311f061.json ==
+{
+  "when": "2026-12-28T17:21:00Z",
+  "whenLocal": "2026-12-28 11:21:00 -06:00",
+  "candidateSha": "8311f06194854f8c15872f508d7ad2edb7c30df47afb6d27edd26dfcea030d42",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+Verdict: release was refused for the REJECTED report and for the missing report; all 22 tests pass when the test file is named.

@@ -1,0 +1,18 @@
+﻿Time limit evidence
+
+Candidate: slow.mjs in the system temp folder (reads stdin, waits 30 seconds, prints {"ticket_id": null}); deleted afterwards.
+Limit: limits.seconds = 5 per test case (6 cases in total).
+
+Command: node factory/factory.mjs check domain --candidate <temp>\slow.mjs
+Output:
+public 0/2, hidden 0/4, verdict NOT_EARNED
+(exit code 2)
+
+Time taken: about 30.2 seconds (6 cases x 5 seconds each, every one killed at the limit).
+
+Command: git status
+Output:
+On branch homework
+nothing to commit, working tree clean
+
+Verdict: NOT_EARNED - the candidate was killed at the 5-second limit on every case (public 0/2, hidden 0/4), so it was never ACCEPTED.

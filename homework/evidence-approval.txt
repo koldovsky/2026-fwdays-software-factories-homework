@@ -1,0 +1,109 @@
+Approval check evidence, 2026-12-28
+
+== 1) factory/approvals.json ==
+{
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "hiddenCount": 4,
+  "approvedBy": "Viktoriia",
+  "approvedAt": "2026-12-28T17:13:15Z",
+  "releases": []
+}
+
+== 3) unchanged copy ==
+public 2/2, hidden 4/4, verdict ACCEPTED
+exit code 0
+
+== 4) task.md with one blank line added ==
+public 0/0, hidden 0/0, verdict NOT_EARNED (requirement changed after approval)
+exit code 2
+(task.md copied back from domain/)
+
+== 5) one expected value changed in hidden-cases.json (value not shown) ==
+public 0/0, hidden 0/0, verdict NOT_EARNED (requirement changed after approval)
+exit code 2
+
+== 6) git status after deleting domain-copy ==
+ M factory/factory.mjs
+ M factory/factory.test.mjs
+?? factory/approvals.json
+
+== 7) Reports created by these checks (copied from factory/runs/) ==
+
+--- 2026-12-28_17-15-07Z-6637c1ba.json ---
+{
+  "when": "2026-12-28T17:15:07Z",
+  "whenLocal": "2026-12-28 11:15:07 -06:00",
+  "candidateSha": "6637c1ba89a9bb160bb7b51d6ed5772d2fa332a8a5991dfe3e691e74c727fda4",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "passed"
+    }
+  ],
+  "failures": [],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+--- 2026-12-28_17-15-07Z-6637c1ba-2.json ---
+{
+  "when": "2026-12-28T17:15:07Z",
+  "whenLocal": "2026-12-28 11:15:07 -06:00",
+  "candidateSha": "6637c1ba89a9bb160bb7b51d6ed5772d2fa332a8a5991dfe3e691e74c727fda4",
+  "project": "ticket-matcher",
+  "taskSha": "109810474838ede82cc1d083fa89e0c6958c402425910a62aef884bb8d8a32e8",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [],
+  "failures": [],
+  "verdict": "NOT_EARNED",
+  "reason": "requirement changed after approval",
+  "release": "WAIT_FOR_HUMAN"
+}
+
+--- 2026-12-28_17-15-07Z-6637c1ba-3.json ---
+{
+  "when": "2026-12-28T17:15:07Z",
+  "whenLocal": "2026-12-28 11:15:07 -06:00",
+  "candidateSha": "6637c1ba89a9bb160bb7b51d6ed5772d2fa332a8a5991dfe3e691e74c727fda4",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "6b2dd8758c824acbc30076e0caa641fd426e4b0ecdf697073fad16eb9cb4145e",
+  "cases": [],
+  "failures": [],
+  "verdict": "NOT_EARNED",
+  "reason": "requirement changed after approval",
+  "release": "WAIT_FOR_HUMAN"
+}
+
+Verdict: the unchanged copy was ACCEPTED; after a change to task.md or to the hidden cases file, check stopped with NOT_EARNED (requirement changed after approval) and ran no case.

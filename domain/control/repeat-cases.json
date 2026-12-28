@@ -1,0 +1,66 @@
+[
+  {
+    "id": "repeat-1",
+    "rule": "R2",
+    "scenario": "R2.1",
+    "input": {
+      "message": "vpn drops",
+      "glossary": {
+        "VPN": "virtual private network"
+      },
+      "tickets": [
+        {
+          "id": "T-4",
+          "title": "Virtual private network drops often",
+          "status": "resolved"
+        }
+      ]
+    },
+    "expected": {
+      "ticket_id": "T-4"
+    }
+  },
+  {
+    "id": "repeat-2",
+    "rule": "R3",
+    "scenario": "R3.2",
+    "input": {
+      "message": "timeout timeout timeout error",
+      "glossary": {},
+      "tickets": [
+        {
+          "id": "T-1",
+          "title": "Timeout report",
+          "status": "resolved"
+        }
+      ]
+    },
+    "expected": {
+      "ticket_id": null
+    }
+  },
+  {
+    "id": "repeat-3",
+    "rule": "R4",
+    "scenario": "R4.1",
+    "input": {
+      "message": "disk full error",
+      "glossary": {},
+      "tickets": [
+        {
+          "id": "T-7",
+          "title": "Error disk alert",
+          "status": "resolved"
+        },
+        {
+          "id": "T-3",
+          "title": "Disk error log",
+          "status": "resolved"
+        }
+      ]
+    },
+    "expected": {
+      "ticket_id": "T-7"
+    }
+  }
+]

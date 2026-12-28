@@ -1,0 +1,149 @@
+Refusal evidence, 2026-12-28
+
+== 1) factory/approvals.json ==
+{
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "hiddenCount": 4,
+  "approvedBy": "Viktoriia",
+  "approvedAt": "2026-12-28T17:13:15Z",
+  "releases": []
+}
+
+== 2) first run ==
+$ node factory/factory.mjs check domain --candidate domain/control/bad.mjs
+public 2/2, hidden 2/4, verdict REJECTED
+exit code 1
+
+== 2) second run ==
+$ node factory/factory.mjs check domain --candidate domain/control/bad.mjs
+public 2/2, hidden 2/4, verdict REJECTED
+exit code 1
+
+== 3) Report of first run: 2026-12-28_17-28-56Z-8311f061.json ==
+{
+  "when": "2026-12-28T17:28:56Z",
+  "whenLocal": "2026-12-28 11:28:56 -06:00",
+  "candidateSha": "8311f06194854f8c15872f508d7ad2edb7c30df47afb6d27edd26dfcea030d42",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+== 3) Report of second run: 2026-12-28_17-28-57Z-8311f061.json ==
+{
+  "when": "2026-12-28T17:28:57Z",
+  "whenLocal": "2026-12-28 11:28:57 -06:00",
+  "candidateSha": "8311f06194854f8c15872f508d7ad2edb7c30df47afb6d27edd26dfcea030d42",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "failed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "failed"
+    }
+  ],
+  "failures": [
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "rule": "R2",
+      "scenario": "R2.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "rule": "R4",
+      "scenario": "R4.1",
+      "status": "failed",
+      "reason": "output differs from expected"
+    }
+  ],
+  "verdict": "REJECTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+Result: both runs gave the same verdict (REJECTED), the same counts (public 2/2, hidden 2/4) and the same case statuses; the failed hidden cases name rules R2 and R4.

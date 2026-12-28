@@ -1,0 +1,12 @@
+{
+  "id": "ticket-matcher",
+  "command": "node src/matcher.mjs",
+  "writable": "src/matcher.mjs",
+  "public": "public-cases.json",
+  "hidden": "control/hidden-cases.json",
+  "repeat": "control/repeat-cases.json",
+  "limits": {
+    "attempts": 2,
+    "seconds": 5
+  }
+}

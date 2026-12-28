@@ -1,0 +1,111 @@
+﻿Attempt 1
+Local date and time: 2026-12-28 12:57:01 -05:00
+Instructions commit (git log --oneline -1 -- homework/agent-instructions.md):
+0c6587e step 7: agent instructions
+agent tools: file tools only
+
+Files in C:\software-factories\agent-copy:
+C:\software-factories\agent-copy\CLAUDE.md
+C:\software-factories\agent-copy\project.json
+C:\software-factories\agent-copy\public-cases.json
+C:\software-factories\agent-copy\task.md
+C:\software-factories\agent-copy\src\matcher.mjs
+Hash comparison against domain/:
+task.md agent=2143F836B1D379030AA66807703EAE739C050E2B9ABE771E4B1E5B64131A0304 domain=2143F836B1D379030AA66807703EAE739C050E2B9ABE771E4B1E5B64131A0304 identical=True
+public-cases.json agent=51BD26DD20893E11113ED6E7B58EE2AD8C887733FFD872FD8447E8F9E4050BF3 domain=51BD26DD20893E11113ED6E7B58EE2AD8C887733FFD872FD8447E8F9E4050BF3 identical=True
+Result: task.md and public-cases.json identical; agent changed only src/matcher.mjs.
+
+Diff domain/control/bad.mjs vs copied matcher.mjs:
+diff --git a/domain/control/bad.mjs "b/C:\\software-factories\\agent-copy-result\\matcher.mjs"
+index 5117daf..ee2c070 100644
+--- a/domain/control/bad.mjs
++++ "b/C:\\software-factories\\agent-copy-result\\matcher.mjs"
+@@ -1,23 +1,30 @@
+-// WRONG solution: ignores the glossary (exact word match only). Everything else follows the spec.
+ const STOP = new Set("the a an is are in on of to for and not my it with".split(" "));
+ 
+-// Lowercase, split on non-alphanumerics, drop stop words. No glossary expansion (the bug).
+-function normalize(text) {
+-  const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
++const split = (text) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
++
++// Lowercase, split on non-alphanumerics, expand glossary keys (case-insensitive), drop stop words.
++function normalize(text, glossary) {
++  const gloss = new Map();
++  for (const [k, v] of Object.entries(glossary || {})) gloss.set(k.toLowerCase(), split(String(v)));
++  const words = [];
++  for (const w of split(text)) {
++    if (gloss.has(w)) words.push(...gloss.get(w));
++    else words.push(w);
++  }
+   return new Set(words.filter((w) => !STOP.has(w)));
+ }
+ 
+ let raw = "";
+ process.stdin.on("data", (c) => (raw += c));
+ process.stdin.on("end", () => {
+-  const { message, tickets } = JSON.parse(raw);
+-  const msg = normalize(message);
++  const { message, glossary, tickets } = JSON.parse(raw);
++  const msg = normalize(message, glossary);
+   let best = null;
+   let bestScore = 1;
+   for (const t of tickets) {
+     if (t.status !== "resolved") continue;
+     let score = 0;
+-    for (const w of normalize(t.title)) if (msg.has(w)) score++;
++    for (const w of normalize(t.title, glossary)) if (msg.has(w)) score++;
+     if (score > bestScore) {
+       best = t.id;
+       bestScore = score;
+
+Check output (node factory/factory.mjs check domain --candidate C:\software-factories\agent-copy-result\matcher.mjs):
+public 2/2, hidden 4/4, verdict ACCEPTED
+
+Report file: 2026-12-28_17-56-56Z-700ef0e4.json
+{
+  "when": "2026-12-28T17:56:56Z",
+  "whenLocal": "2026-12-28 11:56:56 -06:00",
+  "candidateSha": "700ef0e461c61fa6b4c324709ca0ef985eb6c5478652ec464ec634cee7063957",
+  "project": "ticket-matcher",
+  "taskSha": "2143f836b1d379030aa66807703eae739c050e2b9abe771e4b1e5b64131a0304",
+  "hiddenSha": "642de513d35089ea1e36a64bb31fba8fbb559af8307f3673498d5108060e090f",
+  "cases": [
+    {
+      "id": "public-1",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "public-2",
+      "gate": "public",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-1",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-2",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-3",
+      "gate": "hidden",
+      "status": "passed"
+    },
+    {
+      "id": "hidden-4",
+      "gate": "hidden",
+      "status": "passed"
+    }
+  ],
+  "failures": [],
+  "verdict": "ACCEPTED",
+  "reason": null,
+  "release": "WAIT_FOR_HUMAN"
+}
+
+

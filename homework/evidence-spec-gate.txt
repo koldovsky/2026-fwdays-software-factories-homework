@@ -1,0 +1,14 @@
+﻿Spec gate evidence
+
+Deleted scenario id: R4.1 (Tie), from domain-copy/task.md only
+
+Command: node factory/factory.mjs check domain-copy --candidate domain/control/good.mjs
+Output:
+public 0/0, hidden 0/0, verdict NOT_EARNED (spec gate: R4 has no scenario)
+
+Command: git status
+Output:
+On branch homework
+nothing to commit, working tree clean
+
+Verdict: NOT_EARNED - the spec gate stopped it because requirement R4 has no scenario (0/0 tests ran).
