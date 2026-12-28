@@ -1,4 +1,42 @@
-# Factory self-assessment: 35 principles
+# Самооцінка фабрики
+
+- 1.1 | 1 | Approval is given per baseline SHA and recorded in writing; a protected-file change stops a run (self-test). The runner does not check the approval itself. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/current-state.md https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/lib.mjs
+- 1.2 | 1 | check:trace fails a requirement without an acceptance case; the verifier refuses a suite with missing cases (self-test). Withdrawing one case was not demonstrated. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/scripts/check-traceability.mjs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/trace/trace.json
+- 1.3 | 0 | No risk classification sets plan depth; the deeper Web UI planning was a human choice.
+- 2.1 | 1 | Spec, decisions, approvals and evidence are in Git; verdicts 29/35, 35/35 and 84/84 were reproduced from a fresh clone. Agent runs cannot be replayed exactly. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/submission/README.md https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/experiments/v1-rounding-defect
+- 2.2 | 1 | The maker workspace holds only requirements, fixed project files, the engine and tests; short prompt; AGENTS.md map. Sufficiency was not measured. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/AGENTS.md
+- 2.3 | 1 | All run state is in Git and evidence/; interrupted runs are detected and shown, not resumed. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/dashboard/export.mjs https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/runs
+- 2.4 | 1 | Codex runs in a new ephemeral session without the maker transcript; the probe shows read-only behaviour. No planted-note test. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/agents.mjs https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/reviewer-permission-probe
+- 3.1 | 2 | Maker exit 0 never accepts a candidate: W-S1 run 1 attempt 1 (recorded 6fe49e8) finished normally but got UNIT_TESTS_FAILED 74/75; all 6 web candidates were rejected. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/runs/2026-12-28T14-47-55-208Z.json video 1:12
+- 3.2 | 2 | The Codex review starts only after build, acceptance and unit tests pass: no review.json exists for 6fe49e8 after its unit-test failure. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/6fe49e8ea2271572dde510e9074adfe755474810 https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs
+- 3.3 | 1 | 3 attempts per run; two real runs stopped with ATTEMPTS_EXHAUSTED; timeouts are self-tested. No cost budget and no tested manual stop. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/lib.mjs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/runs/2026-12-28T15-37-28-391Z.json video 1:12
+- 4.1 | 2 | Exact comparison of exit code, stdout and stderr before any LLM review: planted rounding defect REJECTED 29/35, correct candidate ACCEPTED 35/35. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/verify.mjs https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/experiments/v1-rounding-defect video 0:42
+- 4.2 | 1 | Cases and verifier are loaded from the baseline and absent from the maker workspace; outside reads are blocked (probe). Gap: retry feedback names expected error codes and statuses. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/preflight.json
+- 4.3 | 1 | A missing or partial report rejects: the WB1 skeleton was rejected 84/98 with no Playwright report during baseline readiness; self-tests. Only the verifier report is required. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/baselines/WB1-f81b380
+- 4.4 | 1 | No planted-bug calibration of Codex; its real findings were later reproduced by regression cases API-15 to API-17. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c/review.json https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/baselines/WB1prime-94668d7/readiness.json
+- 4.5 | 2 | Recorded 2c4d3d5 passed unit tests 81/81 and acceptance 98/98, but Codex caught a high defect (wwwroot symlink served), later confirmed by API-16. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/2c4d3d5ba1103769d8a4730bab8202dc81fa9d7c https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/web-ui-deferred.md video 1:12
+- 4.6 | 0 | The maker has no shell and no safe way to see the running product.
+- 4.7 | 0 | No architecture or maintainability check exists.
+- 5.1 | 2 | Candidate code runs only in Docker with --network none, non-root, read-only; probe TCP and DNS blocked; maker has file tools only; reviewer has no shell or web. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/preflight.json video 0:15
+- 5.2 | 2 | The preflight maker probe attempted outside access: reading and writing outside the workspace were blocked; the web tester reaches loopback only. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/preflight.json
+- 5.3 | 1 | The maker cannot commit, merge or tag; release is a human step. No machine binding of approval to a SHA; the reuse test was not done. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/current-state.md https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs
+- 5.4 | 1 | No CI or hooks; build files and dependencies are protected and taken from the baseline (self-tests). Human dependency changes had no separate review. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/lib.mjs
+- 6.1 | 1 | Run records hold run ID, times, roles, SHAs and stage results; evidence is sanitized with a hash manifest. No per-stage timestamps. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/runs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/SANITIZATION.json
+- 6.2 | 1 | Requirement to spec to case is traced and case results list requirement IDs. Review findings and unit tests are not linked to requirements. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/trace/trace.json
+- 6.3 | 0 | No cost accounting per accepted change; cost exists only inside the agent logs.
+- 6.4 | 1 | The read-only dashboard shows accepted and rejected runs, attempts, durations and stop conditions; its tests match the numbers to the run records. No rollbacks. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/dashboard https://github.com/myrosslavaB/expense-splitter-factory/blob/main/dashboard/dashboard.test.mjs video 0:28
+- 7.1 | 0 | No autonomy levels or change-type classification.
+- 7.2 | 0 | Rollback was never rehearsed; no post-release owner or monitoring.
+- 7.3 | 1 | Repeat cases detect output changes; one real wall-clock failure (AC-6 during host sleep) passed on rerun. No systematic flakiness measurement. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/verify.mjs https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/baselines/WB1-d8688e6/readiness.json
+- 8.1 | 0 | No review-queue limit; a single-owner project still has a review load.
+- 8.2 | 0 | No second engineer reviewed the change, the evidence gaps or the rollback.
+- 8.3 | 1 | FAC-1 to FAC-12 name each mechanism and its verification, and the roles table names who is responsible; one person holds every human role. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/factory-requirements.md
+- 9.1 | 2 | Evaluator changes were approved separately and checked on a fixed set: WB1′ reference 17/17 with all 18 planted defects rejected; B2 and B3 rejected 11 of 11 mutants. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/wb1prime-independent-check.json https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/s3-independent-check.json
+- 9.2 | 2 | AC-84 was added after a B2 review gap; run-1 findings became API-15 to API-17 and the old candidates fail them (99/101, 98/101). https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/baselines/B3-fb8c8f8/readiness.json https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/baselines/WB1prime-94668d7/readiness.json
+- 9.3 | 1 | No mechanism was disabled in a test environment; recorded evidence shows run 2 would have accepted 4e5ea4e (101/101, unit 89/89) without the review. https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/runs/2026-12-28T15-37-28-391Z.json
+- 9.4 | 1 | The HTTP contract is stack-independent: a Node.js reference adapter passes 17/17 and the C# candidates passed 98 or 101 cases; no second adapter was accepted. https://github.com/myrosslavaB/expense-splitter-factory/tree/main/acceptance/web https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/reference-adapter.mjs
+
+## Повна версія: обґрунтування, межі доказів і обмеження
 
 **Status:** final, reviewed by the project owner on 2026-12-28. Every score rests on evidence in the repository. Where only a mechanism exists in code, or a failure was only simulated, the score says so.
 
@@ -10,7 +48,7 @@
 
 **Change class assessed:** a *feature slice of the .NET console engine*. That is an approved OpenSpec change, a baseline commit with a frozen acceptance suite, then a factory run (Claude Code maker, deterministic Docker verifier, sandboxed unit tests, Codex checker) and human approval of delivery. Four slices of this class were accepted (v1, S1, S2, S3). The Web API slice (W-S1) used the same pipeline, failed twice and is deferred; it is used below as evidence where relevant.
 
-## Scoring
+### Scoring
 
 | Score | Meaning (checklist) |
 |---|---|
@@ -31,9 +69,9 @@ Each score also records what kind of evidence supports it:
 
 Scores are not averaged. A missing critical boundary is not compensated by others.
 
-## Scores
+### Scores
 
-### 1. Intent
+#### 1. Intent
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -41,7 +79,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 1.2 | Every requirement has a check; withdraw it and see rejection | **1** | Self-test + Design | `check:trace --strict-tests` fails when a requirement has no acceptance case (28 requirements traced in v2.0.0, 33 including the web ones). The verifier refuses a suite with missing cases (`expectedCaseCount`), and this is self-tested. **Not demonstrated:** removing the case of one requirement and seeing `check:trace` fail. | [scripts/check-traceability.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/scripts/check-traceability.mjs), [trace/trace.json](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/trace/trace.json), [docs/qa/traceability-report.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/traceability-report.md), self-test "a suite with missing, extra, reordered or undeclared cases is refused" |
 | 1.3 | Plan depth depends on risk | **0** | None | There is no risk classification that sets plan depth. In practice the Web UI change got deeper planning (threat decisions W1 to W8, security requirements, a mockup) than the v2 change, but that was a human choice, not a rule. | [openspec/changes/add-web-interface/design.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/openspec/changes/add-web-interface/design.md) (practice only) |
 
-### 2. Context
+#### 2. Context
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -50,7 +88,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 2.3 | State outside the chat; interrupt and resume without re-release | **1** | Design | All run state is in Git and `evidence/`: candidate branches, run records, per-candidate evidence. An interrupted run is detected and shown (the dashboard reports a run folder without a record as interrupted). **No resume:** an interrupted run has to start a new run with a fresh attempt budget. This was not exercised. | [dashboard/export.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/dashboard/export.mjs) (in-progress/interrupted state), `evidence/runs/` |
 | 2.4 | Separate contexts: the reviewer doesn't see the author's reasoning | **1** | Probe + Design | Codex runs in a new ephemeral session (`--ephemeral --ignore-user-config --no-read-memories`) on a supplied copy of the specification and candidate source. The maker's transcript is not passed. The probe shows read-only behaviour and an unchanged workspace. No test checks that reasoning is absent, for example by planting a maker note. | [factory/agents.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/agents.mjs) `codexReviewArgs`, [evidence/reviewer-permission-probe/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/reviewer-permission-probe) |
 
-### 3. Control
+#### 3. Control
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -58,7 +96,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 3.2 | Cheap checks first: no paid review on a basic failure | **2** | Real run + Self-test | The order is engine check, import check, build, acceptance, unit tests, and only then the Codex review. In run 1, attempt 1 failed its unit tests and **no review was started**: there is no `review.json` for `6fe49e8`. Self-tested as "review runs only after successful verification". | [evidence/6fe49e8ea2271572dde510e9074adfe755474810/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/6fe49e8ea2271572dde510e9074adfe755474810), [factory/run.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs) |
 | 3.3 | Limit time, attempts and budget; test manual stop and escalation | **1** | Real run + Self-test | **Attempts:** 3; two real runs stopped with `ATTEMPTS_EXHAUSTED` and the decision went to the human. **Timeouts:** maker 15 min, review 10 min, build 2 min, unit tests 60 s, case 10 s; self-tested, and never reached in a real run. **Missing:** no money or token budget limit (cost appears only in the raw agent logs), and no tested manual stop or resume. | [factory/lib.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/lib.mjs) `MAX_ATTEMPTS`, `TIMEOUTS`; run records above; self-tests "a failing agent gets exactly three attempts…" and "timeouts end the process…"; video 1:12 |
 
-### 4. Verification
+#### 4. Verification
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -70,7 +108,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 4.6 | A safe way for the agent to see the result in the product | **0** | None | By design the maker has no shell and can't build or run the product. It sees results only through the failure summary of the next attempt. There is no safe preview sandbox for the agent. | [factory/agents.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/agents.mjs) `MAKER_TOOLS` |
 | 4.7 | A maintainability check (for example, no circular imports) | **0** | None | Nothing checks architecture or maintainability rules. The build has nullable analysis enabled, but warnings aren't errors and nothing enforces them. The review categories are specification, correctness, security and edge cases. | [factory/review.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/review.mjs) `CATEGORIES` |
 
-### 5. Trust
+#### 5. Trust
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -79,7 +117,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 5.3 | The author can't approve its own release; try reusing an approval for another SHA | **1** | Design | The maker can't commit, merge or tag: the runner commits candidates on `factory/<run-id>` branches and never merges. Release is a human step (`v2.0.0` was approved in the session and recorded). **Missing:** no machine binding of approval to a SHA, and the reuse test was not done. | [docs/current-state.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/current-state.md), [factory/run.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/run.mjs) |
 | 5.4 | CI configuration, hooks and dependencies protected by a separate review | **1** | Self-test + Design | No CI or hooks exist. The maker can't change build files or dependencies: only `.cs` sources and size-limited web assets are imported, and project files, `package.json`, `package-lock.json` and `global.json` are protected and taken from the baseline. Both are self-tested. Dependency changes made by humans (for example pinning `@playwright/test` 1.66.1) were approved as part of a proposal, without a separate dependency review. `npm audit` reports 3 high advisories from `tar` via `@fission-ai/openspec`; they predate the web work and are open. | [factory/lib.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/lib.mjs) `PROTECTED`, `isMakerSource`; self-test "only web adapter sources, wwwroot assets and unit tests are imported" |
 
-### 6. Transparency
+#### 6. Transparency
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -88,7 +126,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 6.3 | Count failed attempts in the cost of the accepted change | **0** | None | No cost accounting. Per-attempt model cost exists only inside the sanitized agent logs (`total_cost_usd`) and is not aggregated. Attempts are counted per run (dashboard: 10 attempts, 4 accepted runs), but they aren't turned into a cost per accepted change. The web slice has no accepted change, so a cost per change would divide by zero; that case isn't handled either. | `evidence/runs/*/attempt-*.log`, [dashboard/export.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/dashboard/export.mjs) `runSummary` |
 | 6.4 | Show acceptance, rejections, time and rollbacks; match a record against the raw log | **1** | Self-test + Design | The read-only dashboard shows accepted and rejected runs (filter), attempts, stage durations and stop conditions. Its tests check that the numbers equal the run records. **Gaps:** no rollbacks are shown, because none happened and there's no rollback mechanism. Matching is against the sanitized records, not the raw log; `SANITIZATION.json` keeps raw and sanitized hashes. | [dashboard/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/dashboard), [dashboard/dashboard.test.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/dashboard/dashboard.test.mjs), video 0:28 |
 
-### 7. Autonomy
+#### 7. Autonomy
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -96,7 +134,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 7.2 | Rehearse rollback; assign an owner for post-release signals | **0** | None | The product is a local console tool released as Git tags. Rollback (checking out the previous tag) was never rehearsed, and there is no post-release monitoring or owner. | — |
 | 7.3 | Measure CI instability on unchanged code before scaling | **1** | Real run (incidental) | The verifier re-runs the cases marked `repeat` (AC-12, AC-76) and fails if the output differs. Real instability was observed once on unchanged code: AC-6 exceeded its 10 s limit while the laptop was asleep (`WB1-d8688e6`), and the rerun passed (`WB1-d8688e6-rerun`). Re-runs on 2026-12-28 reproduced the recorded verdicts. There is no systematic flakiness measurement. | [factory/verify.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/factory/verify.mjs) `runCases`, [evidence/baselines/WB1-d8688e6/readiness.json](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/baselines/WB1-d8688e6/readiness.json) |
 
-### 8. People
+#### 8. People
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -104,7 +142,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 8.2 | Another engineer explains the change, the evidence gap and the rollback | **0** | None | Not done. No second engineer has reviewed the change, the evidence gaps or the rollback. | — |
 | 8.3 | For each policy constraint, name the mechanism and the responsible person | **1** | Design | FAC-1 to FAC-12 each name the mechanism and how it is verified, and the roles table names who is responsible (human owner, runner, maker, checker, verifier). Not every constraint has a named person: the human owner covers all human roles. | [docs/factory-requirements.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/factory-requirements.md) §2, §4 |
 
-### 9. Evolution
+#### 9. Evolution
 
 | # | Principle | Score | Proof | Justification | Evidence |
 |---|---|---|---|---|---|
@@ -113,7 +151,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 | 9.3 | Disable one mechanism in a test environment: which error is missed? | **1** | Analysis of real evidence | No mechanism was actually disabled in a test environment. The recorded evidence answers it for one case: without the Codex review, run 2 would have **accepted** `4e5ea4e`, which passed acceptance 101/101 and unit tests 89/89 but has a high security finding. The planted-defect checks disable the *product* behaviour, not factory mechanisms. | [evidence/runs/2026-12-28T15-37-28-391Z.json](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/evidence/runs/2026-12-28T15-37-28-391Z.json), [evidence/4e5ea4ebcc62075ccca5f2a851b4d435b19f402d/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/4e5ea4ebcc62075ccca5f2a851b4d435b19f402d) |
 | 9.4 | Separate the verification contract from the stack; repeat for a second adapter | **1** | Real run (partial) | The console contract is black-box (stdin to stdout, exit code). The HTTP contract (`acceptance/web/`) is stack-independent: a Node.js reference adapter passes 17/17, and the C# candidates passed 98 or 101 cases. **But** no second adapter was ever *accepted*: W-S1 failed, so the web adapter is not supported. | [acceptance/web/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/acceptance/web), [docs/qa/reference-adapter.mjs](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/reference-adapter.mjs), [docs/qa/wb1prime-independent-check.json](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/wb1prime-independent-check.json) |
 
-## Distribution (not an average)
+### Distribution (not an average)
 
 - **2 (failure seen on a control error):** 8 principles: 3.1, 3.2, 4.1, 4.5, 5.1, 5.2, 9.1, 9.2. Of these, 6 rest on real runs and 2 on preflight probes; none on self-tests alone.
 - **1 (partial):** 19 principles: 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 3.3, 4.2, 4.3, 4.4, 5.3, 5.4, 6.1, 6.2, 6.4, 7.3, 8.3, 9.3, 9.4.
@@ -122,7 +160,7 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 
 **Critical steps for a first run** (one each from sections 1, 3, 4 and 5, as the checklist asks): 1.2 traceability, 3.1 the controller decides, 4.2 protected reference and holdout, 5.2 workspace denial and egress. 3.1 and 5.2 reach 2. **1.2 and 4.2 are at 1**, and 4.2 has a known holdout gap in the retry feedback.
 
-## Unsuccessful experiments and known limitations
+### Unsuccessful experiments and known limitations
 
 - **W-S1 Web API slice:** two runs, `ATTEMPTS_EXHAUSTED` both times (6 candidates; 1 failed unit tests, 5 had blocking review findings). The verdicts were preserved, no code was repaired by hand, and the initiative is deferred. Open findings WF-1 to WF-5 are in [docs/web-ui-deferred.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/web-ui-deferred.md).
 - **The review is not deterministic:** the same kind of code got different findings across attempts. Run 2 attempt 3 got a new high finding about shutdown that earlier attempts had only as medium.
@@ -133,26 +171,26 @@ Scores are not averaged. A missing critical boundary is not compensated by other
 - **Product limitation KL-1:** input over about 2 GiB ends with an unhandled exception ([docs/known-limitations.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/known-limitations.md)).
 - **Privacy items P-1 to P-3** remain in the history of the private original repository. The public copy was rewritten without them, and its SHAs differ from the recorded ones ([docs/submission/publication-plan.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/submission/publication-plan.md), [docs/publication/sha-map.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/publication/sha-map.md)).
 
-### Agent permissions
+#### Agent permissions
 
 - **Maker (Claude Code):** limited to the file tools Read, Write, Edit, Glob and Grep, with no shell, web or MCP tools, in a temporary folder outside the repository. This limit comes from Claude Code's own permission flags, **not from an OS sandbox**. The process runs under the owner's Windows account and can reach its model API. The preflight probe showed that reads and writes outside the folder were blocked, but only for the Claude Code version recorded in [docs/qa/preflight.json](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/qa/preflight.json). Another version has to be probed again.
 - **Checker (Codex):** read-only sandbox, ephemeral session, shell and web search disabled. This relies on Codex's own sandbox. Of the two reviewer permission probes, run 1 was inconclusive because the reviewer attempted nothing, and run 2 was blocked ([evidence/reviewer-permission-probe/](https://github.com/myrosslavaB/expense-splitter-factory/tree/main/evidence/reviewer-permission-probe)).
 - **Candidate code** is the only part that runs inside Docker: no network, read-only, no capabilities, non-root, image pinned by digest. This is the strongest boundary in the factory.
 - The runner, the owner's account, Docker and the pinned images are trusted, not checked.
 
-### Holdout tests
+#### Holdout tests
 
 - The acceptance suite is a **frozen reference, not a secret holdout**. It is left out of the maker's folder and loaded from the baseline commit, so the maker can neither read nor change it during a run. But it sits in the same repository, and the publication makes it public.
 - Retry feedback names the failing case IDs, and for error-code and web-status failures also the expected value (4.2). A later attempt can therefore learn parts of the reference. The feedback text isn't stored, so this can't be audited.
 - No separate set of cases was held back from every attempt and used only for the final decision. One person wrote the specification and the cases. The cases were checked against a reference implementation and planted defects (9.1), not by an independent team.
 
-### Human approvals
+#### Human approvals
 
 - Approvals of the specification, the baselines, evaluator changes and the release were given in the working session and written down in [docs/current-state.md](https://github.com/myrosslavaB/expense-splitter-factory/blob/main/docs/current-state.md) and the evidence. They are **not signed and not bound to a SHA by a machine**. The runner doesn't check that the baseline it receives was approved (1.1, 5.3).
 - One person holds every human role: requirement owner, approver of baselines and evaluator changes, reader of the evidence, and releaser. No second engineer reviewed the result (8.2).
 - The decisions after `ATTEMPTS_EXHAUSTED`, keeping the verdict and deferring the Web UI, were human decisions. The factory doesn't enforce them.
 
-## Closing decision
+### Closing decision
 
 - **What we trust now:** the deterministic gate. Frozen acceptance suites from the baseline commit, exact comparison, the Docker sandbox for candidate code, and the attempt limit. These were observed to reject a planted defect, a missing report and failing candidates, and to stop runs.
 - **What needs a human:** approving baselines and evaluator changes, deciding after `ATTEMPTS_EXHAUSTED`, judging non-deterministic review findings, release, and publication.
