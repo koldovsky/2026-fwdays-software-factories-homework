@@ -44,6 +44,16 @@ test('constant position passes the public suite and fails the holdout', () => {
   const result = evaluate(defect('constant-position'), cases);
   assert.equal(result.verdict, 'REJECTED');
   assert.equal(result.gates[0].passed, PUBLIC);
+  assert.equal(result.gates[1].passed, result.gates[1].total - 2);
+});
+test('position counted in code points fails only the emoji case', () => {
+  const emoji = cases.filter(([line]) => /\p{Extended_Pictographic}/u.test(line));
+  assert.equal(emoji.length, 1);
+  const rest = cases.filter(test => !emoji.includes(test));
+  assert.equal(evaluate(defect('code-point-position'), rest).verdict, 'ACCEPTED');
+  const result = evaluate(defect('code-point-position'), cases);
+  assert.equal(result.verdict, 'REJECTED');
+  assert.equal(result.gates[0].passed, PUBLIC);
   assert.equal(result.gates[1].passed, result.gates[1].total - 1);
 });
 test('silent unclosed quote is rejected before the holdout', () => {
