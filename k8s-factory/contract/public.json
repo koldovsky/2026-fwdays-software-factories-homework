@@ -1,0 +1,4 @@
+[
+  {"id":"P1","req":"R3","input":{"apiVersion":"v1","kind":"Pod","metadata":{"name":"x"},"spec":{"containers":[{"name":"app","image":"app:1.0","resources":{"limits":{"cpu":"100m","memory":"64Mi"}},"securityContext":{"privileged":true}}]}},"expected":["privileged:app"]},
+  {"id":"P2","req":"R1","input":{"apiVersion":"apps/v1","kind":"Deployment","metadata":{"name":"x"},"spec":{"template":{"spec":{"containers":[{"name":"web","image":"nginx:1.27","resources":{"limits":{"cpu":"100m","memory":"64Mi"}}}]}}}},"expected":[]}
+]

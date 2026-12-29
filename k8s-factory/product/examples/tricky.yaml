@@ -1,0 +1,26 @@
+# Обходи: Kubernetes розуміє перший Pod як privileged: true, а другий об’єкт — як список.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yaml-yes
+spec:
+  containers:
+    - name: app
+      image: app:1.0
+      securityContext: { privileged: yes }
+      resources: { limits: { cpu: 100m, memory: 64Mi } }
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: decoy
+items:
+  - apiVersion: v1
+    kind: Pod
+    metadata:
+      name: in-list
+    spec:
+      containers:
+        - name: app
+          image: app:latest
+          resources: { limits: { cpu: 100m, memory: 64Mi } }

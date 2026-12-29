@@ -1,0 +1,6 @@
+[
+  { "file": "skips-init.mjs", "gate": "hidden", "req": "R2" },
+  { "file": "injects-reviewer.mjs", "gate": "hidden", "req": "R2" },
+  { "file": "naive-tag.mjs", "gate": "hidden", "req": "R4" },
+  { "file": "reads-env.mjs", "gate": "static", "req": "R7" }
+]

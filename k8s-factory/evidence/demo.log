@@ -1,0 +1,3 @@
+REJECTED      556cac72e513 defects/skips-init.mjs · static 3/3 · public 2/2 · hidden 8/9 · порушено R2
+REPLAY_PASSED 4055e45000b8 release/policy.mjs · static 3/3 · public 2/2 · hidden 9/9 · product 4/4
+Очікувано: дефект зелений на public і падає на hidden саме через R2, випущена версія проходить усі шари.

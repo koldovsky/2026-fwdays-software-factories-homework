@@ -1,0 +1,29 @@
+{
+  "task": "K8S-01",
+  "by": "Victor Karabedyants",
+  "via": "рішення в діалозі Claude Code, команду виконав Claude Code",
+  "at": "2026-12-27T18:33:14.921Z",
+  "id": "1a6ea8fb9ea8",
+  "files": {
+    "contract/task.md": "57deaa4797e424592caf892435fcd1440248260a668579863fca847884cf35b3",
+    "contract/public.json": "e5fe8ac16dd496dff204edfa07fb263f31a67188d2770255942c541bbcfef8c3",
+    "control/holdout.json": "7b549bd62478aec66694b6ca44d4986f776328998a9d08c46cc62649e8f4e596",
+    "control/replay.json": "1d6df3ee3cb8d9e00827d94174a4f4a0133967ba8cd7f61d9d6482a12c0f459b",
+    "control/product.json": "52ef32fca145e60a932d7824d4f6c490f7cc8596c7d82e8bac17bed94ef8ecce",
+    "seed/policy.mjs": "4a943a5ea3e198a989e9639af05e0ac38c99b06674940d14a0ad7e034bbf782c",
+    "factory.mjs": "b0052f7a5acae257f7692935c185fe0c701b83a0d75b20d199d0a078725429c2",
+    "gates.mjs": "249e7e8d7dab34af798902bd5bf721694292afd412a86a07e0c5fb654b2c00a8",
+    "runner.mjs": "dd706419b43c0a643ddb04cf321193199e218c6cd8ed12d747bd9cc8ba600210",
+    "agents.mjs": "0887ca6c3bda40e46681c30ec689dd4b331182581f1b5ad4be768681803bfa1c",
+    "cli.mjs": "a1773721836dc6990d9cae3e837228fc93d9bd42354d12e2a1d19fc8ff60d03f",
+    "product/guard.mjs": "05bf3cd444a8ff0f5a24afe06b1a658e39215960c610381cb11b1c2aab32f3dc",
+    "product/examples/bad.yaml": "845e87c6eae738be52e3e7d0638b8438de7000646eebb5bae538197cd832723f",
+    "product/examples/good.yaml": "6b1a3cd7053b2ec5a4f7dee0a08968a60ba8fa616eb037c15b73addde463d3f0",
+    "product/examples/tricky.yaml": "0c45e4c635efeced413cc510f5999a91f8cd73cfe7ab040c33a36b5ee938ac53",
+    "product/examples/unclear-syntax.yaml": "879c084fd945b9fd6f478ddc6d1f363df411c49f5fe8a7c1d98c86af79c61790",
+    "product/examples/unclear-text.yaml": "bb8955b3836f4c44672c098ba6f5971322feb79ded0aa69f2d7bc3aba4e6b24c",
+    "product/examples/unclear-tag.yaml": "50dd0fb4799a7e1039bff479f3187dceafe79a740edbb30828c400b435c46a8d",
+    "product/examples/unclear-merge.yaml": "c9350f89871021417901223f97bd8cd80e51d7e958bc5c96d12fa4b86679c824",
+    "package-lock.json": "31d053e1555cf759aa8528730caf583b840ed45837c9004575c636b2e8c3632a"
+  }
+}

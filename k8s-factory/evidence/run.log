@@ -1,0 +1,10 @@
+контролер  admission PASSED · контракт 1a6ea8fb9ea8
+виконавець build     STARTED · спроба 1/2
+виконавець build     RETURNED · claude-sonnet-5-6 · $0.0397
+контролер  static    PASSED · 3/3 · 1 мс
+контролер  public    PASSED · 2/2 · 520 мс
+контролер  hidden    PASSED · 25/25 · 523 мс
+контролер  product   PASSED · 4/4 · 3700 мс
+рев’юер    review    STARTED
+рев’юер    review    NOT_REFUTED
+контролер  verdict   ACCEPTED · усі шари пройдено, рев’юер не спростував · SHA 4055e45000b8

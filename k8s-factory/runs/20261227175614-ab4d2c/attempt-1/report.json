@@ -1,0 +1,62 @@
+{
+  "run": "20261227175614-ab4d2c",
+  "task": "K8S-01",
+  "maker": "агент claude-sonnet-5-6",
+  "started": "2026-12-27T17:56:25.976Z",
+  "contract": "eca785100420",
+  "base": "4a943a5ea3e198a989e9639af05e0ac38c99b06674940d14a0ad7e034bbf782c",
+  "sha256": "c655ea4f3b90e2b7359f7b6ba94634ea7355eea8891b0898c3a38ec8e559da78",
+  "gates": [
+    {
+      "name": "static",
+      "passed": 3,
+      "total": 3,
+      "failedReqs": [],
+      "ms": 1
+    },
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "failedReqs": [],
+      "ms": 923
+    },
+    {
+      "name": "hidden",
+      "passed": 25,
+      "total": 25,
+      "failedReqs": [],
+      "ms": 801
+    },
+    {
+      "name": "product",
+      "passed": 4,
+      "total": 4,
+      "failedReqs": [],
+      "ms": 5386
+    }
+  ],
+  "review": {
+    "status": "NOT_REFUTED",
+    "usd": 0.0544268,
+    "model": "claude-opus-5-6",
+    "refuted": false,
+    "requirement": "",
+    "manifest": "",
+    "expected": [],
+    "note": "Порушень R1–R7 не знайдено. Висновок зроблено з читання diff, код я не запускав. Пошук шляху через Map безпечний для kind на зразок toString. Порт реєстру, тег і @sha256: обробляються за вимогою. Відсутні поля та null не спричиняють помилки, вхідний об’єкт не змінюється. Файл має 42 рядки, заборонених слів у ньому немає.",
+    "risks": [
+      "Якщо containers або initContainers — не список і не null (наприклад, об’єкт {}), оператор розгортання спричинить TypeError; task цього випадку не описує.",
+      "Ліміт лише з пробілів вважається заданим; task називає незаданими тільки відсутнє значення, null і порожній рядок.",
+      "Образ із дайджестом іншого алгоритму, наприклад app@sha512:…, не дає latest, бо частина після двокрапки сприймається як тег; task описує лише @sha256:."
+    ]
+  },
+  "verdict": "ACCEPTED",
+  "reason": "усі шари пройдено, рев’юер не спростував",
+  "release": "WAIT_FOR_HUMAN",
+  "usd": {
+    "builder": 0.0385454,
+    "reviewer": 0.0544268
+  },
+  "ms": 16106
+}

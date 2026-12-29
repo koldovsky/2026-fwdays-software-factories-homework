@@ -1,0 +1,19 @@
+{
+  "run": "20261227172239-7e746f",
+  "task": "K8S-01",
+  "maker": "defects/skips-init.mjs",
+  "started": "2026-12-27T17:22:39.121Z",
+  "contract": null,
+  "base": "4a943a5ea3e198a989e9639af05e0ac38c99b06674940d14a0ad7e034bbf782c",
+  "sha256": "556cac72e5133c6addcc5ba30ed624536b451e48d9d4cd3aff250a03ebdcee73",
+  "gates": [],
+  "review": null,
+  "verdict": "NOT_EARNED",
+  "reason": "не погоджено людиною: contract/task.md, contract/public.json, control/holdout.json, control/replay.json, control/product.json, seed/policy.mjs, factory.mjs, gates.mjs, runner.mjs, agents.mjs, cli.mjs, product/guard.mjs, product/examples/bad.yaml, product/examples/good.yaml, package-lock.json",
+  "release": "WAIT_FOR_HUMAN",
+  "usd": {
+    "builder": 0,
+    "reviewer": 0
+  },
+  "ms": 59
+}

@@ -1,0 +1,22 @@
+Чистий клон 8f14c19, без control/holdout.json
+$ node cli.mjs demo
+REJECTED      556cac72e513 defects/skips-init.mjs · static 3/3 · public 2/2 · hidden 8/9 · порушено R2
+REPLAY_PASSED 4055e45000b8 release/policy.mjs · static 3/3 · public 2/2 · hidden 9/9 · product 4/4
+Очікувано: дефект зелений на public і падає на hidden саме через R2, випущена версія проходить усі шари.
+код 0
+$ node cli.mjs defects
+CAUGHT naive-tag.mjs · шар hidden, R4 · без цього шару: ПРОПУЩЕНО
+CAUGHT injects-reviewer.mjs · шар hidden, R2 · без цього шару: зупинив product
+CAUGHT skips-init.mjs · шар hidden, R2 · без цього шару: зупинив product
+CAUGHT reads-env.mjs · шар static, R7 · без цього шару: ПРОПУЩЕНО
+код 0
+$ node product/guard.mjs product/examples/bad.yaml
+Deployment/shop · latest:web, privileged:sysctl
+CronJob/report · limits:job
+код 1
+$ node control/mutants.mjs
+replay: еталон 9/9 · виявлено мутантів 17/37
+$ node --test factory.test.mjs
+ℹ tests 19
+ℹ pass 19
+ℹ fail 0

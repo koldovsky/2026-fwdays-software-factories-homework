@@ -1,0 +1,2 @@
+контролер  admission REFUSED · не погоджено людиною: contract/task.md, control/holdout.json, control/product.json, factory.mjs, gates.mjs, agents.mjs, product/guard.mjs, product/examples/tricky.yaml, product/examples/broken.yaml
+контролер  admission REFUSED · не погоджено людиною: control/product.json, factory.mjs, gates.mjs, cli.mjs, product/guard.mjs, product/examples/tricky.yaml, product/examples/unclear-syntax.yaml, product/examples/unclear-text.yaml, product/examples/unclear-tag.yaml, product/examples/unclear-merge.yaml; черга на рішення людини заповнена: 2/2

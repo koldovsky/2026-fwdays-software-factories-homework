@@ -1,0 +1,15 @@
+$ node product/guard.mjs product/examples/good.yaml
+Service/shop · OK
+Deployment/shop · OK
+код 0
+$ node product/guard.mjs product/examples/bad.yaml
+Deployment/shop · latest:web, privileged:sysctl
+CronJob/report · limits:job
+код 1
+$ node product/guard.mjs product/examples/tricky.yaml
+Pod/yaml-yes · privileged:app
+Pod/in-list · latest:app
+код 1
+$ node product/guard.mjs product/examples/unclear-merge.yaml
+product/examples/unclear-merge.yaml · не прочитано
+код 2
