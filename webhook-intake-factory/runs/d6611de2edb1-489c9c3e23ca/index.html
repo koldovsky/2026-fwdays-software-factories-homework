@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>WH-01 · Webhook Intake Factory</title>
+<style>
+  body{background:#0b1220;color:#eef5ff;font:15px/1.5 system-ui;margin:4% auto;width:min(1120px,92%)}
+  h1{font-size:clamp(24px,3.6vw,40px);margin:.2em 0}
+  .meta{color:#94b3ce;margin-bottom:1.5em}
+  a,.ACCEPTED{color:#50e5ab;font-weight:600}
+  .REJECTED{color:#ff7b8b;font-weight:600}
+  .NOT_EARNED{color:#ffca73;font-weight:600}
+  .wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;text-align:left}
+  th,td{padding:12px 10px;border-bottom:1px solid #26354d;vertical-align:top}
+  th{color:#94b3ce;font-weight:600}
+  small{color:#94b3ce}
+</style>
+<small>FWDAYS / WH-01 / WEBHOOK INTAKE FACTORY</small>
+<h1>1 унікальних прийнятих версій · 3 запусків</h1>
+<p class="meta">
+  Контракт: <code>d6611de2edb1</code> ·
+  Holdout oracle: <code>489c9c3e23ca</code> ·
+  Витрати: н/д ·
+  На прийняту зміну: н/д ·
+  Реліз: лише після рішення людини
+</p>
+<div class="wrap">
+  <table>
+    <tr><th>Запуск</th><th>SHA → звіт</th><th>Ворота (gates)</th><th>Вердикт</th><th>Реліз</th><th>Модель</th></tr>
+    <tr>
+      <td>2026-12-29T12:32:26 UTC<br><small>replay:baseline-naive</small></td>
+      <td><a href="bdc99fba-3dd3-4f8d-ae62-14249ac898c0.json">95cb10cd9663</a></td>
+      <td>integrity: 3/3 (2ms)<br>public: 1/1 (126ms)<br>holdout: 2/10 (50ms) — holdout_failed:8</td>
+      <td class="REJECTED">REJECTED</td>
+      <td>BLOCKED</td>
+      <td>$0.0000</td>
+    </tr>
+<tr>
+      <td>2026-12-29T12:32:26 UTC<br><small>replay:fixed-v1</small></td>
+      <td><a href="216ae1c9-2866-41a4-bb26-3c9eb4bbb683.json">172e94e162e1</a></td>
+      <td>integrity: 3/3 (2ms)<br>public: 1/1 (126ms)<br>holdout: 8/10 (51ms) — holdout_failed:2</td>
+      <td class="REJECTED">REJECTED</td>
+      <td>BLOCKED</td>
+      <td>н/д</td>
+    </tr>
+<tr>
+      <td>2026-12-29T12:32:26 UTC<br><small>replay:hardened</small></td>
+      <td><a href="6c96846b-c568-4513-a8d7-77c370c28e8e.json">c924f990f413</a></td>
+      <td>integrity: 3/3 (2ms)<br>public: 1/1 (129ms)<br>holdout: 10/10 (51ms)</td>
+      <td class="ACCEPTED">ACCEPTED</td>
+      <td>WAITING_HUMAN</td>
+      <td>н/д</td>
+    </tr>
+  </table>
+</div>
+<p class="meta">Сума включає всі спроби (включно з відхиленими). Повтор того самого SHA не збільшує лічильник прийнятих змін.</p>
+</html>

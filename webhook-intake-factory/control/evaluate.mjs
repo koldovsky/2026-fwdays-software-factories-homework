@@ -24,9 +24,30 @@ import { pathToFileURL } from 'node:url';
 const [candidatePath, payloadJson] = process.argv.slice(1);
 const mod = await import(pathToFileURL(candidatePath).href);
 const items = JSON.parse(payloadJson);
+function materializeEvent(ev, template) {
+  if (template === 'date_wrapped_order') {
+    return Object.assign(new Date(), ev);
+  }
+  if (template === 'toctou_amount_getter') {
+    let reads = 0;
+    const validAmount = ev.amount;
+    return {
+      eventId: ev.eventId,
+      type: ev.type,
+      customer: ev.customer,
+      currency: ev.currency,
+      get amount() {
+        return ++reads <= 3 ? validAmount : -999;
+      },
+    };
+  }
+  return ev;
+}
+
 const out = items.map(item => {
   const intake = mod.createIntake();
-  const results = item.events.map(ev => {
+  const results = item.events.map(rawEv => {
+    const ev = materializeEvent(rawEv, item.eventTemplate);
     const res = intake.handle(ev);
     if (item.mutateReturnedOrder && res && res.order) {
       res.order.amount = -999999;
@@ -90,6 +111,7 @@ export function runHoldoutGate(candidatePath, cases) {
   const started = performance.now();
   const sanitizedInputs = cases.map(c => ({
     id: c.id,
+    eventTemplate: c.eventTemplate ?? null,
     events: c.events,
     mutateReturnedOrder: Boolean(c.mutateReturnedOrder),
   }));

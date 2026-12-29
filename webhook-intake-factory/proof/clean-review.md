@@ -39,4 +39,10 @@
    - `Number.MAX_SAFE_INTEGER + 1` → `{ status: 'invalid', reason: 'invalid_amount' }`
 3. **Повторний прогін фабрики:** `64329340-51a3-45d7-8c52-7cad3e0e475f` → `ACCEPTED | integrity 3/3 · public 1/1 · holdout 8/8 | sha=c924f990f413 | release=WAITING_HUMAN`.
 4. **Додатково помічено при відкаті на Windows:** `core.autocrlf` підмінив LF на CRLF у `src/intake.test.mjs`, і `integrity` gate заблокував прогін (`tampered:publicTests`). Додано `.gitattributes` (`* text=auto eol=lf`).
-5. **Наступний крок (поза цим PR):** додати `Date`, TOCTOU і `MAX_SAFE_INTEGER + 1` у `control/cases.json` **окремою зміною** з новим `node factory.mjs lock` (щоб не змішувати редагування реалізації та оракула в одній серії).
+5. **Винесено в постійні регресійні тести (окремою зміною оракула — серія `d6611de2edb1-489c9c3e23ca`):**
+   - Додано `H-09` (`regression_non_plain_object_date`) і `H-10` (`regression_toctou_getter_amount`) у `control/cases.json` + підтримку шаблонів подій у `control/evaluate.mjs`.
+   - Виконано новий `node factory.mjs lock` (`oracleHash=489c9c3e23ca`, стара серія `d6611de2edb1-bf8287539463` залишена незмінною).
+   - Повторний прогін на всіх трьох версіях за однаковими новими правилами:
+     - `95cb10cd9663` (`baseline:naive`, `bdc99fba`) → `REJECTED | holdout 2/10`
+     - `172e94e162e1` (`agent:fixed` v1, `216ae1c9`) → **`REJECTED | holdout 8/10`** (рівно `regression_non_plain_object_date, regression_toctou_getter_amount`)
+     - `c924f990f413` (`agent:hardened`, `6c96846b`) → **`ACCEPTED | holdout 10/10 | WAITING_HUMAN`**

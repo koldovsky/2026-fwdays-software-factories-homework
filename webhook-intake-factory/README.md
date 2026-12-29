@@ -27,7 +27,7 @@ node --test src/intake.test.mjs
 # 2. Перевірка поточної (hardened) версії -> ACCEPTED (exit 0)
 node factory.mjs check na agent:recheck
 
-# 3. Відтворити відмову на збереженому базовому дефекті -> REJECTED 1/8 (exit 1)
+# 3. Відтворити відмову на базовому дефекті (commit dfa3106) -> REJECTED 1/8 (exit 1)
 cp runs/d6611de2edb1-bf8287539463/1cdf5163-7108-474a-b4c0-dd60a42f3cef.mjs src/intake.mjs
 node factory.mjs check 0 baseline:repro
 git checkout HEAD -- src/intake.mjs
@@ -53,6 +53,18 @@ git checkout HEAD -- src/intake.mjs
 | `64329340` | `agent:hardened` | `c924f990f413` | `integrity 3/3 · public 1/1 · holdout 8/8` | `ACCEPTED` | `WAITING_HUMAN` |
 
 Між `5d5cb6f3` і `64329340` незалежний рев’юер у чистому контексті ([`proof/clean-review.md`](proof/clean-review.md)) виявив 2 відтворювані дефекти, які не покривав `holdout 8/8` (`Date` у `isPlainObject` і TOCTOU через getter). Обидва виправлено й повторно перевірено.
+
+## Еволюція оракула: серія `d6611de2edb1-489c9c3e23ca` (10 holdout-кейсів)
+
+Окремою зміною обидві знахідки чистого рев’ю перетворено на постійні регресійні кейси **`H-09`** (`regression_non_plain_object_date`) і **`H-10`** (`regression_toctou_getter_amount`) у `control/cases.json` з новим `node factory.mjs lock` (`oracleHash=489c9c3e23ca`). Попередня серія `d6611de2edb1-bf8287539463` залишена незмінною.
+
+| Запуск | Версія | SHA-256 | Holdout | Вердикт | Реліз |
+| --- | --- | --- | --- | --- | --- |
+| `bdc99fba` | `replay:baseline-naive` | `95cb10cd9663` | `2/10` | `REJECTED` | `BLOCKED` |
+| `216ae1c9` | `replay:fixed-v1` (було `8/8`) | `172e94e162e1` | `8/10` (`H-09`, `H-10`) | `REJECTED` | `BLOCKED` |
+| `6c96846b` | `replay:hardened` | `c924f990f413` | `10/10` | `ACCEPTED` | `WAITING_HUMAN` |
+
+Дашборд: [`runs/d6611de2edb1-489c9c3e23ca/index.html`](runs/d6611de2edb1-489c9c3e23ca/index.html).
 
 ## Межі довіри (обмеження)
 

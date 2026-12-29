@@ -21,5 +21,11 @@
 - Dashboard: [`runs/d6611de2edb1-bf8287539463/index.html`](../runs/d6611de2edb1-bf8287539463/index.html)
 - Що зупинила фабрика: базову реалізацію з 7 порушеннями попри зелені публічні тести (`1cdf5163`), запуск при файлі `STOP` (`b90c975e`), підміну `src/intake.test.mjs` (`634c481b`), а також виявлено CRLF-зміну хешу на Windows (закрито `.gitattributes`).
 - Що спіймало чисте рев’ю поверх тестів: `Date` в `isPlainObject` і TOCTOU getter.
-- Чого ще не доведено: OS-ізоляція та обмеження egress; персистентність/конкурентність; HMAC-підпис вебхука; перенесення 3 нових контрприкладів у `control/cases.json` окремим PR.
+- **Нова серія з постійними регресійними кейсами (`runs/d6611de2edb1-489c9c3e23ca/`, `oracleHash=489c9c3e23ca`):**
+  - `H-09` (`regression_non_plain_object_date`) і `H-10` (`regression_toctou_getter_amount`) додано окремою зміною оракула (`node factory.mjs lock`) без редагування старої серії `d6611de2edb1-bf8287539463`.
+  - `95cb10cd9663` (`baseline:naive`) → `REJECTED | holdout 2/10` ([`bdc99fba.json`](../runs/d6611de2edb1-489c9c3e23ca/bdc99fba-3dd3-4f8d-ae62-14249ac898c0.json))
+  - `172e94e162e1` (`agent:fixed` v1, раніше `8/8`) → **`REJECTED | holdout 8/10`** ([`216ae1c9.json`](../runs/d6611de2edb1-489c9c3e23ca/216ae1c9-2866-41a4-bb26-3c9eb4bbb683.json), провалив рівно `H-09` і `H-10`)
+  - `c924f990f413` (`agent:hardened`) → **`ACCEPTED | holdout 10/10 | WAITING_HUMAN`** ([`6c96846b.json`](../runs/d6611de2edb1-489c9c3e23ca/6c96846b-c568-4513-a8d7-77c370c28e8e.json))
+  - Дашборд нової серії: [`runs/d6611de2edb1-489c9c3e23ca/index.html`](../runs/d6611de2edb1-489c9c3e23ca/index.html)
+- Чого ще не доведено: OS-ізоляція та обмеження egress; персистентність/конкурентність; HMAC-підпис вебхука; `Number.MAX_SAFE_INTEGER + 1` як окремий holdout-кейс.
 - Відкат: `git revert HEAD` (або відновлення попереднього `.mjs` снапшота зі звіту).

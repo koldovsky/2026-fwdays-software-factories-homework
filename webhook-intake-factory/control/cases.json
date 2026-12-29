@@ -98,5 +98,28 @@
     "expectStatuses": ["created", "ignored", "duplicate", "created", "conflict"],
     "expectOrderCount": 2,
     "expectStats": { "created": 2, "duplicate": 1, "conflict": 1, "ignored": 1, "invalid": 0 }
+  },
+  {
+    "id": "H-09",
+    "category": "regression_non_plain_object_date",
+    "eventTemplate": "date_wrapped_order",
+    "events": [
+      { "eventId": "evt_900", "type": "order.created", "customer": "date@example.com", "amount": 100, "currency": "UAH" }
+    ],
+    "expectStatuses": ["invalid"],
+    "expectOrderCount": 0,
+    "expectStats": { "created": 0, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 1 }
+  },
+  {
+    "id": "H-10",
+    "category": "regression_toctou_getter_amount",
+    "eventTemplate": "toctou_amount_getter",
+    "events": [
+      { "eventId": "evt_901", "type": "order.created", "customer": "toctou@example.com", "amount": 100, "currency": "UAH" }
+    ],
+    "expectStatuses": ["created"],
+    "expectOrderCount": 1,
+    "expectFirstOrder": { "orderId": "ord_1", "eventId": "evt_901", "customer": "toctou@example.com", "amount": 100, "currency": "UAH" },
+    "expectStats": { "created": 1, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 0 }
   }
 ]
