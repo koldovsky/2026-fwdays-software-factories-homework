@@ -1,0 +1,41 @@
+{
+  "id": "5e3af5b0-931b-48f7-8cec-de0840b25965",
+  "started": "2026-12-28T10:31:46.447Z",
+  "maker": "scripted:repeat-discount",
+  "sha256": "702f356381c5756153f715f3301820de27c0dfe9a93fa1f9f75dbdfcdc74a2c1",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "static",
+      "passed": 1,
+      "total": 1,
+      "ms": 0
+    },
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 34
+    },
+    {
+      "name": "review",
+      "passed": 0,
+      "total": 1,
+      "ms": 58
+    },
+    {
+      "name": "holdout",
+      "passed": 2,
+      "total": 4,
+      "ms": 29
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN",
+  "review": {
+    "reproduced": true,
+    "confirmed": true,
+    "expected": 900,
+    "observed": 800
+  }
+}

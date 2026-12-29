@@ -1,0 +1,12 @@
+{
+  "task": "COUPON-01",
+  "version": "v1",
+  "approvedBy": "human",
+  "hashes": {
+    "task": "ace3f7d20adca8db73082f96a287f7e4f6e7d33073aeaa675281f3721c74a535",
+    "public": "147dc81446376883492f50baff98f43ccd903652a8488131825f983a9efe6f3f",
+    "holdout": "36acc37f3cda04e6252b71e9d3cdbb023430c90b887e51ecc39fb4a3a457d087",
+    "evaluate": "95b267e034b006a10ad2343a3dd6edff52514d478cd8fc1d7167288f78c0e976",
+    "reviewer": "3438121259c0149be967fcc1af00118e57c8af95b0076c070b27327dec042074"
+  }
+}
