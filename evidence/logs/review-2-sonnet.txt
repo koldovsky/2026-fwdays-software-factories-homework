@@ -1,0 +1,81 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.358
+           Sonnet 5.6 with medium effort
+ ▘▘   ▝▝   …/words-01-v2/review-2
+
+⚠ Safe mode: all customizations are off (CLAUDE.md, skills, plugins, hooks, MCP, agents, and more) · managed hooks, managed plugins' hooks, and settings policy from your organization still apply; managed skills, CLAUDE.md, and MCP servers do not
+  Restart without --safe-mode to turn customizations back on
+
+❯ Вимога в task.md, зміна в change.diff, код у parse.mjs, публічний тест        
+  public.test.mjs проходить. Працюй лише в цій теці, файлів не створюй,         
+  перевірки запускай через node -e. Спробуй спростувати приймання. Наведи       
+  контрприклад, файл і рядок та спосіб відтворення. Якщо дефект не              
+  підтверджено, назви неперевірені ризики                                       
+
+⏺ Bash(ls -la && for f in task.md change.diff parse.mjs public.test.mjs; do echo
+      "=== $f"; cat -n "$f"; done)
+  ⎿  total 32
+     drwxr-xr-x@ 6 user  staff   192 27 Dec 14:45 .
+     drwxr-xr-x@ 8 user  staff   256 27 Dec 14:52 ..
+     … +46 lines (ctrl+o to expand)
+
+⏺ Bash(node public.test.mjs; echo "public exit=$?"; node --input-type=module -e
+      '
+      import {parse} from "./parse.mjs";…)
+  ⎿  public exit=0
+     FAIL NFD чеською "počátku" очікувано ["počátku"] отримано ["poc","a","
+     tku"]
+     … +9 lines (ctrl+o to expand)
+
+⏺ Bash(node -e '
+      const re=/(?:\p{L}\p{M}*)+(?:[\u0027\u2019-](?:\p{L}\p{M}*)+)*/gu;…)
+  ⎿  PASS ["počátku"]
+     PASS ["її","йод"]
+     PASS ["česko-slovenský"]
+     … +4 lines (ctrl+o to expand)
+
+⏺ Приймання спростовано. Дефект у parse.mjs:2: вираз /\p{L}+/gu бере лише
+  суцільні послідовності літер. Тому він порушує правило 1 (комбіновані знаки) і
+  правило 2 (дефіс та апостроф усередині слова).
+
+  Головний контрприклад:
+
+  node --input-type=module -e 'import {parse} from "./parse.mjs"; 
+  console.log(parse("počátku".normalize("NFD")))'
+
+  Очікується одне слово počátku у записі з комбінованими знаками, а повертається
+  ["poc","a","tku"]. Слово розірване, а знаки U+030C і U+0301 загублені.
+
+  ┌─────────────────┬─────────┬─────────────────────┬───────────────────────┐
+  │      Вхід       │ Правило │     Очікується      │       Отримано        │
+  ├─────────────────┼─────────┼─────────────────────┼───────────────────────┤
+  │ її йод (NFD)    │ 1       │ ["її","йод"]        │ ["і","і","и","од"]    │
+  ├─────────────────┼─────────┼─────────────────────┼───────────────────────┤
+  │ česko-slovenský │ 2       │ ["česko-slovenský"] │ ["česko","slovenský"] │
+  ├─────────────────┼─────────┼─────────────────────┼───────────────────────┤
+  │ п'ять (U+0027)  │ 2       │ ["п'ять"]           │ ["п","ять"]           │
+  ├─────────────────┼─────────┼─────────────────────┼───────────────────────┤
+  │ п’ять (U+2019)  │ 2       │ ["п’ять"]           │ ["п","ять"]           │
+  └─────────────────┴─────────┴─────────────────────┴───────────────────────┘
+
+  node public.test.mjs проходить (код виходу 0, Node v26.7.0). Він перевіряє
+  лише два приклади з вимоги, і жоден із наведених випадків вони не покривають.
+
+  Можливе виправлення для parse.mjs:2:
+
+  return line.match(/(?:\p{L}\p{M}*)+(?:['’-](?:\p{L}\p{M}*)+)*/gu) ?? [];
+
+  Цей вираз я перевірив окремо через node -e на випадках вище, обох прикладах із
+  вимоги та дефісах і апострофах на краях слів. Усе пройшло. Файлів я не
+  змінював і не створював.
+
+  Що лишилося неперевіреним у запропонованому виразі:
+  - Інші дефіси й апострофи. U+2010, U+2011 і м'який перенос U+00AD розірвуть
+    слово. Вимога називає лише -, ' і ’.
+  - U+02BC (ʼ). Unicode вважає його літерою, тому він лишиться в слові й на
+    краю. Чи відповідає це правилу 3, з вимоги неясно.
+  - Невидимі символи. ZWJ та ZWNJ усередині слова його розірвуть.
+
+✻ Brewed for 17s · done 3:04 PM
+
+❯ /usage 
+  ⎿  Settings dialog dismissed

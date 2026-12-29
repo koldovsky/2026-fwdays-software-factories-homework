@@ -6,6 +6,6 @@
   "scripts": {
     "demo": "node factory.mjs demo",
     "check": "node factory.mjs check",
-    "test": "node --test factory.test.mjs"
+    "test": "node --test factory.test.mjs long-word.test.mjs"
   }
 }

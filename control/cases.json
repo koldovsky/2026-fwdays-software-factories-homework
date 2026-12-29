@@ -1,7 +1,9 @@
 [
-  ["7,Kyiv", ["7", "Kyiv"]],
-  ["001,,UA", ["001", "", "UA"]],
-  ["7,\"Київ, Україна\"", ["7", "Київ, Україна"]],
-  ["\"A\"\"B\",,", ["A\"B", "", ""]],
-  ["\"\",\"x,y\",003", ["", "x,y", "003"]]
+  ["Na počátku bylo Slovo", ["Na", "počátku", "bylo", "Slovo"]],
+  ["To bylo na počátku u Boha.", ["To", "bylo", "na", "počátku", "u", "Boha"]],
+  ["Je-li to Bůh?", ["Je-li", "to", "Bůh"]],
+  ["п'ять і п\u2019ять", ["п'ять", "і", "п\u2019ять"]],
+  ["c\u030Cas", ["c\u030Cas"]],
+  ["2 Všecky věci, 3 dny", ["Všecky", "věci", "dny"]],
+  ["Slovo - a to -li 'Bůh'", ["Slovo", "a", "to", "li", "Bůh"]]
 ]

@@ -1,3 +1,3 @@
 export function parse(line) {
-  return line.split(',');
+  return line.match(/\p{L}+/gu) ?? [];
 }

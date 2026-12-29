@@ -8,7 +8,7 @@ test('public green does not imply acceptance', () => {
   const result = evaluate(fixture('broken'), cases);
   assert.equal(result.verdict, 'REJECTED');
   assert.equal(result.gates[0].passed, 2);
-  assert.equal(result.gates[1].passed, 0);
+  assert.equal(result.gates[1].passed, 2);
 });
 test('accepted is not released', () => {
   const result = evaluate(fixture('fixed'), cases);

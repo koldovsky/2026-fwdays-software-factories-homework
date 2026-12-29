@@ -1,0 +1,26 @@
+{
+  "id": "e2d48a61-278b-4bc4-9d3d-1455ef89a84f",
+  "started": "2026-12-27T13:30:10.951Z",
+  "maker": "external",
+  "task": "WORDS-01",
+  "contract": "9c151b00fa0a61f868a2bb508f50aca022a1a87ca41dd101a7a522d0ee7b3c07",
+  "oracle": "4be5c0278cc11f4fc64879ecf1cb5954a1fdb0c4dc726d482ce19bcf3a9f6476",
+  "sha256": "a83286ce1e0ff9b112a9265051331d5190b708a7cce803968174e164043b81f1",
+  "usd": 0,
+  "verdict": "REJECTED",
+  "gates": [
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 77
+    },
+    {
+      "name": "holdout",
+      "passed": 2,
+      "total": 5,
+      "ms": 61
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

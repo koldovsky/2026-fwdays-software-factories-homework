@@ -1,0 +1,13 @@
+{
+  "id": "0276a7a8-b328-4092-afc1-ddf47ff78d54",
+  "started": "2026-12-27T14:13:07.373Z",
+  "maker": "external",
+  "task": "WORDS-01",
+  "contract": "9c151b00fa0a61f868a2bb508f50aca022a1a87ca41dd101a7a522d0ee7b3c07",
+  "oracle": "4be5c0278cc11f4fc64879ecf1cb5954a1fdb0c4dc726d482ce19bcf3a9f6476",
+  "sha256": "c80b19fe3a7e47628d866a14bde305d5de81a1f6c7b1fc99c95661c01671a1cd",
+  "usd": 0,
+  "verdict": "NOT_EARNED",
+  "gates": [],
+  "release": "WAIT_FOR_HUMAN"
+}
