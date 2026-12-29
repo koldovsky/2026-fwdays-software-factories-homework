@@ -1,0 +1,41 @@
+{
+  "id": "1e76f524-7cac-46b6-bfc2-dd6a68f3909a",
+  "started": "2026-12-28T10:31:46.532Z",
+  "maker": "scripted:once",
+  "sha256": "1254d2ad3b6eefad3bcb71580f8f2fb5249b1a0ecba7ddba9184b1b2373d42c1",
+  "usd": 0,
+  "verdict": "ACCEPTED",
+  "gates": [
+    {
+      "name": "static",
+      "passed": 1,
+      "total": 1,
+      "ms": 0
+    },
+    {
+      "name": "public",
+      "passed": 2,
+      "total": 2,
+      "ms": 27
+    },
+    {
+      "name": "review",
+      "passed": 1,
+      "total": 1,
+      "ms": 29
+    },
+    {
+      "name": "holdout",
+      "passed": 4,
+      "total": 4,
+      "ms": 26
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN",
+  "review": {
+    "reproduced": false,
+    "confirmed": false,
+    "expected": null,
+    "observed": null
+  }
+}

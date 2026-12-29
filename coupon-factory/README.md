@@ -37,6 +37,8 @@ node factory.mjs release <sha256>
 
 Файл `STOP` зупиняє наступний етап зі статусом `NOT_EARNED`. Без ціни дашборд показує «н/д». Нуль замість невідомої ціни не підставляйте.
 
+Звіти з демо-запису лежать у `evidence/rejected.json` і `evidence/accepted.json`. SHA в них збігається з `control/broken.mjs` і `control/fixed.mjs`.
+
 ## Як читати JSON-звіт
 
 На панелі натисніть SHA. У звіті дивіться чотири речі:
