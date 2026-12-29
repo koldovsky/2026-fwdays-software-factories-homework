@@ -1,0 +1,16 @@
+{
+  "name": "webhook-intake-factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Realistic Webhook Intake (idempotency) software factory demo for Fwdays 2026 homework",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "test:public": "node --test src/intake.test.mjs",
+    "test:factory": "node --test factory.test.mjs",
+    "check": "node factory.mjs check",
+    "lock": "node factory.mjs lock"
+  }
+}

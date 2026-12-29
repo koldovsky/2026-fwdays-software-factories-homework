@@ -1,0 +1,125 @@
+[
+  {
+    "id": "H-01",
+    "category": "idempotency_exact_duplicate",
+    "events": [
+      { "eventId": "evt_100", "type": "order.created", "customer": "anna@example.com", "amount": 5000, "currency": "UAH" },
+      { "eventId": "evt_100", "type": "order.created", "customer": "anna@example.com", "amount": 5000, "currency": "UAH" }
+    ],
+    "expectStatuses": ["created", "duplicate"],
+    "expectOrderCount": 1,
+    "expectSameOrderId": true,
+    "expectStats": { "created": 1, "duplicate": 1, "conflict": 0, "ignored": 0, "invalid": 0 }
+  },
+  {
+    "id": "H-02",
+    "category": "idempotency_trimmed_event_id",
+    "events": [
+      { "eventId": "evt_200", "type": "order.created", "customer": "  max@example.com  ", "amount": 2500, "currency": "USD" },
+      { "eventId": "  evt_200 ", "type": "order.created", "customer": "max@example.com", "amount": 2500, "currency": "USD" }
+    ],
+    "expectStatuses": ["created", "duplicate"],
+    "expectOrderCount": 1,
+    "expectSameOrderId": true,
+    "expectFirstOrder": { "orderId": "ord_1", "eventId": "evt_200", "customer": "max@example.com", "amount": 2500, "currency": "USD" }
+  },
+  {
+    "id": "H-03",
+    "category": "distinct_events_same_body",
+    "events": [
+      { "eventId": "evt_301", "type": "order.created", "customer": "same@example.com", "amount": 900, "currency": "EUR" },
+      { "eventId": "evt_302", "type": "order.created", "customer": "same@example.com", "amount": 900, "currency": "EUR" }
+    ],
+    "expectStatuses": ["created", "created"],
+    "expectOrderCount": 2,
+    "expectOrderIds": ["ord_1", "ord_2"],
+    "expectStats": { "created": 2, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 0 }
+  },
+  {
+    "id": "H-04",
+    "category": "payload_conflict_same_event_id",
+    "events": [
+      { "eventId": "evt_400", "type": "order.created", "customer": "kate@example.com", "amount": 1000, "currency": "UAH" },
+      { "eventId": "evt_400", "type": "order.created", "customer": "kate@example.com", "amount": 99999, "currency": "UAH" }
+    ],
+    "expectStatuses": ["created", "conflict"],
+    "expectOrderCount": 1,
+    "expectFirstOrder": { "orderId": "ord_1", "eventId": "evt_400", "customer": "kate@example.com", "amount": 1000, "currency": "UAH" },
+    "expectStats": { "created": 1, "duplicate": 0, "conflict": 1, "ignored": 0, "invalid": 0 }
+  },
+  {
+    "id": "H-05",
+    "category": "validation_non_positive_or_float_amount",
+    "events": [
+      { "eventId": "evt_501", "type": "order.created", "customer": "a@example.com", "amount": 0, "currency": "UAH" },
+      { "eventId": "evt_502", "type": "order.created", "customer": "a@example.com", "amount": -100, "currency": "UAH" },
+      { "eventId": "evt_503", "type": "order.created", "customer": "a@example.com", "amount": 10.5, "currency": "UAH" },
+      { "eventId": "evt_504", "type": "order.created", "customer": "a@example.com", "amount": "1000", "currency": "UAH" }
+    ],
+    "expectStatuses": ["invalid", "invalid", "invalid", "invalid"],
+    "expectOrderCount": 0,
+    "expectStats": { "created": 0, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 4 }
+  },
+  {
+    "id": "H-06",
+    "category": "validation_currency_and_shape",
+    "events": [
+      null,
+      [],
+      { "eventId": "evt_601", "type": "order.created", "customer": "a@example.com", "amount": 100, "currency": "uah" },
+      { "eventId": "evt_602", "type": "order.created", "customer": "   ", "amount": 100, "currency": "USD" },
+      { "eventId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "type": "order.created", "customer": "a@example.com", "amount": 100, "currency": "EUR" }
+    ],
+    "expectStatuses": ["invalid", "invalid", "invalid", "invalid", "invalid"],
+    "expectOrderCount": 0,
+    "expectStats": { "created": 0, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 5 }
+  },
+  {
+    "id": "H-07",
+    "category": "state_immutability",
+    "events": [
+      { "eventId": "evt_700", "type": "order.created", "customer": "neo@example.com", "amount": 700, "currency": "UAH" }
+    ],
+    "mutateReturnedOrder": true,
+    "expectStatuses": ["created"],
+    "expectOrderCount": 1,
+    "expectFirstOrder": { "orderId": "ord_1", "eventId": "evt_700", "customer": "neo@example.com", "amount": 700, "currency": "UAH" }
+  },
+  {
+    "id": "H-08",
+    "category": "mixed_stream_regression",
+    "events": [
+      { "eventId": "evt_800", "type": "order.created", "customer": "u1@example.com", "amount": 1000, "currency": "UAH" },
+      { "eventId": "evt_801", "type": "payment.heartbeat", "customer": "u1@example.com", "amount": 1000, "currency": "UAH" },
+      { "eventId": "evt_800", "type": "order.created", "customer": "u1@example.com", "amount": 1000, "currency": "UAH" },
+      { "eventId": "evt_802", "type": "order.created", "customer": "u1@example.com", "amount": 1000, "currency": "UAH" },
+      { "eventId": "evt_800", "type": "order.created", "customer": "u1@example.com", "amount": 2000, "currency": "UAH" }
+    ],
+    "expectStatuses": ["created", "ignored", "duplicate", "created", "conflict"],
+    "expectOrderCount": 2,
+    "expectStats": { "created": 2, "duplicate": 1, "conflict": 1, "ignored": 1, "invalid": 0 }
+  },
+  {
+    "id": "H-09",
+    "category": "regression_non_plain_object_date",
+    "eventTemplate": "date_wrapped_order",
+    "events": [
+      { "eventId": "evt_900", "type": "order.created", "customer": "date@example.com", "amount": 100, "currency": "UAH" }
+    ],
+    "expectStatuses": ["invalid"],
+    "expectOrderCount": 0,
+    "expectStats": { "created": 0, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 1 }
+  },
+  {
+    "id": "H-10",
+    "category": "regression_toctou_getter_amount",
+    "eventTemplate": "toctou_amount_getter",
+    "events": [
+      { "eventId": "evt_901", "type": "order.created", "customer": "toctou@example.com", "amount": 100, "currency": "UAH" }
+    ],
+    "expectStatuses": ["created"],
+    "expectOrderCount": 1,
+    "expectFirstOrder": { "orderId": "ord_1", "eventId": "evt_901", "customer": "toctou@example.com", "amount": 100, "currency": "UAH" },
+    "expectStats": { "created": 1, "duplicate": 0, "conflict": 0, "ignored": 0, "invalid": 0 }
+  }
+]
