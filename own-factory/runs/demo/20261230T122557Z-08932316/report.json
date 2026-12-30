@@ -1,25 +1,27 @@
 {
-  "id": "20261230T113129Z-02b43966",
-  "group": "20261230T113129Z-02b43966",
+  "id": "20261230T122557Z-08932316",
+  "group": "20261230T122557Z-08932316",
   "attempt": null,
-  "started": "2026-12-30T11:31:29.143Z",
+  "started": "2026-12-30T12:25:57.852Z",
   "mode": "demo",
-  "maker": "scripted:fixed",
+  "maker": "scripted:defect",
   "task": "GG-01",
   "oracle": "published",
   "digests": {
     "requirement": "667f15acf5870d6e66d0ba7f8b80fdba6bbe41ba3d9e4ef22b909d2958be3dd1",
     "oracle": "73ad3fdd144a6ebe27984af6b24861eb61d3eb24ef0f9dbddebe1e1c1644683c",
-    "policy": "72c2b6f55bee4202e0d8b327065de1057972e467e69ebc84d96c351045b7dcb6",
-    "factory": "07baab6f3139b099516507ea8eb0acf1a4282ae8954b20354125a131b5563dce",
+    "policy": "8cd7631d6484e097858fd111c1e6b67d621f10cf6bab26ce72c61d03c577c89e",
+    "factory": "b5df0a2c7614a7aade318e2e8fef1a07dcaea23c4ce8ffd1b645ba68b9c70d07",
     "image": "node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
   },
-  "candidate": "93b1503369de2fc76273083c416510885a8ea799bb4ceeb139470bcf225b95a7",
-  "commit": "92a2cc35a41ac179d1c675c7984e9ffdeaa9bc6d",
+  "base": "e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56",
+  "candidate": "e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56",
+  "changeClass": "forbidden",
+  "commit": "75918fb40b572cb165951d7f3afb381c2f2fcd3f",
   "dirty": false,
   "costCents": 0,
-  "verdict": "ACCEPTED",
-  "reason": "ALL_GATES_FULL",
+  "verdict": "REJECTED",
+  "reason": "GATE_REGRESSION",
   "gates": [
     {
       "name": "boundary",
@@ -30,24 +32,27 @@
     },
     {
       "name": "structure",
-      "passed": 1,
-      "total": 1,
+      "passed": 2,
+      "total": 2,
       "failed": [],
-      "ms": 23
+      "ms": 20
     },
     {
       "name": "public",
       "passed": 9,
       "total": 9,
       "failed": [],
-      "ms": 106
+      "ms": 116
     },
     {
       "name": "regression",
-      "passed": 2,
+      "passed": 0,
       "total": 2,
-      "failed": [],
-      "ms": 100
+      "failed": [
+        "G1",
+        "G2"
+      ],
+      "ms": 109
     }
   ],
   "release": "WAIT_FOR_HUMAN"

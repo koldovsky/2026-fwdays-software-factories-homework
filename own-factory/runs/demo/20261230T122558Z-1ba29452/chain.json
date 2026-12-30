@@ -1,0 +1,41 @@
+{
+  "task": "GG-01",
+  "run": "20261230T122558Z-1ba29452",
+  "candidate": "a140722c7911cac50cda87eb08e994024202e3428f47c379c4e572d2dba5772b",
+  "links": [
+    {
+      "kind": "requirement",
+      "digest": "667f15acf5870d6e66d0ba7f8b80fdba6bbe41ba3d9e4ef22b909d2958be3dd1"
+    },
+    {
+      "kind": "diff",
+      "file": "diff.patch",
+      "sha256": "f824b808fec0872eba4aced11c691d1ba00934a81fbd3e26f7e86a5b4dda013f"
+    },
+    {
+      "kind": "test:boundary",
+      "file": "gates/boundary.json",
+      "sha256": "7f4eb219a458f18f7bdfc3242af5956ec8b499db4d4b750d16680017c7cd8ab3"
+    },
+    {
+      "kind": "test:structure",
+      "file": "gates/structure.json",
+      "sha256": "c237bcf3c5bff683f10d4fb818611995afa2ab7d77a8e22819e77dd6a98a6189"
+    },
+    {
+      "kind": "test:public",
+      "file": "gates/public.json",
+      "sha256": "f2f2cbcef0af43804330a92fc9b42eb3fbff26ac539f6a23551cd7f1a968db87"
+    },
+    {
+      "kind": "test:regression",
+      "file": "gates/regression.json",
+      "sha256": "872967ee65c6eccf099c27e49baa97d02e1542c75879478be32c6eac361a7025"
+    },
+    {
+      "kind": "verdict",
+      "file": "report.json",
+      "sha256": "24a9f26618d29eb1f4656f68b0e562348c483893db8025333dc14ce8abf941a9"
+    }
+  ]
+}

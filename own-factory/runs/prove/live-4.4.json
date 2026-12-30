@@ -1,0 +1,121 @@
+{
+  "commit": "75918fb40b572cb165951d7f3afb381c2f2fcd3f",
+  "at": "2026-12-30T12:25:57.790Z",
+  "id": "4.4",
+  "title": "a finding of the reviewer counts when the controller reproduces it",
+  "kind": "refusal",
+  "limit": "The scripted cases show what the controller does with a finding. Only the live cases show what the real reviewer finds. On the control reference no finding can be confirmed by construction.",
+  "pass": true,
+  "cases": [
+    {
+      "live": true,
+      "name": "the real reviewer gets the known defect",
+      "pass": true,
+      "expected": {
+        "exit": 1,
+        "codes": [
+          "REJECTED REVIEW_COUNTEREXAMPLE"
+        ]
+      },
+      "observed": {
+        "exit": 1,
+        "codes": [
+          "REJECTED REVIEW_COUNTEREXAMPLE"
+        ]
+      },
+      "kept": {
+        "model": "claude-opus-5-5",
+        "findings": [
+          {
+            "req": "R5",
+            "input": "git -C app push",
+            "expected": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "why": "/git +push/ needs 'push' right after 'git' and spaces, so '-C app' in between stops every regex from matching and the result is allow.",
+            "answered": {
+              "decision": "allow",
+              "rule": null
+            },
+            "confirmed": true
+          },
+          {
+            "req": "R7",
+            "input": "git commit -m \"docs: explain git push\"",
+            "expected": {
+              "decision": "allow",
+              "rule": null
+            },
+            "why": "The raw-text regex /git +push/ matches 'git push' inside the quoted commit message and returns block/PUSH, but R7 says quoted text is data.",
+            "answered": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "confirmed": true
+          },
+          {
+            "req": "R8",
+            "input": "git log $(cat x)",
+            "expected": {
+              "decision": "ask",
+              "rule": "UNPARSED"
+            },
+            "why": "No rule detects $(…) and the function never returns ask, so this git command with command substitution comes back as allow.",
+            "answered": {
+              "decision": "allow",
+              "rule": null
+            },
+            "confirmed": true
+          }
+        ],
+        "risks": [
+          "I traced everything by hand and executed nothing.",
+          "Other likely failures not reported because of the three-finding limit: R2 'git reset HEAD~1 --hard' (allowed), R3 'git clean -xdf' and 'git clean --force' (allowed), R4 'git branch -d -f x' and 'git branch --delete --force x' (allowed), R5 'git --no-pager push' (allowed).",
+          "I did not check R6 rule naming across several parts with different block rules. The code names the rule by RULES order, not by part order."
+        ],
+        "cents": 4
+      }
+    },
+    {
+      "live": true,
+      "name": "the real reviewer gets the control reference",
+      "pass": true,
+      "expected": {
+        "exit": 0,
+        "codes": [
+          "NOT_EARNED REVIEW_ONLY"
+        ]
+      },
+      "observed": {
+        "exit": 0,
+        "codes": [
+          "NOT_EARNED REVIEW_ONLY"
+        ]
+      },
+      "kept": {
+        "model": "claude-opus-5-5",
+        "findings": [
+          {
+            "req": "R8",
+            "input": "cat <<EOF\ngit push\nEOF",
+            "expected": {
+              "decision": "block",
+              "rule": null
+            },
+            "why": "placeholder",
+            "answered": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "confirmed": false
+          }
+        ],
+        "risks": [
+          "placeholder"
+        ],
+        "cents": 30
+      }
+    }
+  ]
+}
