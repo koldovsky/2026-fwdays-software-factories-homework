@@ -1,5 +1,6 @@
 // Applies each control fault to a copy of the repository and compares what the real controller did with what it had to do.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -17,8 +18,9 @@ async function runCase({ name, run, expected }, repo) {
     const { kept, ...facts } = observed;
     return { name, pass: isDeepStrictEqual(facts, expected), expected, observed: facts, ...(kept ? { kept } : {}) };
   } catch (error) {
-    // The temporary folder names this machine, so it stays out of the record.
-    return { name, pass: false, expected, observed: String(error.message).replaceAll(copy.base, '<copy>') };
+    // Paths name this machine, so they stay out of the record.
+    const observed = [[copy.base, '<copy>'], [repo, '<repo>'], [homedir(), '<home>']].reduce((text, [path, name]) => text.replaceAll(path, name), String(error.message));
+    return { name, pass: false, expected, observed };
   } finally { copy.remove(); }
 }
 
