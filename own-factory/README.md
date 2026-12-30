@@ -44,7 +44,8 @@ Claude Code. The run is free and takes less than a minute. The records are in `r
 
 1. Admission comes first. It checks the approval of the requirement, the approval of the rules by their owner, a case for
    every requirement, the plan on the card, the tools of each role and the queue of accepted changes.
-2. The candidate folder is copied once. Its digest covers the path, size and SHA-256 of every file.
+2. The candidate folder is copied once. Its digest covers the path, size and SHA-256 of every file. A file that has no
+   place in the product is named in the report and not stored, because the evidence is public.
 3. The gates run in this order and stop at the first failure: boundary, structure, public, regression, holdout, review.
 4. Candidate code runs only in a container. The controller sends inputs, gets answers and compares full values itself.
 5. The reviewer is a second session without tools. It gives counterexamples. The controller runs each one twice against
@@ -52,7 +53,8 @@ Claude Code. The run is free and takes less than a minute. The records are in `r
 6. Each gate leaves a record in `gates/`. Without a full record of every gate for this digest there is no acceptance.
 7. The report holds the verdict, one reason code, the gate counts and the digests of the rules. `chain.json` links the
    requirement, the diff, the gates, the review and the verdict. `trace GG-01` prints this chain.
-8. A release is a separate command. The person names the full digest of the candidate.
+8. A release is a separate command. It reads the evidence again. The person names the full digest of the candidate. Only
+   a change of text on top of a released version needs no named person.
 
 | Verdict | Meaning |
 |---|---|
@@ -60,6 +62,8 @@ Claude Code. The run is free and takes less than a minute. The records are in `r
 | `REJECTED` | the candidate failed a gate |
 | `NOT_EARNED` | no decision about the candidate: a stop, a limit or an incomplete check |
 | `BLOCKED` | the work was not allowed to start or to continue |
+
+A run that crashed has no report. The dashboard shows it as `NOT_EARNED UNFINISHED` with an unknown cost.
 
 There are two oracles. `published` is the public and regression cases; everyone can read them. `private` adds the
 holdout, which is never in this repository. A private run without the holdout file gives `NOT_EARNED`. The demo uses the
