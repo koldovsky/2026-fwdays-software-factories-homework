@@ -22,8 +22,8 @@
     "gateSeconds": 15,
     "reviewSeconds": 300,
     "attemptCents": 200,
-    "reviewCents": 50,
-    "runCents": 500,
+    "reviewCents": 100,
+    "runCents": 600,
     "waitingForPerson": 3,
     "escalationHours": 24
   },

@@ -24,7 +24,7 @@ export default {
       expected: stopped(['REJECTED GATE_REGRESSION', 'REJECTED GATE_REGRESSION', 'NOT_EARNED LIMIT_ATTEMPTS'], 2) },
     { name: 'the maker hangs longer than the time of one attempt', run: copy => outcome(copy, { attemptSeconds: 2 }, [{ then: 'hang' }]),
       expected: stopped(['NOT_EARNED LIMIT_TIME'], 1) },
-    { name: 'the rest of the money is less than the next attempt may cost', run: copy => outcome(copy, { runCents: 280 }, noChange),
+    { name: 'the rest of the money is less than the next attempt may cost', run: copy => outcome(copy, { runCents: 320 }, noChange),
       expected: stopped(['REJECTED GATE_REGRESSION', 'NOT_EARNED LIMIT_MONEY'], 1) },
     { name: 'the maker hangs longer than the time of the whole run', run: copy => outcome(copy, { runSeconds: 2 }, [{ then: 'hang' }]),
       expected: stopped(['NOT_EARNED LIMIT_TIME'], 1) },
