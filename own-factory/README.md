@@ -3,6 +3,25 @@
 A small software factory around one task: GG-01, a guard for git commands ([task card](task-card.md)).
 A model proposes a change. The controller decides what happens with it, from gate results only.
 
+## Recorded runs
+
+Both runs used the same requirement, oracle, policy, factory code and image: the field `digests` is equal in both
+reports. The records are in `runs/gg-01-00b3a3bedaa3-925885160255/`.
+
+| Run | Candidate | Result |
+|---|---|---|
+| A, the known defect: `20261230T123934Z-22058784` | `e76351ca77f1` | `REJECTED`, `GATE_REGRESSION`: public 9/9, cases G1 and G2 failed |
+| B, the change of the maker: `20261230T123939Z-840869d3` | `639911501d70` | `ACCEPTED`: regression 2/2, holdout 24/24, review 1/1, 71 cents |
+| The stop file: `20261230T124640Z-c29ada4f` | none | `NOT_EARNED`, `STOP`: the maker was not called |
+
+The version of run B is in `target/` since commit `87414e2`. It is not released, and it has a known gap in R3: see the
+[proof pack](proof-pack.md). The holdout is private, so you cannot repeat run B. You can check its records:
+
+```sh
+node own-factory/factory.mjs verify 20261230T123939Z-840869d3 --commit 87414e2
+node own-factory/factory.mjs trace GG-01
+```
+
 ## Reproduce the refusal
 
 You need Git, Node.js 22.13 or later and a running Docker engine. No packages, keys or paid calls.
