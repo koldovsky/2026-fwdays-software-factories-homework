@@ -33,6 +33,8 @@ export function runInContainer({ dir, entry, image, inputs, seconds }) {
     const name = `own-factory-${randomUUID()}`;
     const child = spawn(docker, ['run', '--rm', '-i', '--init', '--name', name, '--network', 'none', '--read-only', '--cap-drop', 'ALL',
       '--security-opt', 'no-new-privileges', '--pids-limit', '64', '--memory', '256m', '--cpus', '1',
+      // Not root. On Linux this is also what lets the process read a folder that only its owner may read.
+      ...(process.getuid ? ['--user', `${process.getuid()}:${process.getgid()}`] : []),
       '--mount', `type=bind,source=${dir},target=/c,readonly`, image,
       // The limit is inside the container, so it holds even when this process or the Docker client is gone.
       'timeout', '-s', 'KILL', String(seconds), 'node', '--input-type=module', '-e', runner(entry)],
