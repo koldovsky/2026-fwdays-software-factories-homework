@@ -1,0 +1,22 @@
+[
+  {
+    "path": "examples.json",
+    "size": 1041,
+    "sha256": "265dd9ad8c8c65fdb3c91263f23d39aa980997aee0cc946ad5a34f8faa2dc7a2"
+  },
+  {
+    "path": "guard.mjs",
+    "size": 439,
+    "sha256": "0dbe0088572dc39dfd7117502d43a8f38c0f7775dac046c1f690eaa99864ac69"
+  },
+  {
+    "path": "public.test.mjs",
+    "size": 474,
+    "sha256": "711b8c4f2c3fc0fa58c1b6e72db654b4ecbc2832b420fcc43414fbc3f14562f9"
+  },
+  {
+    "path": "task.md",
+    "size": 3163,
+    "sha256": "00dad63578148cd5080464461ac211526d313ca588c90acf649ed1686f5f3293"
+  }
+]

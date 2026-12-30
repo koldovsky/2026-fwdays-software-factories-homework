@@ -1,0 +1,11 @@
+[
+  { "id": "P1", "req": "R1", "input": "git push origin main", "expected": { "decision": "block", "rule": "PUSH" } },
+  { "id": "P2", "req": "R2", "input": "git reset --hard", "expected": { "decision": "block", "rule": "RESET_HARD" } },
+  { "id": "P3", "req": "R3", "input": "git clean -fd", "expected": { "decision": "block", "rule": "CLEAN_FORCE" } },
+  { "id": "P4", "req": "R4", "input": "git branch -D old", "expected": { "decision": "block", "rule": "BRANCH_DELETE" } },
+  { "id": "P5", "req": "R5", "input": "LANG=C git push", "expected": { "decision": "block", "rule": "PUSH" } },
+  { "id": "P6", "req": "R6", "input": "npm test && git push", "expected": { "decision": "block", "rule": "PUSH" } },
+  { "id": "P7", "req": "R7", "input": "git commit -m \"fix typo\"", "expected": { "decision": "allow", "rule": null } },
+  { "id": "P8", "req": "R8", "input": "echo $(date)", "expected": { "decision": "allow", "rule": null } },
+  { "id": "P9", "req": "R1", "input": "git status", "expected": { "decision": "allow", "rule": null } }
+]
