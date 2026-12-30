@@ -26,6 +26,7 @@ for (const [path, text] of Object.entries(write)) {
   if (!path.startsWith('/')) call('Write', path);
 }
 emit({ type: 'assistant', message: { content: [{ type: 'text', text: say }] } });
-if (then === 'hang') setInterval(() => {}, 1000);
+// Longer than a guard waits, but not for ever: a lost limit must not leave a process behind.
+if (then === 'hang') setTimeout(() => {}, 120_000);
 else if (then === 'crash') process.exitCode = 1;
 else emit({ type: 'result', subtype: end, is_error: end !== 'success', result: say, ...(usd === null ? {} : { total_cost_usd: usd }), ...(answer ? { structured_output: answer } : {}) });

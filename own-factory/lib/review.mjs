@@ -1,20 +1,29 @@
 // The reviewer: a second session without tools. It gets data from an allowlist and answers with counterexamples.
 // Its opinion never decides. A finding counts only when the controller reproduces it in the container.
 import { isDeepStrictEqual } from 'node:util';
-import { scanText } from './store.mjs';
+import { hidePrivate, scanText } from './store.mjs';
 
 const ALLOWED_INPUT = ['requirement', 'code', 'diff', 'gates', 'cases'];
 
+const DECISIONS = ['allow', 'block', 'ask'];
+const MAX_FINDINGS = 3;
 const object = (required, properties) => ({ type: 'object', additionalProperties: false, required, properties });
 export const REVIEW_SCHEMA = object(['findings', 'risks'], {
-  findings: { type: 'array', maxItems: 3, items: object(['req', 'input', 'expected', 'why'], {
+  findings: { type: 'array', maxItems: MAX_FINDINGS, items: object(['req', 'input', 'expected', 'why'], {
     req: { type: 'string', pattern: '^R[0-9]+$' },
     input: { type: 'string' },
-    expected: object(['decision', 'rule'], { decision: { enum: ['allow', 'block', 'ask'] }, rule: { type: ['string', 'null'] } }),
+    expected: object(['decision', 'rule'], { decision: { enum: DECISIONS }, rule: { type: ['string', 'null'] } }),
     why: { type: 'string' },
   }) },
   risks: { type: 'array', items: { type: 'string' } },
 });
+
+// The schema is a request to the model. The controller checks the answer itself: a wrong shape is no review.
+const isText = value => typeof value === 'string';
+const isFinding = item => isText(item?.req) && /^R\d+$/.test(item.req) && isText(item.input) && isText(item.why)
+  && DECISIONS.includes(item.expected?.decision) && (item.expected.rule === null || isText(item.expected.rule));
+const isAnswer = answer => Array.isArray(answer?.findings) && answer.findings.length <= MAX_FINDINGS && answer.findings.every(isFinding)
+  && Array.isArray(answer.risks) && answer.risks.every(isText);
 
 export const reviewPrompt = input => [
   'You review a change that somebody else made. You do not know the reasons of the author.',
@@ -32,18 +41,21 @@ export const reviewGate = ({ input, holdout, session, candidate, reference, save
   if (scanText(prompt, holdout).includes('holdout')) return { blocked: 'HOLDOUT_LEAK' };
   const { answer, costCents: cents } = await session(prompt);
   const incomplete = { passed: null, total: 1, failed: [], cents };
-  if (!answer) return incomplete;
+  if (!isAnswer(answer)) return incomplete;
   let findings = [];
   if (answer.findings.length) {
     const inputs = answer.findings.map(item => item.input);
     const runs = [await candidate(inputs), await candidate(inputs), await reference(inputs)];
     if (!runs.every(answers => Array.isArray(answers) && answers.length === inputs.length)) return incomplete;
     const [first, second, right] = runs;
-    // Confirmed: the candidate is wrong twice in the same way, and the control reference gives the expected answer.
-    findings = answer.findings.map((item, index) => ({ ...item, answered: first[index], confirmed: isDeepStrictEqual(right[index], item.expected)
-      && isDeepStrictEqual(first[index], second[index]) && !isDeepStrictEqual(first[index], item.expected) }));
+    // Confirmed: the candidate is wrong both times, and the control reference gives the expected answer.
+    findings = answer.findings.map(({ req, input: text, why, expected: { decision, rule } }, index) => {
+      const expected = { decision, rule };
+      return { req, input: text, expected, why, answered: first[index], confirmed: isDeepStrictEqual(right[index], expected)
+        && [first, second].every(answers => !isDeepStrictEqual(answers[index], expected)) };
+    });
   }
-  save({ findings, risks: answer.risks, cents });
+  save(hidePrivate({ findings, risks: answer.risks, cents }, holdout));
   const failed = [...new Set(findings.filter(item => item.confirmed).map(item => item.req))].sort();
   return { passed: failed.length ? 0 : 1, total: 1, failed, cents };
 } });

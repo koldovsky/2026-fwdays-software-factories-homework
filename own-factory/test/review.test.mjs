@@ -29,6 +29,23 @@ test('a finding that does not repeat or that the reference fails is a risk, not 
     assert.deepEqual([passed, total, record.findings[0].confirmed], [1, 1, false]);
   }
 });
+test('a candidate that is wrong in two different ways is still wrong', async () => {
+  let calls = 0;
+  const random = async inputs => inputs.map(() => ({ decision: 'allow', rule: `r${calls++}` }));
+  assert.equal((await review({ candidate: random })).passed, 0);
+});
+test('an answer of another shape is an incomplete check, never a pass', async () => {
+  const wrong = [finding, '', [null], [{ ...finding, expected: 'block' }], [{ ...finding, input: 5 }], Array(4).fill(finding)];
+  for (const answer of [...wrong.map(findings => ({ findings, risks: [] })), { risks: [] }, { findings: [], risks: 'none' }, 'text']) {
+    const { passed, cents, record } = await review({ answer });
+    assert.deepEqual([passed, cents, record], [null, 7, undefined], JSON.stringify(answer));
+  }
+});
+test('a finding that repeats a private case is stored without the case', async () => {
+  const { record } = await review({ answer: { findings: [{ ...finding, input: 'secret-case' }], risks: ['also secret-case'] }, holdout: ['secret-case'] });
+  assert.doesNotMatch(JSON.stringify(record), /secret-case/);
+  assert.equal(record.findings[0].confirmed, true);
+});
 test('no finding passes without a container', async () => {
   const none = async () => assert.fail('nothing to reproduce');
   assert.equal((await review({ answer: { findings: [], risks: ['r'] }, candidate: none, reference: none })).passed, 1);

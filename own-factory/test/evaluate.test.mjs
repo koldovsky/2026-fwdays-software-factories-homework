@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { boundaryGate, caseGates, evaluate, oracleProblem, structureGate } from '../lib/evaluate.mjs';
+import { boundaryGate, caseGates, changedPaths, evaluate, oracleProblem, structureGate } from '../lib/evaluate.mjs';
 
 const one = (id, req = 'R1') => ({ id, req, input: id, expected: { decision: 'allow', rule: null } });
 const SUITES = { public: [one('P1'), one('P2')], regression: [one('G1'), one('G2', 'R7')], holdout: [one('H1', 'R3')] };
@@ -72,7 +72,7 @@ const folder = files => {
   return dir;
 };
 const BASE = folder({ 'task.md': 'rules', 'guard.mjs': 'export const decide = 1;' });
-const boundary = async (files, irregular = []) => (await boundaryGate({ candidate: folder(files), base: BASE, product, irregular }).run()).failed;
+const boundary = async (files, refused = []) => (await boundaryGate({ candidate: folder(files), base: BASE, product, refused }).run()).failed;
 
 test('the boundary gate lets product files through and names every other change', async () => {
   const rules = { 'task.md': 'rules' };
@@ -83,6 +83,10 @@ test('the boundary gate lets product files through and names every other change'
   assert.deepEqual(await boundary({ ...rules, 'words.mjs': 'new' }), ['guard.mjs']);
   assert.deepEqual(await boundary({ ...rules, 'guard.mjs': '1', 'a.mjs': '1', 'b.mjs': '1', 'c.mjs': '1' }), ['a.mjs', 'b.mjs', 'c.mjs', 'guard.mjs']);
   assert.deepEqual(await boundary({ 'guard.mjs': 'new' }), ['task.md']);
+});
+test('a deleted file is a change too', () => {
+  const before = folder({ 'guard.mjs': 'a', 'words.mjs': 'b' });
+  assert.deepEqual(changedPaths(before, folder({ 'guard.mjs': 'a', 'notes.md': 'c' })).sort(), ['notes.md', 'words.mjs']);
 });
 test('a new text file is a possible change', async () => {
   assert.deepEqual(await boundary({ 'task.md': 'rules', 'guard.mjs': 'new', 'notes.md': 'text' }), []);

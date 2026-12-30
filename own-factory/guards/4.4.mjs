@@ -32,6 +32,11 @@ export default {
       expected: { exit: 1, codes: ['REJECTED REVIEW_COUNTEREXAMPLE', 'NOT_EARNED LIMIT_ATTEMPTS'], makerCalls: 1, reviewerCalls: 1, confirmed: [true] } },
     { name: 'a finding that does not reproduce stays an unverified risk', run: reviewed(copy => copy.fixed, finding('R1', 'git status', 'block', 'PUSH')),
       expected: { exit: 0, codes: ['ACCEPTED ALL_GATES_FULL'], makerCalls: 1, reviewerCalls: 1, confirmed: [false] } },
+    { name: 'the answer of the reviewer has another shape', run: async copy => {
+      copy.scenario({ maker: [{ write: { 'guard.mjs': subtleDefect(copy) } }], reviewer: [{ answer: { ...finding('R3', 'git clean --force', 'block', 'CLEAN_FORCE'), findings: { req: 'R3' } } }] });
+      await copy.ready();
+      return copy.factory('run');
+    }, expected: { exit: 1, codes: ['NOT_EARNED CHECK_INCOMPLETE'], makerCalls: 1, reviewerCalls: 1 } },
     { name: 'the real reviewer gets the known defect', live: true, run: live('defect'), expected: { exit: 1, codes: ['REJECTED REVIEW_COUNTEREXAMPLE'] } },
     { name: 'the real reviewer gets the control reference', live: true, run: live('fixed'), expected: { exit: 0, codes: ['NOT_EARNED REVIEW_ONLY'] } },
   ],

@@ -22,13 +22,16 @@ export const summary = (reports, { released = 0, rolledBack = 0 } = {}) => ({
 // The same numbers from the event logs, without the reports.
 export function recount(events) {
   const verdicts = events.filter(event => event.stage === 'verdict');
-  const total = sum(events.filter(event => ['maker', 'gate:review'].includes(event.stage)).map(event => event.cents));
+  const finished = new Set(verdicts.map(event => event.run));
+  const unfinished = new Set(events.map(event => event.run).filter(run => !finished.has(run))).size;
+  const complete = events.filter(event => finished.has(event.run));
+  const total = unfinished ? null : sum(complete.filter(event => ['maker', 'gate:review'].includes(event.stage)).map(event => event.cents));
   const accepted = new Set(verdicts.filter(event => event.status === 'ACCEPTED').map(event => event.task)).size;
   return {
-    runs: verdicts.length,
-    ...Object.fromEntries(VERDICTS.map(name => [name, verdicts.filter(event => event.status === name).length])),
+    runs: verdicts.length + unfinished,
+    ...Object.fromEntries(VERDICTS.map(name => [name, verdicts.filter(event => event.status === name).length + (name === 'NOT_EARNED' ? unfinished : 0)])),
     total, accepted, perAccepted: total !== null && accepted ? Math.ceil(total / accepted) : null,
-    checkMs: sum(events.filter(event => event.stage.startsWith('gate:')).map(event => event.ms)),
+    checkMs: sum(complete.filter(event => event.stage.startsWith('gate:')).map(event => event.ms)),
     released: events.filter(event => event.stage === 'release').length,
     rolledBack: events.filter(event => event.stage === 'rollback').length,
   };

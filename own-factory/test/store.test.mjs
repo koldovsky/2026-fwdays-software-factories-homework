@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scanText, takeSnapshot, verifySnapshot, writeOnce } from '../lib/store.mjs';
+import { readReports, scanText, takeSnapshot, verifySnapshot, writeOnce } from '../lib/store.mjs';
 
 const temporary = () => mkdtempSync(join(tmpdir(), 'store-'));
 const candidate = () => {
@@ -19,16 +19,32 @@ test('evidence is written once', () => {
 });
 test('a stored snapshot matches its report until one byte changes', () => {
   const run = temporary();
-  const { digest } = takeSnapshot(candidate(), run);
+  const { digest } = takeSnapshot(candidate(), run, () => true);
   assert.deepEqual(verifySnapshot(run, digest), []);
   assert.deepEqual(verifySnapshot(run, 'f'.repeat(64)), ['snapshot', 'manifest.json']);
   chmodSync(join(run, 'snapshot', 'guard.mjs'), 0o644);
   writeFileSync(join(run, 'snapshot', 'guard.mjs'), 'export const decide = 2;');
   assert.deepEqual(verifySnapshot(run, digest), ['snapshot']);
 });
+test('a file that may not be stored is named, and its content stays out', () => {
+  const source = candidate();
+  writeFileSync(join(source, 'private.txt'), 'password');
+  const run = temporary();
+  const { refused, digest } = takeSnapshot(source, run, file => file.path.endsWith('.mjs'));
+  assert.deepEqual(refused, ['private.txt']);
+  assert.equal(existsSync(join(run, 'snapshot', 'private.txt')), false);
+  assert.deepEqual(verifySnapshot(run, digest), []);
+});
+test('a run without a report is shown as unfinished with an unknown cost', () => {
+  const series = temporary();
+  mkdirSync(join(series, 'r1'));
+  writeFileSync(join(series, 'r1', 'events.jsonl'), '{"at":"2026-12-30T10:00:00.000Z","run":"r1","task":"T1","stage":"admit"}\n');
+  const [{ id, verdict, reason, costCents, gates }] = readReports(series);
+  assert.deepEqual({ id, verdict, reason, costCents, gates }, { id: 'r1', verdict: 'NOT_EARNED', reason: 'UNFINISHED', costCents: null, gates: [] });
+});
 test('a link added to a stored snapshot is a mismatch', () => {
   const run = temporary();
-  const { digest } = takeSnapshot(candidate(), run);
+  const { digest } = takeSnapshot(candidate(), run, () => true);
   symlinkSync('/etc/hosts', join(run, 'snapshot', 'link.mjs'));
   assert.deepEqual(verifySnapshot(run, digest), ['snapshot']);
 });

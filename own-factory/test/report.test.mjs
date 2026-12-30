@@ -32,15 +32,21 @@ test('the numbers of the reports can be counted again from the events', () => {
     { ...attempt('T1', 'ACCEPTED', 310), gates: [gate('public', 6), gate('review', 9)] },
     { ...attempt('T1', 'BLOCKED', 0), gates: [] },
   ];
-  const event = (stage, more) => ({ task: 'T1', stage, ...more });
+  let run = 1;
+  const event = (stage, more) => ({ run: stage === 'verdict' ? run++ : run, task: 'T1', stage, ...more });
   const events = [
     event('maker', { cents: 200 }), event('gate:public', { ms: 5 }), event('verdict', { status: 'REJECTED' }),
     event('maker', { cents: 300 }), event('gate:public', { ms: 6 }), event('gate:review', { ms: 9, cents: 10 }), event('verdict', { status: 'ACCEPTED' }),
     event('verdict', { status: 'BLOCKED' }),
   ];
   const expected = { runs: 3, ACCEPTED: 1, REJECTED: 1, NOT_EARNED: 0, BLOCKED: 1, total: 510, accepted: 1, perAccepted: 510, checkMs: 20, released: 1, rolledBack: 1 };
-  events.push(event('release'), event('rollback'));
+  events.push({ run: 2, stage: 'release' }, { run: 2, stage: 'rollback' });
   assert.deepEqual(summary(reports, { released: 1, rolledBack: 1 }), expected);
   assert.deepEqual(recount(events), expected);
   assert.equal(recount([event('maker', { cents: null }), event('verdict', { status: 'ACCEPTED' })]).perAccepted, null);
+});
+test('a run without a verdict counts as unfinished and makes the cost unknown', () => {
+  const events = [{ run: 1, task: 'T1', stage: 'maker', cents: 40 }, { run: 2, task: 'T1', stage: 'maker', cents: 40 }, { run: 2, task: 'T1', stage: 'verdict', status: 'ACCEPTED' }];
+  const { runs, NOT_EARNED, total } = recount(events);
+  assert.deepEqual({ runs, NOT_EARNED, total }, { runs: 2, NOT_EARNED: 1, total: null });
 });

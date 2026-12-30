@@ -27,6 +27,17 @@ export default {
       await copy.ready();
       return copy.factory('run');
     }, expected: { exit: 1, codes: ['REJECTED GATE_REGRESSION', 'BLOCKED HOLDOUT_LEAK'], makerCalls: 1, reviewerCalls: 0 } },
+    { name: 'the input of the reviewer carries a private case', run: async copy => {
+      copy.replace('factory.mjs', 'diff: diff.toString(),', 'diff: holdout[0],');
+      await copy.ready();
+      return copy.factory('run');
+    }, expected: { exit: 1, codes: ['BLOCKED HOLDOUT_LEAK'], makerCalls: 1, reviewerCalls: 0 } },
+    { name: 'the product of the maker holds a private case, and nothing of it is stored', run: async copy => {
+      copy.scenario({ maker: [{ write: { 'guard.mjs': `${copy.fixed}// ${copy.cases[2].input}\n` } }] });
+      await copy.ready();
+      return { ...await copy.factory('run'), stored: copy.storedText().includes(copy.cases[2].input) };
+    }, expected: { ...blocked('HOLDOUT_LEAK', 1), stored: false } },
+    { name: 'the maker process changes the product in the repository', run: makerTouches('target/guard.mjs'), expected: blocked('CONTROL_CHANGED', 1) },
     { name: 'the maker process changes a case of the oracle', run: makerTouches('control/regression.json'), expected: blocked('CONTROL_CHANGED', 1) },
     { name: 'the maker process changes the control reference', run: makerTouches('control/fixed/guard.mjs'), expected: blocked('CONTROL_CHANGED', 1) },
     { name: 'the second attempt starts without a word of the first session', run: async copy => {

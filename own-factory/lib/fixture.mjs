@@ -68,6 +68,7 @@ export function createFixture(sourceRepo) {
     storedText: () => readdirSync(path('runs'), { recursive: true, withFileTypes: true }).filter(item => item.isFile())
       .map(item => readFileSync(join(item.parentPath, item.name), 'utf8')).join('\n'),
     // Starts the real controller. `onWrite` runs code inside that process right after it has written a file: a crash or a lost file at an exact point.
+    // A scripted case that needs more time than this has lost a limit, and the signal in `exit` makes it fail.
     factory: (...given) => new Promise(done => {
       const { onWrite, live = false, root = own } = typeof given.at(-1) === 'object' ? given.pop() : {};
       const hook = join(base, 'hook.mjs');
@@ -76,7 +77,7 @@ export function createFixture(sourceRepo) {
           + `fs.writeFileSync = (file, ...rest) => { write(file, ...rest); if (String(file).endsWith(${JSON.stringify(onWrite.file)})) { ${onWrite.act} } };\nsyncBuiltinESMExports();\n`);
       }
       const PATH = live ? process.env.PATH : `${join(base, 'bin')}${delimiter}${process.env.PATH}`;
-      const child = spawn(process.execPath, [...(onWrite ? ['--import', hook] : []), join(root, 'factory.mjs'), ...given], { cwd: join(root, '..'), env: { ...process.env, PATH, OWN_FACTORY_STATE: state } });
+      const child = spawn(process.execPath, [...(onWrite ? ['--import', hook] : []), join(root, 'factory.mjs'), ...given], { cwd: join(root, '..'), env: { ...process.env, PATH, OWN_FACTORY_STATE: state }, timeout: live ? 0 : 90_000 });
       const before = { maker: fixture.calls('maker').length, reviewer: fixture.calls('reviewer').length };
       let out = '';
       for (const stream of [child.stdout, child.stderr]) stream.on('data', text => { out += text; });

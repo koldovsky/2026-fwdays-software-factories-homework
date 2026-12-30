@@ -49,22 +49,25 @@ export async function evaluate({ gates, interrupt, onGate = () => {} }) {
 
 const counted = (total, failed) => ({ total, passed: total - failed.length, failed: failed.sort() });
 
-// Files that are new or different, compared with the base version.
+// Files that are new, different or deleted, compared with the base version.
 export function changedPaths(base, candidate) {
-  const before = new Map(manifest(base).map(file => [file.path, file.sha256]));
-  return manifest(candidate).filter(file => before.get(file.path) !== file.sha256).map(file => file.path);
+  const [before, after] = [base, candidate].map(dir => new Map(manifest(dir).map(file => [file.path, file.sha256])));
+  return [...new Set([...before.keys(), ...after.keys()])].filter(path => before.get(path) !== after.get(path));
 }
 
-// A candidate may change flat *.mjs and *.md files, a limited number, and never the protected files.
-export const boundaryGate = ({ candidate, base, product, irregular }) => ({ name: 'boundary', run: async () => {
+// Code and notes of the product: flat *.mjs and *.md files. Everything else has no place in a candidate.
+export const isProductFile = path => /^[\w-]+\.(?:mjs|md)$/.test(path);
+
+// A candidate may change product files only, a limited number, and never the protected files. `refused` was not even stored.
+export const boundaryGate = ({ candidate, base, product, refused }) => ({ name: 'boundary', run: async () => {
   const files = manifest(candidate);
   const changed = changedPaths(base, candidate);
   const missing = [product.entry, ...product.protected].filter(path => !files.some(file => file.path === path));
-  const failed = new Set([...irregular, ...missing]);
+  const failed = new Set([...refused, ...missing]);
   for (const path of changed) {
-    if (product.protected.includes(path) || !/^[\w-]+\.(?:mjs|md)$/.test(path) || changed.length > product.maxChangedFiles) failed.add(path);
+    if (product.protected.includes(path) || !isProductFile(path) || changed.length > product.maxChangedFiles) failed.add(path);
   }
-  return counted(files.length + irregular.length + missing.length, [...failed]);
+  return counted(new Set([...files.map(file => file.path), ...refused, ...missing, ...changed]).size, [...failed]);
 } });
 
 // Two exact forms are allowed. Whatever remains of these words after them is a way out of the candidate folder.
