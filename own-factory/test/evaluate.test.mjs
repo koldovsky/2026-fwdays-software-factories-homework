@@ -41,6 +41,13 @@ test('a gate without cases cannot pass', async () => {
   const result = await judge(answers(), { ...SUITES, regression: [] });
   assert.deepEqual([result.verdict, result.reason], ['NOT_EARNED', 'CHECK_INCOMPLETE']);
 });
+test('a gate that blocks ends the run with its own reason, and every finished gate is recorded', async () => {
+  const seen = [];
+  const gates = [...caseGates({ public: SUITES.public }, answers()), { name: 'review', run: async () => ({ blocked: 'HOLDOUT_LEAK' }) }];
+  const result = await evaluate({ gates, interrupt: () => null, onGate: gate => seen.push(gate.name) });
+  assert.deepEqual([result.verdict, result.reason], ['BLOCKED', 'HOLDOUT_LEAK']);
+  assert.deepEqual(seen, ['public']);
+});
 test('STOP before the first gate and after the last one gives NOT_EARNED', async () => {
   for (const calls of [0, 3]) {
     let asked = 0;
@@ -76,6 +83,15 @@ test('the boundary gate lets product files through and names every other change'
   assert.deepEqual(await boundary({ ...rules, 'words.mjs': 'new' }), ['guard.mjs']);
   assert.deepEqual(await boundary({ ...rules, 'guard.mjs': '1', 'a.mjs': '1', 'b.mjs': '1', 'c.mjs': '1' }), ['a.mjs', 'b.mjs', 'c.mjs', 'guard.mjs']);
   assert.deepEqual(await boundary({ 'guard.mjs': 'new' }), ['task.md']);
+});
+test('a new text file is a possible change', async () => {
+  assert.deepEqual(await boundary({ 'task.md': 'rules', 'guard.mjs': 'new', 'notes.md': 'text' }), []);
+});
+test('the structure gate prints the path of an import cycle', async () => {
+  const link = (name, to) => ({ [`${name}.mjs`]: `import { x } from './${to}.mjs';\nexport const y = x;` });
+  const failed = async files => (await structureGate(folder(files)).run()).failed;
+  assert.deepEqual(await failed({ ...link('guard', 'words'), ...link('words', 'rules'), ...link('rules', 'words') }), ['words.mjs → rules.mjs → words.mjs']);
+  assert.deepEqual(await failed({ ...link('guard', 'words'), ...link('other', 'words'), 'words.mjs': 'export const x = 1;' }), []);
 });
 test('the structure gate refuses a syntax error and an import from outside the candidate', async () => {
   const structure = async files => (await structureGate(folder(files)).run()).failed;

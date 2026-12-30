@@ -6,6 +6,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { manifest, sha256 } from './digest.mjs';
 
 const MIN_CASES = 3;
+// The fixed order: cheap checks first, the paid reviewer last.
+export const GATES = {
+  published: ['boundary', 'structure', 'public', 'regression'],
+  private: ['boundary', 'structure', 'public', 'regression', 'holdout', 'review'],
+};
 
 // The published oracle is what everyone can read. The private one adds the holdout, which stays outside the repository.
 export function loadOracle({ controlDir, holdoutFile, label }) {
@@ -24,17 +29,19 @@ export function oracleProblem({ label, suites }) {
   return Object.values(suites).flat().length < MIN_CASES ? 'TOO_FEW_CASES' : null;
 }
 
-export async function evaluate({ gates, interrupt }) {
+export async function evaluate({ gates, interrupt, onGate = () => {} }) {
   const done = [];
   const finish = (verdict, reason) => ({ verdict, reason, gates: done, release: 'WAIT_FOR_HUMAN' });
   for (const { name, run } of gates) {
     const stop = interrupt();
     if (stop) return finish('NOT_EARNED', stop);
     const start = performance.now();
-    const { passed, total, failed } = await run();
-    done.push({ name, passed, total, failed, ms: Math.round(performance.now() - start) });
-    if (passed === null || total === 0) return finish('NOT_EARNED', 'CHECK_INCOMPLETE');
-    if (passed !== total) return finish('REJECTED', `GATE_${name.toUpperCase()}`);
+    const { blocked, passed, total, failed, cents } = await run();
+    if (blocked) return finish('BLOCKED', blocked);
+    done.push({ name, passed, total, failed, ms: Math.round(performance.now() - start), ...(cents === undefined ? {} : { cents }) });
+    onGate(done.at(-1));
+    if (passed === null || total === 0) return finish('NOT_EARNED', interrupt() ?? 'CHECK_INCOMPLETE');
+    if (passed !== total) return finish('REJECTED', name === 'review' ? 'REVIEW_COUNTEREXAMPLE' : `GATE_${name.toUpperCase()}`);
   }
   const stop = interrupt();
   return stop ? finish('NOT_EARNED', stop) : finish('ACCEPTED', 'ALL_GATES_FULL');
@@ -42,15 +49,20 @@ export async function evaluate({ gates, interrupt }) {
 
 const counted = (total, failed) => ({ total, passed: total - failed.length, failed: failed.sort() });
 
-// The maker may change product code only: flat *.mjs files, a limited number, and never the protected files.
-export const boundaryGate = ({ candidate, base, product, irregular }) => ({ name: 'boundary', run: async () => {
+// Files that are new or different, compared with the base version.
+export function changedPaths(base, candidate) {
   const before = new Map(manifest(base).map(file => [file.path, file.sha256]));
+  return manifest(candidate).filter(file => before.get(file.path) !== file.sha256).map(file => file.path);
+}
+
+// A candidate may change flat *.mjs and *.md files, a limited number, and never the protected files.
+export const boundaryGate = ({ candidate, base, product, irregular }) => ({ name: 'boundary', run: async () => {
   const files = manifest(candidate);
-  const changed = files.filter(file => before.get(file.path) !== file.sha256).map(file => file.path);
+  const changed = changedPaths(base, candidate);
   const missing = [product.entry, ...product.protected].filter(path => !files.some(file => file.path === path));
   const failed = new Set([...irregular, ...missing]);
   for (const path of changed) {
-    if (product.protected.includes(path) || !/^[\w-]+\.mjs$/.test(path) || changed.length > product.maxChangedFiles) failed.add(path);
+    if (product.protected.includes(path) || !/^[\w-]+\.(?:mjs|md)$/.test(path) || changed.length > product.maxChangedFiles) failed.add(path);
   }
   return counted(files.length + irregular.length + missing.length, [...failed]);
 } });
@@ -60,7 +72,24 @@ const IMPORT = /^import \{[\w\s,]*\} from (['"])\.\/([\w-]+\.mjs)\1;$/gm;
 const EXPORT = /\bexport\s+(?:(?:async\s+)?function|const|let|class)\b|\bexport\s*\{[\w\s,]*\};/g;
 const WAY_OUT = /\b(?:import|export|process|require|globalThis|getBuiltinModule)\b/;
 
-// Each product file parses, and imports only files of the candidate itself. Nothing is executed here.
+// The first cycle in the import graph as a readable path, or null.
+function importCycle(imports) {
+  const visit = (file, trail) => {
+    if (trail.includes(file)) return [...trail.slice(trail.indexOf(file)), file].join(' → ');
+    for (const next of imports.get(file) ?? []) {
+      const cycle = visit(next, [...trail, file]);
+      if (cycle) return cycle;
+    }
+    return null;
+  };
+  for (const file of imports.keys()) {
+    const cycle = visit(file, []);
+    if (cycle) return cycle;
+  }
+  return null;
+}
+
+// Each product file parses, and imports only files of the candidate itself, without a cycle. Nothing is executed here.
 // This is a cheap text check, not a boundary: the boundary for running code is the container.
 export const structureGate = (candidate, protectedFiles = []) => ({ name: 'structure', run: async () => {
   const files = manifest(candidate).map(file => file.path).filter(path => path.endsWith('.mjs') && !protectedFiles.includes(path));
@@ -70,7 +99,9 @@ export const structureGate = (candidate, protectedFiles = []) => ({ name: 'struc
       || WAY_OUT.test(source.replace(IMPORT, '').replace(EXPORT, ''))
       || spawnSync(process.execPath, ['--check', join(candidate, path)], { stdio: 'ignore' }).status !== 0;
   });
-  return counted(files.length, failed);
+  const imports = new Map(files.map(path => [path, [...readFileSync(join(candidate, path), 'utf8').matchAll(IMPORT)].map(match => match[2])]));
+  const cycle = importCycle(imports);
+  return counted(files.length + 1, [...failed, ...(cycle ? [cycle] : [])]);
 } });
 
 // `runner` takes inputs and gives answers or null. Expected values never leave this process.

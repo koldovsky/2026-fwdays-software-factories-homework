@@ -7,12 +7,17 @@
     "protected": ["task.md", "examples.json", "public.test.mjs"],
     "maxChangedFiles": 3
   },
+  "gatesOff": [],
   "maker": { "name": "claude-code", "model": "claude-opus-5-5" },
+  "reviewer": { "name": "claude-code-reviewer", "model": "claude-opus-5-5" },
+  "roles": { "release": ["Kostiantyn Samoilov"] },
+  "autonomy": { "docs": "policy", "logic": "person", "forbidden": "never" },
   "limits": {
     "attempts": 2,
     "attemptSeconds": 600,
     "runSeconds": 1800,
     "gateSeconds": 15,
+    "reviewSeconds": 300,
     "attemptCents": 200,
     "reviewCents": 50,
     "runCents": 500,

@@ -8,6 +8,29 @@ export function cost(reports) {
   return { total, accepted, perAccepted: known && accepted ? Math.ceil(total / accepted) : null };
 }
 
+const VERDICTS = ['ACCEPTED', 'REJECTED', 'NOT_EARNED', 'BLOCKED'];
+const sum = numbers => numbers.every(Number.isInteger) ? numbers.reduce((total, number) => total + number, 0) : null;
+
+export const summary = reports => ({
+  runs: reports.length,
+  ...Object.fromEntries(VERDICTS.map(name => [name, reports.filter(report => report.verdict === name).length])),
+  ...cost(reports),
+  checkMs: sum(reports.flatMap(report => report.gates.map(gate => gate.ms))),
+});
+
+// The same numbers from the event logs, without the reports.
+export function recount(events) {
+  const verdicts = events.filter(event => event.stage === 'verdict');
+  const total = sum(events.filter(event => ['maker', 'gate:review'].includes(event.stage)).map(event => event.cents));
+  const accepted = new Set(verdicts.filter(event => event.status === 'ACCEPTED').map(event => event.task)).size;
+  return {
+    runs: verdicts.length,
+    ...Object.fromEntries(VERDICTS.map(name => [name, verdicts.filter(event => event.status === name).length])),
+    total, accepted, perAccepted: total !== null && accepted ? Math.ceil(total / accepted) : null,
+    checkMs: sum(events.filter(event => event.stage.startsWith('gate:')).map(event => event.ms)),
+  };
+}
+
 const text = value => String(value).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
 const money = cents => cents === null ? 'н/д' : `$${(cents / 100).toFixed(2)}`;
 const STYLE = `body{background:#0d131b;color:#e9f0f8;font:16px/1.5 system-ui;margin:4vh auto;width:min(1180px,94%)}
@@ -16,7 +39,7 @@ table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px 10p
 .ACCEPTED{color:#55e0a8}.REJECTED{color:#ff8a98}.NOT_EARNED,.BLOCKED{color:#ffcb77}code{font-size:.92em}`;
 
 export function dashboard(series, reports) {
-  const { total, accepted, perAccepted } = cost(reports);
+  const { total, accepted, perAccepted, runs, REJECTED, NOT_EARNED, BLOCKED, checkMs } = summary(reports);
   const gate = ({ name, passed, total: all, failed, ms }) =>
     `${text(name)} ${passed ?? '?'}/${all}${failed.length ? ` · не пройшли: ${text(failed.join(', '))}` : ''} · ${ms} мс`;
   const rows = reports.map(report => `<tr>
@@ -32,7 +55,8 @@ export function dashboard(series, reports) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>${text(series)} · own-factory</title><style>${STYLE}</style>
 <small>own-factory · серія ${text(series)}</small>
-<h1>Прийнятих задач: ${accepted} · запусків: ${reports.length}</h1>
+<h1>Прийнятих задач: ${accepted} · запусків: ${runs}</h1>
+<p>Відхилено: ${REJECTED} · без рішення: ${NOT_EARNED} · заблоковано: ${BLOCKED} · час перевірок: ${checkMs} мс</p>
 <p>Витрати на модель: ${money(total)} · на одну прийняту задачу: ${money(perAccepted)} · випуск завжди чекає на рішення людини</p>
 <div><table><tr><th>Запуск</th><th>Кандидат → звіт</th><th>Оракул</th><th>Перевірки</th><th>Вердикт</th><th>Модель</th></tr>
 ${rows}</table></div>

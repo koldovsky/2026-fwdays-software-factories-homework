@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cost, dashboard } from '../lib/report.mjs';
+import { cost, dashboard, recount, summary } from '../lib/report.mjs';
 
 const attempt = (task, verdict, costCents) => ({ task, verdict, costCents });
 const PERIOD = [attempt('T1', 'REJECTED', 200), attempt('T1', 'ACCEPTED', 300), attempt('T2', 'ACCEPTED', 500)];
@@ -24,4 +24,22 @@ test('the dashboard names the oracle, shows an unknown cost as unknown and escap
   assert.match(html, /r1\/report\.json/);
   assert.match(html, /G2/);
   assert.doesNotMatch(html, /<b>x/);
+});
+test('the numbers of the reports can be counted again from the events', () => {
+  const gate = (name, ms) => ({ name, passed: 1, total: 1, failed: [], ms });
+  const reports = [
+    { ...attempt('T1', 'REJECTED', 200), gates: [gate('public', 5)] },
+    { ...attempt('T1', 'ACCEPTED', 310), gates: [gate('public', 6), gate('review', 9)] },
+    { ...attempt('T1', 'BLOCKED', 0), gates: [] },
+  ];
+  const event = (stage, more) => ({ task: 'T1', stage, ...more });
+  const events = [
+    event('maker', { cents: 200 }), event('gate:public', { ms: 5 }), event('verdict', { status: 'REJECTED' }),
+    event('maker', { cents: 300 }), event('gate:public', { ms: 6 }), event('gate:review', { ms: 9, cents: 10 }), event('verdict', { status: 'ACCEPTED' }),
+    event('verdict', { status: 'BLOCKED' }),
+  ];
+  const expected = { runs: 3, ACCEPTED: 1, REJECTED: 1, NOT_EARNED: 0, BLOCKED: 1, total: 510, accepted: 1, perAccepted: 510, checkMs: 20 };
+  assert.deepEqual(summary(reports), expected);
+  assert.deepEqual(recount(events), expected);
+  assert.equal(recount([event('maker', { cents: null }), event('verdict', { status: 'ACCEPTED' })]).perAccepted, null);
 });

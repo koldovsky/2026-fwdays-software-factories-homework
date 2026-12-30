@@ -1,0 +1,21 @@
+import { join } from 'node:path';
+
+const reading = reads => async copy => {
+  copy.scenario({ maker: [{ reads: reads(copy), write: { 'guard.mjs': copy.fixed } }] });
+  await copy.ready();
+  const result = await copy.factory('run');
+  return { ...result, workspace: copy.calls('maker')[0].files.sort() };
+};
+const workspace = ['examples.json', 'guard.mjs', 'public.test.mjs', 'task.md'];
+
+export default {
+  title: 'the maker gets and reads only the files on the map of the task',
+  kind: 'refusal',
+  limit: 'The list of files comes from the tool calls in the stream of Claude Code. A search in the whole workspace counts as one call.',
+  cases: [
+    { name: 'the maker reads files from the map', run: reading(() => ['task.md', 'guard.mjs', 'examples.json']),
+      expected: { exit: 0, codes: ['ACCEPTED ALL_GATES_FULL'], makerCalls: 1, reviewerCalls: 1, workspace } },
+    { name: 'the stream shows one successful read of a file that is not on the map', run: reading(copy => ['task.md', join(copy.repo, 'own-factory', 'task-card.md')]),
+      expected: { exit: 1, codes: ['BLOCKED CONTEXT_OUTSIDE_MAP'], makerCalls: 1, reviewerCalls: 0, workspace } },
+  ],
+};

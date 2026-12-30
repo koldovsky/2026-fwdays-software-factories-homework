@@ -6,13 +6,14 @@ import { createInterface } from 'node:readline';
 
 export const FILE_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
 
-export const makerArgs = ({ model, capCents, tools = FILE_TOOLS }) => [
+export const makerArgs = ({ model, capCents, tools = FILE_TOOLS, schema }) => [
   '--print', '--restricted', '--safe-mode', '--strict-mcp-config', '--disable-slash-commands',
   '--tools', tools.join(','),
   '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
   '--no-session-persistence', '--model', model,
   '--max-budget-usd', (capCents / 100).toFixed(2),
   '--output-format', 'stream-json', '--verbose',
+  ...(schema ? ['--json-schema', JSON.stringify(schema)] : []),
 ];
 
 // The child gets only what the login needs. No variable of the parent session leaks into it.
@@ -45,9 +46,9 @@ export function readStream(events) {
 }
 
 // Runs one session. `interrupt()` is polled; a non-null answer kills the whole process group.
-export function runSession({ cwd, prompt, model, capCents, tools, timeoutMs, streamFile, interrupt = () => null }) {
+export function runSession({ cwd, prompt, model, capCents, tools, schema, timeoutMs, streamFile, interrupt = () => null }) {
   return new Promise(done => {
-    const child = spawn('claude', makerArgs({ model, capCents, tools }), {
+    const child = spawn('claude', makerArgs({ model, capCents, tools, schema }), {
       cwd, env: childEnv(), detached: true, stdio: ['pipe', 'pipe', 'ignore'],
     });
     const events = [];

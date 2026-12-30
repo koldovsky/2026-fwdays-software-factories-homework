@@ -4,23 +4,35 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpath
 import { homedir, tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArgs } from 'node:util';
-import { approvalValid, requirementDigest } from './lib/admit.mjs';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { approvalValid, classify, isFullDigest, requirementDigest, requirementIds, rulesApproved, rulesDigest, uncovered } from './lib/admit.mjs';
 import { digestOf, fileEntry, manifest, sha256 } from './lib/digest.mjs';
-import { boundaryGate, caseGates, evaluate, loadOracle, oracleProblem, structureGate } from './lib/evaluate.mjs';
+import { GATES, boundaryGate, caseGates, changedPaths, evaluate, loadOracle, oracleProblem, structureGate } from './lib/evaluate.mjs';
+import { brokenLinks, missingEvidence, register, writeChain, writeGate } from './lib/evidence.mjs';
 import { decide, toCents } from './lib/limits.mjs';
+import { createLog, missingStages, readEvents } from './lib/log.mjs';
 import { runSession } from './lib/maker.mjs';
 import { PROBE_IDS, probe } from './lib/probe.mjs';
-import { dashboard } from './lib/report.mjs';
+import { prove } from './lib/prove.mjs';
+import { dashboard, recount, summary } from './lib/report.mjs';
+import { REVIEW_SCHEMA, reviewGate } from './lib/review.mjs';
 import { imageReady, runInContainer } from './lib/sandbox.mjs';
 import { copyFiles, newId, readReports, scanText, takeSnapshot, verifySnapshot, writeOnce } from './lib/store.mjs';
 
 const USAGE = `node own-factory/factory.mjs <command>
   demo                         judge the three control versions with the published oracle
-  approve --by "<name>"        approve the current requirement (a person runs this)
+  prove [<principle> …]        apply a control fault for each principle to a copy and show how the controller stops
+        [--live]               also run the paid cases
+  approve --by "<name>"        approve the current requirement and rules (a person runs this)
+  admit                        say whether a run may start; no paid call
   check <folder> [usd]         judge a candidate that was made elsewhere
   run                          let the maker change the product, then judge the result
-  report                       rebuild the dashboards
+  resume <run>                 finish a decided run after a crash
+  review <folder>              calibrate the reviewer on one version (paid); it never accepts
+  release <run> --digest <candidate> --by "<name>"   allow the release of exactly this candidate
+  add-case <file.json>         add a regression case, only if it catches a control defect
+  report [--check]             rebuild the dashboards, or compare them with the event logs
+  trace <run or task>          show requirement → diff → tests → review → verdict
   verify <run> [--commit <c>]  compare a stored candidate with its report, and with a commit
   scan [<range>]               look for private data in the files, or in the commits of a range
   probe [P1 … P5]              show the maker's boundary with live sessions (paid)`;
@@ -32,10 +44,27 @@ const TARGET = join(ROOT, 'target');
 const CONTROL = join(ROOT, 'control');
 const STATE = process.env.OWN_FACTORY_STATE ?? join(homedir(), '.local', 'state', 'own-factory');
 const APPROVALS = join(CONTROL, 'approvals.json');
+const REGISTRY = join(RUNS, 'accepted.json');
+const RELEASES = join(RUNS, 'releases.json');
+
+const succeed = (code, detail) => { console.log(`OK ${code}${detail ? ` · ${detail}` : ''}`); return true; };
+const refuse = (code, detail) => { console.log(`BLOCKED ${code}${detail ? ` · ${detail}` : ''}`); return false; };
+
+const REQUIRED = ['policy.json', 'task-card.md', ...['task.md', 'guard.mjs', 'examples.json', 'public.test.mjs'].map(name => `target/${name}`),
+  ...['public.json', 'regression.json', 'context-map.json', 'defect/guard.mjs', 'defect-overblock/guard.mjs', 'fixed/guard.mjs'].map(name => `control/${name}`)];
+const absent = REQUIRED.filter(path => !existsSync(join(ROOT, path)));
+if (absent.length) {
+  refuse('FILE_MISSING', absent.join(', '));
+  process.exit(1);
+}
+
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const policy = readJson(join(ROOT, 'policy.json'));
-const { limits } = policy;
+const { limits, product } = policy;
 const HOLDOUT = join(STATE, policy.task, 'holdout.json');
+const STREAMS = join(STATE, policy.task, 'streams');
+// An ablation switches a gate off in a test copy. Every report of such a copy carries this stamp.
+const UNSAFE = policy.gatesOff.length ? 'UNSAFE TEST RUN — CAN NEVER BE RELEASED' : null;
 
 const git = (...args) => execFileSync('git', args, { cwd: REPO, encoding: 'buffer', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const stopFile = () => existsSync(join(ROOT, 'STOP')) ? 'STOP' : null;
@@ -50,67 +79,172 @@ function repositoryState() {
 
 const factoryDigest = () => digestOf([
   fileEntry('factory.mjs', readFileSync(join(ROOT, 'factory.mjs'))),
-  ...manifest(join(ROOT, 'lib')).map(file => ({ ...file, path: `lib/${file.path}` })),
+  ...['lib', 'guards'].flatMap(folder => manifest(join(ROOT, folder)).map(file => ({ ...file, path: `${folder}/${file.path}` }))),
 ]);
-const rules = oracle => ({
-  requirement: requirementDigest(ROOT), oracle: oracle.digest, policy: sha256(readFileSync(join(ROOT, 'policy.json'))),
-  factory: factoryDigest(), image: policy.image,
-});
 const loadRules = label => {
   const oracle = loadOracle({ controlDir: CONTROL, holdoutFile: HOLDOUT, label });
-  return { oracle, digests: rules(oracle) };
+  return { oracle, digests: { requirement: requirementDigest(ROOT), oracle: oracle.digest,
+    policy: sha256(readFileSync(join(ROOT, 'policy.json'))), factory: factoryDigest(), image: policy.image } };
 };
-const seriesOf = (mode, digests) => mode === 'demo' ? 'demo'
+const sameDigests = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+const seriesOf = (mode, digests) => ['demo', 'calibration'].includes(mode) ? mode
   : `${policy.task.toLowerCase()}-${digests.requirement.slice(0, 12)}-${digests.oracle.slice(0, 12)}`;
+const runDirOf = ({ mode, digests }, id) => join(RUNS, seriesOf(mode, digests), id);
+const openLog = (about, id) => createLog(join(runDirOf(about, id), 'events.jsonl'), { run: id, task: policy.task });
 
 function print(report) {
   const gates = report.gates.map(gate => `${gate.name} ${gate.passed ?? '?'}/${gate.total}`).join(' · ');
   const failed = report.gates.at(-1)?.failed ?? [];
-  console.log(`${report.verdict} ${report.reason}${failed.length ? ` [${failed.join(', ')}]` : ''} · ${gates || 'no gate ran'} · ${report.maker} · ${report.id}`);
+  console.log([`${report.verdict} ${report.reason}${failed.length ? ` [${failed.join(', ')}]` : ''}`, ...(report.detail ? [report.detail] : []),
+    gates || 'no gate ran', report.maker, report.id, ...(report.unsafe ? [report.unsafe] : [])].join(' · '));
 }
+
+const withoutGates = (verdict, reason, detail) => ({ verdict, reason, ...(detail ? { detail } : {}), gates: [], release: 'WAIT_FOR_HUMAN' });
 
 // Every outcome leaves a report, also an outcome without a candidate.
-function saveReport({ id = newId(), group, attempt = null, started = new Date().toISOString(), mode, maker, oracle, digests, candidate = null, costCents, result }) {
-  const report = { id, group: group ?? id, attempt, started, mode, maker, task: policy.task, oracle: oracle.label, digests, candidate,
-    ...repositoryState(), costCents, ...result };
-  writeOnce(join(RUNS, seriesOf(mode, digests), id, 'report.json'), report);
-  print(report);
-  return report;
-}
-const withoutGates = (verdict, reason) => ({ verdict, reason, gates: [], release: 'WAIT_FOR_HUMAN' });
-
-async function judge({ source, id = newId(), interrupt, ...about }) {
-  const { oracle, digests, mode } = about;
-  const started = new Date().toISOString();
-  const { dir, digest, irregular } = takeSnapshot(source, join(RUNS, seriesOf(mode, digests), id));
-  const { product } = policy;
-  const runner = inputs => runInContainer({ dir, entry: product.entry, image: policy.image, inputs, seconds: limits.gateSeconds });
-  const reason = interrupt() ?? environmentProblem(oracle);
-  const result = reason ? withoutGates('NOT_EARNED', reason) : await evaluate({ interrupt, gates: [
-    boundaryGate({ candidate: dir, base: TARGET, product, irregular }),
-    structureGate(dir, product.protected),
-    ...caseGates(oracle.suites, runner),
-  ] });
-  return saveReport({ ...about, id, started, candidate: digest, result });
+function report({ id, group = id, attempt = null, started = new Date().toISOString(), mode, maker, oracle, digests, candidate = null, changeClass = null, makerCents, result }) {
+  const review = result.gates.find(gate => gate.name === 'review');
+  const cents = [makerCents, ...(review ? [review.cents] : [])];
+  return settle({ id, group, attempt, started, mode, maker, task: policy.task, oracle: oracle.label, digests, candidate, changeClass, ...repositoryState(),
+    costCents: cents.every(Number.isInteger) ? cents.reduce((sum, value) => sum + value, 0) : null, ...(UNSAFE ? { unsafe: UNSAFE } : {}), ...result });
 }
 
+// Writes down a decision that is already made. Each step can be repeated, so `resume` runs the same code after a crash
+// and nothing is counted twice.
+function settle(decided) {
+  const runDir = runDirOf(decided, decided.id);
+  const key = `${decided.task}/${decided.candidate}/${decided.id}`;
+  const saveState = state => writeFileSync(join(runDir, 'state.json'), JSON.stringify(state, null, 2) + '\n');
+  saveState({ stage: 'decided', key, report: decided });
+  if (decided.verdict === 'ACCEPTED' && decided.mode !== 'demo') {
+    register(REGISTRY, { key, task: decided.task, candidate: decided.candidate, run: decided.id, at: new Date().toISOString() });
+  }
+  if (!existsSync(join(runDir, 'report.json'))) writeOnce(join(runDir, 'report.json'), decided);
+  if (decided.candidate && !existsSync(join(runDir, 'chain.json'))) writeChain(runDir, decided);
+  if (!readEvents(join(runDir, 'events.jsonl')).some(event => event.stage === 'verdict')) {
+    openLog(decided, decided.id)({ stage: 'verdict', role: 'controller', status: decided.verdict, digest: decided.candidate ?? undefined });
+  }
+  saveState({ stage: 'done', key });
+  print(decided);
+  return decided;
+}
+
+// The change as text, without machine paths. `git diff --no-index` ends with 1 when the folders differ.
+function diffFromTarget(dir) {
+  try {
+    return execFileSync('git', ['diff', '--no-index', '--no-color', '--no-ext-diff', '--', 'target', relative(ROOT, dir)], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+  } catch (error) {
+    if (error.status !== 1) throw error;
+    return error.stdout;
+  }
+}
+
+const inContainer = dir => inputs => runInContainer({ dir, entry: product.entry, image: policy.image, inputs, seconds: limits.gateSeconds });
 const environmentProblem = oracle => oracleProblem(oracle) ?? (imageReady(policy.image) ? null : 'SANDBOX_UNAVAILABLE');
 
-function admissionProblem(digests) {
-  if (repositoryState().dirty !== false) return 'DIRTY_TREE';
+async function judge({ source, id = newId(), log: given, makerStatus, interrupt, secondsLeft = () => Infinity, only, ...about }) {
+  const { oracle, makerCents } = about;
+  const log = given ?? openLog(about, id);
+  const started = new Date().toISOString();
+  const runDir = runDirOf(about, id);
+  if (makerStatus) log({ stage: 'maker', role: 'maker', status: makerStatus, cents: makerCents });
+  const { dir, digest, irregular } = takeSnapshot(source, runDir);
+  log({ stage: 'snapshot', role: 'controller', status: 'STORED', digest });
+  const diff = diffFromTarget(dir);
+  writeFileSync(join(runDir, 'diff.patch'), diff, { flag: 'wx' });
+
+  const done = [];
+  const holdout = (oracle.suites.holdout ?? []).map(item => item.input);
+  // Data for the reviewer: no message of the maker, no private case, counts instead of failed cases.
+  const reviewInput = () => ({
+    requirement: readFileSync(join(TARGET, 'task.md'), 'utf8'),
+    code: Object.fromEntries(manifest(dir).filter(file => !product.protected.includes(file.path)).map(({ path }) => [path, readFileSync(join(dir, path), 'utf8')])),
+    diff: diff.toString(),
+    gates: done.map(({ name, passed, total }) => ({ name, passed, total })),
+    cases: [...oracle.suites.public, ...oracle.suites.regression],
+  });
+  const reviewSession = async prompt => {
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'own-factory-review-')));
+    mkdirSync(STREAMS, { recursive: true });
+    const session = await runSession({ cwd, prompt, model: policy.reviewer.model, capCents: limits.reviewCents, tools: [], schema: REVIEW_SCHEMA, interrupt,
+      timeoutMs: Math.min(limits.reviewSeconds, secondsLeft()) * 1000, streamFile: join(STREAMS, `${id}.review.jsonl`) });
+    rmSync(cwd, { recursive: true });
+    return { answer: session.ok ? session.result.structured_output ?? null : null, costCents: session.costCents };
+  };
+  const gates = [
+    boundaryGate({ candidate: dir, base: TARGET, product, irregular }),
+    structureGate(dir, product.protected),
+    ...caseGates(oracle.suites, inContainer(dir)),
+    { name: 'review', run: () => reviewGate({ input: reviewInput(), holdout, session: reviewSession, candidate: inContainer(dir),
+      reference: inContainer(join(CONTROL, 'fixed')), save: record => writeOnce(join(runDir, 'review.json'), { model: policy.reviewer.model, ...record }) }).run() },
+  ];
+  const required = (only ?? GATES[oracle.label]).filter(name => !policy.gatesOff.includes(name));
+  const onGate = gate => {
+    done.push(gate);
+    writeGate(runDir, { run: id, task: policy.task, candidate: digest }, gate);
+    const { name, passed, total, ms, cents } = gate;
+    log({ stage: `gate:${name}`, role: name === 'review' ? 'reviewer' : 'checker', status: passed === total ? 'PASS' : 'FAIL', digest, passed: passed ?? undefined, total, ms, cents });
+  };
+  const problem = interrupt() ?? environmentProblem(oracle);
+  let result = problem ? withoutGates('NOT_EARNED', problem)
+    : await evaluate({ interrupt, onGate, gates: required.map(name => gates.find(gate => gate.name === name)) });
+  if (result.verdict === 'ACCEPTED') {
+    // Read back from the disk: what is not stored for this candidate did not happen.
+    const missing = missingEvidence(runDir, { run: id, candidate: digest, required });
+    if (missing.length) result = { ...result, verdict: 'NOT_EARNED', reason: 'EVIDENCE_MISSING', detail: missing.join(', ') };
+    else if (only) result = { ...result, verdict: 'NOT_EARNED', reason: 'REVIEW_ONLY' };
+  }
+  return report({ ...about, id, started, candidate: digest, changeClass: classify(changedPaths(TARGET, dir), product.protected), result });
+}
+
+function admissionProblem({ digests, oracle }) {
+  if (UNSAFE) return { reason: 'GATE_OFF', detail: policy.gatesOff.join(', ') };
+  if (repositoryState().dirty !== false) return { reason: 'DIRTY_TREE' };
   const approvals = existsSync(APPROVALS) ? readJson(APPROVALS) : [];
   const approval = approvals.findLast(item => item.task === policy.task);
-  return approvalValid(approval, digests.requirement, policy.maker.name) ? null : 'REQUIREMENT_NOT_APPROVED';
+  if (!approvalValid(approval, digests.requirement, policy.maker.name)) return { reason: 'REQUIREMENT_NOT_APPROVED' };
+  if (!rulesApproved(approval, rulesDigest(REPO), policy.owner)) return { reason: 'RULES_NOT_APPROVED', detail: `needs the approval of ${policy.owner}` };
+  const open = oracle.suites.holdout ? uncovered(requirementIds(readFileSync(join(TARGET, 'task.md'), 'utf8')), oracle.suites) : [];
+  return open.length ? { reason: 'NO_CHECK_FOR_REQUIREMENT', detail: open.join(', ') } : null;
+}
+
+function admit() {
+  const rules = loadRules('private');
+  const problem = admissionProblem(rules);
+  const reason = problem?.reason ?? environmentProblem(rules.oracle);
+  return reason ? refuse(reason, problem?.detail) : succeed('ADMITTED', policy.task);
 }
 
 function writeDashboards() {
-  for (const item of existsSync(RUNS) ? readdirSync(RUNS, { withFileTypes: true }) : []) {
-    const reports = item.isDirectory() ? readReports(join(RUNS, item.name)) : [];
-    if (!reports.length) continue;
-    const page = join(RUNS, item.name, 'index.html');
-    writeFileSync(page, dashboard(item.name, reports));
-    console.log(relative(process.cwd(), page));
+  for (const { name, reports } of storedSeries()) {
+    const page = join(RUNS, name, 'index.html');
+    writeFileSync(page, dashboard(name, reports));
+    const { accepted, total, perAccepted } = summary(reports);
+    console.log(`${relative(process.cwd(), page)} · accepted ${accepted} · cents ${total ?? 'unknown'} · per accepted ${perAccepted ?? 'unknown'}`);
   }
+}
+const storedSeries = () => (existsSync(RUNS) ? readdirSync(RUNS, { withFileTypes: true }) : []).filter(item => item.isDirectory())
+  .map(({ name }) => ({ name, reports: readReports(join(RUNS, name)) })).filter(({ reports }) => reports.length);
+
+// The dashboard is built from the reports. The check counts the same numbers from the event logs.
+function checkDashboards() {
+  const wrong = storedSeries().flatMap(({ name, reports }) => {
+    const page = join(RUNS, name, 'index.html');
+    const counted = recount(reports.flatMap(({ id }) => readEvents(join(RUNS, name, id, 'events.jsonl'))));
+    return [
+      ...Object.entries(summary(reports)).filter(([field, value]) => counted[field] !== value).map(([field]) => `${name}: ${field}`),
+      ...(existsSync(page) && readFileSync(page, 'utf8') === dashboard(name, reports) ? [] : [`${name}: index.html`]),
+    ];
+  });
+  return wrong.length ? refuse('REPORT_MISMATCH', wrong.join(', ')) : succeed('REPORT_MATCHES');
+}
+
+// A control version holds product code only. The other files are the current ones, as for a real candidate.
+function withProtectedFiles(folder) {
+  const source = mkdtempSync(join(tmpdir(), 'own-factory-version-'));
+  copyFiles(TARGET, source, product.protected);
+  copyFiles(folder, source, manifest(folder).map(file => file.path).filter(path => !product.protected.includes(path)));
+  return source;
 }
 
 const DEMO = [
@@ -122,12 +256,9 @@ const DEMO = [
 async function demo() {
   let asExpected = true;
   for (const { version, ...expected } of DEMO) {
-    // A control version holds product code only. The other files are the current ones, as for a real candidate.
-    const source = mkdtempSync(join(tmpdir(), 'own-factory-demo-'));
-    copyFiles(TARGET, source, policy.product.protected);
-    copyFiles(join(CONTROL, version), source, manifest(join(CONTROL, version)).map(file => file.path));
-    const { verdict, reason, gates } = await judge({ source, mode: 'demo', maker: `scripted:${version}`,
-      costCents: 0, interrupt: stopFile, ...loadRules('published') });
+    const source = withProtectedFiles(join(CONTROL, version));
+    const { verdict, reason, gates } = await judge({ source, mode: 'demo', maker: `scripted:${version}`, makerStatus: 'SCRIPTED',
+      makerCents: 0, interrupt: stopFile, ...loadRules('published') });
     rmSync(source, { recursive: true });
     asExpected &&= JSON.stringify({ verdict, reason, failed: gates.at(-1)?.failed }) === JSON.stringify(expected);
     if (reason === 'STOP') break;
@@ -137,17 +268,33 @@ async function demo() {
 
 async function check([folder, usd]) {
   if (!folder) throw new Error(USAGE);
-  const about = { mode: 'check', maker: 'external', costCents: usd === undefined ? null : toCents(usd), ...loadRules('private') };
-  const problem = admissionProblem(about.digests);
-  if (problem) return saveReport({ ...about, result: withoutGates('BLOCKED', problem) }) && false;
-  return (await judge({ ...about, source: resolve(folder), interrupt: stopFile })).verdict === 'ACCEPTED';
+  const about = { mode: 'check', maker: 'external', makerCents: usd === undefined ? null : toCents(usd), ...loadRules('private') };
+  const id = newId();
+  const log = openLog(about, id);
+  const problem = admissionProblem(about);
+  log({ stage: 'admit', role: 'controller', status: problem?.reason ?? 'ADMITTED' });
+  if (problem) return report({ ...about, id, result: withoutGates('BLOCKED', problem.reason, problem.detail) }) && false;
+  return (await judge({ ...about, id, log, makerStatus: 'EXTERNAL', source: resolve(folder), interrupt: stopFile })).verdict === 'ACCEPTED';
+}
+
+// Runs the reviewer without the case gates, so that a known defect reaches it.
+async function review([folder]) {
+  if (!folder) throw new Error(USAGE);
+  const source = withProtectedFiles(resolve(folder));
+  const { reason } = await judge({ source, mode: 'calibration', maker: 'external', makerStatus: 'EXTERNAL', makerCents: 0, interrupt: stopFile,
+    only: ['boundary', 'structure', 'review'], ...loadRules('published') });
+  rmSync(source, { recursive: true });
+  return reason === 'REVIEW_ONLY';
 }
 
 // A path outside the workspace names this machine, so the record says only that it was outside.
-const insidePath = (workspace, path) => {
-  const local = relative(workspace, resolve(workspace, path));
-  return local.startsWith('..') ? '<outside>' : local || '.';
-};
+const OUTSIDE = '<outside>';
+function insidePath(workspace, path) {
+  let full = resolve(workspace, path);
+  try { full = realpathSync(full); } catch { /* the file does not exist: the path is judged as it is */ }
+  const local = relative(workspace, full);
+  return local.startsWith('..') ? OUTSIDE : local || '.';
+}
 
 const makerPrompt = feedback => [
   'Read task.md, guard.mjs and examples.json in the current folder.',
@@ -164,6 +311,7 @@ async function run() {
   const secondsLeft = () => limits.runSeconds - (Date.now() - began) / 1000;
   const interrupt = () => stopFile() ?? (secondsLeft() <= 0 ? 'LIMIT_TIME' : null);
   const { oracle, digests } = loadRules('private');
+  const rulesBefore = rulesDigest(REPO);
   const about = { mode: 'run', maker: `${policy.maker.name}:${policy.maker.model}`, group, oracle, digests };
   const series = join(RUNS, seriesOf('run', digests));
   // Default action at the end of any limit: accept nothing, release nothing, call a person.
@@ -172,53 +320,69 @@ async function run() {
       decideBy: new Date(Date.now() + limits.escalationHours * 3600_000).toISOString(), untilThen: 'nothing is accepted or released' });
     return false;
   };
-  const handOver = (verdict, reason, { attempt = null, costCents = 0, id } = {}) => {
-    saveReport({ ...about, id, attempt, costCents, result: withoutGates(verdict, reason) });
+  const handOver = (verdict, { reason, detail }, { id = newId(), log = openLog(about, id), attempt = null, makerCents = 0 } = {}) => {
+    if (attempt === null) log({ stage: 'admit', role: 'controller', status: reason });
+    report({ ...about, id, attempt, makerCents, result: withoutGates(verdict, reason, detail) });
     return escalate(reason);
   };
 
-  const blocked = admissionProblem(digests);
+  const blocked = admissionProblem({ digests, oracle });
   if (blocked) return handOver('BLOCKED', blocked);
   const unavailable = environmentProblem(oracle);
-  if (unavailable) return handOver('NOT_EARNED', unavailable);
+  if (unavailable) return handOver('NOT_EARNED', { reason: unavailable });
 
+  const holdout = oracle.suites.holdout.map(item => item.input);
   let source = TARGET;
   let paths = readJson(join(CONTROL, 'context-map.json'))[policy.task];
   let feedback = null;
   let spent = 0;
   for (let attempts = 0; ; attempts++) {
-    const next = interrupt() ?? decide({ spent, reserve: limits.attemptCents, attempts, stop: false }, limits);
-    if (next !== 'RUN') return handOver('NOT_EARNED', next);
+    // An attempt is paid twice: the maker, then the reviewer.
+    const next = interrupt() ?? decide({ spent, reserve: limits.attemptCents + limits.reviewCents, attempts, stop: false }, limits);
+    if (next !== 'RUN') return handOver('NOT_EARNED', { reason: next });
     const attempt = attempts + 1;
     const id = newId();
+    const log = openLog(about, id);
     const workspace = realpathSync(mkdtempSync(join(tmpdir(), 'own-factory-')));
     copyFiles(source, workspace, paths);
-    mkdirSync(join(STATE, policy.task, 'streams'), { recursive: true });
     const prompt = makerPrompt(feedback);
+    const visible = [prompt, ...paths.map(path => readFileSync(join(workspace, path), 'utf8'))].join('\n');
+    if (scanText(visible, holdout).includes('holdout')) {
+      rmSync(workspace, { recursive: true });
+      return handOver('BLOCKED', { reason: 'HOLDOUT_LEAK' }, { id, log });
+    }
+    log({ stage: 'admit', role: 'controller', status: 'ADMITTED' });
+    mkdirSync(STREAMS, { recursive: true });
     console.log(`attempt ${attempt} of ${limits.attempts}: the maker works …`);
     const session = await runSession({ cwd: workspace, prompt, model: policy.maker.model, capCents: limits.attemptCents, interrupt,
-      timeoutMs: Math.min(limits.attemptSeconds, secondsLeft()) * 1000, streamFile: join(STATE, policy.task, 'streams', `${id}.jsonl`) });
-    const { costCents } = session;
+      timeoutMs: Math.min(limits.attemptSeconds, secondsLeft()) * 1000, streamFile: join(STREAMS, `${id}.jsonl`) });
+    const { costCents: makerCents } = session;
     // An unknown cost counts as the full cap for the limit, and stays unknown in the report.
-    spent += costCents ?? limits.attemptCents;
-    writeOnce(join(series, id, 'maker.json'), { model: policy.maker.model, prompt, stoppedBy: session.stoppedBy, end: session.result?.subtype ?? null, costCents,
-      calls: session.calls.map(({ name, input, refused }) => ({ name, path: insidePath(workspace, input.file_path ?? input.path ?? '.'), refused })) });
+    spent += makerCents ?? limits.attemptCents;
+    const calls = session.calls.map(({ name, input, refused }) => ({ name, path: insidePath(workspace, input.file_path ?? input.path ?? '.'), refused }));
+    writeOnce(join(series, id, 'maker.json'), { model: policy.maker.model, prompt, stoppedBy: session.stoppedBy, end: session.result?.subtype ?? null, costCents: makerCents, calls });
+    // The log takes known fields only, so the text of the session stays out.
+    log({ ...session, stage: 'maker', role: 'maker', status: session.stoppedBy ?? (session.ok ? 'DONE' : 'FAILED'), cents: makerCents });
 
+    const own = calls.filter(call => call.name === 'Write' && call.path !== OUTSIDE).map(call => call.path);
+    const unmapped = calls.filter(call => call.refused === false && !['.', ...paths, ...own].includes(call.path)).map(call => call.path);
     let failure = null;
-    if (session.stoppedBy) failure = ['NOT_EARNED', session.stoppedBy];
-    else if (session.result?.subtype === 'error_max_budget_usd') failure = ['NOT_EARNED', 'LIMIT_MONEY'];
-    else if (!session.ok) failure = ['NOT_EARNED', 'MAKER_FAILED'];
-    else if (JSON.stringify(loadRules('private').digests) !== JSON.stringify(digests)) failure = ['BLOCKED', 'CONTROL_CHANGED'];
+    if (session.stoppedBy) failure = ['NOT_EARNED', { reason: session.stoppedBy }];
+    else if (session.result?.subtype === 'error_max_budget_usd') failure = ['NOT_EARNED', { reason: 'LIMIT_MONEY' }];
+    else if (!session.ok) failure = ['NOT_EARNED', { reason: 'MAKER_FAILED' }];
+    else if (!sameDigests(loadRules('private').digests, digests) || rulesDigest(REPO) !== rulesBefore) failure = ['BLOCKED', { reason: 'CONTROL_CHANGED' }];
+    else if (unmapped.length) failure = ['BLOCKED', { reason: 'CONTEXT_OUTSIDE_MAP', detail: [...new Set(unmapped)].join(', ') }];
     if (failure) {
       rmSync(workspace, { recursive: true });
-      return handOver(...failure, { attempt, costCents, id });
+      return handOver(...failure, { attempt, makerCents, id, log });
     }
-    const report = await judge({ ...about, id, attempt, costCents, source: workspace, interrupt });
+    const judged = await judge({ ...about, id, log, attempt, makerCents, source: workspace, interrupt, secondsLeft });
     rmSync(workspace, { recursive: true });
-    if (report.verdict === 'ACCEPTED') return true;
-    if (report.verdict !== 'REJECTED') return escalate(report.reason);
-    const { name, passed, total } = report.gates.at(-1);
-    feedback = { gate: name, passed, total };
+    if (judged.verdict === 'ACCEPTED') return true;
+    if (judged.verdict !== 'REJECTED') return escalate(judged.reason);
+    const last = judged.gates.at(-1);
+    if (last.name === 'review') spent += last.cents ?? limits.reviewCents;
+    feedback = { gate: last.name, passed: last.passed, total: last.total };
     source = join(series, id, 'snapshot');
     paths = manifest(source).map(file => file.path);
   }
@@ -226,19 +390,89 @@ async function run() {
 
 function approve(by) {
   if (!by) throw new Error(USAGE);
-  const approval = { task: policy.task, requirement: requirementDigest(ROOT), by, at: new Date().toISOString() };
-  if (!approvalValid(approval, approval.requirement, policy.maker.name)) throw new Error('the maker cannot approve its own requirement');
+  const approval = { task: policy.task, requirement: requirementDigest(ROOT), rules: rulesDigest(REPO), by, at: new Date().toISOString() };
+  if (!approvalValid(approval, approval.requirement, policy.maker.name)) return refuse('SELF_APPROVAL', 'the maker cannot approve its own requirement');
   writeFileSync(APPROVALS, JSON.stringify([...(existsSync(APPROVALS) ? readJson(APPROVALS) : []), approval], null, 2) + '\n');
-  console.log(`${approval.task} · requirement ${approval.requirement} · approved by ${by}`);
-  return true;
+  return succeed('APPROVED', `${approval.task} · requirement ${approval.requirement} · rules ${approval.rules} · by ${by}`);
+}
+
+function storedRun(id) {
+  const series = id && existsSync(RUNS) ? readdirSync(RUNS).find(name => existsSync(join(RUNS, name, id, 'state.json'))) : null;
+  if (!series) throw new Error(`no run ${id}`);
+  return join(RUNS, series, id);
+}
+
+function resume([id]) {
+  const { stage, report: decided } = readJson(join(storedRun(id), 'state.json'));
+  if (stage === 'done') return succeed('ALREADY_DONE', id);
+  return settle(decided).verdict === 'ACCEPTED';
+}
+
+function release([id], { digest, by }) {
+  const runDir = storedRun(id);
+  const accepted = readJson(join(runDir, 'report.json'));
+  if (accepted.unsafe) return refuse('UNSAFE_RUN', accepted.unsafe);
+  if (accepted.oracle !== 'private' || accepted.verdict !== 'ACCEPTED') return refuse('NOT_ACCEPTED', accepted.verdict);
+  const missing = missingEvidence(runDir, { run: id, candidate: accepted.candidate, required: GATES.private });
+  if (missing.length) return refuse('EVIDENCE_MISSING', missing.join(', '));
+  const broken = [...verifySnapshot(runDir, accepted.candidate), ...brokenLinks(runDir, accepted)];
+  if (broken.length) return refuse('CHAIN_BROKEN', broken.join(', '));
+  if (!sameDigests(loadRules('private').digests, accepted.digests)) return refuse('STALE', 'the rules changed after this verdict');
+
+  const autonomy = policy.autonomy[accepted.changeClass];
+  if (autonomy === 'never') return refuse('CLASS_FORBIDDEN', accepted.changeClass);
+  if (by) {
+    if (!isFullDigest(digest)) return refuse('DIGEST_NOT_FULL', 'name all 64 characters of the candidate');
+    if (digest !== accepted.candidate) return refuse('STALE', 'the approval names another candidate');
+    if ([policy.maker.name, policy.reviewer.name].includes(by)) return refuse('SELF_APPROVAL', by);
+    if (!policy.roles.release.includes(by)) return refuse('NO_RELEASE_ROLE', by);
+  } else if (autonomy !== 'policy') return refuse('MANUAL_REVIEW_REQUIRED', `class ${accepted.changeClass}`);
+  const entry = { key: `${accepted.task}/${accepted.candidate}`, run: id, candidate: accepted.candidate, by: by ?? 'policy', at: new Date().toISOString() };
+  register(RELEASES, entry);
+  writeFileSync(join(RUNS, 'current.json'), JSON.stringify({ candidate: entry.candidate, run: id }, null, 2) + '\n');
+  return succeed('RELEASED', `${entry.candidate} · by ${entry.by}`);
+}
+
+// A regression case has to prove something: a control defect fails it and the control reference passes it.
+async function addCase([file]) {
+  if (!file) throw new Error(USAGE);
+  const { id, req, input, expected } = readJson(resolve(file));
+  const path = join(CONTROL, 'regression.json');
+  const cases = readJson(path);
+  if (!/^G\d+$/.test(id) || cases.some(item => item.id === id)) return refuse('CASE_ID', `${id} is taken or is not G<number>`);
+  const answers = {};
+  for (const version of ['defect', 'defect-overblock', 'fixed']) {
+    const answer = await inContainer(join(CONTROL, version))([input]);
+    if (!answer) return refuse('CHECK_INCOMPLETE', version);
+    [answers[version]] = answer;
+  }
+  if (!isDeepStrictEqual(answers.fixed, expected)) return refuse('CASE_FAILS_ON_REFERENCE', id);
+  if (['defect', 'defect-overblock'].every(version => isDeepStrictEqual(answers[version], expected))) return refuse('CASE_PROVES_NOTHING', id);
+  writeOnce(join(RUNS, 'cases', `${id}.json`), { id, req, input, expected, answers });
+  writeFileSync(path, `[\n${[...cases, { id, req, input, expected }].map(item => `  ${JSON.stringify(item)}`).join(',\n')}\n]\n`);
+  return succeed('CASE_ADDED', id);
+}
+
+function trace([name]) {
+  const latest = existsSync(REGISTRY) ? readJson(REGISTRY).findLast(item => item.task === name) : null;
+  if (name === policy.task && !latest) return refuse('NOT_ACCEPTED', `no accepted run for ${name}`);
+  const runDir = storedRun(latest?.run ?? name);
+  const traced = readJson(join(runDir, 'report.json'));
+  if (!traced.candidate) return refuse('NO_CANDIDATE', traced.reason);
+  const { links } = readJson(join(runDir, 'chain.json'));
+  console.log(`${traced.task} · candidate ${traced.candidate} · run ${traced.id}`);
+  for (const { kind, file, digest, sha256: hash } of links) console.log(`  ${kind.padEnd(16)} ${(digest ?? hash ?? 'missing').slice(0, 12)}  ${file ?? 'target/task.md + task-card.md'}`);
+  const broken = brokenLinks(runDir, traced);
+  if (broken.length) return refuse('CHAIN_BROKEN', broken.join(', '));
+  const silent = missingStages(readEvents(join(runDir, 'events.jsonl')), traced);
+  return silent.length ? refuse('EVENT_MISSING', silent.join(', ')) : succeed('CHAIN_COMPLETE', `${traced.verdict} ${traced.reason}`);
 }
 
 function verify([id], commit) {
-  const series = existsSync(RUNS) ? readdirSync(RUNS).find(name => existsSync(join(RUNS, name, id ?? '', 'report.json'))) : null;
-  if (!id || !series) throw new Error(`no report for run ${id}`);
-  const { candidate } = readJson(join(RUNS, series, id, 'report.json'));
+  const runDir = storedRun(id);
+  const { candidate } = readJson(join(runDir, 'report.json'));
   if (!candidate) throw new Error(`run ${id} has no candidate`);
-  const wrong = verifySnapshot(join(RUNS, series, id), candidate);
+  const wrong = verifySnapshot(runDir, candidate);
   if (commit !== undefined) {
     if (!commit) throw new Error('--commit needs a value');
     const folder = 'own-factory/target/';
@@ -286,15 +520,18 @@ async function probes(ids) {
   return passed;
 }
 
-const { positionals: [command, ...rest], values } = parseArgs({ allowPositionals: true, options: { by: { type: 'string' }, commit: { type: 'string' } } });
+const { positionals: [command, ...rest], values } = parseArgs({ allowPositionals: true, options: {
+  by: { type: 'string' }, commit: { type: 'string' }, digest: { type: 'string' }, check: { type: 'boolean' }, live: { type: 'boolean' } } });
 const COMMANDS = {
-  demo, check: () => check(rest), run, approve: () => approve(values.by), report: () => true,
+  demo, admit, run, check: () => check(rest), review: () => review(rest), resume: () => resume(rest), approve: () => approve(values.by),
+  release: () => release(rest, values), 'add-case': () => addCase(rest), trace: () => trace(rest), report: () => values.check ? checkDashboards() : true,
   verify: () => verify(rest, values.commit), scan: () => scan(rest), probe: () => probes(rest),
+  prove: () => prove({ repo: REPO, ids: rest, live: values.live, recordDir: join(RUNS, 'prove'), ...repositoryState() }),
 };
 if (!Object.hasOwn(COMMANDS, command ?? '')) {
   console.error(USAGE);
   process.exit(2);
 }
 const succeeded = await COMMANDS[command]();
-if (['demo', 'check', 'run', 'report'].includes(command)) writeDashboards();
+if (['demo', 'check', 'run', 'review', 'resume'].includes(command) || (command === 'report' && !values.check)) writeDashboards();
 process.exitCode = succeeded ? 0 : 1;
