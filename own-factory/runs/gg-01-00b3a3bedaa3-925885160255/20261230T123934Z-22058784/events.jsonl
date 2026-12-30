@@ -1,0 +1,8 @@
+{"at":"2026-12-30T12:39:34.096Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"admit","role":"controller","status":"ADMITTED"}
+{"at":"2026-12-30T12:39:34.096Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"maker","role":"maker","status":"EXTERNAL","cents":0}
+{"at":"2026-12-30T12:39:34.098Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"snapshot","role":"controller","status":"STORED","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56"}
+{"at":"2026-12-30T12:39:34.140Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"gate:boundary","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":4,"total":4,"ms":1}
+{"at":"2026-12-30T12:39:34.163Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"gate:structure","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":2,"total":2,"ms":23}
+{"at":"2026-12-30T12:39:34.351Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"gate:public","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":9,"total":9,"ms":188}
+{"at":"2026-12-30T12:39:34.474Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"gate:regression","role":"checker","status":"FAIL","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":0,"total":2,"ms":122}
+{"at":"2026-12-30T12:39:34.494Z","run":"20261230T123934Z-22058784","task":"GG-01","stage":"verdict","role":"controller","status":"REJECTED","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56"}
