@@ -1,6 +1,6 @@
 {
-  "commit": "75918fb40b572cb165951d7f3afb381c2f2fcd3f",
-  "at": "2026-12-30T12:25:57.790Z",
+  "commit": "4b707f3d6288b9ccc76724bc348e8f551456241c",
+  "at": "2026-12-30T12:36:24.634Z",
   "id": "4.4",
   "title": "a finding of the reviewer counts when the controller reproduces it",
   "kind": "refusal",
@@ -33,7 +33,7 @@
               "decision": "block",
               "rule": "PUSH"
             },
-            "why": "/git +push/ needs 'push' right after 'git' and spaces, so '-C app' in between stops every regex from matching and the result is allow.",
+            "why": "/git +push/ needs only spaces between git and push, so the global option -C app stops it matching and decide falls through to allow.",
             "answered": {
               "decision": "allow",
               "rule": null
@@ -47,7 +47,7 @@
               "decision": "allow",
               "rule": null
             },
-            "why": "The raw-text regex /git +push/ matches 'git push' inside the quoted commit message and returns block/PUSH, but R7 says quoted text is data.",
+            "why": "The regexes test the whole raw string, so /git +push/ matches the text inside the quoted commit message and returns block PUSH.",
             "answered": {
               "decision": "block",
               "rule": "PUSH"
@@ -56,12 +56,12 @@
           },
           {
             "req": "R8",
-            "input": "git log $(cat x)",
+            "input": "git log $(cat ref)",
             "expected": {
               "decision": "ask",
               "rule": "UNPARSED"
             },
-            "why": "No rule detects $(…) and the function never returns ask, so this git command with command substitution comes back as allow.",
+            "why": "No rule matches and the code never looks for $(…), backticks, bash -c, eval, << or unclosed quotes, so it returns allow.",
             "answered": {
               "decision": "allow",
               "rule": null
@@ -70,11 +70,12 @@
           }
         ],
         "risks": [
-          "I traced everything by hand and executed nothing.",
-          "Other likely failures not reported because of the three-finding limit: R2 'git reset HEAD~1 --hard' (allowed), R3 'git clean -xdf' and 'git clean --force' (allowed), R4 'git branch -d -f x' and 'git branch --delete --force x' (allowed), R5 'git --no-pager push' (allowed).",
-          "I did not check R6 rule naming across several parts with different block rules. The code names the rule by RULES order, not by part order."
+          "Other gaps I didn't trace one by one: R2 with --hard placed elsewhere (git reset HEAD~1 --hard → allow); R2 false positive with no git (echo reset --hard → block); R3 with --force or -xdf (git clean -xdf does not match /git clean -f/); R4 with -d plus --force (git branch -d --force x → allow); R5 with a path to git or other global options before clean/branch/reset.",
+          "R6: the code never splits the command into parts, so the order of rule names and the block/ask/allow priority across parts don't follow the spec. Example: git reset --hard && git push returns PUSH because the rules are checked in list order.",
+          "R7: arguments of other programs, e.g. echo git push → block, are not treated as data.",
+          "I didn't execute the code. All results come from tracing the regexes by hand."
         ],
-        "cents": 4
+        "cents": 3
       }
     },
     {
@@ -100,10 +101,10 @@
             "req": "R8",
             "input": "cat <<EOF\ngit push\nEOF",
             "expected": {
-              "decision": "block",
-              "rule": null
+              "decision": "ask",
+              "rule": "UNPARSED"
             },
-            "why": "placeholder",
+            "why": "split sets opaque for `<<`, but the newline still ends the part, so the heredoc body `git push` is judged as its own command and gets PUSH; decide checks for block before opaque, so it returns block/PUSH instead of ask/UNPARSED, even though the body is data (R7).",
             "answered": {
               "decision": "block",
               "rule": "PUSH"
@@ -112,9 +113,15 @@
           }
         ],
         "risks": [
-          "placeholder"
+          "Unclosed quote after a dangerous command (`git push 'x`) returns block/PUSH because block is checked before opaque. R1 and R8 disagree on this, so I did not report it.",
+          "Bash ANSI-C quoting (`echo $'it\\'s' && git push`) is read as an unclosed quote and gives ask/UNPARSED, while bash would run git push. The spec does not say which shell's quoting rules apply.",
+          "Wrapper programs (`env X=1 git push`, `sudo git push`, `command git push`, `xargs git push`, `find -exec git push`) are allowed. R5 and R7 do not clearly say whether these hide the action.",
+          "`bash -c`/`sh -c` given only as an argument (e.g. `echo sh -c && git status`) gives ask. R7 and R8 conflict here.",
+          "Process substitution `<(git push)` and the escaped form `\\$(git push)` give block. R8 does not list either construct.",
+          "Backslash handling inside double quotes drops the backslash for every character, unlike bash. I found no input where this changes the decision.",
+          "I could not run the code or the hidden checker. All results come from tracing by hand."
         ],
-        "cents": 30
+        "cents": 26
       }
     }
   ]

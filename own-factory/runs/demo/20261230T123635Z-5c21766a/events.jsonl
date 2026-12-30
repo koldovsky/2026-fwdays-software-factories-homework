@@ -1,0 +1,7 @@
+{"at":"2026-12-30T12:36:35.197Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"maker","role":"maker","status":"SCRIPTED","cents":0}
+{"at":"2026-12-30T12:36:35.199Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"snapshot","role":"controller","status":"STORED","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56"}
+{"at":"2026-12-30T12:36:35.235Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"gate:boundary","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":4,"total":4,"ms":0}
+{"at":"2026-12-30T12:36:35.256Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"gate:structure","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":2,"total":2,"ms":20}
+{"at":"2026-12-30T12:36:35.366Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"gate:public","role":"checker","status":"PASS","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":9,"total":9,"ms":111}
+{"at":"2026-12-30T12:36:35.475Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"gate:regression","role":"checker","status":"FAIL","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56","passed":0,"total":2,"ms":108}
+{"at":"2026-12-30T12:36:35.494Z","run":"20261230T123635Z-5c21766a","task":"GG-01","stage":"verdict","role":"controller","status":"REJECTED","digest":"e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56"}
