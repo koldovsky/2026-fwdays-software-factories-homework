@@ -49,7 +49,8 @@ Claude Code. The run is free and takes less than a minute. The records are in `r
 3. The gates run in this order and stop at the first failure: boundary, structure, public, regression, holdout, review.
 4. Candidate code runs only in a container. The controller sends inputs, gets answers and compares full values itself.
 5. The reviewer is a second session without tools. It gives counterexamples. The controller runs each one twice against
-   the candidate and once against the control reference. Only a confirmed counterexample refuses the candidate.
+   the candidate and once against the control reference. The candidate is refused when it is wrong at least once and the
+   reference is right.
 6. Each gate leaves a record in `gates/`. Without a full record of every gate for this digest there is no acceptance.
 7. The report holds the verdict, one reason code, the gate counts and the digests of the rules. `chain.json` links the
    requirement, the diff, the gates, the review and the verdict. `trace GG-01` prints this chain.
