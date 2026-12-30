@@ -1,0 +1,51 @@
+{
+  "task": "GG-01",
+  "run": "20261230T123939Z-840869d3",
+  "candidate": "639911501d70c00318cd398c4af737b37a39031831927cb1de97a664da62779e",
+  "links": [
+    {
+      "kind": "requirement",
+      "digest": "00b3a3bedaa3adfdc9d3ff28d33abb10fd8b454065f2892cbdb8d153728de63d"
+    },
+    {
+      "kind": "diff",
+      "file": "diff.patch",
+      "sha256": "67932b54284156ef17bbdaa28c03bd5e18d12fef163234783093c8cd6f4da753"
+    },
+    {
+      "kind": "test:boundary",
+      "file": "gates/boundary.json",
+      "sha256": "4f475e7e68b7f28aa80c0d70340cd5bc8290ea430dbc46f8e1aa6fdd809a89e8"
+    },
+    {
+      "kind": "test:structure",
+      "file": "gates/structure.json",
+      "sha256": "c677e79a1787370c4d4fd27d46d8cf71be37aa8b6486091fcd8c0986e71427c2"
+    },
+    {
+      "kind": "test:public",
+      "file": "gates/public.json",
+      "sha256": "ae01ea443510f60388dc366ebaadaee75a97aaf478b21142cdfb350a0e0675de"
+    },
+    {
+      "kind": "test:regression",
+      "file": "gates/regression.json",
+      "sha256": "ba9f9fe684e9eba1aa32606bf59817a39e4999a7e77aa87b2f4cf9649fe78f5d"
+    },
+    {
+      "kind": "test:holdout",
+      "file": "gates/holdout.json",
+      "sha256": "9033ad18f52dcf04db5dd83694918450b77339f69f7c40d57588fddf190fb512"
+    },
+    {
+      "kind": "review",
+      "file": "gates/review.json",
+      "sha256": "d3531fa37182cd8b06392238c129471e61c9ae043c7ae0be808ac986afeda9bc"
+    },
+    {
+      "kind": "verdict",
+      "file": "report.json",
+      "sha256": "fe9bf490af598165fb03c0ccf5adca8ff7e2d7c943f0326199286449fbefd9b4"
+    }
+  ]
+}
