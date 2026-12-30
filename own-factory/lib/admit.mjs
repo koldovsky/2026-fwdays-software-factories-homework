@@ -25,7 +25,8 @@ export const rulesDigest = repo => digestOf([
 ].filter(file => file.path !== 'own-factory/control/approvals.json'));
 export const rulesApproved = (approval, rules, owner) => isFullDigest(approval?.rules) && approval.rules === rules && approval.by === owner;
 
-export const requirementIds = task => [...task.matchAll(/^- (R\d+)\. /gm)].map(([, id]) => id);
+// Every ID that the text mentions, in any form: a list style that is not recognised must not hide a requirement.
+export const requirementIds = task => [...new Set(task.match(/\bR\d+\b/g) ?? [])];
 // Every requirement needs a visible case and a case from the saved or the private set.
 export const uncovered = (ids, { public: visible, regression = [], holdout = [] }) => {
   const has = (cases, id) => cases.some(item => item.req === id);

@@ -36,7 +36,7 @@ test('the rules need the approval of their owner for the full digest', () => {
   assert.equal(rulesApproved(undefined, rules, 'Olena'), false);
 });
 test('a requirement needs a visible case and a case from the saved or the private set', () => {
-  const ids = requirementIds('# T\n- R1. one\n- R2. two\ntext R3. no\n');
+  const ids = requirementIds('# T\n- R1. one\n* R2: two, see R1\n');
   assert.deepEqual(ids, ['R1', 'R2']);
   const cases = (...list) => list.map(req => ({ req }));
   assert.deepEqual(uncovered(ids, { public: cases('R1', 'R2'), regression: cases('R1'), holdout: cases('R2') }), []);
