@@ -24,12 +24,35 @@ The exit code is 0 only when all three results are as expected. Open `own-factor
 To compare a stored candidate with its report, run `node own-factory/factory.mjs verify <run>`.
 To see the stop, create the file `own-factory/STOP` and run the demo again. Then remove the file.
 
+## Prove the guards
+
+```sh
+node own-factory/factory.mjs prove
+```
+
+For each principle of the course, `guards/<principle>.mjs` holds a control fault and the outcome that has to follow.
+The command makes a temporary copy of the repository, applies the fault and starts the real `factory.mjs` there. A stop
+for another reason counts as a failure. Only the paid program is replaced: `guards/scripted-claude.mjs` stands in for
+Claude Code. The run is free and takes less than a minute. The records are in `runs/prove/`.
+
+- A guard of the kind `refusal` shows that the controller stopped. A guard of the kind `observation` shows a value.
+- Each guard states its own limit in the field `limit`.
+- `prove --live` also runs the paid cases: the real reviewer on a known defect and on the control reference.
+- `NOT IMPLEMENTED` means that this factory has no mechanism for the principle.
+
 ## How a candidate is judged
 
-1. The candidate folder is copied once. Its digest covers the path, size and SHA-256 of every file.
-2. The gates run in this order and stop at the first failure: boundary, structure, public, regression, holdout.
-3. Candidate code runs only in a container. The controller sends inputs, gets answers and compares full values itself.
-4. The report holds the verdict, one reason code, the gate counts and the digests of the rules.
+1. Admission comes first. It checks the approval of the requirement, the approval of the rules by their owner, a case for
+   every requirement, the plan on the card, the tools of each role and the queue of accepted changes.
+2. The candidate folder is copied once. Its digest covers the path, size and SHA-256 of every file.
+3. The gates run in this order and stop at the first failure: boundary, structure, public, regression, holdout, review.
+4. Candidate code runs only in a container. The controller sends inputs, gets answers and compares full values itself.
+5. The reviewer is a second session without tools. It gives counterexamples. The controller runs each one twice against
+   the candidate and once against the control reference. Only a confirmed counterexample refuses the candidate.
+6. Each gate leaves a record in `gates/`. Without a full record of every gate for this digest there is no acceptance.
+7. The report holds the verdict, one reason code, the gate counts and the digests of the rules. `chain.json` links the
+   requirement, the diff, the gates, the review and the verdict. `trace GG-01` prints this chain.
+8. A release is a separate command. The person names the full digest of the candidate.
 
 | Verdict | Meaning |
 |---|---|
@@ -39,7 +62,8 @@ To see the stop, create the file `own-factory/STOP` and run the demo again. Then
 | `BLOCKED` | the work was not allowed to start or to continue |
 
 There are two oracles. `published` is the public and regression cases; everyone can read them. `private` adds the
-holdout, which is never in this repository. A private run without the holdout file gives `NOT_EARNED`.
+holdout, which is never in this repository. A private run without the holdout file gives `NOT_EARNED`. The demo uses the
+published oracle and has no review gate, because a review is a paid call.
 
 ## Limits of trust
 
@@ -52,7 +76,10 @@ holdout, which is never in this repository. A private run without the holdout fi
   Docker host.
 - **The structure gate is a text check.** It refuses the known ways to reach the host, but a text check is never
   complete. An accepted file is not proven safe to run outside the container: read the diff first.
-- **Names are not authenticated.** An approval is a name next to a digest.
+- **Names are not authenticated.** An approval is a name next to a digest. The owner, the person who starts a run and the
+  person who releases are the same one here.
+- **The guards use a scripted maker.** They show what the controller does, not what a model does. The probes, the live
+  cases and the real runs show the model.
 - **The cost is what Claude Code reports.** Under a subscription it is an estimate at API prices, not a bill.
 - **`verify` finds a changed candidate, not a rewritten history.** Someone who can change the reports, the snapshots and
   the commits together can change the evidence.
@@ -63,4 +90,4 @@ holdout, which is never in this repository. A private run without the holdout fi
 node --test own-factory/test/*.test.mjs
 ```
 
-The sandbox tests start real containers.
+The sandbox tests start real containers. The unit tests cover the modules in `lib/`. `prove` covers the controller.
