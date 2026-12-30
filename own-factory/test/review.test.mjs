@@ -21,10 +21,15 @@ test('a finding that repeats twice and that the reference passes fails the gate'
   assert.deepEqual({ passed, total, failed, cents }, { passed: 0, total: 1, failed: ['R1'], cents: 7 });
   assert.deepEqual(record.findings.map(item => item.confirmed), [true]);
 });
-test('a finding that does not repeat or that the reference fails is a risk, not a refusal', async () => {
-  let calls = 0;
-  const flaky = async inputs => inputs.map(() => calls++ ? block : allow);
-  for (const versions of [{ candidate: flaky }, { reference: answering(allow) }, { candidate: answering(block) }]) {
+test('a candidate that is wrong in one of two runs is wrong', async () => {
+  for (const wrongRun of [0, 1]) {
+    let calls = 0;
+    const flaky = async inputs => inputs.map(() => calls++ === wrongRun ? allow : block);
+    assert.equal((await review({ candidate: flaky })).passed, 0);
+  }
+});
+test('a finding that the reference fails or the candidate passes is a risk, not a refusal', async () => {
+  for (const versions of [{ reference: answering(allow) }, { candidate: answering(block) }]) {
     const { passed, total, record } = await review(versions);
     assert.deepEqual([passed, total, record.findings[0].confirmed], [1, 1, false]);
   }

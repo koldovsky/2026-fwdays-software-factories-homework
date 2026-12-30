@@ -3,6 +3,11 @@ export default {
   kind: 'refusal',
   limit: 'The maker sees the answers for the visible examples only, and only after a refused attempt.',
   cases: [
+    { name: 'a version that prints its own list of answers does not cost the second attempt', run: async copy => {
+      copy.scenario({ maker: [{ write: { 'guard.mjs': `console.log('[]'); process.exit(0);\n${copy.fixed}` } }, { write: { 'guard.mjs': copy.fixed } }] });
+      await copy.ready();
+      return copy.factory('run');
+    }, expected: { exit: 0, codes: ['REJECTED GATE_STRUCTURE', 'ACCEPTED ALL_GATES_FULL'], makerCalls: 2, reviewerCalls: 1 } },
     { name: 'the second attempt gets the answers of the first version for the nine visible examples', run: async copy => {
       copy.scenario({ maker: [{ say: 'I changed nothing.' }, { write: { 'guard.mjs': copy.fixed } }] });
       await copy.ready();

@@ -50,6 +50,7 @@ export default {
       chmodSync(file, 0o644);
       writeFileSync(file, copy.defect);
     }), expected: notReleased('CHAIN_BROKEN') },
+    { name: 'the chain is deleted, then a release is asked for', run: releaseAfter((copy, dir) => rmSync(join(copy.own, dir, 'chain.json'))), expected: notReleased('CHAIN_BROKEN') },
     { name: 'the event log is deleted, then a release is asked for', run: releaseAfter((copy, dir) => rmSync(join(copy.own, dir, 'events.jsonl'))), expected: notReleased('EVENT_MISSING') },
   ],
 };

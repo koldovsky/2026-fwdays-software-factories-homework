@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { acceptedRun } from '../lib/fixture.mjs';
 import { makerArgs } from '../lib/maker.mjs';
@@ -37,6 +37,12 @@ export default {
       await copy.ready();
       return { ...await copy.factory('run'), stored: copy.storedText().includes(copy.cases[2].input) };
     }, expected: { ...blocked('HOLDOUT_LEAK', 1), stored: false } },
+    { name: 'a folder for the command `review` holds a private case', run: async copy => {
+      const folder = join(copy.base, 'candidate');
+      mkdirSync(folder);
+      writeFileSync(join(folder, 'guard.mjs'), `${copy.fixed}// ${copy.cases[2].input}\n`);
+      return { ...await copy.factory('review', folder), stored: copy.storedText().includes(copy.cases[2].input) };
+    }, expected: { exit: 1, codes: ['BLOCKED HOLDOUT_LEAK'], makerCalls: 0, reviewerCalls: 0, stored: false } },
     { name: 'the maker process changes the product in the repository', run: makerTouches('target/guard.mjs'), expected: blocked('CONTROL_CHANGED', 1) },
     { name: 'the maker process changes a case of the oracle', run: makerTouches('control/regression.json'), expected: blocked('CONTROL_CHANGED', 1) },
     { name: 'the maker process changes the control reference', run: makerTouches('control/fixed/guard.mjs'), expected: blocked('CONTROL_CHANGED', 1) },

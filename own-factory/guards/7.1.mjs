@@ -15,11 +15,11 @@ async function rightBase(copy, released) {
   copy.write('target/guard.mjs', copy.fixed);
   copy.commit();
 }
-async function checked(copy, name, change) {
+async function checked(copy, name, change, options = {}) {
   const folder = join(copy.base, name);
   cpSync(join(copy.own, 'target'), folder, { recursive: true });
   for (const [file, text] of Object.entries(change)) writeFileSync(join(folder, file), text);
-  const { codes } = await copy.factory('check', folder, '0');
+  const { codes } = await copy.factory('check', folder, '0', options);
   const { id, candidate, changeClass } = copy.runs().at(-1);
   return { id, candidate, verdict: codes, changeClass };
 }
@@ -42,6 +42,15 @@ export default {
     { name: 'a change of code needs a person', run: releasedWithoutPerson(comment), expected: refused('logic', 'MANUAL_REVIEW_REQUIRED') },
     { name: 'text and code in one change need a person', run: releasedWithoutPerson(copy => ({ ...NOTE, ...comment(copy) })), expected: refused('logic', 'MANUAL_REVIEW_REQUIRED') },
     { name: 'a text change stands on code that nobody has released', run: releasedWithoutPerson(() => NOTE, { released: false }), expected: refused('docs', 'BASE_NOT_RELEASED') },
+    { name: 'the unreleased code under a text change disappears while the gates run', run: async copy => {
+      await rightBase(copy, true);
+      copy.write('target/guard.mjs', `${copy.fixed}// Nobody has read this.\n`);
+      copy.commit();
+      const act = `write(${JSON.stringify(join(copy.own, 'target', 'guard.mjs'))}, ${JSON.stringify(copy.fixed)});`;
+      const { id, verdict, changeClass } = await checked(copy, 'candidate', NOTE, { onWrite: { file: 'gates/boundary.json', act } });
+      const { exit, codes } = await copy.factory('release', id);
+      return { verdict, changeClass, exit, codes };
+    }, expected: refused('docs', 'BASE_NOT_RELEASED') },
     { name: 'the release by the policy names another digest', run: releasedWithoutPerson(() => NOTE, { args: ['--digest', 'f'.repeat(64)] }), expected: refused('docs', 'STALE') },
     { name: 'a candidate without any change', run: releasedWithoutPerson(() => ({})), expected: refused('forbidden', 'CLASS_FORBIDDEN') },
     { name: 'an old text release is repeated after a newer release of code', run: async copy => {

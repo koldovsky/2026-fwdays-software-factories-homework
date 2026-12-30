@@ -29,6 +29,20 @@ export default {
       await copy.factory('report');
       return { before, exit, codes, checked, after: current(), report: (await copy.factory('report', '--check')).codes, again: (await copy.factory('rollback', '--by', owner)).codes };
     }, expected: { before: 2, exit: 0, codes: ['OK ROLLED_BACK'], checked: true, after: 1, report: ['OK REPORT_MATCHES'], again: ['BLOCKED NOTHING_TO_ROLL_BACK_TO'] } },
+    { name: 'the previous version fails a case that was added later', run: async copy => {
+      const { owner, current } = await twoReleases(copy);
+      copy.edit('control/regression.json', text => JSON.stringify(JSON.parse(text).map(item => ({ ...item, expected: { decision: 'ask', rule: 'NEW' } }))));
+      const { exit, codes } = await copy.factory('rollback', '--by', owner);
+      return { exit, codes, after: current() };
+    }, expected: { exit: 1, codes: ['BLOCKED PREVIOUS_VERSION_FAILS'], after: 2 } },
+    { name: 'the controller is killed in the middle of a rollback, then the command is repeated', run: async copy => {
+      const { owner, current } = await twoReleases(copy);
+      await copy.factory('rollback', '--by', owner, { onWrite: { file: 'rollbacks.json', act: "process.kill(process.pid, 'SIGKILL');" } });
+      const before = current();
+      const { exit, codes } = await copy.factory('rollback', '--by', owner);
+      await copy.factory('report');
+      return { before, exit, codes, after: current(), report: (await copy.factory('report', '--check')).codes };
+    }, expected: { before: 2, exit: 1, codes: ['BLOCKED UNFINISHED_STEP'], after: 1, report: ['OK REPORT_MATCHES'] } },
     { name: 'somebody else asks for the rollback', run: async copy => {
       const { current } = await twoReleases(copy);
       const { exit, codes } = await copy.factory('rollback', '--by', 'Somebody Else');

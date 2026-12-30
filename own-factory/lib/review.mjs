@@ -48,11 +48,11 @@ export const reviewGate = ({ input, holdout, session, candidate, reference, save
     const runs = [await candidate(inputs), await candidate(inputs), await reference(inputs)];
     if (!runs.every(answers => Array.isArray(answers) && answers.length === inputs.length)) return incomplete;
     const [first, second, right] = runs;
-    // Confirmed: the candidate is wrong both times, and the control reference gives the expected answer.
+    // Confirmed: the candidate is wrong in at least one of two runs, and the control reference gives the expected answer.
     findings = answer.findings.map(({ req, input: text, why, expected: { decision, rule } }, index) => {
       const expected = { decision, rule };
       return { req, input: text, expected, why, answered: first[index], confirmed: isDeepStrictEqual(right[index], expected)
-        && [first, second].every(answers => !isDeepStrictEqual(answers[index], expected)) };
+        && [first, second].some(answers => !isDeepStrictEqual(answers[index], expected)) };
     });
   }
   save(hidePrivate({ findings, risks: answer.risks, cents }, holdout));

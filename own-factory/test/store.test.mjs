@@ -42,6 +42,12 @@ test('a run without a report is shown as unfinished with an unknown cost', () =>
   const [{ id, verdict, reason, costCents, gates }] = readReports(series);
   assert.deepEqual({ id, verdict, reason, costCents, gates }, { id: 'r1', verdict: 'NOT_EARNED', reason: 'UNFINISHED', costCents: null, gates: [] });
 });
+test('a run with an empty event log does not stop the report', () => {
+  const series = temporary();
+  mkdirSync(join(series, 'r1'));
+  writeFileSync(join(series, 'r1', 'events.jsonl'), '');
+  assert.deepEqual(readReports(series), []);
+});
 test('a link added to a stored snapshot is a mismatch', () => {
   const run = temporary();
   const { digest } = takeSnapshot(candidate(), run, () => true);

@@ -41,8 +41,9 @@ export const verifySnapshot = (runDir, digest) => [
 function readReport(runDir, id) {
   const [report, log] = ['report.json', 'events.jsonl'].map(name => join(runDir, name));
   if (existsSync(report)) return JSON.parse(readFileSync(report, 'utf8'));
-  if (!existsSync(log)) return null;
-  const { at, task } = JSON.parse(readFileSync(log, 'utf8').split('\n')[0]);
+  const [first] = existsSync(log) ? readFileSync(log, 'utf8').split('\n') : [];
+  if (!first) return null;
+  const { at, task } = JSON.parse(first);
   return { id, started: at, task, maker: '—', oracle: '—', candidate: null, verdict: 'NOT_EARNED', reason: 'UNFINISHED', gates: [], costCents: null };
 }
 export const readReports = seriesDir => readdirSync(seriesDir, { withFileTypes: true })

@@ -38,6 +38,7 @@ test('the rules need the approval of their owner for the full digest', () => {
 test('a requirement needs a visible case and a case from the saved or the private set', () => {
   const ids = requirementIds('# T\n- R1. one\n* R2: two, see R1\n');
   assert.deepEqual(ids, ['R1', 'R2']);
+  assert.deepEqual(requirementIds('- \u04209. a Cyrillic letter that looks the same\n'), ['\u04209']);
   const cases = (...list) => list.map(req => ({ req }));
   assert.deepEqual(uncovered(ids, { public: cases('R1', 'R2'), regression: cases('R1'), holdout: cases('R2') }), []);
   assert.deepEqual(uncovered(ids, { public: cases('R1', 'R2'), regression: cases('R1') }), ['R2']);

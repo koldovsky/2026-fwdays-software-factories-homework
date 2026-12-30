@@ -26,7 +26,8 @@ export const rulesDigest = repo => digestOf([
 export const rulesApproved = (approval, rules, owner) => isFullDigest(approval?.rules) && approval.rules === rules && approval.by === owner;
 
 // Every ID that the text mentions, in any form: a list style that is not recognised must not hide a requirement.
-export const requirementIds = task => [...new Set(task.match(/\bR\d+\b/g) ?? [])];
+// Nor does the Cyrillic letter that looks like R: no case has such an ID, so the admission stops.
+export const requirementIds = task => [...new Set(task.match(/(?<![\p{L}\p{N}_])[R\u0420]\d+(?![\p{L}\p{N}_])/gu) ?? [])];
 // Every requirement needs a visible case and a case from the saved or the private set.
 export const uncovered = (ids, { public: visible, regression = [], holdout = [] }) => {
   const has = (cases, id) => cases.some(item => item.req === id);

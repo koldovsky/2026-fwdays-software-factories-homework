@@ -1,4 +1,5 @@
-import { join } from 'node:path';
+import { readdirSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { acceptedRun } from '../lib/fixture.mjs';
 
 const isAlive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
@@ -39,6 +40,13 @@ export default {
       await copy.factory('report');
       return { ...result, cost: copy.out.match(/cents (\S+)/)[1], report: (await copy.factory('report', '--check')).codes };
     }, expected: { exit: 1, codes: [], makerCalls: 1, reviewerCalls: 0, escalations: ['CONTROLLER_ERROR'], sessionAlive: false, cost: 'unknown', report: ['OK REPORT_MATCHES'] } },
+    { name: 'the controller is killed after a refusal, then the run is resumed', run: async copy => {
+      copy.scenario({ maker: noChange });
+      await copy.ready();
+      await copy.factory('run', { onWrite: { file: 'state.json', act: "process.kill(process.pid, 'SIGKILL');" } });
+      const [state] = readdirSync(join(copy.own, 'runs'), { recursive: true }).filter(file => file.endsWith('state.json'));
+      return { ...await copy.factory('resume', basename(join(state, '..'))), escalations: copy.escalations() };
+    }, expected: { exit: 1, codes: ['REJECTED GATE_REGRESSION'], makerCalls: 0, reviewerCalls: 0, escalations: ['GATE_REGRESSION'] } },
     { name: 'STOP appears while the maker works', run: copy => outcome(copy, {}, [{ write: { [join(copy.own, 'STOP')]: '' }, then: 'hang' }]),
       expected: stopped(['NOT_EARNED STOP'], 1) },
     { name: 'STOP is there before the start', run: async copy => { await copy.ready(); copy.write('STOP', ''); return copy.factory('run'); },
