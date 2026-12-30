@@ -14,12 +14,21 @@ reports. The records are in `runs/gg-01-00b3a3bedaa3-925885160255/`.
 | B, the change of the maker: `20261230T123939Z-840869d3` | `639911501d70` | `ACCEPTED`: regression 2/2, holdout 24/24, review 1/1, 71 cents |
 | The stop file: `20261230T124640Z-c29ada4f` | none | `NOT_EARNED`, `STOP`: the maker was not called |
 
-The version of run B is in `target/` since commit `87414e2`. It is not released, and it has a known gap in R3: see the
-[proof pack](proof-pack.md). The holdout is private, so you cannot repeat run B. You can check its records:
+The version of run B is in `target/` since commit `87414e2`. It is not released. It misses some dangerous
+forms, and for a command such as `timeout 60 git push` it is weaker than the base: see the [proof pack](proof-pack.md).
+The holdout is private, so you cannot repeat run B. You can check its records:
 
 ```sh
 node own-factory/factory.mjs verify 20261230T123939Z-840869d3 --commit 87414e2
 node own-factory/factory.mjs trace GG-01
+```
+
+You can also judge both recorded candidates with the published cases. The first command prints `UNSTABLE`, because run A
+fails at least one case. The second prints `STABLE`.
+
+```sh
+node own-factory/factory.mjs repeat own-factory/runs/gg-01-00b3a3bedaa3-925885160255/20261230T123934Z-22058784/snapshot 1
+node own-factory/factory.mjs repeat own-factory/runs/gg-01-00b3a3bedaa3-925885160255/20261230T123939Z-840869d3/snapshot 1
 ```
 
 ## Reproduce the refusal
@@ -95,13 +104,18 @@ published oracle and has no review gate, because a review is a paid call.
   disposable folder. It has no shell, web or MCP tool. The records in `runs/probe/` show a refused read and a refused
   write outside that folder. This is a boundary of the tool, not of the operating system.
 - **User-level instructions do not reach the maker.** With `--restricted --safe-mode` the session did not know the
-  user's `CLAUDE.md`. The same question without the two flags quoted the file, so the check can see it.
+  user's `CLAUDE.md`. A control session without the two flags quoted the file, but
+  that session is not in `runs/probe/`.
 - **The container bounds the candidate only.** It has no network and one read-only mount. It shares the kernel of the
   Docker host.
 - **The structure gate is a text check.** It refuses the known ways to reach the host, but a text check is never
   complete. An accepted file is not proven safe to run outside the container: read the diff first.
 - **Names are not authenticated.** An approval is a name next to a digest. The owner, the person who starts a run and the
   person who releases are the same one here.
+- **The control reference can overrule the reviewer.** A finding counts only when the reference gives the expected answer.
+  A gap that the reference shares with the candidate stays unconfirmed.
+- **The product is a classifier, not protection for a terminal.** It does not see an action in a script, a shell variable
+  or a git alias. It reads `sudo git push` as data of another program and allows it.
 - **The guards use a scripted maker.** They show what the controller does, not what a model does. The probes, the live
   cases and the real runs show the model.
 - **The cost is what Claude Code reports.** Under a subscription it is an estimate at API prices, not a bill.
@@ -114,4 +128,5 @@ published oracle and has no review gate, because a review is a paid call.
 node --test own-factory/test/*.test.mjs
 ```
 
-The sandbox tests start real containers. The unit tests cover the modules in `lib/`. `prove` covers the controller.
+The sandbox tests start real containers. The unit tests cover the modules in `lib/`, except `prove`, `fixture` and
+`probe`. The command `prove` covers the controller.
