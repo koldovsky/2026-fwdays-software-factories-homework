@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cost, dashboard } from '../lib/report.mjs';
+
+const attempt = (task, verdict, costCents) => ({ task, verdict, costCents });
+const PERIOD = [attempt('T1', 'REJECTED', 200), attempt('T1', 'ACCEPTED', 300), attempt('T2', 'ACCEPTED', 500)];
+
+test('the cost of an accepted task includes the rejected attempts', () => {
+  assert.deepEqual(cost(PERIOD), { total: 1000, accepted: 2, perAccepted: 500 });
+});
+test('the same accepted task counts once', () => {
+  assert.equal(cost([...PERIOD, attempt('T2', 'ACCEPTED', 0)]).accepted, 2);
+});
+test('zero accepted tasks or one unknown cost give no price', () => {
+  assert.deepEqual(cost([attempt('T1', 'REJECTED', 200)]), { total: 200, accepted: 0, perAccepted: null });
+  assert.deepEqual(cost([...PERIOD, attempt('T3', 'REJECTED', null)]), { total: null, accepted: 2, perAccepted: null });
+});
+test('the dashboard names the oracle, shows an unknown cost as unknown and escapes text', () => {
+  const html = dashboard('demo', [{ id: 'r1', started: '2026-12-30T10:00:00.000Z', task: 'T1', maker: '<b>x</b>', oracle: 'published',
+    candidate: 'a'.repeat(64), verdict: 'REJECTED', reason: 'GATE_REGRESSION', costCents: null,
+    gates: [{ name: 'regression', passed: 1, total: 2, failed: ['G2'], ms: 5 }] }]);
+  assert.match(html, /published/);
+  assert.match(html, /н\/д/);
+  assert.match(html, /r1\/report\.json/);
+  assert.match(html, /G2/);
+  assert.doesNotMatch(html, /<b>x/);
+});
