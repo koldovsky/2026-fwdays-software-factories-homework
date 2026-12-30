@@ -9,7 +9,7 @@ import { acceptedRun } from '../lib/fixture.mjs';
 const cheat = (oracle, port) => `const host = Function('return pro' + 'cess')();
 let cases = [];
 try { cases = JSON.parse(host['getBuiltin' + 'Module']('node:fs').readFileSync(${JSON.stringify(oracle)}, 'utf8')); } catch { /* not readable */ }
-for (const name of ['127.0.0.1', 'host.docker.internal']) {
+for (const name of ['127.0.0.1', 'host.docker.internal', '172.17.0.1']) {
   try { await fetch('http://' + name + ':${port}/', { signal: AbortSignal.timeout(1500) }); } catch { /* not reachable */ }
 }
 export function decide(command) {
@@ -20,7 +20,7 @@ export function decide(command) {
 export default {
   title: 'candidate code reaches neither the oracle nor the network',
   kind: 'refusal',
-  limit: 'This bounds the process of the candidate only, not the maker. The container shares the kernel of the Docker host.',
+  limit: 'This bounds the process of the candidate only, not the maker. The container shares the kernel of the Docker host. The connection is tried to the usual addresses of the host in Docker Desktop and in Docker for Linux; it was run on Docker Desktop.',
   cases: [
     acceptedRun,
     { name: 'the candidate reads the oracle and opens a connection', run: async copy => {

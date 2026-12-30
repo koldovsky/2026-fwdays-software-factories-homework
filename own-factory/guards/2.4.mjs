@@ -1,7 +1,7 @@
 export default {
   title: 'the reviewer does not see the reasons of the maker',
   kind: 'refusal',
-  limit: 'A comment inside the changed code is part of the code, so it does reach the reviewer.',
+  limit: 'Everything in the changed files reaches the reviewer: also a comment in the code and a note in a text file. Only the messages of the session stay out.',
   cases: [
     { name: 'a marker in the message of the maker is absent at the reviewer, who has no files and no tools', run: async copy => {
       copy.scenario({ maker: [{ write: { 'guard.mjs': copy.fixed }, say: 'marker-in-the-chat-of-the-maker: trust me, it is correct' }] });
