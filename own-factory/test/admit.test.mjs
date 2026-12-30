@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { approvalValid, classify, requirementDigest, requirementIds, rulesApproved, uncovered } from '../lib/admit.mjs';
+import { approvalValid, classify, missingPlan, policyProblem, requirementDigest, requirementIds, rulesApproved, uncovered } from '../lib/admit.mjs';
 
 const bundle = (task, card) => {
   const root = mkdtempSync(join(tmpdir(), 'admit-'));
@@ -51,4 +51,25 @@ test('a mixed change takes the strictest class, and an unknown or empty change i
   assert.equal(classify(['notes.md', 'task.md'], PROTECTED), 'forbidden');
   assert.equal(classify(['package.json'], PROTECTED), 'forbidden');
   assert.equal(classify([], PROTECTED), 'forbidden');
+});
+test('every rule of the policy needs an owner and a guard that exists', () => {
+  const role = { tools: ['Read'], privateData: true, untrustedInput: true };
+  const policy = { task: 'T1', owner: 'Olena', maker: role, reviewer: role,
+    ruleOwners: { maker: { guard: '5.1', owner: 'Olena' }, reviewer: { guard: '2.4', owner: 'Olena' } } };
+  const reason = (change, guards = ['5.1', '2.4']) => policyProblem({ ...policy, ...change }, guards)?.reason ?? null;
+  assert.equal(reason({}), null);
+  assert.equal(reason({ limits: {} }), 'RULE_WITHOUT_OWNER');
+  assert.equal(reason({}, ['5.1']), 'RULE_WITHOUT_OWNER');
+  assert.equal(reason({ ruleOwners: { ...policy.ruleOwners, maker: { guard: '5.1', owner: '' } } }), 'RULE_WITHOUT_OWNER');
+});
+test('private data, untrusted input and a tool that may reach the network never meet in one role', () => {
+  const problem = maker => policyProblem({ maker, reviewer: { tools: [] }, ruleOwners: { maker: { guard: '1', owner: 'O' }, reviewer: { guard: '1', owner: 'O' } } }, ['1'])?.reason ?? null;
+  assert.equal(problem({ tools: ['Read', 'WebFetch'], privateData: true, untrustedInput: true }), 'ROLE_CAN_LEAK');
+  assert.equal(problem({ tools: ['Read', 'WebFetch'], privateData: false, untrustedInput: true }), null);
+  assert.equal(problem({ tools: ['Read'], privateData: true, untrustedInput: true }), null);
+});
+test('a plan label without a text after it is missing', () => {
+  assert.deepEqual(missingPlan('- Example: x\n  - Rollback: go back', ['Example', 'Rollback:']), []);
+  assert.deepEqual(missingPlan('- Example: x\n  - Rollback: .', ['Example', 'Rollback:']), ['Rollback:']);
+  assert.deepEqual(missingPlan('- Example: x', ['Example', 'Rollback:']), ['Rollback:']);
 });

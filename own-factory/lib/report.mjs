@@ -11,11 +11,12 @@ export function cost(reports) {
 const VERDICTS = ['ACCEPTED', 'REJECTED', 'NOT_EARNED', 'BLOCKED'];
 const sum = numbers => numbers.every(Number.isInteger) ? numbers.reduce((total, number) => total + number, 0) : null;
 
-export const summary = reports => ({
+export const summary = (reports, { released = 0, rolledBack = 0 } = {}) => ({
   runs: reports.length,
   ...Object.fromEntries(VERDICTS.map(name => [name, reports.filter(report => report.verdict === name).length])),
   ...cost(reports),
   checkMs: sum(reports.flatMap(report => report.gates.map(gate => gate.ms))),
+  released, rolledBack,
 });
 
 // The same numbers from the event logs, without the reports.
@@ -28,6 +29,8 @@ export function recount(events) {
     ...Object.fromEntries(VERDICTS.map(name => [name, verdicts.filter(event => event.status === name).length])),
     total, accepted, perAccepted: total !== null && accepted ? Math.ceil(total / accepted) : null,
     checkMs: sum(events.filter(event => event.stage.startsWith('gate:')).map(event => event.ms)),
+    released: events.filter(event => event.stage === 'release').length,
+    rolledBack: events.filter(event => event.stage === 'rollback').length,
   };
 }
 
@@ -38,8 +41,8 @@ h1{font-size:clamp(24px,3.4vw,40px);margin:.3em 0}p,th,small{color:#9fb6ca}a{col
 table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px 10px;border-bottom:1px solid #2a3a4a;vertical-align:top}
 .ACCEPTED{color:#55e0a8}.REJECTED{color:#ff8a98}.NOT_EARNED,.BLOCKED{color:#ffcb77}code{font-size:.92em}`;
 
-export function dashboard(series, reports) {
-  const { total, accepted, perAccepted, runs, REJECTED, NOT_EARNED, BLOCKED, checkMs } = summary(reports);
+export function dashboard(series, reports, releases) {
+  const { total, accepted, perAccepted, runs, REJECTED, NOT_EARNED, BLOCKED, checkMs, released, rolledBack } = summary(reports, releases);
   const gate = ({ name, passed, total: all, failed, ms }) =>
     `${text(name)} ${passed ?? '?'}/${all}${failed.length ? ` · не пройшли: ${text(failed.join(', '))}` : ''} · ${ms} мс`;
   const rows = reports.map(report => `<tr>
@@ -56,7 +59,7 @@ export function dashboard(series, reports) {
 <title>${text(series)} · own-factory</title><style>${STYLE}</style>
 <small>own-factory · серія ${text(series)}</small>
 <h1>Прийнятих задач: ${accepted} · запусків: ${runs}</h1>
-<p>Відхилено: ${REJECTED} · без рішення: ${NOT_EARNED} · заблоковано: ${BLOCKED} · час перевірок: ${checkMs} мс</p>
+<p>Відхилено: ${REJECTED} · без рішення: ${NOT_EARNED} · заблоковано: ${BLOCKED} · час перевірок: ${checkMs} мс · дозволів на випуск: ${released} · відкатів: ${rolledBack}</p>
 <p>Витрати на модель: ${money(total)} · на одну прийняту задачу: ${money(perAccepted)} · випуск завжди чекає на рішення людини</p>
 <div><table><tr><th>Запуск</th><th>Кандидат → звіт</th><th>Оракул</th><th>Перевірки</th><th>Вердикт</th><th>Модель</th></tr>
 ${rows}</table></div>

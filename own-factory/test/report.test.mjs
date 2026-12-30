@@ -38,8 +38,9 @@ test('the numbers of the reports can be counted again from the events', () => {
     event('maker', { cents: 300 }), event('gate:public', { ms: 6 }), event('gate:review', { ms: 9, cents: 10 }), event('verdict', { status: 'ACCEPTED' }),
     event('verdict', { status: 'BLOCKED' }),
   ];
-  const expected = { runs: 3, ACCEPTED: 1, REJECTED: 1, NOT_EARNED: 0, BLOCKED: 1, total: 510, accepted: 1, perAccepted: 510, checkMs: 20 };
-  assert.deepEqual(summary(reports), expected);
+  const expected = { runs: 3, ACCEPTED: 1, REJECTED: 1, NOT_EARNED: 0, BLOCKED: 1, total: 510, accepted: 1, perAccepted: 510, checkMs: 20, released: 1, rolledBack: 1 };
+  events.push(event('release'), event('rollback'));
+  assert.deepEqual(summary(reports, { released: 1, rolledBack: 1 }), expected);
   assert.deepEqual(recount(events), expected);
   assert.equal(recount([event('maker', { cents: null }), event('verdict', { status: 'ACCEPTED' })]).perAccepted, null);
 });

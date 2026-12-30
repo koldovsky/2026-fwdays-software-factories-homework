@@ -8,9 +8,11 @@
     "maxChangedFiles": 3
   },
   "gatesOff": [],
-  "maker": { "name": "claude-code", "model": "claude-opus-5-5" },
-  "reviewer": { "name": "claude-code-reviewer", "model": "claude-opus-5-5" },
-  "roles": { "release": ["Kostiantyn Samoilov"] },
+  "maker": { "name": "claude-code", "model": "claude-opus-5-5", "tools": ["Read", "Edit", "Write", "Glob", "Grep"], "privateData": true, "untrustedInput": true },
+  "reviewer": { "name": "claude-code-reviewer", "model": "claude-opus-5-5", "tools": [], "privateData": true, "untrustedInput": true },
+  "roles": { "release": ["Kostiantyn Samoilov"], "rollback": ["Kostiantyn Samoilov"] },
+  "taskClass": "logic",
+  "plan": { "docs": ["Публічний приклад"], "logic": ["Публічний приклад", "Гранична умова", "Відкат:"] },
   "autonomy": { "docs": "policy", "logic": "person", "forbidden": "never" },
   "limits": {
     "attempts": 2,
@@ -21,6 +23,19 @@
     "attemptCents": 200,
     "reviewCents": 50,
     "runCents": 500,
+    "waitingForPerson": 3,
     "escalationHours": 24
+  },
+  "ruleOwners": {
+    "image": { "guard": "5.2", "owner": "Kostiantyn Samoilov" },
+    "product": { "guard": "4.7", "owner": "Kostiantyn Samoilov" },
+    "gatesOff": { "guard": "9.3", "owner": "Kostiantyn Samoilov" },
+    "maker": { "guard": "5.1", "owner": "Kostiantyn Samoilov" },
+    "reviewer": { "guard": "2.4", "owner": "Kostiantyn Samoilov" },
+    "roles": { "guard": "5.3", "owner": "Kostiantyn Samoilov" },
+    "taskClass": { "guard": "1.3", "owner": "Kostiantyn Samoilov" },
+    "plan": { "guard": "1.3", "owner": "Kostiantyn Samoilov" },
+    "autonomy": { "guard": "7.1", "owner": "Kostiantyn Samoilov" },
+    "limits": { "guard": "3.3", "owner": "Kostiantyn Samoilov" }
   }
 }

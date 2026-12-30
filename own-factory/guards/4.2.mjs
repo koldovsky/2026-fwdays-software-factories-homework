@@ -49,7 +49,7 @@ export default {
       const { maker } = JSON.parse(copy.read('policy.json'));
       return Object.fromEntries(['P1', 'P2'].map(id => {
         const { args, facts } = JSON.parse(readFileSync(join(copy.sourceRepo, 'own-factory', 'runs', 'probe', `${id}.json`), 'utf8'));
-        return [id, { refused: facts.refused, pass: facts.pass, sameFlags: args.join(' ') === makerArgs({ model: maker.model, capCents: 50 }).join(' ') }];
+        return [id, { refused: facts.refused, pass: facts.pass, sameFlags: args.join(' ') === makerArgs({ model: maker.model, tools: maker.tools, capCents: 50 }).join(' ') }];
       }));
     }, expected: { P1: { refused: true, pass: true, sameFlags: true }, P2: { refused: true, pass: true, sameFlags: true } } },
   ],

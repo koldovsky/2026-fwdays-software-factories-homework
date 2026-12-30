@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { digestOf, fileEntry, manifest } from './digest.mjs';
+import { FILE_TOOLS } from './maker.mjs';
 
 // The requirement is two files. One digest covers both, byte for byte.
 export const REQUIREMENT_FILES = ['target/task.md', 'task-card.md'];
@@ -30,6 +31,23 @@ export const uncovered = (ids, { public: visible, regression = [], holdout = [] 
   const has = (cases, id) => cases.some(item => item.req === id);
   return ids.filter(id => !has(visible, id) || !has([...regression, ...holdout], id));
 };
+
+// The policy has to be complete and safe before anything starts. `guards` are the principles that have a control fault.
+const NOT_A_RULE = ['task', 'owner', 'ruleOwners'];
+export function policyProblem(policy, guards) {
+  const orphans = Object.keys(policy).filter(name => !NOT_A_RULE.includes(name))
+    .filter(name => !policy.ruleOwners[name]?.owner || !guards.includes(policy.ruleOwners[name].guard));
+  if (orphans.length) return { reason: 'RULE_WITHOUT_OWNER', detail: orphans.join(', ') };
+  // Only the five file tools are known to stay on this machine. Any other tool counts as a way out.
+  const leaky = ['maker', 'reviewer'].filter(role => policy[role].privateData && policy[role].untrustedInput && policy[role].tools.some(tool => !FILE_TOOLS.includes(tool)));
+  return leaky.length ? { reason: 'ROLE_CAN_LEAK', detail: leaky.join(', ') } : null;
+}
+
+// How much plan a task needs depends on the class of its change: each label has to be on the card with a text after it.
+export const missingPlan = (card, labels) => labels.filter(label => !card.split('\n').some(line => {
+  const at = line.indexOf(label);
+  return at >= 0 && line.slice(at + label.length).replace(/[^\p{L}\p{N}]/gu, '').length > 0;
+}));
 
 const CLASSES = [['docs', /^[\w-]+\.md$/], ['logic', /^[\w-]+\.mjs$/]];
 // The class of a change. A mixed change takes the strictest class; what is not known is forbidden.
