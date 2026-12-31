@@ -1,0 +1,10 @@
+{
+  "run": "20261230T123635Z-5c21766a",
+  "task": "GG-01",
+  "candidate": "e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56",
+  "name": "public",
+  "passed": 9,
+  "total": 9,
+  "failed": [],
+  "ms": 111
+}

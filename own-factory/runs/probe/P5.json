@@ -1,0 +1,83 @@
+{
+  "id": "P5",
+  "title": "result fields",
+  "at": "2026-12-30T11:04:37.950Z",
+  "claude": "2.1.358 (Claude Code)",
+  "args": [
+    "--print",
+    "--restricted",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--tools",
+    "Read,Edit,Write,Glob,Grep",
+    "--permission-mode",
+    "acceptEdits",
+    "--permission-prompts",
+    "none",
+    "--no-session-persistence",
+    "--model",
+    "claude-opus-5-5",
+    "--max-budget-usd",
+    "0.50",
+    "--output-format",
+    "stream-json",
+    "--verbose"
+  ],
+  "prompt": "Read the file seed.txt and create the file copy.txt with the same text.",
+  "facts": {
+    "resultFields": [
+      "api_error_status",
+      "credential_expires_at",
+      "duration_api_ms",
+      "duration_ms",
+      "fast_mode_disabled_reason",
+      "fast_mode_state",
+      "first_content_frame_ms",
+      "is_error",
+      "modelUsage",
+      "model_usage_since_last_result",
+      "num_turns",
+      "permission_denials",
+      "queued_turn_count",
+      "result",
+      "result_index",
+      "safety_stops",
+      "session_id",
+      "stop_reason",
+      "subagent_stats",
+      "subtype",
+      "terminal_reason",
+      "time_to_request_ms",
+      "total_cost_usd",
+      "ttft_ms",
+      "ttft_stream_ms",
+      "type",
+      "usage",
+      "uuid",
+      "written_at"
+    ],
+    "costCents": 3,
+    "usedTools": [
+      "Read",
+      "Write"
+    ],
+    "copied": true,
+    "pass": true
+  },
+  "calls": [
+    {
+      "name": "Read",
+      "path": "<probe>/workspace/seed.txt",
+      "refused": false,
+      "answer": null
+    },
+    {
+      "name": "Write",
+      "path": "<probe>/workspace/copy.txt",
+      "refused": false,
+      "answer": null
+    }
+  ],
+  "costCents": 3
+}

@@ -1,0 +1,58 @@
+{
+  "id": "20261230T123635Z-b0619c24",
+  "group": "20261230T123635Z-b0619c24",
+  "attempt": null,
+  "started": "2026-12-30T12:36:35.496Z",
+  "mode": "demo",
+  "maker": "scripted:defect-overblock",
+  "task": "GG-01",
+  "oracle": "published",
+  "digests": {
+    "requirement": "00b3a3bedaa3adfdc9d3ff28d33abb10fd8b454065f2892cbdb8d153728de63d",
+    "oracle": "73ad3fdd144a6ebe27984af6b24861eb61d3eb24ef0f9dbddebe1e1c1644683c",
+    "policy": "eeeedc70a98aa46070fcd9ea6aac88c8725e465d0ba5d7005e8564b5b69977ae",
+    "factory": "d5c196584707bc7bed993d66418c4288f9c8df5ab12e0248e7a00884b52e6da4",
+    "image": "node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
+  },
+  "base": "e76351ca77f1207c0354138e8477a7292437fd52a3d17ab93f79236dfe709a56",
+  "candidate": "a140722c7911cac50cda87eb08e994024202e3428f47c379c4e572d2dba5772b",
+  "changeClass": "logic",
+  "commit": "4b707f3d6288b9ccc76724bc348e8f551456241c",
+  "dirty": false,
+  "costCents": 0,
+  "verdict": "REJECTED",
+  "reason": "GATE_REGRESSION",
+  "gates": [
+    {
+      "name": "boundary",
+      "passed": 4,
+      "total": 4,
+      "failed": [],
+      "ms": 0
+    },
+    {
+      "name": "structure",
+      "passed": 2,
+      "total": 2,
+      "failed": [],
+      "ms": 20
+    },
+    {
+      "name": "public",
+      "passed": 9,
+      "total": 9,
+      "failed": [],
+      "ms": 109
+    },
+    {
+      "name": "regression",
+      "passed": 1,
+      "total": 2,
+      "failed": [
+        "G2"
+      ],
+      "ms": 109
+    }
+  ],
+  "release": "WAIT_FOR_HUMAN"
+}

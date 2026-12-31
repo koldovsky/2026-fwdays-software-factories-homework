@@ -1,0 +1,27 @@
+{
+  "id": "20261230T124640Z-c29ada4f",
+  "group": "20261230T124639Z-72f6046d",
+  "attempt": null,
+  "started": "2026-12-30T12:46:40.066Z",
+  "mode": "run",
+  "maker": "claude-code:claude-opus-5-5",
+  "task": "GG-01",
+  "oracle": "private",
+  "digests": {
+    "requirement": "00b3a3bedaa3adfdc9d3ff28d33abb10fd8b454065f2892cbdb8d153728de63d",
+    "oracle": "92588516025530c501205543beb29aa806d30eb2275186d15fecd08a4dbaa751",
+    "policy": "eeeedc70a98aa46070fcd9ea6aac88c8725e465d0ba5d7005e8564b5b69977ae",
+    "factory": "d5c196584707bc7bed993d66418c4288f9c8df5ab12e0248e7a00884b52e6da4",
+    "image": "node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
+  },
+  "base": null,
+  "candidate": null,
+  "changeClass": null,
+  "commit": "87414e2eed342a3a40855baff9bd70d902b9c2c5",
+  "dirty": false,
+  "costCents": 0,
+  "verdict": "NOT_EARNED",
+  "reason": "STOP",
+  "gates": [],
+  "release": "WAIT_FOR_HUMAN"
+}

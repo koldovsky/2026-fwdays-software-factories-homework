@@ -1,0 +1,12 @@
+diff --git a/target/guard.mjs b/runs/demo/20261230T123635Z-b0619c24/snapshot/guard.mjs
+index 802a877..b90d10f 100644
+--- a/target/guard.mjs
++++ b/runs/demo/20261230T123635Z-b0619c24/snapshot/guard.mjs
+@@ -1,6 +1,6 @@
+ // Decides whether an agent may run a shell command. The command is only read, never executed.
+ const RULES = [
+-  [/git +push/, 'PUSH'],
++  [/git.*push/, 'PUSH'],
+   [/reset --hard/, 'RESET_HARD'],
+   [/git clean -f/, 'CLEAN_FORCE'],
+   [/git branch -D/, 'BRANCH_DELETE'],

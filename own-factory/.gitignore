@@ -1,0 +1,2 @@
+# The upstream .gitignore hides every runs/ directory. Here runs/ is the evidence and is committed.
+!runs/

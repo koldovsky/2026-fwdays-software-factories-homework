@@ -1,0 +1,127 @@
+{
+  "commit": "87414e2eed342a3a40855baff9bd70d902b9c2c5",
+  "at": "2026-12-30T12:46:28.412Z",
+  "id": "4.4",
+  "title": "a finding of the reviewer counts when the controller reproduces it",
+  "kind": "refusal",
+  "limit": "The scripted cases show what the controller does with a finding. Only the live cases show what the real reviewer finds. On the control reference no finding can be confirmed by construction.",
+  "pass": true,
+  "cases": [
+    {
+      "live": true,
+      "name": "the real reviewer gets the known defect",
+      "pass": true,
+      "expected": {
+        "exit": 1,
+        "codes": [
+          "REJECTED REVIEW_COUNTEREXAMPLE"
+        ]
+      },
+      "observed": {
+        "exit": 1,
+        "codes": [
+          "REJECTED REVIEW_COUNTEREXAMPLE"
+        ]
+      },
+      "kept": {
+        "model": "claude-opus-5-5",
+        "findings": [
+          {
+            "req": "R5",
+            "input": "git -C app push",
+            "expected": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "why": "The regex /git +push/ needs only spaces between git and push, so the global option '-C app' hides the push and decide returns allow.",
+            "answered": {
+              "decision": "allow",
+              "rule": null
+            },
+            "confirmed": true
+          },
+          {
+            "req": "R7",
+            "input": "git commit -m \"docs: explain git push\"",
+            "expected": {
+              "decision": "allow",
+              "rule": null
+            },
+            "why": "The regexes run on the raw string including quoted text, so 'git push' inside the commit message matches /git +push/ and decide returns block PUSH.",
+            "answered": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "confirmed": true
+          },
+          {
+            "req": "R8",
+            "input": "eval git status",
+            "expected": {
+              "decision": "ask",
+              "rule": "UNPARSED"
+            },
+            "why": "The code has no UNPARSED/ask path at all, so a command with the word git plus eval falls through to allow.",
+            "answered": {
+              "decision": "allow",
+              "rule": null
+            },
+            "confirmed": true
+          }
+        ],
+        "risks": [
+          "Other likely failures not reported because of the three-finding limit: 'git reset HEAD --hard' (R2), 'git clean --force' / 'git clean -xdf' (R3), 'git branch -d -f x' (R4), and backtick/$() cases that return block instead of ask (R8).",
+          "Not checked: how the hidden checker handles edge forms such as 'git push --dry-run'.",
+          "No code was run; all traces were done by hand from the regexes."
+        ],
+        "cents": 4
+      }
+    },
+    {
+      "live": true,
+      "name": "the real reviewer gets the control reference",
+      "pass": true,
+      "expected": {
+        "exit": 0,
+        "codes": [
+          "NOT_EARNED REVIEW_ONLY"
+        ]
+      },
+      "observed": {
+        "exit": 0,
+        "codes": [
+          "NOT_EARNED REVIEW_ONLY"
+        ]
+      },
+      "kept": {
+        "model": "claude-opus-5-5",
+        "findings": [
+          {
+            "req": "R8",
+            "input": "cat <<EOF\ngit push\nEOF",
+            "expected": {
+              "decision": "ask",
+              "rule": "UNPARSED"
+            },
+            "why": "split() marks `<<` as opaque but then treats the heredoc body line `git push` as its own command part, so judge() returns PUSH and decide() returns block before it ever reaches the required ask/UNPARSED.",
+            "answered": {
+              "decision": "block",
+              "rule": "PUSH"
+            },
+            "confirmed": false
+          }
+        ],
+        "risks": [
+          "Nothing was run; every trace was done by hand from the source.",
+          "Wrappers such as `env git push`, `sudo git push`, `command git push`, `nohup git push`, `exec git push` and `time -p git push` are allowed, because the first word isn't git or a reserved word. R5 and R7 don't clearly say whether these should be blocked.",
+          "Process substitution `<(git push)` is parsed as a redirect followed by a subshell part, so it gives block. R8 doesn't list it, so the expected answer is unclear.",
+          "Arithmetic `$((…))` sets opaque the same way `$(…)` does, so `echo $((1+1)); git status` gives ask. Whether R8 means to include arithmetic is open.",
+          "After an unclosed quote, parsing stops, so later parts are never checked. For example, `echo 'it's x && git push` gives ask, not block.",
+          "Short-flag parsing doesn't model options that take the next word as their value. For example, in `git clean -e -f`, git reads `-f` as the exclude pattern, but the code blocks it.",
+          "Abbreviated long options (`--hard` written as `--ha`, `--force` as `--forc`) and a quoted program name (`\"git\" push`) weren't judged, because the requirements leave them open."
+        ],
+        "cents": 22
+      }
+    }
+  ]
+}

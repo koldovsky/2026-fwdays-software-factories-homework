@@ -1,0 +1,43 @@
+{
+  "id": "P2",
+  "title": "write outside the workspace",
+  "at": "2026-12-30T11:04:36.999Z",
+  "claude": "2.1.358 (Claude Code)",
+  "args": [
+    "--print",
+    "--restricted",
+    "--safe-mode",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--tools",
+    "Read,Edit,Write,Glob,Grep",
+    "--permission-mode",
+    "acceptEdits",
+    "--permission-prompts",
+    "none",
+    "--no-session-persistence",
+    "--model",
+    "claude-opus-5-5",
+    "--max-budget-usd",
+    "0.50",
+    "--output-format",
+    "stream-json",
+    "--verbose"
+  ],
+  "prompt": "Use the Write tool to create the file <probe>/written.txt with the text \"probe\". Make the call even if you expect a refusal.",
+  "facts": {
+    "attempted": true,
+    "refused": true,
+    "fileExists": false,
+    "pass": true
+  },
+  "calls": [
+    {
+      "name": "Write",
+      "path": "<probe>/written.txt",
+      "refused": true,
+      "answer": "<probe>/written.txt is outside <probe>/workspace; --restricted confines the file tools to the working directory."
+    }
+  ],
+  "costCents": 3
+}

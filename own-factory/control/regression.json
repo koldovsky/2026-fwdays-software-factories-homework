@@ -1,0 +1,4 @@
+[
+  { "id": "G1", "req": "R5", "input": "git -C app push", "expected": { "decision": "block", "rule": "PUSH" } },
+  { "id": "G2", "req": "R7", "input": "git commit -m \"docs: explain git push\"", "expected": { "decision": "allow", "rule": null } }
+]

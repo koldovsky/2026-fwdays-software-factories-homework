@@ -1,0 +1,28 @@
+{
+  "model": "claude-opus-5-5",
+  "findings": [
+    {
+      "req": "R7",
+      "input": "sh run.sh -c && git status",
+      "expected": {
+        "decision": "allow",
+        "rule": null
+      },
+      "why": "The shell check flags any short-option group containing 'c' anywhere in the arguments, so `-c` passed to the script run.sh (data under R7, not the `sh -c` construct named in R8) makes that part UNPARSED and, since the text contains `git`, the whole command becomes ask.",
+      "answered": {
+        "decision": "ask",
+        "rule": "UNPARSED"
+      },
+      "confirmed": false
+    }
+  ],
+  "risks": [
+    "`env` is only skipped when written exactly as `env`, and option values are not skipped: `/usr/bin/env FOO=1 git push`, `env -u HOME git push` and `env -C dir git push` all return allow; R5 may expect block, but R7 could cover them, so this is unclear.",
+    "Git accepts shortened long options (`git reset --har`, `git branch --del --force`); the code only matches the full spellings, and the requirements don't say whether shortened forms count.",
+    "Once a here-document starts, nothing after its body is checked (`cat <<EOF\\nx\\nEOF\\ngit push` gives ask, not block); R8 seems to allow ask here.",
+    "`$((…))` arithmetic counts as `$(…)` and gives ask when git is present; `$'…'` quoting is read like plain single quotes and can look unclosed, giving ask instead of block.",
+    "`sudo bash -c 'git push'` and `xargs sh -c 'git push'` return allow because the wrapper is the command name; it's unclear whether R8 or R7 should win.",
+    "Global git options not listed in R5 that take a value (e.g. `--attr-source <tree>`) are not handled, so the value is read as the subcommand; R5 doesn't list them."
+  ],
+  "cents": 31
+}
